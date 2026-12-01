@@ -1,7 +1,7 @@
 {
   "vehicleId": "precinct-unit-9",
   "atlas": "unit9-puerto-rico.webp",
-  "atlasSha256": "60e6243c4a4f2517b13d170ab69d55d03ce1353662ecafad231e2b7ac293b4bb",
+  "atlasSha256": "10083b6f82b38246cde6689c96d806c383d4eab6a918f3d97fbb5640d80728e6",
   "reviewed": true,
   "cellSize": [
     104,

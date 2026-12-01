@@ -906,10 +906,10 @@
     "connected-traffic.js": "5274d4ac88f0f926ad0b366eeb6ebe5530ef2ff69f9656c3095c931467eb7adc",
     "continuation.css": "ae87105607024ae54ecd5c64c739c644a12dcea15f8b6f4af025762ebd3387b7",
     "controls.css": "941f1fd6c2b9b0fdc2161e22c4b6e0b7240d3e36b9b1e2ac4f93e3beb0510128",
-    "cruiser-visuals.js": "3dc6bbcc9fb8b1e0de5951a5ec69cbe1057dcc231ebe5918101bb308d5f28205",
+    "cruiser-visuals.js": "37ef81d96ff8af5794a3d637606afc03fbaff282eea3b8bf599e35744d3b2c16",
     "game-v115.bundle.js": "416dd9d8db3267683a0dfe8a300e6a753611b89e24290b616e0b716cee58fe22",
     "game.js": "fed646e5a213439b9ec269a80a2b7bb928d16d378b6a99714f10483d8e830d3f",
-    "index.html": "597967c09d9aa0b6ec5c66cd93e75bbf2cb634e2284ac0a7aaef51624c5ba99c",
+    "index.html": "4ba09edb3e1341ae76da317b616571dcfbb93ec00bf72ef06ae88c0f639b94b9",
     "living-city-banter.js": "689825b07e1a788ffc5b043566d07a855862aea1cbb329c0a21ea0c42b251110",
     "living-city-dialogue.json": "6cbe0ad4085e4f8c8b7ae2d7e01213b0f3142664215c9c0fbcac56ffd1a0f149",
     "main-save-guard.js": "cf2bd982a292c7ec91de5149e6e076506a5a8788018c64d7d21ba7ec6b150347",
@@ -959,7 +959,7 @@
     "visual-polish-v113.css": "344944204fb28a8787be8c52521f443752fdd53926e0bb6ab7940e0b79a281fa",
     "visual-polish-v113.js": "988185e3d22ab07f9895cf3e038d1ffbcf41abf056e14a58a1a1cec4def33633",
     "wild-arcade-collisions.js": "290fc97d68317b4514af95cf71013c604751634761f5cb9ce92708d223bc3391",
-    "assets/police-driving/interceptor-illustrated/unit9-illustrated.png": "e956718caac1a30a919f18bf44f6821b61be171b85886c246317f40065216c59",
-    "assets/police-driving/interceptor-illustrated/manifest.json": "e02ccac72f8ad061b532ff4a42be738185d854bff5df4b9cb582213d00867592"
+    "assets/police-driving/interceptor-illustrated/unit9-illustrated.png": "3ef72b58e7150e020159a4725bac1af3bfa27fcaa4b4cedf252c3dc585d09e1a",
+    "assets/police-driving/interceptor-illustrated/manifest.json": "f8921f901de3df9136d0f103da518ac5ad2d932790d229c2cb80c8e5129cfdfd"
   }
 }

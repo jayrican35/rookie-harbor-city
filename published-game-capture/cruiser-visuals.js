@@ -11,7 +11,7 @@ const PREVIOUS='./assets/police-driving/interceptor/',IMPORTED='./assets/police-
 function loadAtlas(root){
  return fetch(root+'manifest.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('Cruiser manifest '+r.status);return r.json();}).then(m=>{
   const count=m.directionCount,step=360/count;
-  if(![16,32].includes(count)||m.frames.length!==count||m.vehicleId!=='precinct-unit-9'||!m.frames.every((f,i)=>
+  if(![16,32,128].includes(count)||m.frames.length!==count||m.vehicleId!=='precinct-unit-9'||!m.frames.every((f,i)=>
    f.index===i&&f.angleDegrees===i*step&&Math.abs(f.angleRadians-i*TAU/count)<1e-6&&
    f.rect[2]===m.cellSize[0]&&f.rect[3]===m.cellSize[1]&&f.anchor[0]===m.anchor[0]&&f.anchor[1]===m.anchor[1]))throw Error('Invalid cruiser atlas geometry');
   return new Promise((resolve,reject)=>{const im=new Image();im.decoding='async';im.onload=()=>{if(!m.frames.every(f=>f.rect[0]>=0&&f.rect[1]>=0&&f.rect[0]+f.rect[2]<=im.naturalWidth&&f.rect[1]+f.rect[3]<=im.naturalHeight))return reject(Error('Cruiser atlas dimensions do not match its manifest'));resolve({m,im});};im.onerror=()=>reject(Error('Cruiser atlas unavailable'));im.src=root+m.atlas+(m.atlasSha256?'?v='+m.atlasSha256:'');});

@@ -7,7 +7,7 @@ const TAU=Math.PI*2,HYST=Math.PI/180*.7;
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const assets={status:'idle',manifest:null,image:null,error:null};let pending=null,trafficAtlas=null;
-const PREVIOUS='./assets/police-driving/interceptor/',IMPORTED='./assets/police-driving/interceptor-true/';
+const PREVIOUS='./assets/police-driving/interceptor/',IMPORTED='./assets/police-driving/interceptor-true/',PATROL='./assets/police-driving/interceptor-puerto-rico/';
 function loadAtlas(root){
  return fetch(root+'manifest.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('Cruiser manifest '+r.status);return r.json();}).then(m=>{
   const count=m.directionCount,step=360/count;
@@ -21,11 +21,11 @@ function load(root){
  if(pending)return pending;
  assets.status='loading';
  const choice=window.location&&new URLSearchParams(window.location.search).get('cruiserArt');
- const selected=root||(choice==='previous'?PREVIOUS:IMPORTED);
+ const selected=root||(choice==='previous'?PREVIOUS:choice==='imported'?IMPORTED:PATROL);
  const request=loadAtlas(selected).catch(error=>{
   if(root||selected===PREVIOUS)throw error;
   assets.error=error.message;
-  return loadAtlas(PREVIOUS);
+  return selected===IMPORTED?loadAtlas(PREVIOUS):loadAtlas(IMPORTED).catch(()=>loadAtlas(PREVIOUS));
  });
  pending=request.then(({m,im})=>{assets.manifest=m;assets.image=im;trafficAtlas=Object.freeze({manifest:m,image:im});assets.status='ready';return true;})
   .catch(error=>{assets.status='fallback';assets.error=error.message;return false;});

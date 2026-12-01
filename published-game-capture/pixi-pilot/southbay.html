@@ -13,7 +13,10 @@
       // The pilot reads the district's real art from the package's own asset
       // folders (../assets/southbay, ../assets/southbay-addon) and the batch1
       // props/Jay sheet from the self-contained data URIs in b1-assets.js.
-      window.__PILOT_SB_BASE__ = '../assets/';
+      // The base is resolved to an absolute URL here because Pixi's loader
+      // does not reliably resolve a bare '../' against the page URL on every
+      // host (Cloudflare Pages' pretty-URL redirect broke it live).
+      window.__PILOT_SB_BASE__ = new URL('../assets/', window.location.href).href;
       window.__PILOT_B1__ = window.B1_DATA;
     </script>
     <script type="module" src="./southbay-pilot.js"></script>

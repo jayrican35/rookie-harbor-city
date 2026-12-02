@@ -7,11 +7,11 @@ const TAU=Math.PI*2,HYST=Math.PI/180*.7;
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const assets={status:'idle',manifest:null,image:null,error:null};let pending=null,trafficAtlas=null;
-const PREVIOUS='./assets/police-driving/interceptor/',IMPORTED='./assets/police-driving/interceptor-true/';
+const PREVIOUS='./assets/police-driving/interceptor/',IMPORTED='./assets/police-driving/interceptor-true/',PATROL='./assets/police-driving/interceptor-puerto-rico/',ILLUSTRATED='./assets/police-driving/interceptor-illustrated/';
 function loadAtlas(root){
  return fetch(root+'manifest.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('Cruiser manifest '+r.status);return r.json();}).then(m=>{
   const count=m.directionCount,step=360/count;
-  if(![16,32].includes(count)||m.frames.length!==count||m.vehicleId!=='precinct-unit-9'||!m.frames.every((f,i)=>
+  if(![16,32,128].includes(count)||m.frames.length!==count||m.vehicleId!=='precinct-unit-9'||!m.frames.every((f,i)=>
    f.index===i&&f.angleDegrees===i*step&&Math.abs(f.angleRadians-i*TAU/count)<1e-6&&
    f.rect[2]===m.cellSize[0]&&f.rect[3]===m.cellSize[1]&&f.anchor[0]===m.anchor[0]&&f.anchor[1]===m.anchor[1]))throw Error('Invalid cruiser atlas geometry');
   return new Promise((resolve,reject)=>{const im=new Image();im.decoding='async';im.onload=()=>{if(!m.frames.every(f=>f.rect[0]>=0&&f.rect[1]>=0&&f.rect[0]+f.rect[2]<=im.naturalWidth&&f.rect[1]+f.rect[3]<=im.naturalHeight))return reject(Error('Cruiser atlas dimensions do not match its manifest'));resolve({m,im});};im.onerror=()=>reject(Error('Cruiser atlas unavailable'));im.src=root+m.atlas+(m.atlasSha256?'?v='+m.atlasSha256:'');});
@@ -21,11 +21,13 @@ function load(root){
  if(pending)return pending;
  assets.status='loading';
  const choice=window.location&&new URLSearchParams(window.location.search).get('cruiserArt');
- const selected=root||(choice==='previous'?PREVIOUS:IMPORTED);
+ const selected=root||(choice==='previous'?PREVIOUS:choice==='imported'?IMPORTED:choice==='flag-blue'?PATROL:ILLUSTRATED);
  const request=loadAtlas(selected).catch(error=>{
   if(root||selected===PREVIOUS)throw error;
   assets.error=error.message;
-  return loadAtlas(PREVIOUS);
+  const fallbacks=[ILLUSTRATED,PATROL,IMPORTED,PREVIOUS];
+  return fallbacks.slice(fallbacks.indexOf(selected)+1).reduce(
+   (request, fallback)=>request.catch(()=>loadAtlas(fallback)),Promise.reject(error));
  });
  pending=request.then(({m,im})=>{assets.manifest=m;assets.image=im;trafficAtlas=Object.freeze({manifest:m,image:im});assets.status='ready';return true;})
   .catch(error=>{assets.status='fallback';assets.error=error.message;return false;});

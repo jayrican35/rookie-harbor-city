@@ -627,6 +627,8 @@
     "assets/police-driving/interceptor/manifest.json": "b0d9d062c0259a95a50394967323f21d925286c7ab7bb4619ad1b96414aa084b",
     "assets/police-driving/interceptor-true/manifest.json": "264999b4a9b0b15070c7c38f621bf907915ae387fd28de853843a38eee18ae64",
     "assets/police-driving/interceptor-true/police_cruiser_32dir.png": "eb750a5153740fe2d01622eda367284372b57fb482c8b394daad4633489377be",
+    "assets/police-driving/interceptor-puerto-rico/manifest.json": "bf01464a9c467eba2514ae94831d21e38c0a2f2cc3cde2d0a1fd87aafa5eafc7",
+    "assets/police-driving/interceptor-puerto-rico/unit9-puerto-rico.webp": "10083b6f82b38246cde6689c96d806c383d4eab6a918f3d97fbb5640d80728e6",
     "assets/police-driving/turning/angle-reference.png": "371cd2002e09b32e2dfec7eaa7ee5a725ce233a9474c72642ab67563657d57d7",
     "assets/police-driving/turning/cruiser-16-atlas.png": "cb259cf4649fc84f156d1894bce7df859b4310c8bc497b97fd6859f0b83ccec6",
     "assets/police-driving/turning/frames/cruiser-00.png": "9de47bf087f99ff5c6c1134459bc355e5bbdac356db5230ae2e7f8d4fb44e1db",
@@ -904,10 +906,10 @@
     "connected-traffic.js": "5274d4ac88f0f926ad0b366eeb6ebe5530ef2ff69f9656c3095c931467eb7adc",
     "continuation.css": "ae87105607024ae54ecd5c64c739c644a12dcea15f8b6f4af025762ebd3387b7",
     "controls.css": "941f1fd6c2b9b0fdc2161e22c4b6e0b7240d3e36b9b1e2ac4f93e3beb0510128",
-    "cruiser-visuals.js": "e9412f8dc6b0fb779323bf72f6eef8bc6ede02590a762bac0fedd81136b489de",
+    "cruiser-visuals.js": "37ef81d96ff8af5794a3d637606afc03fbaff282eea3b8bf599e35744d3b2c16",
     "game-v115.bundle.js": "416dd9d8db3267683a0dfe8a300e6a753611b89e24290b616e0b716cee58fe22",
     "game.js": "fed646e5a213439b9ec269a80a2b7bb928d16d378b6a99714f10483d8e830d3f",
-    "index.html": "ae2bb80aafc0440ffe607af52f02f337df06d6825a486cf70cbdc44e2426e8a8",
+    "index.html": "4ba09edb3e1341ae76da317b616571dcfbb93ec00bf72ef06ae88c0f639b94b9",
     "living-city-banter.js": "689825b07e1a788ffc5b043566d07a855862aea1cbb329c0a21ea0c42b251110",
     "living-city-dialogue.json": "6cbe0ad4085e4f8c8b7ae2d7e01213b0f3142664215c9c0fbcac56ffd1a0f149",
     "main-save-guard.js": "cf2bd982a292c7ec91de5149e6e076506a5a8788018c64d7d21ba7ec6b150347",
@@ -956,6 +958,8 @@
     "vehicle-handling.json": "829580370f29ad83994254c65947b0137e00a5d9331ab2b41d1cdf20321987f5",
     "visual-polish-v113.css": "344944204fb28a8787be8c52521f443752fdd53926e0bb6ab7940e0b79a281fa",
     "visual-polish-v113.js": "988185e3d22ab07f9895cf3e038d1ffbcf41abf056e14a58a1a1cec4def33633",
-    "wild-arcade-collisions.js": "290fc97d68317b4514af95cf71013c604751634761f5cb9ce92708d223bc3391"
+    "wild-arcade-collisions.js": "290fc97d68317b4514af95cf71013c604751634761f5cb9ce92708d223bc3391",
+    "assets/police-driving/interceptor-illustrated/unit9-illustrated.png": "f907f3839d6e58832c401aff1f1237a9d5adbc871ac3eefb24193587cbdcbfa7",
+    "assets/police-driving/interceptor-illustrated/manifest.json": "667529781312644e102f8bdab3c8e0f703059e4d1ca79690a78bd0adaf5fc8d3"
   }
 }

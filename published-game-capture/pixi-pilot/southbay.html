@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Southbay — Bayview · PixiJS Pilot · ROOKIE: Harbor City</title>
+    <style>html, body { margin: 0; height: 100%; background: #101418; overflow: hidden; } #app { position: fixed; inset: 0; } canvas { display: block; touch-action: none; }</style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script src="./b1-assets.js"></script>
+    <script>
+      // The pilot reads the district's real art from the package's own asset
+      // folders (../assets/southbay, ../assets/southbay-addon) and the batch1
+      // props/Jay sheet from the self-contained data URIs in b1-assets.js.
+      // The base is resolved to an absolute URL here because Pixi's loader
+      // does not reliably resolve a bare '../' against the page URL on every
+      // host (Cloudflare Pages' pretty-URL redirect broke it live).
+      window.__PILOT_SB_BASE__ = new URL('../assets/', window.location.href).href;
+      window.__PILOT_B1__ = window.B1_DATA;
+    </script>
+    <script type="module" src="./southbay-pilot.js"></script>
+  </body>
+</html>

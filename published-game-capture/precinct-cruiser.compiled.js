@@ -262,10 +262,10 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
    --drive-edge-right:max(12px,env(safe-area-inset-right,0px));
    --drive-bottom:calc(10px + env(safe-area-inset-bottom,0px));
    --drive-pedal-height:clamp(57px,9vh,70px);
-   --drive-surface:#112430f2;
-   --drive-border:#a0c8d166;
+   --drive-surface:#171f29f7;
+   --drive-border:#d0e2ff33;
    --drive-text:#f4fbff;
-   --drive-font:"Barlow",system-ui,sans-serif;
+   --drive-font:system-ui,sans-serif;
   }
   #connectedDriveControls {
    left:var(--drive-edge-left);
@@ -340,15 +340,15 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
   #connectedDriveControls #connectedCruiserLight small::before{content:none}
   #connectedDriveControls #connectedCruiserLight[data-mode="red"] small{color:#ffc7bf;background:#702b32}
   #connectedDriveControls #connectedCruiserLight:is([data-mode="blue"],[data-mode="alternating"]) small{color:#d5f2ff;background:#255b7e}
-  #connectedDriveControls [data-car="brake"]{grid-area:stop;color:#ffd5a6}
+  #connectedDriveControls [data-car="brake"]{grid-area:stop}
   #connectedDriveControls [data-car="handbrake"]{grid-area:hand;justify-self:end;padding-inline:12px}
-  #connectedDriveControls [data-car="performance"]{grid-area:boost;color:#c7edff}
+  #connectedDriveControls [data-car="performance"]{grid-area:boost}
   #connectedDriveControls .drive-touch-label{display:inline}
   #connectedDriveControls [data-car="left"]{grid-area:left}
   #connectedDriveControls [data-car="right"]{grid-area:right}
-  #connectedDriveControls [data-car="down"]{grid-area:down;background:#492a2cf5;border-color:#df9b9180}
+  #connectedDriveControls [data-car="down"]{grid-area:down}
   #connectedDriveControls [data-car="down"] small{font-size:11px;color:#f4c5be}
-  #connectedDriveControls [data-car="up"]{grid-area:up;background:#15534bf5;border-color:#71e4bc99;font-size:17px}
+  #connectedDriveControls [data-car="up"]{grid-area:up}
   #connectedDriveControls .drive-chevron{display:inline-block;width:12px;height:12px;border:solid currentColor;border-width:0 3px 3px 0;transform:rotate(-45deg)}
   #connectedDriveControls [data-car="left"] .drive-chevron{transform:rotate(135deg)}
   #connectedDriveControls button.held{background:#b8e3f2;color:#10242e;border-color:#f2fbff}
@@ -363,6 +363,103 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
    min-height:44px!important;
    padding-inline:14px;
   }
+
+  #connectedDriveControls button,
+  body.v116-play-mode #v115Campus.connected-cruiser-driving #v115CampusInteract {
+   --control-fill:var(--drive-surface);
+   --control-stroke:var(--drive-border);
+   --control-ink:#f2f6ff;
+   --control-pressed:#dbe9ff;
+   background:var(--control-fill);
+   color:var(--control-ink);
+   border:1px solid var(--control-stroke);
+   box-shadow:0 3px 10px #080c1470,inset 0 1px #ffffff14;
+   font-size:13px;
+   font-weight:650;
+   letter-spacing:.01em;
+  }
+  #connectedDriveControls .drive-primary button,
+  #connectedDriveControls .drive-performance button {
+   display:grid;
+   align-content:center;
+   justify-items:center;
+  }
+  #connectedDriveControls output {
+   border-radius:999px;
+   padding:6px 10px;
+   background:#101721fa;
+   box-shadow:0 3px 10px #080c1466;
+  }
+  #connectedDriveControls .drive-speed strong {font-size:25px;letter-spacing:-.06em}
+  #connectedDriveControls .drive-speed small {color:#c5d3e8;font-size:9px;letter-spacing:.08em}
+  #connectedDriveControls .drive-reverse {padding:2px 4px;border-radius:4px;background:#61432c}
+  #connectedDriveControls #connectedCruiserLight,
+  #connectedDriveControls [data-car="handbrake"],
+  #connectedDriveControls [data-car="brake"],
+  #connectedDriveControls [data-car="performance"],
+  body.v116-play-mode #v115Campus.connected-cruiser-driving #v115CampusInteract {border-radius:999px}
+  #connectedDriveControls #connectedCruiserLight {gap:5px;padding:0 9px}
+  #connectedDriveControls #connectedCruiserLight small {
+   color:#d4dbe7;
+   background:#ffffff12;
+   border-radius:999px;
+   padding:3px 6px;
+   font-size:10px;
+  }
+  #connectedDriveControls [data-car="left"],
+  #connectedDriveControls [data-car="right"] {
+   --control-fill:#212d3bee;
+   --control-stroke:#c1d8ff55;
+  }
+  #connectedDriveControls [data-car="left"] {border-radius:20px 7px 7px 20px}
+  #connectedDriveControls [data-car="right"] {border-radius:7px 20px 20px 7px}
+  #connectedDriveControls .drive-chevron {
+   width:15px;
+   height:15px;
+   margin-inline-start:-3px;
+   border-width:0 2px 2px 0;
+  }
+  #connectedDriveControls [data-car="left"] .drive-chevron {margin-inline-start:3px}
+  #connectedDriveControls [data-car="down"] {
+   --control-fill:#311e2bf7;
+   --control-stroke:#e3a3bc85;
+   --control-ink:#fff3f7;
+   --control-pressed:#ffd0df;
+   border-radius:19px;
+  }
+  #connectedDriveControls [data-car="down"] small {margin-top:3px;color:#f9c7db;font-size:10px}
+  #connectedDriveControls [data-car="up"] {
+   --control-fill:#b7f6d4;
+   --control-stroke:#d6ffe9;
+   --control-ink:#0f3024;
+   --control-pressed:#73ddaa;
+   border-radius:19px;
+   font-size:16px;
+   font-weight:750;
+  }
+  #connectedDriveControls [data-car="down"]::before,
+  #connectedDriveControls [data-car="up"]::before {
+   content:"";
+   width:17px;
+   height:12px;
+   margin-bottom:3px;
+   border:1.5px solid currentColor;
+   border-radius:3px;
+   background:linear-gradient(currentColor,currentColor) 4px center/1px 6px no-repeat,
+              linear-gradient(currentColor,currentColor) right 4px center/1px 6px no-repeat;
+  }
+  #connectedDriveControls [data-car="up"]::before {width:12px;height:17px}
+  #connectedDriveControls [data-car="brake"] {--control-ink:#ffd8a8}
+  #connectedDriveControls [data-car="performance"] {--control-fill:#202f51f7;--control-ink:#d7e4ff}
+  #connectedDriveControls [data-car].held,
+  body.v116-play-mode #v115Campus.connected-cruiser-driving #v115CampusInteract:active {
+   background:var(--control-pressed);
+   border-color:var(--control-pressed);
+   color:#12212f;
+   box-shadow:inset 0 0 0 2px #172c392a;
+  }
+  #connectedDriveControls [data-car="down"].held small {color:#48212c}
+  #connectedDriveControls #connectedCruiserLight:active {box-shadow:inset 0 0 0 2px #dbe9ff80}
   #v115Campus.connected-cruiser-driving #v116Dialogue {
    bottom:calc(var(--drive-bottom) + var(--drive-pedal-height) + 108px);
    z-index:19;

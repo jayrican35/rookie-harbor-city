@@ -1,7 +1,7 @@
 {
   "vehicleId": "precinct-unit-9",
   "atlas": "unit9-rigid.png",
-  "atlasSha256": "32e4e53ef891c2d23c191cd467c9f9c493002fed770d3ceadda748d9bfb670eb",
+  "atlasSha256": "9144c976377fd2cee44efb7ceb790db6259a6a025d8624de593096937bfcaa6d",
   "reviewed": true,
   "projection": "fixed-orthographic",
   "directionCount": 128,

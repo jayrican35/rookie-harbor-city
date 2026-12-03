@@ -7,7 +7,7 @@ const TAU=Math.PI*2,HYST=Math.PI/180*.7;
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const assets={status:'idle',manifest:null,image:null,error:null};let pending=null,trafficAtlas=null;
-const PREVIOUS='./assets/police-driving/interceptor/',IMPORTED='./assets/police-driving/interceptor-true/',PATROL='./assets/police-driving/interceptor-puerto-rico/',ILLUSTRATED='./assets/police-driving/interceptor-illustrated/';
+const PREVIOUS='./assets/police-driving/interceptor/',IMPORTED='./assets/police-driving/interceptor-true/',PATROL='./assets/police-driving/interceptor-puerto-rico/',ILLUSTRATED='./assets/police-driving/interceptor-illustrated/',RIGID='./assets/police-driving/interceptor-rigid/';
 function loadAtlas(root){
  return fetch(root+'manifest.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('Cruiser manifest '+r.status);return r.json();}).then(m=>{
   const count=m.directionCount,step=360/count;
@@ -21,11 +21,11 @@ function load(root){
  if(pending)return pending;
  assets.status='loading';
  const choice=window.location&&new URLSearchParams(window.location.search).get('cruiserArt');
- const selected=root||(choice==='previous'?PREVIOUS:choice==='imported'?IMPORTED:choice==='flag-blue'?PATROL:ILLUSTRATED);
+ const selected=root||(choice==='previous'?PREVIOUS:choice==='imported'?IMPORTED:choice==='flag-blue'?PATROL:choice==='illustrated'?ILLUSTRATED:RIGID);
  const request=loadAtlas(selected).catch(error=>{
   if(root||selected===PREVIOUS)throw error;
   assets.error=error.message;
-  const fallbacks=[ILLUSTRATED,PATROL,IMPORTED,PREVIOUS];
+  const fallbacks=[RIGID,ILLUSTRATED,PATROL,IMPORTED,PREVIOUS];
   return fallbacks.slice(fallbacks.indexOf(selected)+1).reduce(
    (request, fallback)=>request.catch(()=>loadAtlas(fallback)),Promise.reject(error));
  });
@@ -57,9 +57,12 @@ function update(v,car,dt,input={}){
  const continuous=dt>0&&prior&&!displaced;
  if(v.angle===null||displaced)v.angle=car.angle;
  v.angle+=wrap(car.angle-v.angle)*(1-Math.exp(-dt/.025));
- const count=assets.manifest?.directionCount||32,step=TAU/count;
+ const manifest=assets.manifest;
+ const fixed=manifest?.projection==='fixed-orthographic';
+ if(fixed)v.angle=car.angle;
+ const count=manifest?.directionCount||32,step=TAU/count;
  if(v.directions!==count){v.index=null;v.directions=count;}
- if(v.index===null||Math.abs(wrap(v.angle-v.index*step))>step/2+HYST){
+ if(fixed||v.index===null||Math.abs(wrap(v.angle-v.index*step))>step/2+HYST){
   const i=((Math.round(v.angle/step)%count)+count)%count;
   if(v.index!==null&&i!==v.index)v.frameChanges++;
   v.index=i;
@@ -124,19 +127,20 @@ function draw(g,v,car,options={}){
  g.save();g.translate(car.x+2,car.y+4);g.scale(1,m.groundScaleY||1);g.rotate(car.angle);
  g.fillStyle='rgba(7,18,30,.07)';g.beginPath();g.ellipse(0,0,49,25,0,0,TAU);g.fill();
  g.fillStyle='rgba(7,18,30,.22)';g.beginPath();g.ellipse(0,v.roll*1.4,43,17,0,0,TAU);g.fill();g.restore();
+ const fixed=m.projection==='fixed-orthographic';
  const f=m.frames[v.index],a=f.anchor,scale=m.renderScale;
  // Fill part of the angle between authored perspectives while retaining a
  // single opaque silhouette. The bounded correction never rotates a full pose.
  const limit=Math.min(.125,TAU/m.directionCount*.34);
- const residual=options.subframe===false?0:clamp(wrap(v.angle-f.angleRadians)*.60,-limit,limit);
+ const residual=fixed||options.subframe===false?0:clamp(wrap(v.angle-f.angleRadians)*.60,-limit,limit);
  const c=Math.cos(car.angle),s=Math.sin(car.angle);
- const x=car.x-v.pitch*c*1.6-v.roll*s*1.3;
- const y=car.y+(m.renderOffsetY||0)-v.pitch*s*1.3+v.roll*c*.9;
+ const x=fixed?car.x:car.x-v.pitch*c*1.6-v.roll*s*1.3;
+ const y=fixed?car.y:car.y+(m.renderOffsetY||0)-v.pitch*s*1.3+v.roll*c*.9;
  const groundY=m.groundScaleY||1;
  g.save();g.translate(x,y);g.scale(1,groundY);g.rotate(residual);g.scale(scale,scale/groundY);g.imageSmoothingEnabled=false;
  // Small screen-space lean around the ground anchor. Collision and tire
  // marks remain on the unchanged physical footprint underneath the body.
- g.transform(1,-v.pitch*c*.043+v.roll*s*.018,v.roll*c*.05,1+v.pitch*s*.028,0,0);
+ if(!fixed)g.transform(1,-v.pitch*c*.043+v.roll*s*.018,v.roll*c*.05,1+v.pitch*s*.028,0,0);
  g.drawImage(assets.image,...f.rect,-a[0],-a[1],m.cellSize[0],m.cellSize[1]);
  if(v.brake>.05)for(const [lx,ly,w,h] of f.brakeLamps||[]){
   g.fillStyle='rgba(255,68,43,'+(v.brake*.24)+')';

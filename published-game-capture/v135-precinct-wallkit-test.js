@@ -443,10 +443,11 @@ function drawUnifiedTraffic(g,car){
  const index=patrol?((nearest%count)+count)%count:((3-nearest)%32+32)%32;
  const frame=m?.frames[index],groundY=m?m.groundScaleY||1:fleetGroundY;
  const scale=m?.renderScale||fleetScale,rise=m?-(m.renderOffsetY||0):fleetRise;
- const residual=Math.max(-.067,Math.min(.067,(heading-nearest*step)*.60));
+ const fixed=m?.projection==='fixed-orthographic';
+ const residual=fixed?0:Math.max(-.067,Math.min(.067,(heading-nearest*step)*.60));
  const length=car.length??(car.kind==='delivery'?104:86),width=car.width??38;
  trafficShadow(g,car,heading,length,width,groundY);
- g.save();g.imageSmoothingEnabled=false;g.translate(car.x,car.y-rise-(car.impactJolt||0)*.8);
+ g.save();g.imageSmoothingEnabled=false;g.translate(car.x,fixed?car.y:car.y-rise-(car.impactJolt||0)*.8);
  g.scale(1,groundY);g.rotate(residual);g.scale(scale,scale/groundY);
  if(frame){
   const [sx,sy,w,h]=frame.rect;

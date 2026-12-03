@@ -45459,6 +45459,8 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
  controls.setAttribute('role','group');
  controls.setAttribute('aria-label','Driving controls');
  controls.innerHTML=`
+  <div class="drive-wordmark" aria-label="ROOKIE Harbor City"><strong>ROOKIE</strong><span>HARBOR CITY</span></div>
+  <div class="drive-shell" aria-hidden="true"><span></span></div>
   <output aria-live="off">
    <span class="drive-keyboard"></span>
    <span class="drive-speed"><span><strong>0</strong> <small>MPH</small></span><small class="drive-gear" aria-label="Gear">D</small></span>
@@ -45483,7 +45485,7 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
     <button type="button" data-car="right" aria-label="Hold to steer right">â€º</button>
    </div>
    <div class="drive-pedals" role="group" aria-label="Pedals">
-    <button type="button" data-car="down" aria-label="Hold to brake, then reverse">Brake<small>Reverse</small></button>
+    <button type="button" data-car="down" aria-label="Hold to brake, then reverse"><span>Brake<small>Reverse</small></span></button>
     <button type="button" data-car="up" aria-label="Hold to accelerate">Gas</button>
    </div>
   </div>`;
@@ -45686,6 +45688,191 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
  @media (orientation:landscape) and (max-height:550px) and (pointer:coarse) {
   #connectedDriveControls .drive-secondary {align-self:center;width:min(100%,410px)}
   #connectedDriveControls .drive-primary {grid-template-columns:repeat(2,minmax(0,170px));justify-content:space-between}
+ }
+ #connectedDriveControls .drive-wordmark {display:none}
+ @media (orientation:portrait) and (max-width:760px) {
+  #v115Campus.connected-cruiser-driving {
+   --cockpit-top:env(safe-area-inset-top,0px);
+   --cockpit-header-x:max(8px,env(safe-area-inset-left,0px));
+   --cockpit-width:clamp(176px,49vw,225px);
+   --cockpit-height:clamp(214px,54vw,270px);
+   --cockpit-silver:#a4c3dd;
+  }
+  #connectedDriveControls {display:block;top:0}
+  #connectedDriveControls::before {content:none}
+  #connectedDriveControls .drive-wordmark {
+   position:absolute;top:calc(var(--cockpit-top) + 6px);left:0;display:grid;justify-items:center;
+   color:#fff;font:950 clamp(24px,8vw,44px)/.83 system-ui,sans-serif;letter-spacing:-.065em;
+   transform:rotate(-3deg);filter:drop-shadow(0 2px 2px #000);
+  }
+  #connectedDriveControls .drive-wordmark strong {-webkit-text-stroke:1px #121923;paint-order:stroke fill;text-shadow:0 2px #121923,2px 2px #121923,-2px 2px #121923}
+  #connectedDriveControls .drive-wordmark span {
+   padding:2px 12px 3px;background:linear-gradient(#fff296,#e6a42e 55%,#a65a16);color:#17151f;
+   font:900 clamp(8px,2.4vw,13px)/1 system-ui,sans-serif;letter-spacing:.07em;
+   clip-path:polygon(0 0,100% 0,95% 52%,100% 100%,0 100%,5% 52%);
+  }
+  #connectedDriveControls .drive-secondary,
+  #connectedDriveControls .drive-primary {display:contents}
+  #connectedDriveControls .drive-utility {
+   position:absolute;top:calc(var(--cockpit-top) + 112px);left:0;width:var(--cockpit-width);
+   grid-template-columns:repeat(4,minmax(44px,1fr));border-radius:13px;
+   background:linear-gradient(170deg,#314f70,#091526 53%,#102941);
+   border:1px solid #cad7dc;box-sizing:content-box;
+   box-shadow:0 2px 0 #211816,0 3px 9px #020b18bd,inset 0 0 0 2px #60799550;
+  }
+  #connectedDriveControls .drive-utility button {min-height:44px;font-size:10px;text-shadow:0 1px 2px #000}
+  #connectedDriveControls .drive-utility button::before {
+   display:grid;place-items:center;box-sizing:border-box;width:19px;height:19px;margin:0 auto 2px;
+   border:1px solid var(--utility-edge);border-radius:6px;background:var(--utility-fill);
+   color:#fff9ed;text-shadow:0 0 5px #fff9;box-shadow:inset 0 1px #fff8,0 0 7px var(--utility-fill);
+   font-size:13px;font-weight:900;
+  }
+  #connectedCruiserLight {--utility-fill:#ce4a1d;--utility-edge:#ffbd59}
+  #connectedDriveControls .drive-flash {--utility-fill:#3a4ed3;--utility-edge:#9caaff}
+  #connectedDriveControls [data-car="brake"] {--utility-fill:#b31832;--utility-edge:#f68484}
+  #connectedDriveControls .drive-exit {--utility-fill:#1d628c;--utility-edge:#80dfff}
+  #connectedDriveControls [aria-pressed="true"] {box-shadow:inset 0 -2px #bdeaff;background:#28608c}
+  #connectedDriveControls .drive-shell {
+   --shell-shape:polygon(0% 88%,1% 76%,3% 69%,6% 65%,34% 65%,36% 62%,38% 54%,41% 48%,46% 43%,50% 42%,55% 43%,59% 48%,62% 54%,64% 57%,66% 53%,73% 12%,75% 5%,79% 1%,95% 1%,98% 5%,100% 12%,100% 84%,99% 92%,96% 98%,92% 100%,7% 100%,3% 97%);
+   position:absolute;inset:auto 0 0;height:var(--cockpit-height);z-index:-1;
+   filter:drop-shadow(0 5px 6px #020918ef);
+  }
+  #connectedDriveControls .drive-shell::before,
+  #connectedDriveControls .drive-shell::after {
+   content:"";position:absolute;inset:0;clip-path:var(--shell-shape);
+   background:linear-gradient(173deg,#d2e5f6 0%,#7789a3 28%,#2d4763 46%,#c8daee 68%,#637389 83%,#16192a 95%,#ba8951);
+  }
+  #connectedDriveControls .drive-shell::after {
+   inset:3px;
+   background:radial-gradient(ellipse at 50% 65%,#0d2749,transparent 48%),
+              linear-gradient(175deg,#354a64,#101c2b 45%,#101e30 78%,#253f59 93%,#0a1427);
+  }
+  #connectedDriveControls .drive-shell span {
+   position:absolute;z-index:1;left:12%;right:9%;bottom:0;height:3px;
+   background:linear-gradient(90deg,transparent,#ffb43d 14%,transparent 35%,#91cfff 47%,transparent 58%,#ffb43d 82%,transparent);
+   filter:drop-shadow(0 0 4px #ffd88b);
+  }
+  #connectedDriveControls output {
+   position:absolute;left:48%;bottom:calc(var(--cockpit-height) * .07);translate:-50% 0;
+   display:block;width:20%;height:calc(var(--cockpit-height) * .52);max-width:126px;aspect-ratio:auto;
+   border-radius:50% 50% 28% 28%;box-shadow:inset 0 1px 5px #8bcfff6e,inset 0 -2px 5px #000c;
+   background:radial-gradient(ellipse at 50% 60%,#071426,#102a4b 68%,#122036 82%);
+  }
+  #connectedDriveControls output::before {
+   position:absolute;inset:7% 7% 18%;height:auto;border-radius:50%;
+   background:conic-gradient(from 225deg,#13aef7 0deg,#41c8ff 215deg,#ff4449 222deg 270deg,transparent 271deg);
+   mask:radial-gradient(ellipse,transparent 62%,#000 64%,#000 71%,transparent 73%);
+   filter:drop-shadow(0 0 3px #2bc2ff);
+  }
+  #connectedDriveControls output::after {
+   position:absolute;inset:13% 13% 22%;height:auto;border-radius:50%;transform:none;
+   background:repeating-conic-gradient(from 225deg,#9bcfec 0deg 1.5deg,transparent 1.5deg 22.5deg);
+   mask:radial-gradient(ellipse,transparent 62%,#000 65% 69%,transparent 72%);
+   clip-path:polygon(0 0,100% 0,100% 78%,76% 75%,50% 47%,24% 75%,0 78%);
+  }
+  #connectedDriveControls .drive-speed {
+   position:absolute;z-index:1;inset:23% 5% 4%;display:flex;flex-direction:column;gap:1px;
+   justify-content:center;font-family:system-ui,sans-serif;
+  }
+  #connectedDriveControls .drive-speed > span {display:grid;justify-content:center;min-width:0;padding:0;border:0;background:none}
+  #connectedDriveControls .drive-speed strong {font-size:clamp(22px,7.3vw,39px);line-height:.9;font-weight:900;text-shadow:0 2px 8px #83cfff30}
+  #connectedDriveControls .drive-speed small {font-size:clamp(8px,2.5vw,13px);line-height:1.1;font-weight:850}
+  #connectedDriveControls .drive-gear {
+   min-width:57%;padding:2px 5px;margin-top:4px;border-color:#95c9f5;
+   background:linear-gradient(#315985,#132943 48%,#080f22);box-shadow:inset 0 0 3px #9bdfff7d;
+  }
+  #connectedDriveControls .drive-steering {
+   position:absolute;left:2%;bottom:10px;width:36%;height:calc(var(--cockpit-height) * .30);display:flex;gap:5px;
+   border-radius:19px;background:none;box-shadow:none;
+  }
+  #connectedDriveControls .drive-steering button {
+   flex:1;min-height:44px;font-size:clamp(40px,14vw,70px);font-weight:850;line-height:.65;padding:0 0 6px;
+   background:linear-gradient(162deg,#42698d 0%,#1d3d63 30%,#08172d 55%,#173250);
+   border:1px solid #c4e1fa;box-shadow:inset 0 0 6px #8dd9ff99,0 0 7px #1a80ba5e;
+   text-shadow:0 0 7px #a2dcff88;
+  }
+  #connectedDriveControls [data-car="left"] {border-radius:23px 7px 7px 20px}
+  #connectedDriveControls [data-car="right"] {border-radius:7px 20px 20px 7px}
+  #connectedDriveControls :is(.drive-performance,.drive-pedals) {display:contents}
+  #connectedDriveControls :is(.drive-performance,.drive-pedals) button {
+   --bevel-angle:-12deg;
+   position:absolute;right:4%;display:flex;align-items:center;justify-content:center;gap:7px;
+   min-width:0;min-height:44px;padding:0 5px;border-radius:12px;transform:skewX(var(--bevel-angle));
+   border:1px solid var(--pedal-edge);background:var(--pedal-fill);box-shadow:inset 0 0 6px var(--pedal-glow),0 0 6px var(--pedal-glow);
+   color:#fff;font-size:clamp(9px,2.7vw,16px);font-weight:900;font-style:italic;text-transform:uppercase;
+   text-shadow:0 1px 3px #071123;
+  }
+  #connectedDriveControls :is(.drive-performance,.drive-pedals) button::before {
+   content:var(--pedal-symbol);font-size:1.35em;font-weight:950;font-style:normal;color:var(--pedal-edge);
+  }
+  #connectedDriveControls [data-car="performance"] {
+   --pedal-edge:#94e6ff;--pedal-fill:linear-gradient(#146da6,#0b2850 46%,#112e56);--pedal-glow:#2e9cf495;--pedal-symbol:"ϟ";
+   top:auto;bottom:calc(var(--cockpit-height) - 49px);width:24%;height:44px;
+  }
+  #connectedDriveControls [data-car="handbrake"] {
+   --pedal-edge:#ffe5a2;--pedal-fill:linear-gradient(#5b412a,#201923 47%,#382414);--pedal-glow:#f1a83085;--pedal-symbol:"Ⓟ";
+   bottom:calc(var(--cockpit-height) - 97px);width:28%;height:44px;
+  }
+  #connectedDriveControls [data-car="down"] {
+   --pedal-edge:#ff9fb4;--pedal-fill:linear-gradient(#8f1a43,#420e26 52%,#6b1735);--pedal-glow:#f4497180;--pedal-symbol:"⊡";
+   bottom:calc(var(--cockpit-height) - 145px);width:31%;height:44px;line-height:1;
+  }
+  #connectedDriveControls [data-car="down"] small {margin:0;color:#ffd8e4;font-size:8px}
+  #connectedDriveControls [data-car="up"] {
+   --pedal-edge:#c8ffe0;--pedal-fill:linear-gradient(#47d880,#087539 45%,#0d8e42);--pedal-glow:#7eff9cb0;--pedal-symbol:"▦";
+   bottom:10px;width:36%;height:calc(var(--cockpit-height) - 159px);
+   border-radius:18px;font-size:clamp(20px,6vw,31px);
+  }
+  #connectedDriveControls :is(.drive-steering,.drive-performance,.drive-pedals) button.held {
+   background:linear-gradient(#dcf0ff,#81bada);color:#0a1b29;text-shadow:none;box-shadow:inset 0 0 12px #051f3e70;
+  }
+  #connectedDriveControls [data-car="down"].held small {color:#381e31}
+  #v115Campus.connected-cruiser-driving #v116Dialogue {bottom:calc(var(--drive-bottom) + var(--cockpit-height) + 16px)}
+  body.v116-play-mode #v115Campus.connected-cruiser-driving #v116MarinaHUD.v125-ready .v116-identity {
+   top:calc(var(--cockpit-top) + 51px)!important;left:var(--cockpit-header-x)!important;
+   width:calc(var(--cockpit-width) - 14px);height:55px;gap:6px;padding:4px 5px;
+   border-radius:14px;background:linear-gradient(160deg,#1e3f62,#071526 57%,#132b44);
+   border:1px solid #c4d4e1;box-shadow:inset 0 0 6px #96c6f269,0 3px 7px #051325c0;
+  }
+  body.v116-play-mode #v115Campus.connected-cruiser-driving #v116MarinaHUD.v125-ready .v116-identity img {width:42px;height:42px}
+  body.v116-play-mode #v115Campus.connected-cruiser-driving #v116MarinaHUD.v125-ready .v116-identity small {
+   align-self:start;padding:2px 5px;margin:2px 0 0;border-radius:4px;font-size:9px;font-weight:900;
+   color:#1c1620;background:linear-gradient(#ffeb89,#e9b841);
+  }
+  body.v116-play-mode #v115Campus.connected-cruiser-driving #v116MarinaHUD.v125-ready .v116-minimap {
+   top:calc(var(--cockpit-top) + 21px)!important;width:clamp(110px,30vw,162px);padding:3px;
+   border:1px solid #d1dbe5;border-radius:17px;background:#0c2037;box-shadow:0 3px 8px #06132ac9,inset 0 0 0 2px #7897b87d;
+  }
+  body.v116-play-mode #v115Campus.connected-cruiser-driving #v116MarinaHUD.v125-ready .v116-minimap canvas {height:clamp(51px,14vw,75px)}
+  body.v116-play-mode #v115Campus.connected-cruiser-driving #v116MarinaHUD.v125-ready #v125HudMenu {top:calc(var(--cockpit-top) + 107px);left:auto;right:var(--drive-edge-right)}
+  body.v116-play-mode #v115Campus.connected-cruiser-driving #v116MarinaHUD.v125-ready .v116-actions {top:calc(var(--cockpit-top) + 156px)}
+
+ #v115Campus.connected-cruiser-driving #hcPursuit {
+   top:calc(var(--cockpit-top) + 107px);left:auto;right:calc(var(--drive-edge-right) + 71px);
+ }
+ @media (max-width:365px) {
+   #v115Campus.connected-cruiser-driving #hcPursuit {top:calc(var(--cockpit-top) + 154px);right:var(--drive-edge-right)}
+ }
+   #connectedDriveControls .drive-pedals button[data-car="up"] {
+   font-size:clamp(21px,6.2vw,36px);gap:10px;letter-spacing:.025em;
+  }
+  #connectedDriveControls .drive-pedals button[data-car="up"]::before {
+   content:"⠿";display:grid;place-items:center;
+   width:.68em;height:1.04em;padding-bottom:.06em;border:2px solid currentColor;border-radius:5px;
+   font:800 1em/1 system-ui,sans-serif;
+  }
+  #connectedDriveControls .drive-steering button {font-size:0}
+  #connectedDriveControls .drive-steering button::before {
+   content:"";display:inline-block;width:19px;height:19px;border:solid #f5fbff;
+   border-width:0 6px 6px 0;border-radius:3px;transform:rotate(-45deg);
+   filter:drop-shadow(0 0 4px #72caffcc);
+  }
+  #connectedDriveControls .drive-steering [data-car="left"]::before {transform:rotate(135deg)}
+  #connectedDriveControls .drive-steering button.held::before {border-color:#132943}
+  #connectedDriveControls output::before {inset:7% 4% auto;aspect-ratio:1}
+  #connectedDriveControls output::after {inset:13% 10% auto;aspect-ratio:1}
+  #connectedDriveControls .drive-speed {inset:23% 5% 6%}
+
  }
 `;document.head.appendChild(style);
  function eligible(){return campus.open&&!H.academy?.active()&&!H.outbreak?.active();}
@@ -47629,7 +47816,7 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
     const desc=region ? 'PRECINCT 9 · '+region : district ? district.map.name : campus.y>1640?'HARBOR CITY · CONNECTED AVENUES':'PRECINCT 9 · GROUNDS';
     modal.querySelector('#v115CampusRegion').textContent=desc;
     modal.querySelector('#v115CampusCoords').textContent='World '+Math.round(campus.x)+', '+Math.round(campus.y)+'  · '+idOf(campus.x,campus.y)+'  · '+Math.round(campus.zoom*100)+'%';
-    if(window.ROOKIE_V116_HUD)window.ROOKIE_V116_HUD.paint({x:campus.x,y:campus.y},t);
+    if(window.ROOKIE_V116_HUD)window.ROOKIE_V116_HUD.paint({x:campus.x,y:campus.y,heading:cruiser?.active()?cruiser.physicsBody().angle:null,roads:trafficRouter?.graph.roads},t);
     const act=modal.querySelector('#v115CampusInteract');
     const near=campus.near,actor=near&&(near.ambientActor||marina?.actors?.some(a=>a.id===near.id));
     const vehicleAction=cruiser?.active()||cruiser?.near();

@@ -871,13 +871,18 @@ function drawDepthProp(g,entry,timeMs=0){
  g.save();g.imageSmoothingEnabled=false;
  g.drawImage(im,b.x,b.y,b.w,b.h);g.restore();
 }
-function map(g,x,y){
+function map(g,x,y,drivingRoads){
  const w=176,h=112,spanX=1560,spanY=995,left=x-spanX/2,top=y-spanY/2;
  g.save();g.clearRect(0,0,w,h);g.fillStyle='#44744b';g.fillRect(0,0,w,h);
  g.scale(w/spanX,h/spanY);g.translate(-left,-top);
  const view={x:left,y:top,w:spanX,h:spanY};
- const roads=H?.worldV115?.roadNetwork?.().segments||[];
- g.fillStyle='#344958';for(const r of roads)if(visible(r,view))g.fillRect(r.x,r.y,r.w,r.h);
+ const roads=drivingRoads||H?.worldV115?.roadNetwork?.().segments||[];
+ if(drivingRoads){
+  g.fillStyle='#aabac3';
+  for(const r of roads)if(visible(r,view))g.fillRect(r.x-6,r.y-6,r.w+12,r.h+12);
+ }
+ g.fillStyle=drivingRoads?'#526976':'#344958';
+ for(const r of roads)if(visible(r,view))g.fillRect(r.x,r.y,r.w,r.h);
  const areas=H?.worldV115?.areas?.()||[];
  for(const a of areas){
   const bx=a.worldX??a.x,by=a.worldY??a.y;

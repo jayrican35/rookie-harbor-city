@@ -77,6 +77,20 @@ function ready(){
   window.HARBOR.seamlessCampusV115.close();document.getElementById('btnInv')?.click();
  };
 }
+function mapMarker(g,x,y,heading){
+ if(!Number.isFinite(heading)){star(g,x,y);return;}
+ g.save();g.translate(x,y);g.rotate(heading);
+ g.beginPath();g.moveTo(12,0);g.lineTo(-8,-8);g.lineTo(-4,0);g.lineTo(-8,8);g.closePath();
+ g.fillStyle='#ffdd48';g.strokeStyle='#172137';g.lineWidth=2.3;g.lineJoin='round';g.fill();g.stroke();
+ g.restore();
+}
+function mapCompass(g){
+ g.save();g.translate(160,17);
+ g.beginPath();g.arc(0,0,12,0,Math.PI*2);g.fillStyle='#0a182af5';g.fill();g.strokeStyle='#a8c3df';g.stroke();
+ g.fillStyle='#f1f7ff';g.font='bold 11px system-ui';g.textAlign='center';g.fillText('N',0,0);
+ g.beginPath();g.moveTo(0,2);g.lineTo(3,8);g.lineTo(0,6);g.lineTo(-3,8);g.closePath();g.fill();
+ g.restore();
+}
 function paint(state,t){
  if(!root||t-lastPaint<120)return;lastPaint=t;
  // V127: campaign profile/minimap/menu must NEVER disappear at a district seam.
@@ -100,12 +114,13 @@ function paint(state,t){
  }
  g.clearRect(0,0,176,112);
  if(!inMarina&&city){
-   city.map(g,state.x,state.y);
-   star(g,88,56); // center player marker in moving neighborhood viewport
+   city.map(g,state.x,state.y,Number.isFinite(state.heading)?state.roads:undefined);
+   mapMarker(g,88,56,state.heading); // center player marker in moving neighborhood viewport
  }else{
    if(mapArt)g.drawImage(mapArt,0,0);else {g.fillStyle='#12649b';g.fillRect(0,0,176,112);}
-   const x=Math.max(6,Math.min(170,(state.x-4400)/1500*176)),y=Math.max(9,Math.min(103,(state.y-3220)/1000*112));star(g,x,y);
+   const x=Math.max(6,Math.min(170,(state.x-4400)/1500*176)),y=Math.max(9,Math.min(103,(state.y-3220)/1000*112));mapMarker(g,x,y,state.heading);
  }
+ if(Number.isFinite(state.heading))mapCompass(g);
 }
 window.ROOKIE_V116_HUD=Object.freeze({paint,
  blocked:()=>!!panel&&!panel.hidden||!!root?.classList?.contains?.('v125-menu-open'),

@@ -274,7 +274,7 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
    display:grid;
    grid-template-columns:repeat(2,minmax(0,1fr)) minmax(12px,4vw) repeat(2,minmax(0,1fr));
    grid-template-rows:44px 44px var(--drive-pedal-height);
-   grid-template-areas:"lights lights speed . ." "stop hand hand hand boost" "left right . down up";
+   grid-template-areas:"lights lights speed hand hand" "stop . . . boost" "left right . down up";
    gap:6px;
    align-items:stretch;
    color:var(--drive-text);
@@ -341,7 +341,7 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
   #connectedDriveControls #connectedCruiserLight[data-mode="red"] small{color:#ffc7bf;background:#702b32}
   #connectedDriveControls #connectedCruiserLight:is([data-mode="blue"],[data-mode="alternating"]) small{color:#d5f2ff;background:#255b7e}
   #connectedDriveControls [data-car="brake"]{grid-area:stop;color:#ffd5a6}
-  #connectedDriveControls [data-car="handbrake"]{grid-area:hand;justify-self:center;padding-inline:12px}
+  #connectedDriveControls [data-car="handbrake"]{grid-area:hand;justify-self:end;padding-inline:12px}
   #connectedDriveControls [data-car="performance"]{grid-area:boost;color:#c7edff}
   #connectedDriveControls .drive-touch-label{display:inline}
   #connectedDriveControls [data-car="left"]{grid-area:left}
@@ -354,8 +354,10 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
   #connectedDriveControls button.held{background:#b8e3f2;color:#10242e;border-color:#f2fbff}
   #connectedDriveControls [data-car="down"].held small{color:#193344}
   body.v116-play-mode #v115Campus.connected-cruiser-driving #v115CampusInteract{
-   bottom:calc(var(--drive-bottom) + var(--drive-pedal-height) + 56px)!important;
-   right:var(--drive-edge-right)!important;
+   bottom:calc(var(--drive-bottom) + var(--drive-pedal-height) + 6px)!important;
+   right:auto!important;
+   left:calc(50% + (var(--drive-edge-left) - var(--drive-edge-right))/2);
+   translate:-50% 0;
    width:auto;
    height:44px;
    min-height:44px!important;
@@ -368,10 +370,14 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
  }
  @media (orientation:landscape) and (max-height:550px) and (pointer:coarse) {
   #connectedDriveControls {
-   grid-template-columns:repeat(2,minmax(64px,86px)) minmax(12px,1fr) repeat(2,minmax(64px,86px));
-   grid-template-areas:"lights lights speed . ." "stop hand . . boost" "left right . down up";
+   grid-template-columns:repeat(2,86px) minmax(12px,1fr) repeat(2,86px);
+   grid-template-areas:"lights lights speed hand hand" "stop . . . boost" "left right . down up";
   }
-  #connectedDriveControls [data-car="handbrake"]{justify-self:stretch;padding-inline:4px}
+  body.v116-play-mode #v115Campus.connected-cruiser-driving #v115CampusInteract{
+   left:calc(var(--drive-edge-left) + 86px + 6px);
+   translate:none;
+   width:86px;
+  }
  }
 `;document.head.appendChild(style);
  function eligible(){return campus.open&&!H.academy?.active()&&!H.outbreak?.active();}

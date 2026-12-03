@@ -20,7 +20,48 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
  }
  const image=new Image();let loading=false;
  const controls=document.createElement('div');controls.id='connectedDriveControls';controls.hidden=true;
- controls.innerHTML='<div class="drive-meta"><output aria-live="off"></output><button id="connectedCruiserLight" type="button">LIGHTS: OFF</button></div><div><button data-car="left" aria-label="Hold to steer left">◀</button><button data-car="right" aria-label="Hold to steer right">▶</button><button data-car="brake" aria-label="Hold to stop">STOP</button><button data-car="down" aria-label="Hold to brake then reverse">BRAKE / R</button><button data-car="up" aria-label="Hold to cruise">GAS</button></div><div class="drive-performance"><button data-car="performance" type="button">ACCELERATOR</button><button data-car="handbrake" type="button">HANDBRAKE</button></div>';
+ controls.setAttribute('role','group');
+ controls.setAttribute('aria-label','Driving controls');
+ controls.innerHTML=`
+  <div class="drive-meta">
+   <output aria-live="off">
+    <span class="drive-keyboard"></span>
+    <span class="drive-speed"><strong>0</strong><small>MPH</small><small class="drive-reverse" hidden>R</small></span>
+   </output>
+   <button id="connectedCruiserLight" type="button">
+    <span>Lights</span><small>Off</small>
+   </button>
+  </div>
+  <div class="drive-primary">
+   <button type="button" data-car="left" aria-label="Hold to steer left"><span class="drive-chevron" aria-hidden="true"></span><span class="drive-legacy-arrow" aria-hidden="true">◀</span></button>
+   <button type="button" data-car="right" aria-label="Hold to steer right"><span class="drive-chevron" aria-hidden="true"></span><span class="drive-legacy-arrow" aria-hidden="true">▶</span></button>
+   <button type="button" data-car="brake" aria-label="Hold to stop">Stop</button>
+   <button type="button" data-car="down" aria-label="Hold to brake, then reverse">Brake<small>Reverse</small></button>
+   <button type="button" data-car="up" aria-label="Hold to accelerate">Gas</button>
+  </div>
+  <div class="drive-performance">
+   <button type="button" data-car="performance" aria-label="Hold for full acceleration"><span class="drive-touch-label">Boost</span><span class="drive-keyboard-label">Accelerator</span></button>
+   <button type="button" data-car="handbrake" aria-label="Hold the handbrake">Handbrake</button>
+  </div>`;
+ const lightButton=controls.querySelector('#connectedCruiserLight');
+ const lightLabel=lightButton.querySelector('small');
+ const keyboardLabel=controls.querySelector('.drive-keyboard');
+ const speedLabel=controls.querySelector('.drive-speed strong');
+ const reverseBadge=controls.querySelector('.drive-reverse');
+ function showLightMode(){
+  const mode=car?.lightMode||'off';
+  lightLabel.textContent=mode==='alternating'?'Flash':mode;
+  lightButton.dataset.mode=mode;
+  lightButton.setAttribute('aria-label','Cycle lights. Current mode: '+mode);
+ }
+ function updateReadout(){
+  const speed=String(Math.round(Math.abs(car.speed)*.22));
+  const reverse=car.speed<-3;
+  if(speedLabel.textContent!==speed)speedLabel.textContent=speed;
+  reverseBadge.hidden=!reverse;
+  const hint=(reverse?'REVERSE · ':'UNIT 9 · ')+speed+' mph · E / Exit · Shift: accelerator · Space: handbrake'+(saveError?' · Save unavailable':'');
+  if(keyboardLabel.textContent!==hint)keyboardLabel.textContent=hint;
+ }
  modal.appendChild(controls);
  const style=document.createElement('style');style.textContent=`
  #connectedDriveControls{position:absolute;bottom:22px;left:20px;right:20px;pointer-events:none;z-index:18;color:#fff0c5;font:700 13px system-ui}
@@ -31,7 +72,128 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
  #connectedDriveControls button.held{background:#b58b35;color:#102238}body.v116-play-mode #v115Campus.connected-cruiser-driving #v115CampusPad,body.v116-play-mode #v115Campus.connected-cruiser-driving #v125CampusSprint{display:none!important}
  body.v116-play-mode #v115Campus.connected-cruiser-driving #v115CampusInteract{top:auto!important;bottom:211px!important;right:16px!important;transform:none!important;z-index:30!important}
  @media(min-width:900px){#connectedDriveControls{left:calc(50% - 270px);right:calc(50% - 270px)}}
- `;document.head.appendChild(style);
+  #connectedDriveControls .drive-speed,#connectedDriveControls .drive-touch-label,#connectedDriveControls .drive-chevron{display:none}
+ #connectedDriveControls .drive-primary small,#connectedDriveControls #connectedCruiserLight small{font:inherit}
+ #connectedDriveControls #connectedCruiserLight{text-transform:uppercase}
+ #connectedDriveControls #connectedCruiserLight small::before{content:": "}
+ @media (max-width:760px), (pointer:coarse) and (max-height:550px) {
+  #v115Campus.connected-cruiser-driving {
+   --drive-edge-left:max(12px,env(safe-area-inset-left,0px));
+   --drive-edge-right:max(12px,env(safe-area-inset-right,0px));
+   --drive-bottom:calc(10px + env(safe-area-inset-bottom,0px));
+   --drive-pedal-height:clamp(57px,9vh,70px);
+   --drive-surface:#112430f2;
+   --drive-border:#a0c8d166;
+   --drive-text:#f4fbff;
+   --drive-font:"Barlow",system-ui,sans-serif;
+  }
+  #connectedDriveControls {
+   left:var(--drive-edge-left);
+   right:var(--drive-edge-right);
+   bottom:var(--drive-bottom);
+   display:grid;
+   grid-template-columns:repeat(2,minmax(0,1fr)) minmax(12px,4vw) repeat(2,minmax(0,1fr));
+   grid-template-rows:44px 44px var(--drive-pedal-height);
+   grid-template-areas:"lights lights speed . ." "stop hand hand hand boost" "left right . down up";
+   gap:6px;
+   align-items:stretch;
+   color:var(--drive-text);
+   font-family:var(--drive-font);
+  }
+  #connectedDriveControls>div{display:contents}
+  #connectedDriveControls output {
+   grid-area:speed;
+   place-self:center;
+   padding:4px 9px;
+   min-width:73px;
+   border:1px solid var(--drive-border);
+   border-radius:18px;
+   background:var(--drive-surface);
+   color:var(--drive-text);
+   text-shadow:none;
+  }
+  #connectedDriveControls .drive-keyboard,#connectedDriveControls .drive-keyboard-label,#connectedDriveControls .drive-legacy-arrow{display:none}
+  #connectedDriveControls .drive-speed{display:flex;align-items:baseline;justify-content:center;gap:4px;white-space:nowrap}
+  #connectedDriveControls .drive-speed strong{font-size:24px;line-height:1;font-variant-numeric:tabular-nums}
+  #connectedDriveControls .drive-speed small{font-size:10px;font-weight:700;color:#bdd7e0}
+  #connectedDriveControls .drive-speed .drive-reverse{color:#ffd593}
+  #connectedDriveControls button,
+  body.v116-play-mode #v115Campus.connected-cruiser-driving #v115CampusInteract {
+   min-width:44px;
+   min-height:44px;
+   margin:0;
+   padding:4px;
+   border:1px solid var(--drive-border);
+   border-radius:14px;
+   background:var(--drive-surface);
+   color:var(--drive-text);
+   font:700 14px/1 var(--drive-font);
+   box-shadow:0 2px 8px #06131b50;
+   -webkit-tap-highlight-color:transparent;
+   user-select:none;
+  }
+  #connectedDriveControls button small{display:block;margin-top:4px;font-size:11px;color:#bdd7e0}
+  #connectedDriveControls button:focus-visible,
+  body.v116-play-mode #v115Campus.connected-cruiser-driving #v115CampusInteract:focus-visible{outline:2px solid #eafaff;outline-offset:2px}
+  #connectedDriveControls #connectedCruiserLight{
+   grid-area:lights;
+   justify-self:start;
+   align-self:start;
+   display:flex;
+   align-items:center;
+   gap:6px;
+   min-height:44px;
+   padding:0 10px;
+   border:1px solid var(--drive-border);
+   border-radius:14px;
+   font-size:13px;
+   text-transform:none;
+  }
+  #connectedDriveControls #connectedCruiserLight small{
+   margin:0;
+   padding:4px 5px;
+   color:#d1e0e7;
+   border-radius:5px;
+   background:#aacbd32b;
+   text-transform:capitalize;
+  }
+  #connectedDriveControls #connectedCruiserLight small::before{content:none}
+  #connectedDriveControls #connectedCruiserLight[data-mode="red"] small{color:#ffc7bf;background:#702b32}
+  #connectedDriveControls #connectedCruiserLight:is([data-mode="blue"],[data-mode="alternating"]) small{color:#d5f2ff;background:#255b7e}
+  #connectedDriveControls [data-car="brake"]{grid-area:stop;color:#ffd5a6}
+  #connectedDriveControls [data-car="handbrake"]{grid-area:hand;justify-self:center;padding-inline:12px}
+  #connectedDriveControls [data-car="performance"]{grid-area:boost;color:#c7edff}
+  #connectedDriveControls .drive-touch-label{display:inline}
+  #connectedDriveControls [data-car="left"]{grid-area:left}
+  #connectedDriveControls [data-car="right"]{grid-area:right}
+  #connectedDriveControls [data-car="down"]{grid-area:down;background:#492a2cf5;border-color:#df9b9180}
+  #connectedDriveControls [data-car="down"] small{font-size:11px;color:#f4c5be}
+  #connectedDriveControls [data-car="up"]{grid-area:up;background:#15534bf5;border-color:#71e4bc99;font-size:17px}
+  #connectedDriveControls .drive-chevron{display:inline-block;width:12px;height:12px;border:solid currentColor;border-width:0 3px 3px 0;transform:rotate(-45deg)}
+  #connectedDriveControls [data-car="left"] .drive-chevron{transform:rotate(135deg)}
+  #connectedDriveControls button.held{background:#b8e3f2;color:#10242e;border-color:#f2fbff}
+  #connectedDriveControls [data-car="down"].held small{color:#193344}
+  body.v116-play-mode #v115Campus.connected-cruiser-driving #v115CampusInteract{
+   bottom:calc(var(--drive-bottom) + var(--drive-pedal-height) + 56px)!important;
+   right:var(--drive-edge-right)!important;
+   width:auto;
+   height:44px;
+   min-height:44px!important;
+   padding-inline:14px;
+  }
+  #v115Campus.connected-cruiser-driving #v116Dialogue {
+   bottom:calc(var(--drive-bottom) + var(--drive-pedal-height) + 108px);
+   z-index:19;
+  }
+ }
+ @media (orientation:landscape) and (max-height:550px) and (pointer:coarse) {
+  #connectedDriveControls {
+   grid-template-columns:repeat(2,minmax(64px,86px)) minmax(12px,1fr) repeat(2,minmax(64px,86px));
+   grid-template-areas:"lights lights speed . ." "stop hand . . boost" "left right . down up";
+  }
+  #connectedDriveControls [data-car="handbrake"]{justify-self:stretch;padding-inline:4px}
+ }
+`;document.head.appendChild(style);
  function eligible(){return campus.open&&!H.academy?.active()&&!H.outbreak?.active();}
  function clearMotion(){if(car){car.driveVelocityX=car.driveVelocityY=car.lateralSpeed=car.slipAngle=car.tractionLoss=car.tractionRecovery=car.handbrakeDirection=car.slideRecovery=0;car.rearWheelSlip=car.rearWheelSpeed=0;car.drifting=car.burnout=car.wasHandbraking=false;}}
  function reset(){lightHeld=false;heldKeys.clear();heldPointers.clear();Object.keys(input).forEach(k=>input[k]=false);proxy.__carSpace=false;controls.querySelectorAll('button').forEach(b=>b.classList.remove('held'));}
@@ -45,7 +207,7 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
   for(const a of actors())if(obbHitsRect(x,y,angle,{x:a.x-11,y:a.y-11,w:22,h:22})){lastContact=a;return true;}
   return false;
  }
- function show(){controls.querySelector('#connectedCruiserLight').textContent='LIGHTS: '+(car?.lightMode||'off').toUpperCase();controls.hidden=!driving;modal.classList.toggle('connected-cruiser-driving',driving);}
+ function show(){showLightMode();controls.hidden=!driving;modal.classList.toggle('connected-cruiser-driving',driving);}
  function door(){const s=Math.sin(car.angle),c=Math.cos(car.angle);return {x:car.x+s*42-c*8,y:car.y-c*42-s*8};}
  function near(){ensure();return eligible()&&!driving&&Math.hypot(campus.x-car.x,campus.y-car.y)<88;}
  function message(text){const d=modal.querySelector('#v116Dialogue');if(d){d.hidden=false;d.textContent=text;}}
@@ -74,8 +236,8 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
   });
  }
  function bayMark(g){g.save();g.fillStyle='#f5db98';g.textAlign='center';g.font='bold 14px system-ui';g.fillText('UNIT 9',1760,1641);g.restore();}
- function cycleLights(){const modes=['off','alternating','red','blue'];car.lightMode=modes[(modes.indexOf(car.lightMode)+1)%modes.length];controls.querySelector('#connectedCruiserLight').textContent='LIGHTS: '+car.lightMode.toUpperCase();persist();}
- controls.querySelector('#connectedCruiserLight').onclick=()=>{if(driving)cycleLights();};
+ function cycleLights(){const modes=['off','alternating','red','blue'];car.lightMode=modes[(modes.indexOf(car.lightMode)+1)%modes.length];showLightMode();persist();}
+ lightButton.onclick=()=>{if(driving)cycleLights();};
  const bindings={w:'up',arrowup:'up',s:'down',arrowdown:'down',a:'left',arrowleft:'left',d:'right',arrowright:'right',shift:'performance',' ':'handbrake'};
  function key(k,down){if(!driving)return false;if(k==='l'){if(down&&!lightHeld)cycleLights();lightHeld=down;return true;}
   const action=bindings[k];if(!action)return false;
@@ -85,7 +247,7 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
  function updateVisual(dt){if(visual)V.update(visual,car,dt,{up:input.up||input.performance,down:input.down,brake:proxy.__carSpace,roadContact});}
  function step(dt){ensure();if(!eligible())return false;
   H.cityCollisions?.beforeControl(car);
-  if(driving){const n=Math.max(1,Math.ceil(dt/(1/120)));for(let i=0;i<n;i++)update(dt/n,performance.now());campus.x=car.x;campus.y=car.y;campus.moved=false;const d=modal.querySelector('#v116Dialogue');if(Math.abs(car.speed)<=6&&d.textContent==='Brake to a complete stop before getting out.')d.hidden=true;controls.querySelector('output').textContent=(car.speed<-3?'REVERSE · ':'UNIT 9 · ')+Math.round(Math.abs(car.speed)*.22)+' mph · E / Exit · Shift: accelerator · Space: handbrake'+(saveError?' · Save unavailable':'');}
+  if(driving){const n=Math.max(1,Math.ceil(dt/(1/120)));for(let i=0;i<n;i++)update(dt/n,performance.now());campus.x=car.x;campus.y=car.y;campus.moved=false;const d=modal.querySelector('#v116Dialogue');if(Math.abs(car.speed)<=6&&d.textContent==='Brake to a complete stop before getting out.')d.hidden=true;updateReadout();}
   H.cityCollisions?.afterControl(car);
   if(!H.cityCollisions)updateVisual(dt);
   return driving;

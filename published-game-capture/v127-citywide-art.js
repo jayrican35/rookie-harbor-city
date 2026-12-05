@@ -188,16 +188,18 @@ function refinesCrossing(c){return !!window.HARBOR?.seamlessCampusV115?.isOpen()
 function boundaryGround(g,opt){
  for(const r of [{x:2600,y:1848,w:44,h:1832},{x:2800,y:1848,w:64,h:1832}])surface(g,r,'brick',opt.view);
 }
-function midtownStreetFinish(g,d,view){
+function midtownStreetFinish(g,d,view,edge=(_axis,at)=>at){
  const p=d?.map?.connectedParking,kit=window.ROOKIE_V135_WALL_KIT;if(!p?.reference||!kit)return;
  for(const cross of p.crossings){
    const x=d.x+cross.x,y=d.y+cross.y;
    if(!visible({x:x-140,y:y-130,w:280,h:260},view))continue;
-   for(const yy of [y-94,y+94])kit.drawRoadDecal(g,'crosswalk',x,yy,1,0,[152,34]);
-   for(const xx of [x-110,x+110])kit.drawRoadDecal(g,'crosswalk',xx,y,1,Math.PI/2,[111,34]);
+   const left=edge('v',x-84,y,-1),right=edge('v',x+84,y,1);
+   const top=edge('h',y-63,x,-1),bottom=edge('h',y+64,x,1);
+   for(const yy of [top-30,bottom+30])kit.drawRoadDecal(g,'crosswalk',(left+right)/2,yy,1,0,[right-left-16,34]);
+   for(const xx of [left-26,right+26])kit.drawRoadDecal(g,'crosswalk',xx,(top+bottom)/2,1,Math.PI/2,[bottom-top-16,34]);
    // Ground-only curb returns and tactile pads at the actual street corners.
    for(const sx of [-1,1])for(const sy of [-1,1]){
-     const cx=x+sx*84,cy=y+sy*63.5;
+     const cx=sx<0?left:right,cy=sy<0?top:bottom;
      g.save();g.translate(cx,cy);g.scale(sx,sy);
      g.strokeStyle='#b1a28a';g.lineWidth=8;g.beginPath();g.moveTo(0,25);g.lineTo(0,18);g.quadraticCurveTo(0,0,18,0);g.lineTo(25,0);g.stroke();
      g.strokeStyle='#f1dec0';g.lineWidth=3;g.stroke();g.fillStyle='#dcae4a';
@@ -208,13 +210,14 @@ function midtownStreetFinish(g,d,view){
  // backed by actual asphalt; no phantom crossing into a closed park edge.
  for(const [y,mode]of [[1784,'south'],[2540,'east'],[3744,'north']]){
    const x=2722;if(!visible({x:x-150,y:y-130,w:300,h:260},view))continue;
-   if(mode==='east'){
-     for(const yy of [y-94,y+94])kit.drawRoadDecal(g,'crosswalk',x,yy,1,0,[140,30]);
-     kit.drawRoadDecal(g,'crosswalk',x+110,y,1,Math.PI/2,[112,30]);
-   }else{
-     kit.drawRoadDecal(g,'crosswalk',x,y+(mode==='south'?94:-94),1,0,[140,30]);
-     for(const xx of [x-110,x+110])kit.drawRoadDecal(g,'crosswalk',xx,y,1,Math.PI/2,[112,30]);
-   }
+   const left=edge('v',x-78,y,-1),right=edge('v',x+78,y,1);
+   const top=edge('h',y-(y===1784?63:64),x,-1),bottom=edge('h',y+64,x,1);
+   const vertical=yy=>kit.drawRoadDecal(g,'crosswalk',(left+right)/2,yy,1,0,[right-left-16,30]);
+   const horizontal=xx=>kit.drawRoadDecal(g,'crosswalk',xx,(top+bottom)/2,1,Math.PI/2,[bottom-top-16,30]);
+   if(mode!=='south')vertical(top-30);
+   if(mode!=='north')vertical(bottom+30);
+   if(mode!=='east')horizontal(left-32);
+   horizontal(right+32);
  }
 }
 // District identity is painted from the real MAPS footprint and authored decor
@@ -505,11 +508,16 @@ function parkObjects(view,margin=190){const p=ensurePark(),items=[],s=p.cellSize
  for(const o of p.cells.get(cx+':'+cy)||[])if(visible({x:o.x-o.w*(o.anchor??.5),y:o.y-o.h,w:o.w,h:o.h},view,12))items.push(o);
  return items;
 }
-function parkBlocked(x,y,r){
- if(!parkInside(x,y,48)&&(y<3880||y>4140))return false;if(parkInside(x,y)&&parkWater(x,y,r))return true;
+function parkBlocked(x,y,r,onHit){
+ if(!parkInside(x,y,48)&&(y<3880||y>4140))return false;if(parkInside(x,y)&&parkWater(x,y,r)){
+   onHit?.('water','v127-citywide-art.js: park pond');return true;
+ }
  const p=ensurePark(),s=p.cellSize;
  for(let cy=Math.floor((y-r)/s);cy<=Math.floor((y+r)/s);cy++)for(let cx=Math.floor((x-r)/s);cx<=Math.floor((x+r)/s);cx++)for(const o of p.solidCells.get(cx+':'+cy)||[]){
-   const b=o.foot;if(!b)continue;const px=Math.max(b.x,Math.min(x,b.x+b.w)),py=Math.max(b.y,Math.min(y,b.y+b.h));if((x-px)**2+(y-py)**2<r*r)return true;
+   const b=o.foot;if(!b)continue;const px=Math.max(b.x,Math.min(x,b.x+b.w)),py=Math.max(b.y,Math.min(y,b.y+b.h));if((x-px)**2+(y-py)**2<r*r){
+     if(onHit)onHit('scenic-solid','v127-citywide-art.js: park prop',{...b,id:o.id||o.file});
+     return true;
+   }
  }return false;
 }
 function coastY(x){
@@ -803,8 +811,8 @@ function scenicFor(d){
  }
  scenicCache.set(d.id,{map:d.map,trees,cells,cellSize:CELL});return trees;
 }
-function scenicBlocked(x,y,r=12,districts=[]){
- if(parkBlocked(x,y,r))return true;
+function scenicBlocked(x,y,r=12,districts=[],onHit){
+ if(parkBlocked(x,y,r,onHit))return true;
  for(const d of districts){
    if(d.id==='waterfront'||x<d.x-24||y<d.y-24||x>d.x+d.w+24||y>d.y+d.h+24)continue;
    scenicFor(d); // lazily build a deterministic index just once per native map
@@ -816,13 +824,29 @@ function scenicBlocked(x,y,r=12,districts=[]){
    for(let cy=y0;cy<=y1;cy++)for(let cx=x0;cx<=x1;cx++){
      for(const o of index.cells.get(cx+':'+cy)||[]){
        const px=dx-o.x,py=dy-o.y,limit=r+(o.t==='bigtree'?17:12);
-       if(px*px+py*py<limit*limit)return true;
+       if(px*px+py*py<limit*limit){
+         const radius=limit-r;
+         if(onHit)onHit('tree-trunk','v127-citywide-art.js: scenic trunk index',{x:d.x+o.x-radius,y:d.y+o.y-radius,w:radius*2,h:radius*2,id:o.t+'@'+(d.x+o.x)+','+(d.y+o.y)});
+         return true;
+       }
      }
    }
  }
  return false;
 }
 
+function debugScenicSolids(view,districts){
+ const boxes=parkObjects(view).filter(o=>o.foot).map(o=>({...o.foot}));
+ for(const d of districts){
+  if(d.id==='waterfront'||!visible(d,view,24))continue;
+  for(const o of scenicFor(d)){
+   const r=o.t==='bigtree'?17:12;
+   const b={x:d.x+o.x-r,y:d.y+o.y-r,w:r*2,h:r*2};
+   if(visible(b,view,0))boxes.push(b);
+  }
+ }
+ return boxes;
+}
 function depthProps(view,districts){
  const entries=[];
  if(frameZoom<.18){
@@ -871,13 +895,18 @@ function drawDepthProp(g,entry,timeMs=0){
  g.save();g.imageSmoothingEnabled=false;
  g.drawImage(im,b.x,b.y,b.w,b.h);g.restore();
 }
-function map(g,x,y){
+function map(g,x,y,drivingRoads){
  const w=176,h=112,spanX=1560,spanY=995,left=x-spanX/2,top=y-spanY/2;
  g.save();g.clearRect(0,0,w,h);g.fillStyle='#44744b';g.fillRect(0,0,w,h);
  g.scale(w/spanX,h/spanY);g.translate(-left,-top);
  const view={x:left,y:top,w:spanX,h:spanY};
- const roads=H?.worldV115?.roadNetwork?.().segments||[];
- g.fillStyle='#344958';for(const r of roads)if(visible(r,view))g.fillRect(r.x,r.y,r.w,r.h);
+ const roads=drivingRoads||H?.worldV115?.roadNetwork?.().segments||[];
+ if(drivingRoads){
+  g.fillStyle='#aabac3';
+  for(const r of roads)if(visible(r,view))g.fillRect(r.x-6,r.y-6,r.w+12,r.h+12);
+ }
+ g.fillStyle=drivingRoads?'#526976':'#344958';
+ for(const r of roads)if(visible(r,view))g.fillRect(r.x,r.y,r.w,r.h);
  const areas=H?.worldV115?.areas?.()||[];
  for(const a of areas){
   const bx=a.worldX??a.x,by=a.worldY??a.y;
@@ -899,7 +928,7 @@ window.ROOKIE_V127_CITY=Object.freeze({
  base,surface,colorKind,districtGround,midtownStreetFinish,refinesCrossing,boundaryGround,road,coastline,beachGround,walkways,parkGround,civicGround,parkBounds:PARK,depthProps,drawDepthProp,
  parkQA:()=>/[?&]pilotQA=1(?:&|$)/.test(window.location.search)?{bounds:{...PARK},trails:parkTrails.map(p=>p.map(x=>x.slice())),pond:{...pond},objects:ensurePark().objects.map(o=>({...o})),images:[...parkImages].map(([file,im])=>({file,ready:im.complete&&im.naturalWidth>0})),indexCells:ensurePark().cells.size}:null,
  civicQA:()=>/[?&]pilotQA=1(?:&|$)/.test(window.location.search)?{plaza:{...CIVIC},objects:ensurePark().objects.filter(o=>o.id?.startsWith('civic:')).map(o=>({...o}))}:null,
- building,handlesDecor,propGeometry,scenicBlocked,spriteImage:type=>spriteReady(type)?sprites[type]:null,waterBlocked:coastalWater,location,map,
+ building,handlesDecor,propGeometry,scenicBlocked,debugScenicSolids,spriteImage:type=>spriteReady(type)?sprites[type]:null,waterBlocked:coastalWater,location,map,
  metrics:()=>({...metrics,cacheMax:CAP,atlasReady:atlas.complete&&atlas.naturalWidth>0})
 });
 })();

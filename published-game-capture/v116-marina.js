@@ -647,17 +647,23 @@ function circleBlocks(x,y,r,b){
  const ay=Math.max(b.y,Math.min(y,b.y+b.h));
  return (x-ax)**2+(y-ay)**2<r*r;
 }
-function blocksScenery(x,y,r=12){
+function blocksScenery(x,y,r=12,onHit){
  if(!enabled||x<2780||x>5920||y<3200||y>4680)return false;
- return outdoorSolids.some(b=>circleBlocks(x,y,r,b))||interiorSolids.some(b=>circleBlocks(x,y,r,b))||waterBlocked(x,y,r);
+ const fixed=outdoorSolids.find(b=>circleBlocks(x,y,r,b))||interiorSolids.find(b=>circleBlocks(x,y,r,b));
+ if(fixed){onHit?.('marina-solid','v116-marina.js: outdoor/interior solids',fixed);return true;}
+ if(waterBlocked(x,y,r)){onHit?.('water','v116-marina.js: native waterfront');return true;}
+ return false;
 }
-function blocksProp(x,y,r=12){
- if(blocksScenery(x,y,r))return true;
+function blocksProp(x,y,r=12,onHit){
+ if(blocksScenery(x,y,r,onHit))return true;
  if(!enabled||x<2800||x>5900||y<3220||y>4320)return false;
  // Dynamic NPC feet circles prevent walking right through other people.
  for(const a of actors){
   if(a.building&&interiorAt(x,y)?.id!==a.building)continue;
-  if(Math.hypot(a.x-x,a.y-y)<r+11)return true;
+  if(Math.hypot(a.x-x,a.y-y)<r+11){
+   if(onHit)onHit('pedestrian','v116-marina.js: marina actor feet',{x:a.x-11,y:a.y-11,w:22,h:22,id:a.id});
+   return true;
+  }
  }
  return false;
 }
@@ -688,6 +694,7 @@ function metrics(){const sorted=samples.slice().sort((a,b)=>a-b);return Object.f
  campaignEngineModified:false,zombieOutbreakModified:false,multiplayerTransport:'none'});}
 const api={inMarina:(x,y)=>enabled&&x>2800&&x<5900&&y>3220&&y<4320,version:'116-marina-1',worldId:WORLD,region:Object.freeze(TERRAIN),piers:PIER_X,objects,actors,interactions,boats,ownsDecor,arrivalDecks:ARRIVAL_DECKS,
  background:begin,foreground,depthProps,drawDepthProp,stepNPCs,drawNpc,blocksProp,blocksScenery,metrics,
+ debugSolids:()=>enabled?[...outdoorSolids,...interiorSolids].map(b=>({...b})):[],
  pierOccluders,drawPierPost,
  interiors,interiorAt,updateInteriors,ownsSolid,drawInteriorFurniture,
  interiorFurniture:(view)=>interiors.flatMap(b=>b.roof<.995&&visible(b.exterior,view,60)?b.furniture:[]),

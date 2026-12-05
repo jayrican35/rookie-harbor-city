@@ -5,12 +5,24 @@
 const T=Object.freeze({restitution:.20,bounceThreshold:14,friction:.24,mass:Object.freeze({compact:.8,civilian:1,sedan:1,patrol:1.25,suv:1.5,delivery:1.85}),angularResponse:1,linearDamping:.65,angularDamping:1.7,tireGrip:2.6,parkedDrag:2.7,maxSpeed:360,maxAngularSpeed:3.2,slop:.25,correction:.55,maxCorrection:2.5,substep:1/120,iterations:3,minRecovery:.65,rejoinSpeed:24,rejoinSpin:.22,offscreenRecovery:20,particleIntensity:1,cameraIntensity:1});
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 function dimensions(b){return[b.length||86,b.width||38];}
-function axes(b){return[{x:Math.cos(b.angle),y:Math.sin(b.angle)},{x:-Math.sin(b.angle),y:Math.cos(b.angle)}];}
-function radius(b,n){const a=axes(b),[l,w]=dimensions(b);return Math.abs(a[0].x*n.x+a[0].y*n.y)*l/2+Math.abs(a[1].x*n.x+a[1].y*n.y)*w/2;}
-function contact(a,b){let depth=Infinity,n=null;const dx=b.x-a.x,dy=b.y-a.y;
- for(const axis of [...axes(a),...axes(b)]){const projection=dx*axis.x+dy*axis.y,overlap=radius(a,axis)+radius(b,axis)-Math.abs(projection);if(overlap<=0)return null;if(overlap<depth){depth=overlap;const sign=projection<0?-1:1;n={x:axis.x*sign,y:axis.y*sign};}}
+function contactDimensions(b){return window.ROOKIE_V135_WALL_KIT?.trafficContactSize?.(b)||dimensions(b);}
+function axes(b){
+ const y=window.ROOKIE_V135_WALL_KIT?.trafficGroundScale?.(b)||1,c=Math.cos(b.angle),s=Math.sin(b.angle);
+ return[{x:c,y:s*y},{x:-s,y:c*y}];
+}
+function radius(a,[l,w],n){return Math.abs(a[0].x*n.x+a[0].y*n.y)*l/2+Math.abs(a[1].x*n.x+a[1].y*n.y)*w/2;}
+function contact(a,b){let depth=Infinity,n=null;const dx=b.x-a.x,dy=b.y-a.y,aa=axes(a),ba=axes(b),ad=contactDimensions(a),bd=contactDimensions(b);
+ const ar=n=>radius(aa,ad,n),br=n=>radius(ba,bd,n);
+ // A projected rectangle is a parallelogram. Test its edge normals
+ // after normalizing so penetration is measured in world units.
+ for(const edge of [...aa,...ba]){
+  const length=Math.hypot(edge.x,edge.y),axis={x:-edge.y/length,y:edge.x/length};
+  const projection=dx*axis.x+dy*axis.y,overlap=ar(axis)+br(axis)-Math.abs(projection);
+  if(overlap<=0)return null;
+  if(overlap<depth){depth=overlap;const sign=projection<0?-1:1;n={x:axis.x*sign,y:axis.y*sign};}
+ }
  const t={x:-n.y,y:n.x},an=a.x*n.x+a.y*n.y,bn=b.x*n.x+b.y*n.y,at=a.x*t.x+a.y*t.y,bt=b.x*t.x+b.y*t.y;
- const along=(an+radius(a,n)+bn-radius(b,n))/2,side=(Math.max(at-radius(a,t),bt-radius(b,t))+Math.min(at+radius(a,t),bt+radius(b,t)))/2;
+ const along=(an+ar(n)+bn-br(n))/2,side=(Math.max(at-ar(t),bt-br(t))+Math.min(at+ar(t),bt+br(t)))/2;
  return{nx:n.x,ny:n.y,depth,x:n.x*along+t.x*side,y:n.y*along+t.y*side};
 }
 function create(io){
@@ -31,12 +43,13 @@ function create(io){
    const tx=-c.ny,ty=c.nx,va=(b.vx-b.omega*rby-a.vx+a.omega*ray)*tx+(b.vy+b.omega*rbx-a.vy-a.omega*rax)*ty;
    const rat=rax*ty-ray*tx,rbt=rbx*ty-rby*tx,jt=clamp(-va/(a.inv+b.inv+rat*rat/a.inertia+rbt*rbt/b.inertia),-T.friction*j,T.friction*j);
    apply(a,-jt*tx,-jt*ty,rax,ray);apply(b,jt*tx,jt*ty,rbx,rby);stats.impulses++;
-   const key=ar.id<br.id?ar.id+'|'+br.id:br.id+'|'+ar.id;if(-vn>9&&time>(lastEvent.get(key)||-1)+.22){lastEvent.set(key,time);const e={a:ar.id,b:br.id,x:c.x,y:c.y,nx:c.nx,ny:c.ny,impulse:j,closing:-vn,at:time,before,after:{a:[a.vx,a.vy,a.omega],b:[b.vx,b.vy,b.omega]}};events.push(e);if(events.length>60)events.shift();io.impact?.(e,ar,br);if(ar===io.unit?.()||br===io.unit?.())shake=Math.max(shake,Math.min(3,-vn/80)*T.cameraIntensity);for(let i=0;i<Math.min(9,2+Math.floor(-vn/40))*T.particleIntensity;i++)effects.push({x:c.x,y:c.y,vx:Math.cos(i*2.4)*Math.min(50,-vn*.25),vy:Math.sin(i*2.4)*Math.min(50,-vn*.25),life:.32,max:.32});}
+   const key=ar.id<br.id?ar.id+'|'+br.id:br.id+'|'+ar.id;if(-vn>9&&time>(lastEvent.get(key)||-1)+.22){lastEvent.set(key,time);const e={a:ar.id,b:br.id,x:c.x,y:c.y,nx:c.nx,ny:c.ny,impulse:j,closing:-vn,at:time,before,after:{a:[a.vx,a.vy,a.omega],b:[b.vx,b.vy,b.omega]}};events.push(e);if(events.length>60)events.shift();const response=io.impact?.(e,ar,br);
+    if(response?.target===ar||response?.target===br){const affected=response.target===ar?a:b;affected.omega=clamp(affected.omega+response.spin,-T.maxAngularSpeed,T.maxAngularSpeed);affected.pitUntil=time+1.25;}if(ar===io.unit?.()||br===io.unit?.())shake=Math.max(shake,Math.min(3,-vn/80)*T.cameraIntensity);for(let i=0;i<Math.min(9,2+Math.floor(-vn/40))*T.particleIntensity;i++)effects.push({x:c.x,y:c.y,vx:Math.cos(i*2.4)*Math.min(50,-vn*.25),vy:Math.sin(i*2.4)*Math.min(50,-vn*.25),life:.32,max:.32});}
   }
   const correction=Math.min(T.maxCorrection,Math.max(0,c.depth-T.slop)*T.correction)/(a.inv+b.inv);if(correction>0){if(!a.active)activate(a);if(!b.active)activate(b);shift(a,-c.nx*correction*a.inv,-c.ny*correction*a.inv);shift(b,c.nx*correction*b.inv,c.ny*correction*b.inv);}stats.contacts++;
  }
  const lastEvent=new Map();
- function integrate(b,dt){if(!b.active)return;const r=b.ref;b.age+=dt;const c=Math.cos(r.angle),s=Math.sin(r.angle),long=b.vx*c+b.vy*s,lat=-b.vx*s+b.vy*c,grip=T.tireGrip*(.25+.75*Math.min(b.age/1.8,1));
+ function integrate(b,dt){if(!b.active)return;const r=b.ref;b.age+=dt;const c=Math.cos(r.angle),s=Math.sin(r.angle),long=b.vx*c+b.vy*s,lat=-b.vx*s+b.vy*c,grip=T.tireGrip*(.25+.75*Math.min(b.age/1.8,1))*(time<(b.pitUntil||0)?.45:1);
   const drag=r.parked||r===io.unit?.()&&!r.driving?T.parkedDrag:T.linearDamping,l=long*Math.exp(-drag*dt),q=lat*Math.exp(-(drag+grip)*dt);b.vx=l*c-q*s;b.vy=l*s+q*c;b.omega*=Math.exp(-T.angularDamping*dt);
   const angle=wrap(r.angle+b.omega*dt),dx=b.vx*dt,dy=b.vy*dt;
   if(safe(r,r.x+dx,r.y+dy,angle)){r.x+=dx;r.y+=dy;r.angle=angle;}

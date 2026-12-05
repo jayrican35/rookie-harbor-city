@@ -46487,6 +46487,8 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact,
     d.map={...d.map,decors:d.map.decors.filter(o=>o.t!=='fenceH'),
       solids:d.map.solids?.filter(b=>!retired(b)),pedSolids:d.map.pedSolids?.filter(b=>!retired(b))};
   }
+  const foundryArt=window.ROOKIE_FOUNDRY_ART;
+  foundryArt?.install(districtEntries.find(d=>d.id==='eastside'),[...links,...nativeRoadSurfaces]);
   const industrialArt=window.ROOKIE_INDUSTRIAL_ART;
   industrialArt?.install(districtEntries.find(d=>d.id==='industrial'),[...links,...nativeRoadSurfaces]);
   const linkCollision = []; // Roads are traversable, never scene exits.
@@ -46855,6 +46857,14 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact,
         text:ambientSpeech[d.id],ambientActor:actor};
       actor.interaction=spot;
       ambientRoutes.push(actor);npcActors.push(actor);worldSpots.push(spot);added++;
+    }
+    if(d.id==='eastside')for(const w of foundryArt?.walks||[]){
+      if(!safeStreetSegment(w.x,w.y,w.x2,w.y2))continue;
+      const actor={id:'ambient:foundry:'+w.id,name:w.name,npcStyle:2,x:w.x,y:w.y,dir:'right',
+        moving:false,distance:0,route:[[w.x,w.y],[w.x2,w.y2]],speed:24};
+      const spot={id:actor.id,label:'Talk to '+w.name,x:w.x,y:w.y,text:w.line,ambientActor:actor};
+      actor.interaction=spot;
+      ambientRoutes.push(actor);npcActors.push(actor);worldSpots.push(spot);
     }
     if(d.id==='midtown'&&!/[?&]banter=off(?:&|$)/.test(location.search))window.ROOKIE_BANTER?.arrange(ambientRoutes.find(a=>a.id==='ambient:midtown:0'),ambientRoutes.find(a=>a.id==='ambient:midtown:1'),safeStreetSegment);
   }
@@ -47675,6 +47685,7 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact,
       const b=districtBuildingBox(d),meta=d.worldBuilding;
       if(b){
         if(districtId==='industrial'&&industrialArt?.paintMissionShell(g,b,d))return;
+        if(districtId==='eastside'&&foundryArt?.shell(g,b,d))return;
         let im=null,crop=null;
         if(d.t==='mchouse')im=connectedHouseImage(d.img);
         else if(meta?.house){im=connectedHouseImage(meta.art.slice(3));crop=meta.rect;}
@@ -47810,7 +47821,7 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact,
       if(o.t==='mailbox'){g.fillStyle='#28476b';g.fillRect(x-8,y-14,16,16);continue;}
       if(o.t==='fountain'){g.fillStyle='#70b9cc';g.beginPath();g.arc(x,y,35,0,Math.PI*2);g.fill();}
     }
-    if(campus.zoom>.25&&!(d.id==='industrial'&&industrialArt)&&
+    if(campus.zoom>.25&&!(d.id==='industrial'&&industrialArt)&&!(d.id==='eastside'&&foundryArt)&&
        !(d.id==='waterfront'&&window.ROOKIE_V116_MARINA?.active())){g.font='800 28px Barlow Condensed,sans-serif';g.textAlign='center';
       g.fillStyle='#fff0b5';g.fillText(d.map.name,d.w/2,46);}
     g.restore();
@@ -48008,6 +48019,8 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact,
               entries.push({y:d.y+(o.dy??y+h),districtBuilding:{object:o,district:d}});
           }else entries.push({y:parkedByObject.get(o)?.y??d.y+y+(o.h||36)/2,parkedVehicle:{object:o,district:d}});
         }
+    for(const prop of foundryArt?.points(view)||[])
+      entries.push({y:prop.depth,foundryProp:prop});
     for(const prop of industrialArt?.points(view)||[])
       entries.push({y:prop.depth,industrialProp:prop});
     for(const prop of window.ROOKIE_V134_PRECINCT?.communityProps?.(view)||[])
@@ -48058,6 +48071,7 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact,
         withOriginalContext(g,()=>{if(!bridge.furniture(g,entry.stationFurniture))drawFurn(entry.stationFurniture);});
         g.restore();continue;
       }
+      if(entry.foundryProp){foundryArt.paintProp(g,entry.foundryProp);continue;}
       if(entry.industrialProp){industrialArt.paintProp(g,entry.industrialProp,t);continue;}
       if(entry.nativeProp){
         const p=entry.nativeProp,x=p.district.x+p.x,y=p.district.y+p.y;
@@ -48198,6 +48212,7 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact,
     expansion?.drawSidewalks(g,view);
     roadKit?.drawRoadNetwork?.(g,links,crossings,view,nativeRoadSurfaces,expansion?.finish);
     expansion?.drawDetails(g,view,roadKit);
+    foundryArt?.ground(g,view);
     industrialArt?.warmGround(g,view);
     window.ROOKIE_V127_CITY?.midtownStreetFinish?.(g,connectedMidtown,view);
     drawBayviewPlaza(view);

@@ -100,8 +100,50 @@ function exercise(mode){
    x:6200+(i%7)*120,y:2890+Math.floor(i/7)*140,angle:0,speed:0}));
   return solver.fixture(staging,45);
  }
+ function driveConnections(){
+  const routes=[
+   ['Westfield return',[[-2670,1784],[-3028,1784],[-3028,2304],[-1849,2304],[-1849,2048]]],
+   ['Industrial return',[[9370,1784],[9600,1784],[9600,2496],[9168,2496],[9168,2220]]],
+   ['Northgate west',[[5520,448],[5331,448],[5331,948],[5520,948]]],
+   ['Northgate east',[[6250,448],[6441,448],[6441,948],[6250,948]]],
+   ['Midtown north',[[4276,1500],[4276,1144],[4932,1144],[4932,1500]]],
+   ['Midtown relief',[[4730,2540],[5795,2540],[5795,2780]]],
+   ['Eastside to Midtown relief',[[6200,2536],[5795,2538],[5490,2540]]],
+   ['Downtown waterfront bypass',[[4932,2820],[4932,3088],[5795,3088],[5795,2820]]],
+   ['Bayview inland link',[[3500,3500],[3500,3272],[4051,3272],[4051,3490]]],
+   ['Bayview marina bend',[[3800,3744],[4051,3744],[4051,3520]]]
+  ];
+  function roundCorners(coords){
+   const points=coords.map(([x,y])=>point(x,y));
+   const rounded=[points[0]];
+   for(let i=1;i<points.length-1;i++){
+    const a=points[i-1],b=points[i],c=points[i+1],r=Math.min(52,dist(a,b)/3,dist(b,c)/3);
+    const nudge=(p)=>point(b.x+(p.x-b.x)*r/dist(b,p),b.y+(p.y-b.y)*r/dist(b,p));
+    const p=nudge(a),q=nudge(c);
+    rounded.push(p,point((p.x+2*b.x+q.x)/4,(p.y+2*b.y+q.y)/4),q);
+   }
+   return [...rounded,points.at(-1)];
+  }
+  const paved=city.roadPavementQA();
+  const drive=coords=>{
+   const attempt=run(roundCorners(coords),{turnSpeed:70});
+   attempt.traceOnPavement=attempt.trace.every(p=>paved.some(r=>p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h));
+   return attempt;
+  };
+  return {fleetStaged:stageFleetAway(),routes:routes.map(([id,coords])=>({id,out:drive(coords),back:drive(coords.toReversed())}))};
+ }
  const targeted={bench:{position:{x:4051,y:2867},target:{x:4051,y:3010}},curb:{position:{x:7156,y:1784},target:{x:7156,y:1932}},building:{position:{x:7156,y:1934},target:{x:6770,y:1934}}};
  if(mode==='bench')return {bench:run([targeted.bench.position,targeted.bench.target])};
+ if(mode==='connections')return driveConnections();
+ if(mode==='east-freight'){
+  const route=[[9440,2496],[9440,2283],[9454,2244],[9486,2231],[9600,2231]];
+  const bay=[[9440,2496],[9440,2125]];
+  const drive=(coords,options)=>run(coords.map(([x,y])=>point(x,y)),options);
+  return {fleetStaged:stageFleetAway(),trials:{
+   southToEast:drive(route,{turnSpeed:58}),eastToSouth:drive(route.toReversed(),{turnSpeed:58}),
+   stage:drive(bay),backOut:drive(bay.toReversed(),{reverse:true}),
+  },shed:drive([[9440,2160],[9440,2010]])};
+ }
  if(mode==='expansion'){
   const plan=window.ROOKIE_STREET_EXPANSION;
   const directions={n:[0,-1],s:[0,1],e:[1,0],w:[-1,0]};
@@ -115,12 +157,18 @@ function exercise(mode){
    const at=(along,off)=>point(r.x+(h?along:r.w/2+off),r.y+(h?r.h/2+off:along));
    return pair(r.id,at(100,0),at(length-100,0));
   });
-  const streetWalks=plan.roads.map(r=>{
+  const streetWalks=plan.roads.filter(r=>r.id!=='westfield-edge-return').map(r=>{
    const h=r.w>r.h,length=h?r.w:r.h;
-   const off=r.id.includes('eastside')?-84:84;
+   const off=r.id.includes('eastside')||r.id==='industrial-edge-return'?-84:84;
    const at=along=>point(r.x+(h?along:r.w/2+off),r.y+(h?r.h/2+off:along));
    return pair(r.id+' sidewalk',at(length*.35),at(length*.67));
   });
+  // The house-side Westfield sidewalk has a 24-unit clear foot corridor.
+  // Verify pedestrian clearance there separately from vehicle bypasses.
+  const westfieldFoot=[];
+  for(let y=1920;y<=2180;y+=5){
+   if(city.test.blocked(-2936,y,12,true,false,true))westfieldFoot.push(y);
+  }
   const drivewayCrossings=plan.aprons.map(d=>{
    const [x,y]=directions[d.facing],at=k=>point(d.x+x*k,d.y+y*k);
    return pair(d.id,at(54),at(-72));
@@ -136,11 +184,13 @@ function exercise(mode){
   const turns=[];
   for(const j of plan.junctions){
    const cx=(j.left+j.right)/2,cy=(j.top+j.bottom)/2;
+   // Keep the test car away from the active curbside pedestrian approach.
+   const lane=j.id==='bayview-marina-gateway'?10:20;
    for(const entry of j.arms)for(const exit of j.arms){
     const u=directions[entry],v=directions[exit];
     if(u[0]*v[0]+u[1]*v[1]!==0)continue;
-    const start=point(cx+u[0]*145+u[1]*20,cy+u[1]*145-u[0]*20);
-    const end=point(cx+v[0]*145-v[1]*20,cy+v[1]*145+v[0]*20);
+    const start=point(cx+u[0]*145+u[1]*lane,cy+u[1]*145-u[0]*lane);
+    const end=point(cx+v[0]*145-v[1]*lane,cy+v[1]*145+v[0]*lane);
     const a=point(start.x-u[0]*54,start.y-u[1]*54),
      b=point(end.x-v[0]*54,end.y-v[1]*54);
     const c=point(u[0]?b.x:a.x,u[0]?a.y:b.y);
@@ -149,7 +199,7 @@ function exercise(mode){
     turns.push({id:j.id,entry,exit,result:run([start,...curve,end],{turnSpeed:52})});
    }
   }
-  return {fleetStaged,streets,streetWalks,drivewayCrossings,curbCrossings,turns};
+  return {fleetStaged,streets,streetWalks,westfieldFoot,drivewayCrossings,curbCrossings,turns};
  }
 
  if(mode==='bayview'){
@@ -263,10 +313,10 @@ function exercise(mode){
    ['south-to-west',[[5853,1160],[5853,1000],[5825,955],[5770,925],[5665,925]]],
    ['south-to-east',[[5853,1160],[5853,1000],[5880,965],[6050,965]]]
   ].map(([key,points])=>({key,result:run(points.map(([x,y])=>point(x,y)))}));
-  const turnaround=run([[5750,2830],[5750,3010],[5750,3056],[5763,3095],[5800,3110],[5837,3095],
-    [5850,3056],[5850,3010],[5850,2830]].map(([x,y])=>point(x,y)));
+  const turnaround=run([[4932,2830],[4932,3036],[4945,3075],[4984,3088],[5743,3088],
+    [5782,3075],[5795,3036],[5795,2830]].map(([x,y])=>point(x,y)),{turnSpeed:70});
   turnaround.traceOnRoad=turnaround.trace.every(p=>roadAt(p.x,p.y));
-  const bayviewApproach=run([point(4090,3730),point(4330,3730)]);
+  const bayviewApproach=run([[3800,3744],[3999,3744],[4038,3731],[4051,3692],[4051,3570]].map(([x,y])=>point(x,y)),{turnSpeed:70});
   const walkingSeam=Array.from({length:21},(_,i)=>point(4310+i*9,3750));
   const marinaWalkClear=walkingSeam.every(p=>!city.test.blocked(p.x,p.y,12,true));
   const rail=classify(4417,3760,Math.PI/2);
@@ -528,6 +578,7 @@ async function playLive(page,mobile){
   }
   if(mode==='expansion'){
    assert.equal(results.fleetStaged,true,'Isolate the clearance matrix from moving traffic');
+   assert.deepEqual(results.westfieldFoot,[],'The narrow Westfield sidewalk remains open on foot');
    const clean=t=>t.status==='passed'&&!t.hit&&!t.impact;
    for(const k of ['streets','streetWalks','drivewayCrossings','curbCrossings']){
     const miss=results[k].filter(t=>!clean(t.out)||!clean(t.back));
@@ -537,7 +588,24 @@ async function playLive(page,mobile){
    assert.equal(failed.length,0,'Expansion turns: '+failed.map(t=>t.id+' '+t.entry+'→'+t.exit).join(', '));
    console.log('PASS A/C/D driving, all curb and driveway crossings, sidewalks and '+results.turns.length+' turns');
   }
-  if(mode!=='live'&&mode!=='bayview'&&mode!=='expansion'&&process.env.ROOKIE_DRIVE_BASELINE!=='1'){
+  if(mode==='connections'){
+   assert.equal(results.fleetStaged,true);
+   const misses=results.routes.flatMap(r=>['out','back'].filter(key=>{
+    const run=r[key];return run.status!=='passed'||run.hit||run.impact||!run.traceOnPavement;
+   }).map(key=>[r.id,key,r[key].status,r[key].cause,r[key].traceOnPavement]));
+   assert.deepEqual(misses,[],'Every new connection drives both ways on asphalt');
+   console.log('PASS '+results.routes.length*2+' junction-to-junction driving trials on the new connections');
+  }
+  if(mode==='east-freight'){
+   assert.equal(results.fleetStaged,true);
+   for(const [name,trial] of Object.entries(results.trials)){
+    assert.equal(trial.status,'passed',name);
+    assert(!trial.hit&&!trial.impact,name+' stays clear of solids and other vehicles');
+   }
+   assert.equal(results.shed.hit?.collider.kind,'district-solid','The inspection shed still blocks the cruiser');
+   console.log('PASS both freight gates, staging and reversing, and solid shed contact');
+  }
+  if(!['live','bayview','expansion','connections','east-freight'].includes(mode)&&process.env.ROOKIE_DRIVE_BASELINE!=='1'){
    const cases=mode==='full'?results.scenarios:results;
    assert.equal(cases.bench.status,'passed','Vehicle crosses the former Midtown phantom bench');
    if(cases.curb)assert.equal(cases.curb.status,'passed','Vehicle mounts the clear Eastside curb');
@@ -546,14 +614,14 @@ async function playLive(page,mobile){
     assert.equal(results.geometry.relocatedBench.source?.kind,'district-solid');
    }
    if(mode==='full'){
-    assert.equal(results.roads.length,50,'Expected connected-city road inventory with the six A/C/D links');
-    assert(results.roads.filter(r=>r.passed).length>=41,'At least 41 complete road rectangles');
+    assert.equal(results.roads.length,58,'Expected connected-city road inventory after closing the street ends');
+    assert(results.roads.every(r=>r.passed),'Every road rectangle is traversable in both directions');
     assert(results.sidewalks.filter(r=>r.status==='passed').length>=17,'At least 17 eligible paved rectangles traversed');
     const phase=results.phaseOne;
     assert(phase.originalTurns.filter(t=>t.exitOnRoad).every(t=>t.result.status==='passed'),'Valid historic turn approaches are clear');
     assert(phase.northgate.every(t=>t.result.status==='passed'),'All four Northgate T-junction approaches and exits are clear');
-    assert.equal(phase.turnaround.status,'passed','Drive into the Downtown turnaround and return facing north');
-    assert.equal(phase.turnaround.traceOnRoad,true,'Turnaround stays on the road or the paved head');
+    assert.equal(phase.turnaround.status,'passed','Vehicle can turn back at the widened Downtown bypass bend');
+    assert.equal(phase.turnaround.traceOnRoad,true,'Downtown maneuver stays on asphalt');
     assert.equal(phase.bayviewApproach.status,'passed');
     assert.equal(phase.marinaWalkClear,true,'Connected foot crossing into the marina is clear');
     assert.equal(phase.rail?.collider?.bounds.x,4400,'The marina railing still stops the cruiser');

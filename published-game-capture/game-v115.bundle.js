@@ -44990,11 +44990,8 @@ cast();refreshPanels();
       {id:'maple-to-southbay',x:-650,y:1800,w:144,h:1958,kind:'collector'},
       {id:'south-connector',x:-650,y:3680,w:3450,h:128,kind:'collector'},
       // Obsolete isolated Midtown dead-end replaced by the real Bayview feeder below.
-      {id:'northgate-downtown',x:5751,y:945,w:156,h:352,kind:'collector'},
-      {id:'downtown-waterfront',x:5720,y:2230,w:150,h:967,kind:'collector'},
-      // The paved head supports turnaround maneuvers. Its width in the
-      // short axis keeps it outside the traffic router's centerline range.
-      {id:'downtown-turnaround',x:5627,y:2970,w:336,h:230,kind:'turnaround',newRoad:true},
+      {id:'northgate-downtown',x:5751,y:945,w:156,h:352,kind:'collector',laneCenter:5812},
+      {id:'downtown-waterfront',x:5720,y:2230,w:150,h:930,kind:'collector',laneCenter:5812},
       // Harbor Avenue: a single actual asphalt corridor west -> precinct ->
       // Midtown -> Downtown -> Industrial. Existing district road tiles win.
       {id:'harbor-precinct-link',x:149,y:1721,w:1920,h:127,kind:'arterial',newRoad:true},
@@ -45007,7 +45004,7 @@ cast();refreshPanels();
       {id:'westfield-south-connector',x:-1927,y:3680,w:1278,h:128,kind:'collector',newRoad:true},
       // Southbay's horizontal road is already authored at y=3681..3807.
       // Logical graph edge only: NEVER paint duplicate asphalt on finished art.
-      {id:'southbay-loop',x:2800,y:3680,w:1589,h:128,kind:'collector',newRoad:true,underNative:true},
+      {id:'southbay-loop',x:2800,y:3680,w:1329,h:128,kind:'collector',newRoad:true,underNative:true},
       // Source map inspection: Midtown's REAL lower avenue is at world
       // y=2476..2604 and its east spine at world x=4848..5016.
       {id:'midtown-east-spine',x:4848,y:1847,w:168,h:758,kind:'collector',newRoad:true,underNative:true},
@@ -45015,10 +45012,10 @@ cast();refreshPanels();
       // This NEW clear southbound feeder runs west of Midtown's new deli
       // block, meeting Southbay's *actual* east entrance x=3973..4129.
       {id:'midtown-south',x:3973,y:2603,w:156,h:618,kind:'collector',newRoad:true,corrected:true},
-      {id:'bayview-native-east-spine',x:3973,y:3220,w:156,h:462,kind:'collector',newRoad:true,underNative:true},
+      {id:'bayview-native-east-spine',x:3973,y:3220,w:156,h:588,kind:'collector',newRoad:true,underNative:true},
       // The Northgate and Downtown native roads already meet. Register their
       // through-line as topology; don't cover the original storefront paving.
-      {id:'northgate-through-link',x:5751,y:1296,w:156,h:935,kind:'collector',newRoad:true,underNative:true}
+      {id:'northgate-through-link',x:5751,y:1296,w:156,h:935,kind:'collector',newRoad:true,underNative:true,laneCenter:5812}
     ].map(r=>Object.freeze(r))),
     // Road boundary points are pedestrian crossings and future AI graph nodes;
     // NOT teleports, mission triggers, or server-owned gameplay logic.
@@ -45033,7 +45030,6 @@ cast();refreshPanels();
       {id:'maple-south-road',x:-578,y:3744,axis:'h',type:'intersection'},
       {id:'northgate-downtown',x:5829,y:1283,axis:'v',type:'intersection'},
       {id:'downtown-waterfront',x:5795,y:2283,axis:'v',type:'intersection'},
-      {id:'southbay-waterfront',x:4290,y:3744,axis:'h',type:'district-seam'},
       {id:'midtown-harbor-junction',x:4932,y:1784,axis:'h',type:'intersection'},
       {id:'midtown-lower-junction',x:4050,y:2540,axis:'h',type:'intersection'},
       {id:'midtown-southbay-junction',x:4050,y:3744,axis:'h',type:'intersection'},
@@ -46227,6 +46223,10 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact,
     connectedNorthgate.map={
       ...map,
       ground:map.ground.map(r=>{
+        // End both avenues at the existing ring roads. The reclaimed verges
+        // preserve the original outside sidewalk and the park beyond it.
+        if(r.x===0&&r.w===1600&&(r.y===187||r.y===687))return {...r,x:167,w:1266};
+        if(r.x===0&&r.w===1600&&r.h===34)return {...r,x:133,w:1334};
         if(r.x===695&&r.y===843&&r.w===156&&r.h===257)return {...r,x:665};
         if((r.x===659||r.x===851)&&r.y===877&&r.w===36&&r.h===223)return {...r,x:r.x-30};
         return r;
@@ -46237,9 +46237,21 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact,
       pedSolids:shiftSign(map.pedSolids)
     };
   }
+  const connectedSouthbay=districtEntries.find(d=>d.id==='southbay');
+  if(connectedSouthbay&&expansion){
+    const m=connectedSouthbay.map;
+    // The road now bends inland. The former last block becomes continuous
+    // pedestrian paving up to the existing marina gate and railings.
+    connectedSouthbay.map={...m,ground:m.ground.flatMap(r=>
+      r.x===0&&r.y===461&&r.w===1600&&r.h===126?
+        [{...r,w:1329},{x:1329,y:r.y,w:271,h:r.h,c:'#c2b8a4'}]:[r])};
+  }
   const nativeRoadSurfaces=districtEntries.filter(d=>d.id!=='waterfront').flatMap(d=>(d.map.ground||[])
     .filter(r=>['#3d4148','#45484f'].includes(String(r.c).toLowerCase())||String(r.c).toLowerCase()==='#43474e'&&Math.min(r.w,r.h)<=168&&Math.max(r.w,r.h)>=380&&Math.max(r.w,r.h)>=Math.min(r.w,r.h)*2)
     .map((r,i)=>({id:'native:'+d.id+':'+i,x:d.x+r.x,y:d.y+r.y,w:r.w,h:r.h,native:true})));
+  for(const road of nativeRoadSurfaces){
+    if(road.x===5751&&road.w===156)road.laneCenter=5812;
+  }
   const crossings=roadNetwork.crossings;
   const streetRelocations=[];
   // Repair only identified lane intrusions, moving the visible object AND
@@ -46250,6 +46262,7 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact,
     {id:'midtown',box:[1653,470,34,10],match:o=>o.t==='rpgProp'&&o.role==='crates'&&o.x===1670&&o.y===480},
     {id:'midtown',box:[1222,1474,16,12],match:o=>o.t==='landscapeV1'&&o.role==='tree'&&o.x===1230&&o.y===1484},
     {id:'downtown',box:[1157,507,96,48],match:o=>o.t==='car'&&o.x===1157&&o.y===507},
+    {id:'westfield',box:[52,894,16,14],match:o=>o.t==='tree'&&o.x===60&&o.y===900},
     {id:'industrial',box:[307,731,96,48],match:o=>o.t==='car'&&o.x===307&&o.y===731}
   ]){
     const d=districtEntries.find(d=>d.id===fix.id);if(!d)continue;
@@ -46372,14 +46385,16 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact,
     connectedMidtown.map=m;
     // The source street stopped 136px short of the existing southern road.
     // Register only that missing asphalt so rendering and routing agree.
-    nativeRoadSurfaces.push({id:'native:midtown:parking-connection',x:connectedMidtown.x+1392,y:connectedMidtown.y+1080,w:168,h:136,native:true});
+    for(const road of nativeRoadSurfaces){
+      if(road.x===connectedMidtown.x+1392&&road.y+road.h===connectedMidtown.y+1080)road.h+=136;
+    }
   }
   // Bayview's shared plaza sits on the Midtown side of the Southbay seam.
   // Only the connected city uses these placements. Legacy mission maps keep
   // their original decorations, destinations, and collision arrays.
   const bayviewPlaza=connectedMidtown&&window.ROOKIE_MAIN_CITY_ACTIVE?{
-    x:2800,y:1260,head:{x:485,y:1630,w:430,h:273},
-    stem:{x:623,y:1800,w:154,h:171},layby:{x:264,y:1704,w:310,h:171},
+    x:2800,y:1260,head:{x:485,y:1622,w:438,h:281},
+    stem:{x:615,y:1800,w:170,h:171},layby:{x:256,y:1696,w:318,h:187},
     island:{x:652,y:1738,w:96,h:68},
     bays:[1711,1763,1815].map(y=>({x:274,y,w:126,h:52}))
   }:null;
@@ -46472,7 +46487,7 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact,
     };
     // Extend the existing AI access line over the real asphalt seam.
     // The parking aisle and rounded head remain open player maneuvering space.
-    const access={id:'bayview-plaza-access',x:3423,y:3075,w:154,h:145,kind:'collector',newRoad:true};
+    const access={id:'bayview-plaza-access',x:3423,y:3075,w:154,h:145,kind:'driveway',axis:'v',newRoad:true};
     links.push(access);
   }
   // These legacy fenceH lines have no painter in the connected presentation.
@@ -46489,6 +46504,8 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact,
   }
   const foundryArt=window.ROOKIE_FOUNDRY_ART;
   foundryArt?.install(districtEntries.find(d=>d.id==='eastside'),[...links,...nativeRoadSurfaces]);
+  const downtownArt=window.ROOKIE_DOWNTOWN_ART;
+  downtownArt?.install(districtEntries.find(d=>d.id==='downtown'),[...links,...nativeRoadSurfaces]);
   const industrialArt=window.ROOKIE_INDUSTRIAL_ART;
   industrialArt?.install(districtEntries.find(d=>d.id==='industrial'),[...links,...nativeRoadSurfaces]);
   const linkCollision = []; // Roads are traversable, never scene exits.
@@ -46515,6 +46532,23 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact,
       vehicleOnlySolids.push({x:d.x+b.x,y:d.y+b.y,w:b.w,h:b.h,id:d.id});
   }
   const STX=380, STY=96, PLX=148, PLY=600;
+  let widenedPavement;
+  function roadPavement(){
+    if(widenedPavement)return widenedPavement;
+    const kit=window.ROOKIE_MAIN_CITY_ACTIVE&&window.ROOKIE_ROAD_PAVEMENT;
+    if(!kit)return {links,native:nativeRoadSurfaces,all:[...links,...nativeRoadSurfaces]};
+    const bounds={x:MIN_X,y:MIN_Y,w:W-MIN_X,h:HGT-MIN_Y};
+    const city=window.ROOKIE_V127_CITY,marina=window.ROOKIE_V116_MARINA;
+    const solids=[...districtSolids,...vehicleOnlySolids,...(city?.debugScenicSolids(bounds,districtEntries)||[]),
+      ...(marina?.debugSolids()||[])];
+    const water=(x,y)=>city?.waterBlocked(x,y)||marina?.blocksScenery(x,y,1);
+    const visibleLinks=kit.widen(links,solids,bounds,water),native=kit.widen(nativeRoadSurfaces,solids,bounds,water);
+    const all=[...visibleLinks,...native];
+    const edge=(axis,at,along,side)=>kit.edge(all,axis,at,along,side);
+    widenedPavement={links:visibleLinks,native,all,edge};
+    expansion?.fitToPavement(edge);
+    return widenedPavement;
+  }
   const FRONT={x:STX+568,y:STY+1028}, GARAGE={x:STX+1538,y:STY+1160};
   const rect=(r,ox,oy)=>({x:r.x+ox,y:r.y+oy,w:r.w,h:r.h});
   // The canonical first case puts its refrigerator and staff in this wing.
@@ -46690,7 +46724,7 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact,
     return '';
   }
   function surfaceAt(x,y){
-    if(links.some(r=>insideRect(x,y,r))||nativeRoadSurfaces.some(r=>insideRect(x,y,r)))return 'road';
+    if(roadPavement().all.some(r=>insideRect(x,y,r)))return 'road';
     const d=districtAt(x,y);
     if(d?.map.ground.some(r=>pavedType(r)&&insideRect(x-d.x,y-d.y,r)))return 'paving';
     if(expansion?.sidewalks.some(r=>insideRect(x,y,r)))return 'paving';
@@ -46719,7 +46753,7 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact,
     };
     const car=cruiser?.physicsBody(),pulse=H.cityCollisions?.inspect().events.at(-1);
     g.save();g.lineWidth=1.25/campus.zoom;
-    for(const r of [...links,...nativeRoadSurfaces])drawRect(r,'#6cff86','#20d76c18');
+    for(const r of roadPavement().all)drawRect(r,'#6cff86','#20d76c18');
     for(const d of districtEntries)for(const p of d.map.ground||[])if(pavedType(p))drawRect(rect(p,d.x,d.y),'#a0f79d','#74f3821c');
     for(const p of PL.ground)if(pavedType(p))drawRect(rect(p,PLX,PLY),'#a0f79d','#74f3821c');
     for(const b of collision)drawRect(b,'#ff5d68','#ff454824');
@@ -46858,9 +46892,11 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact,
       actor.interaction=spot;
       ambientRoutes.push(actor);npcActors.push(actor);worldSpots.push(spot);added++;
     }
-    if(d.id==='eastside')for(const w of foundryArt?.walks||[]){
+    const walks=d.id==='eastside'?foundryArt?.walks:d.id==='downtown'?downtownArt?.paths:null;
+    const walkPrefix=d.id==='eastside'?'foundry':d.id;
+    for(const w of walks||[]){
       if(!safeStreetSegment(w.x,w.y,w.x2,w.y2))continue;
-      const actor={id:'ambient:foundry:'+w.id,name:w.name,npcStyle:2,x:w.x,y:w.y,dir:'right',
+      const actor={id:'ambient:'+walkPrefix+':'+w.id,name:w.name,npcStyle:2,x:w.x,y:w.y,dir:'right',
         moving:false,distance:0,route:[[w.x,w.y],[w.x2,w.y2]],speed:24};
       const spot={id:actor.id,label:'Talk to '+w.name,x:w.x,y:w.y,text:w.line,ambientActor:actor};
       actor.interaction=spot;
@@ -47553,8 +47589,10 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact,
     g.beginPath();g.rect(246,1610,688,350);g.clip();
     g.fillStyle='#d4bc9e';g.fill(bayviewPlaza.curbPath);
     g.save();g.clip(bayviewPlaza.asphaltPath);
-    if(!kit?.fillRoadMaterial(g,246,1610,688,350)){
-      g.fillStyle='#38424d';g.fillRect(246,1610,688,350);
+    // Keep the same asphalt texture phase as the approach street.
+    g.translate(-x,-y);
+    if(!kit?.fillRoadMaterial(g,x+246,y+1610,688,350)){
+      g.fillStyle='#38424d';g.fillRect(x+246,y+1610,688,350);
     }
     g.restore();
     const ix=island.x+island.w/2,iy=island.y+island.h/2;
@@ -47577,38 +47615,13 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact,
     }
     g.restore();
   }
-  function drawStreetEndings(){
-    const turnaround=links.find(r=>r.kind==='turnaround');
-    if(!turnaround)return;
-    const roadArt=window.ROOKIE_V135_WALL_KIT;
-    const curb=(frame,x,y,w,h)=>roadArt?.drawRoadDecal(g,frame,x,y,1,0,[w,h]);
-    const {x,y,w,h}=turnaround;
-    if(nearViewport(x,y,w,h)){
-      curb('curb_vertical',x-4,y+h/2,9,h);
-      curb('curb_vertical',x+w+4,y+h/2,9,h);
-    }
-    if(campus.zoom<.25)return;
+  function drawMarinaWayfinding(){
+    if(campus.zoom<.25||!nearViewport(4260,3678,329,130))return;
     g.save();
-    g.font='800 21px Barlow Condensed, sans-serif';g.textAlign='center';
-    g.fillStyle='#eee5c3';
-    // Paint and wayfinding have no collision footprint.
-    if(nearViewport(x,y,w,h)){
-      g.fillText('TURNAROUND',x+w/2,y+h-27);
-    }
-    for(const center of [4276,4932])if(nearViewport(center-84,1251,168,64)){
-      curb('curb_top',center,1256,168,9);
-      g.fillText('NO OUTLET',center,1295);
-    }
-    if(nearViewport(4260,3678,329,130)){
-      curb('curb_vertical',4395,3742,9,122);
-      g.fillRect(4361,3693,5,96);
-      g.fillStyle='#233e50';
-      g.fillRect(4421,3711,133,43);
-      g.fillStyle='#f7edc7';
-      g.fillText('MARINA',4487,3730);
-      g.font='800 15px Barlow Condensed, sans-serif';
-      g.fillText('ON FOOT  →',4487,3747);
-    }
+    g.fillStyle='#233e50';g.fillRect(4421,3711,133,43);
+    g.fillStyle='#f7edc7';g.textAlign='center';
+    g.font='800 21px Barlow Condensed, sans-serif';g.fillText('MARINA',4487,3730);
+    g.font='800 15px Barlow Condensed, sans-serif';g.fillText('ON FOOT  →',4487,3747);
     g.restore();
   }
   function drawCrossing(c){
@@ -47686,6 +47699,7 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact,
       if(b){
         if(districtId==='industrial'&&industrialArt?.paintMissionShell(g,b,d))return;
         if(districtId==='eastside'&&foundryArt?.shell(g,b,d))return;
+        if(districtId==='downtown'&&downtownArt?.shell(g,b,d))return;
         let im=null,crop=null;
         if(d.t==='mchouse')im=connectedHouseImage(d.img);
         else if(meta?.house){im=connectedHouseImage(meta.art.slice(3));crop=meta.rect;}
@@ -47821,7 +47835,7 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact,
       if(o.t==='mailbox'){g.fillStyle='#28476b';g.fillRect(x-8,y-14,16,16);continue;}
       if(o.t==='fountain'){g.fillStyle='#70b9cc';g.beginPath();g.arc(x,y,35,0,Math.PI*2);g.fill();}
     }
-    if(campus.zoom>.25&&!(d.id==='industrial'&&industrialArt)&&!(d.id==='eastside'&&foundryArt)&&
+    if(campus.zoom>.25&&!(d.id==='industrial'&&industrialArt)&&!(d.id==='eastside'&&foundryArt)&&!(d.id==='downtown'&&downtownArt)&&
        !(d.id==='waterfront'&&window.ROOKIE_V116_MARINA?.active())){g.font='800 28px Barlow Condensed,sans-serif';g.textAlign='center';
       g.fillStyle='#fff0b5';g.fillText(d.map.name,d.w/2,46);}
     g.restore();
@@ -48001,11 +48015,12 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact,
     for(const d of ST.decors)if(d.t==='cellInterior')entries.push({y:STY+(d.dy??d.y),stationDecor:d});
     // Approved city pass: existing district silhouettes join the SAME queue
     // as actors. No new geometry, projection, camera or building instances.
-    if(window.ROOKIE_CITY_PERSPECTIVE_ACTIVE&&campus.zoom>=.10)
-      for(const d of districtEntries)if(nearViewport(d.x,d.y,d.w,d.h))
+    if(window.ROOKIE_CITY_PERSPECTIVE_ACTIVE)
+      for(const d of districtEntries)if((campus.zoom>=.10||d.id==='downtown'&&downtownArt)&&nearViewport(d.x,d.y,d.w,d.h))
         for(const o of d.map.decors||[]){
           if(marina?.ownsDecor?.(d.id,o))continue;
           const b=districtBuildingBox(o),native=b?null:nativeDistrictProp(o);
+          if(campus.zoom<.10&&!b)continue;
           if(native){
             if(nearViewport(d.x+native.x,d.y+native.y,native.w,native.h))entries.push({y:d.y+native.depth,nativeProp:{...native,district:d}});
             continue;
@@ -48021,6 +48036,8 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact,
         }
     for(const prop of foundryArt?.points(view)||[])
       entries.push({y:prop.depth,foundryProp:prop});
+    for(const prop of downtownArt?.points(view,campus.zoom)||[])
+      entries.push({y:prop.depth,downtownProp:prop});
     for(const prop of industrialArt?.points(view)||[])
       entries.push({y:prop.depth,industrialProp:prop});
     for(const prop of window.ROOKIE_V134_PRECINCT?.communityProps?.(view)||[])
@@ -48072,6 +48089,7 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact,
         g.restore();continue;
       }
       if(entry.foundryProp){foundryArt.paintProp(g,entry.foundryProp);continue;}
+      if(entry.downtownProp){downtownArt.paintProp(g,entry.downtownProp);continue;}
       if(entry.industrialProp){industrialArt.paintProp(g,entry.industrialProp,t);continue;}
       if(entry.nativeProp){
         const p=entry.nativeProp,x=p.district.x+p.x,y=p.district.y+p.y;
@@ -48208,13 +48226,15 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact,
     window.ROOKIE_V133_PRECINCT?.ground(g,{zoom:campus.zoom,view},t);g.restore();
     // One connected-road finish after historical ground layers, before props
     // and actors. It reads the same immutable road graph used by traffic.
-    const roadKit=window.ROOKIE_V135_WALL_KIT;
+    const roadKit=window.ROOKIE_V135_WALL_KIT,pavement=roadPavement();
     expansion?.drawSidewalks(g,view);
-    roadKit?.drawRoadNetwork?.(g,links,crossings,view,nativeRoadSurfaces,expansion?.finish);
-    expansion?.drawDetails(g,view,roadKit);
     foundryArt?.ground(g,view);
+    downtownArt?.ground(g,view);
     industrialArt?.warmGround(g,view);
-    window.ROOKIE_V127_CITY?.midtownStreetFinish?.(g,connectedMidtown,view);
+    roadKit?.drawRoadNetwork?.(g,pavement.links,crossings,view,pavement.native,expansion?.finish);
+    expansion?.drawDetails(g,view,roadKit);
+    downtownArt?.streetDetails(g,view,roadKit,campus.zoom);
+    window.ROOKIE_V127_CITY?.midtownStreetFinish?.(g,connectedMidtown,view,pavement.edge);
     drawBayviewPlaza(view);
     // Actual reference-guided plaza details, after existing civic pavement.
     window.ROOKIE_V134_PRECINCT?.ground(g,{zoom:campus.zoom,view},t);
@@ -48223,7 +48243,7 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact,
     drawOutdoorDecor();
     const marina=window.ROOKIE_V116_MARINA;
     if(marina)marina.background(g,{zoom:campus.zoom,view},t);
-    drawStreetEndings();
+    drawMarinaWayfinding();
     // V118 optional camera-culled light/shadow pass; no gameplay state changes.
     const cinematic=window.ROOKIE_V118_CINEMATIC;
     if(cinematic)cinematic.ground(g,{zoom:campus.zoom,view},t);
@@ -48243,6 +48263,7 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact,
     if(H.caper?.active())withOriginalContext(g,()=>{const prior=state.map;state.map='station';g.save();g.translate(STX,STY);try{for(const d of ST.decors)if(d.t==='caperTrash')drawBreakRoomProp('trash');else if(d.t.startsWith('caper'))drawDecor(d.t==='caperBreakSign'?{...d,x:1708}:d,t);}finally{g.restore();state.map=prior;}});
     window.ROOKIE_COMIC?.drawProps(g);
     drawEntityHighlights(t);
+    downtownArt?.glow(g,view,campus.zoom);
     // Contact flashes/debug labels must follow the cached road and actor
     // passes; drawing them under historical pavement made them disappear.
     H.cityCollisions?.draw(g);
@@ -48274,7 +48295,7 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact,
     const desc=region ? 'PRECINCT 9 · '+region : district ? district.map.name : campus.y>1640?'HARBOR CITY · CONNECTED AVENUES':'PRECINCT 9 · GROUNDS';
     modal.querySelector('#v115CampusRegion').textContent=desc;
     modal.querySelector('#v115CampusCoords').textContent='World '+Math.round(campus.x)+', '+Math.round(campus.y)+'  · '+idOf(campus.x,campus.y)+'  · '+Math.round(campus.zoom*100)+'%';
-    if(window.ROOKIE_V116_HUD)window.ROOKIE_V116_HUD.paint({x:campus.x,y:campus.y,heading:cruiser?.active()?cruiser.physicsBody().angle:null,roads:trafficRouter?.graph.roads},t);
+    if(window.ROOKIE_V116_HUD)window.ROOKIE_V116_HUD.paint({x:campus.x,y:campus.y,heading:cruiser?.active()?cruiser.physicsBody().angle:null,roads:roadPavement().all},t);
     const act=modal.querySelector('#v115CampusInteract');
     const near=campus.near,actor=near&&(near.ambientActor||marina?.actors?.some(a=>a.id===near.id));
     const vehicleAction=cruiser?.active()||cruiser?.near();
@@ -48488,6 +48509,7 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact,
     trafficQA:()=>/[?&]pilotQA=1(?:&|$)/.test(window.location.search)?streetTraffic.map(c=>({...c})):null,
     parkedQA:()=>/[?&]pilotQA=1(?:&|$)/.test(window.location.search)?parkedBodies.map(b=>({...b})):null,
     trafficGraphQA:()=>/[?&]pilotQA=1(?:&|$)/.test(window.location.search)&&trafficRouter?{metrics:trafficRouter.metrics(),roads:trafficRouter.graph.roads,legs:trafficRouter.graph.legs,turns:trafficRouter.graph.turns,nodes:trafficRouter.graph.nodes}:null,
+    roadPavementQA:()=>drivingQA?roadPavement().all.map(r=>({...r})):null,
     trafficAdvanceQA:seconds=>{if(!/[?&]pilotQA=1(?:&|$)/.test(window.location.search))return false;for(let i=0;i<Math.min(60,Math.max(0,seconds))*30;i++){stepAmbientPedestrians(1/30);window.ROOKIE_V116_MARINA?.stepNPCs(1/30);stepStreetTraffic(1/30);}return true;},
     civilianQA:()=>/[?&]pilotQA=1(?:&|$)/.test(window.location.search)?{
       actors:npcActors.map(n=>({id:n.id,name:n.name,role:window.ROOKIE_CIVILIANS?.roleFor(n)||null,

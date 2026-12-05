@@ -20,7 +20,8 @@
     {x:9030,y:1443,w:309,h:171,kind:'warehouse'},
     {x:9333,y:1287,w:291,h:310,kind:'refinery'},
     {x:8040,y:2060,w:399,h:241,kind:'service'},
-    {x:8673,y:2194,w:376,h:183,kind:'warehouse'}
+    {x:8673,y:2194,w:376,h:183,kind:'warehouse'},
+    {x:9260,y:2065,w:259,h:304,kind:'service'}
   ];
 
   function overlaps(a,b,pad=0) {
@@ -146,7 +147,7 @@
       paint('yard_loading_bay_marks',x,y,w,h);
     }
     for (const [x,y,n] of [[8230,1070,11],[8744,1080,6],[9273,1070,8],
-                           [8068,2323,6],[9288,2015,5],[8218,2638,21]]) {
+                           [8068,2323,6],[8218,2638,21]]) {
       for(let i=0;i<n;i++){
         const ox=x+i*64,oy=y+((i*23)%34);
         object('landscape-v1/shrub.webp',ox,oy,50,35,[7,23,36,11]);
@@ -157,15 +158,53 @@
     paint('harbor_avenue_wordmark',8750,1767,300,29);
     addReferenceDetail();
     addStreetFrontage();
+    addEastFreightYard();
     for (let i=0;i<solids.length;i++) {
       const b=solids[i];
       const road=roads.find(r=>overlaps(b,r,17));
       if (road) throw new Error('Industrial solid overlaps road '+road.id+' '+JSON.stringify(b));
     }
     const relative=solids.map(b=>({...b,x:b.x-d.x,y:b.y-d.y}));
-    d.map={...m,decors:m.decors.filter(o=>!legacyDecor(o)&&!(o.t==='gate'&&o.x===1150&&o.y===960)),
+    const decors=m.decors.filter(o=>!legacyDecor(o)&&!(o.t==='gate'&&o.x===1150&&o.y===960));
+    d.map={...m,decors:decors.map(o=>o.t==='sign'&&o.x===1150&&o.y===920?
+      {...o,x:9378-d.x,y:1898-d.y}:o),
       solids:m.solids.filter(b=>!legacyBox(b)).concat(relative),
       pedSolids:(m.pedSolids||m.solids).filter(b=>!legacyBox(b)).concat(relative)};
+  }
+
+  function addEastFreightYard(){
+    // The old verge becomes a single working parcel. The southeast driveway
+    // and east gate remain open across the marked inspection aisle.
+    const plot=[9257,1895,262,492];
+    paint('yard_concrete_32',...plot);
+    plotEdges.push(plot);
+    paint('yard_concrete_32',9390,2330,106,112);
+    paint('yard_concrete_32',9410,2177,136,104);
+
+    object('east_inspection_shed',9281,1938,212,131,[7,15,198,113],{building:true});
+    object('east_weigh_office',9282,2137,90,91,[5,11,79,74],{building:true});
+    object('east_utility_skid',9290,2085,72,45,[5,24,62,18]);
+    object('yard_container_ew_blue',9282,2264,108,60,[8,29,92,27]);
+    object('industrial_crate_cage',9287,2332,64,53,[7,27,49,23]);
+    object('detail_pallet_stack',9367,2196,35,29,[4,16,28,10]);
+    object('detail_drums',9375,2103,31,32,[4,15,24,14]);
+    object('depot_barrier_arm_raised',9474,2341,26,29,[1,19,8,8]);
+    object('detail_dock_bollards',9288,2064,75,16,[[2,9,7,7],[22,9,7,7],[43,9,7,7],[63,9,7,7]]);
+    fence(9283,2380,2);
+    object('chainlink_panel_ew',9478,2338,28,43,[0,36,28,5]);
+    for(const [x,y] of [[9473,2076],[9473,2332]])
+      object('chainlink_panel_ns',x,y,24,79,[10,1,4,76]);
+
+    for(const [x,y] of [[9280,1919],[9376,2171],[9474,2158],[9375,2344]])lamp(x,y);
+    for(const [x,y] of [[9489,1911],[9313,1907]])plant(x,y);
+    object('community-walk/shrub_flowering.png',9256,1891,44,30,[6,19,32,10]);
+    paint('yard_hatched_safety_zone',9275,2071,102,31);
+    paint('yard_loading_bay_marks',9265,2123,110,54);
+    paint('yard_hatched_safety_zone',9268,2316,108,47);
+    paint('yard_loading_bay_marks',9389,2315,111,71);
+    paint('detail_ground_flowers',9259,1904,161,19);
+    paint('detail_ground_flowers',9472,2343,42,16);
+    for(const [x,y] of [[9327,2074],[9455,2075],[9311,2265]])bayLights.push([x,y,66,40,.86,'bay']);
   }
 
   function addStreetFrontage(){

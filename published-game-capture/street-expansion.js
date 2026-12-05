@@ -1,4 +1,4 @@
-/* Harbor City connected street expansions A, C and D. Terrain and paint only. */
+/* Harbor City street connections and their curb and crossing details. */
 (function(){
  'use strict';
  const standard=128,walk=40;
@@ -8,7 +8,17 @@
   {id:'expansion-c-eastside-spur',x:7856,y:1784,w:standard,h:816},
   {id:'expansion-d-industrial-west',x:8496,y:1784,w:standard,h:776},
   {id:'expansion-d-industrial-return',x:8496,y:2432,w:736,h:standard},
-  {id:'expansion-d-industrial-east',x:9104,y:1784,w:standard,h:776}
+  {id:'expansion-d-industrial-east',x:9104,y:1784,w:standard,h:776},
+  {id:'westfield-edge-return',x:-3100,y:1721,w:144,h:655},
+  {id:'westfield-residential-loop',x:-3100,y:2232,w:1329,h:144},
+  {id:'midtown-north-west',x:4192,y:1072,w:168,h:298},
+  {id:'midtown-north-cross-street',x:4192,y:1072,w:824,h:144},
+  {id:'midtown-north-east',x:4848,y:1072,w:168,h:298},
+  {id:'midtown-downtown-relief',x:4848,y:2476,w:1022,h:128},
+  {id:'downtown-waterfront-bypass',x:4848,y:3016,w:1022,h:144},
+  {id:'bayview-inland-link',x:3423,y:3208,w:706,h:128},
+  {id:'industrial-edge-return',x:9544,y:1706,w:112,h:854},
+  {id:'industrial-depot-cross-street',x:9104,y:2432,w:552,h:128}
  ].map(r=>({...r,kind:'collector',newRoad:true}));
  const junctions=[
   {id:'a-west',left:-1927,right:-1771,top:2440,bottom:2568,arms:'nes'},
@@ -19,18 +29,39 @@
   {id:'d-west',left:8496,right:8624,top:1706,bottom:1862,arms:'esw'},
   {id:'d-east',left:9104,right:9232,top:1706,bottom:1862,arms:'esw'},
   {id:'d-west-bend',left:8496,right:8624,top:2432,bottom:2560,arms:'ne'},
-  {id:'d-east-bend',left:9104,right:9232,top:2432,bottom:2560,arms:'nw'}
+  {id:'d-east-bend',left:9104,right:9232,top:2432,bottom:2560,arms:'new'},
+  {id:'westfield-outer-north',left:-3100,right:-2956,top:1721,bottom:1848,arms:'es'},
+  {id:'westfield-outer-south',left:-3100,right:-2956,top:2232,bottom:2376,arms:'ne'},
+  {id:'westfield-inner',left:-1927,right:-1771,top:2232,bottom:2376,arms:'nsw'},
+  {id:'midtown-north-west',left:4192,right:4360,top:1072,bottom:1216,arms:'es'},
+  {id:'midtown-north-east',left:4848,right:5016,top:1072,bottom:1216,arms:'sw'},
+  {id:'northgate-west-top',left:5253,right:5409,top:370,bottom:526,arms:'es'},
+  {id:'northgate-west-bottom',left:5253,right:5409,top:870,bottom:1026,arms:'ne'},
+  {id:'northgate-east-top',left:6363,right:6519,top:370,bottom:526,arms:'sw'},
+  {id:'northgate-east-bottom',left:6363,right:6519,top:870,bottom:1026,arms:'nw'},
+  {id:'midtown-relief',left:4848,right:5016,top:2476,bottom:2604,arms:'nesw'},
+  {id:'downtown-relief',left:5720,right:5870,top:2472,bottom:2604,arms:'nesw'},
+  {id:'downtown-bypass-west',left:4848,right:5016,top:3016,bottom:3160,arms:'ne'},
+  {id:'downtown-bypass-east',left:5720,right:5870,top:3016,bottom:3160,arms:'nw'},
+  {id:'bayview-inland-west',left:3423,right:3577,top:3208,bottom:3336,arms:'nes'},
+  {id:'bayview-inland-east',left:3973,right:4129,top:3208,bottom:3336,arms:'nsw'},
+  {id:'bayview-marina-gateway',left:3973,right:4129,top:3680,bottom:3808,arms:'nw'},
+  {id:'industrial-outer-north',left:9544,right:9656,top:1706,bottom:1862,arms:'sw'},
+  {id:'industrial-outer-south',left:9544,right:9656,top:2432,bottom:2560,arms:'nw'}
  ];
  const aprons=[
   {id:'a-north',x:-1158,y:2440,facing:'s'},
   {id:'a-south',x:-1250,y:2568,facing:'n'},
   {id:'c-east',x:7984,y:2080,facing:'w'},
-  {id:'d-west',x:8496,y:2104,facing:'e'}
+  {id:'d-west',x:8496,y:2104,facing:'e'},
+  {id:'east-freight-entry',x:9544,y:2231,facing:'e'},
+  {id:'east-freight-exit',x:9440,y:2432,facing:'s'}
  ];
  const corners=['ne','se','sw','nw'];
  const opposite={n:'s',s:'n',e:'w',w:'e',ne:'sw',sw:'ne',nw:'se',se:'nw'};
  const dx={n:0,s:0,e:1,w:-1},dy={n:-1,s:1,e:0,w:0};
- const cuts=[],crossings=[],overlays=[];
+ const cuts=[],crossings=[],overlays=[],sidewalks=[];
+ let fittedAprons=aprons;
  function opening(x,y,facing,width){
   const vertical=dx[facing]!==0;
   cuts.push({axis:vertical?'v':'h',at:vertical?x:y,from:(vertical?y:x)-width/2,to:(vertical?y:x)+width/2});
@@ -72,14 +103,38 @@
    }
   }
  }
- for(const j of junctions)decorate(j);
- for(const a of aprons){
-  opening(a.x,a.y,a.facing,64);
-  overlays.push({x:a.x,y:a.y,key:'driveway_apron_'+a.facing});
+ function fitToPavement(edge=(_axis,at)=>at){
+  cuts.length=crossings.length=overlays.length=sidewalks.length=0;
+  const sidewalk=(x,y,w,h)=>{
+   const left=Math.max(-3100,x),right=Math.min(9656,x+w);
+   if(right>left)sidewalks.push({x:left,y,w:right-left,h});
+  };
+  for(const j of junctions){
+   const cx=(j.left+j.right)/2,cy=(j.top+j.bottom)/2;
+   decorate({...j,left:edge('v',j.left,cy,-1),right:edge('v',j.right,cy,1),
+    top:edge('h',j.top,cx,-1),bottom:edge('h',j.bottom,cx,1)});
+  }
+  fittedAprons=aprons.map(a=>dx[a.facing]?
+   {...a,x:edge('v',a.x,a.y,-dx[a.facing])}:{...a,y:edge('h',a.y,a.x,-dy[a.facing])});
+  for(const a of fittedAprons){
+   opening(a.x,a.y,a.facing,64);
+   overlays.push({x:a.x,y:a.y,key:'driveway_apron_'+a.facing});
+  }
+  for(const r of roads){
+   if(r.w>r.h){
+    const top=edge('h',r.y,r.x+r.w/2,-1),bottom=edge('h',r.y+r.h,r.x+r.w/2,1);
+    sidewalk(r.x-walk,top-walk,r.w+2*walk,walk);
+    sidewalk(r.x-walk,bottom,r.w+2*walk,walk);
+   }else{
+    const left=edge('v',r.x,r.y+r.h/2,-1),right=edge('v',r.x+r.w,r.y+r.h/2,1);
+    sidewalk(left-walk,r.y-walk,walk,r.h+2*walk);
+    // The existing house sits close to the inward verge at the west edge.
+    const insideWalk=r.id==='westfield-edge-return'?24:walk;
+    sidewalk(right,r.y-walk,insideWalk,r.h+2*walk);
+   }
+  }
  }
- const sidewalks=roads.flatMap(r=>r.w>r.h?
-  [{x:r.x-walk,y:r.y-walk,w:r.w+2*walk,h:walk},{x:r.x-walk,y:r.y+r.h,w:r.w+2*walk,h:walk}]:
-  [{x:r.x-walk,y:r.y-walk,w:walk,h:r.h+2*walk},{x:r.x+r.w,y:r.y-walk,w:walk,h:r.h+2*walk}]);
+ fitToPavement();
  const base='./assets/street-transitions/';
  let loaded=null,inFlight=false,error=null;
  function load(){
@@ -102,7 +157,7 @@
  function drawSidewalks(g,view){
   const city=window.ROOKIE_V127_CITY,kit=window.ROOKIE_V135_WALL_KIT;
   for(const r of sidewalks)if(visible(r,view))city?.surface(g,r,'brick',view);
-  for(const a of aprons){
+  for(const a of fittedAprons){
    const vertical=dy[a.facing]!==0;
    const x=vertical?a.x-32:a.x+(dx[a.facing]<0?walk:-walk-48);
    const y=vertical?a.y+(dy[a.facing]<0?walk:-walk-48):a.y-32;
@@ -130,7 +185,7 @@
   g.restore();
  }
  window.ROOKIE_STREET_EXPANSION=Object.freeze({
-  roads,junctions,aprons,sidewalks,finish:{cuts,crossings},drawSidewalks,drawDetails,
+  roads,junctions,aprons,sidewalks,finish:{cuts,crossings},fitToPavement,drawSidewalks,drawDetails,
   qa:()=>({ready:!!loaded,error,files:loaded?.size||0,crossings:crossings.length,overlays:overlays.map(p=>p.key)})
  });
 })();

@@ -188,16 +188,18 @@ function refinesCrossing(c){return !!window.HARBOR?.seamlessCampusV115?.isOpen()
 function boundaryGround(g,opt){
  for(const r of [{x:2600,y:1848,w:44,h:1832},{x:2800,y:1848,w:64,h:1832}])surface(g,r,'brick',opt.view);
 }
-function midtownStreetFinish(g,d,view){
+function midtownStreetFinish(g,d,view,edge=(_axis,at)=>at){
  const p=d?.map?.connectedParking,kit=window.ROOKIE_V135_WALL_KIT;if(!p?.reference||!kit)return;
  for(const cross of p.crossings){
    const x=d.x+cross.x,y=d.y+cross.y;
    if(!visible({x:x-140,y:y-130,w:280,h:260},view))continue;
-   for(const yy of [y-94,y+94])kit.drawRoadDecal(g,'crosswalk',x,yy,1,0,[152,34]);
-   for(const xx of [x-110,x+110])kit.drawRoadDecal(g,'crosswalk',xx,y,1,Math.PI/2,[111,34]);
+   const left=edge('v',x-84,y,-1),right=edge('v',x+84,y,1);
+   const top=edge('h',y-63,x,-1),bottom=edge('h',y+64,x,1);
+   for(const yy of [top-30,bottom+30])kit.drawRoadDecal(g,'crosswalk',(left+right)/2,yy,1,0,[right-left-16,34]);
+   for(const xx of [left-26,right+26])kit.drawRoadDecal(g,'crosswalk',xx,(top+bottom)/2,1,Math.PI/2,[bottom-top-16,34]);
    // Ground-only curb returns and tactile pads at the actual street corners.
    for(const sx of [-1,1])for(const sy of [-1,1]){
-     const cx=x+sx*84,cy=y+sy*63.5;
+     const cx=sx<0?left:right,cy=sy<0?top:bottom;
      g.save();g.translate(cx,cy);g.scale(sx,sy);
      g.strokeStyle='#b1a28a';g.lineWidth=8;g.beginPath();g.moveTo(0,25);g.lineTo(0,18);g.quadraticCurveTo(0,0,18,0);g.lineTo(25,0);g.stroke();
      g.strokeStyle='#f1dec0';g.lineWidth=3;g.stroke();g.fillStyle='#dcae4a';
@@ -208,13 +210,14 @@ function midtownStreetFinish(g,d,view){
  // backed by actual asphalt; no phantom crossing into a closed park edge.
  for(const [y,mode]of [[1784,'south'],[2540,'east'],[3744,'north']]){
    const x=2722;if(!visible({x:x-150,y:y-130,w:300,h:260},view))continue;
-   if(mode==='east'){
-     for(const yy of [y-94,y+94])kit.drawRoadDecal(g,'crosswalk',x,yy,1,0,[140,30]);
-     kit.drawRoadDecal(g,'crosswalk',x+110,y,1,Math.PI/2,[112,30]);
-   }else{
-     kit.drawRoadDecal(g,'crosswalk',x,y+(mode==='south'?94:-94),1,0,[140,30]);
-     for(const xx of [x-110,x+110])kit.drawRoadDecal(g,'crosswalk',xx,y,1,Math.PI/2,[112,30]);
-   }
+   const left=edge('v',x-78,y,-1),right=edge('v',x+78,y,1);
+   const top=edge('h',y-(y===1784?63:64),x,-1),bottom=edge('h',y+64,x,1);
+   const vertical=yy=>kit.drawRoadDecal(g,'crosswalk',(left+right)/2,yy,1,0,[right-left-16,30]);
+   const horizontal=xx=>kit.drawRoadDecal(g,'crosswalk',xx,(top+bottom)/2,1,Math.PI/2,[bottom-top-16,30]);
+   if(mode!=='south')vertical(top-30);
+   if(mode!=='north')vertical(bottom+30);
+   if(mode!=='east')horizontal(left-32);
+   horizontal(right+32);
  }
 }
 // District identity is painted from the real MAPS footprint and authored decor

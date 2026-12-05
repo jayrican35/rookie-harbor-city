@@ -21,8 +21,9 @@ function touchesPedestrian(body,human,radius=18){
 function build(roads,blocked=()=>false,anchors=[]){
  const asphalt=roads.filter(r=>r.w>0&&r.h>0),inside=(x,y)=>asphalt.some(r=>x>=r.x-.1&&x<=r.x+r.w+.1&&y>=r.y-.1&&y<=r.y+r.h+.1);
  const lines=[];
- for(const r of asphalt){const h=r.w>=r.h,w=h?r.h:r.w;if(w<100||w>220||Math.max(r.w,r.h)<w*(r.kind?1.2:1.5))continue;
-  const c=(h?r.y+r.h/2:r.x+r.w/2),lo=h?r.x:r.y,hi=lo+(h?r.w:r.h);
+ for(const r of asphalt){const h=r.axis?r.axis==='h':r.w>=r.h,w=h?r.h:r.w,length=h?r.w:r.h;
+  if(r.kind==='driveway'||w<100||w>220||length<w*(r.kind?1.2:1.5))continue;
+  const c=r.laneCenter??(h?r.y+r.h/2:r.x+r.w/2),lo=h?r.x:r.y,hi=lo+length;
   let line=lines.find(l=>l.h===h&&Math.abs(l.c-c)<=24&&lo<=l.hi+24&&hi>=l.lo-24);
   if(line){line.lo=Math.min(lo,line.lo);line.hi=Math.max(hi,line.hi);}else lines.push({h,c,lo,hi,points:[]});
  }

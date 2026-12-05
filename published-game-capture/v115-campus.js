@@ -37,16 +37,33 @@
     const originalColliderX=1210-benchWidth/2,relocatedX=900;
     const oldBench=(original.decors||[]).filter(o=>
       o.t==='landscapeV1'&&o.role==='bench'&&o.x===1210&&o.y===1690);
-    const oldSolid=(original.pedSolids||[]).filter(b=>
-      Math.abs(b.x-originalColliderX)<.1&&b.y===1680&&
-      Math.abs(b.w-benchWidth)<.1&&b.h===12);
-    if(oldBench.length!==1||oldSolid.length!==1)
+    const isOriginalBench=b=>Math.abs(b.x-originalColliderX)<.1&&b.y===1680&&
+      Math.abs(b.w-benchWidth)<.1&&b.h===12;
+    const shiftBench=boxes=>boxes?.map(b=>isOriginalBench(b)?{...b,x:relocatedX-benchWidth/2}:b);
+    if(oldBench.length!==1||(original.pedSolids||[]).filter(isOriginalBench).length!==1||
+       (original.solids||[]).filter(isOriginalBench).length!==1)
       throw new Error('Midtown bench/road alignment changed: verify connected feeder before release');
     connectedMidtown.map={
       ...original,
       decors:original.decors.map(o=>o===oldBench[0]?{...o,x:relocatedX}:o),
-      pedSolids:original.pedSolids.map(b=>b===oldSolid[0]?{...b,x:relocatedX-benchWidth/2}:b)
+      pedSolids:shiftBench(original.pedSolids),
+      solids:shiftBench(original.solids)
     };
+  }
+  // The lower deli retains its old foundation across the completed collector.
+  // Keep only the east-side foundation beyond the road and sidewalk.
+  if(connectedMidtown){
+    const m=connectedMidtown.map;
+    const deli=m.decors.find(o=>o.t==='mtbldg'&&o.name==='NEIGHBORHOOD DELI');
+    if(deli){
+      const oldX=deli.bx+4,oldY=deli.btop+4,oldW=deli.bw-8,oldH=deli.bh-4;
+      const trim=boxes=>boxes?.flatMap(b=>{
+        if(Math.abs(b.x-oldX)>.01||Math.abs(b.y-oldY)>.01||Math.abs(b.w-oldW)>.01||Math.abs(b.h-oldH)>.01)return [b];
+        const x=Math.max(b.x,1580),right=b.x+b.w;
+        return right>x?[{...b,x,w:right-x}]:[];
+      });
+      connectedMidtown.map={...m,solids:trim(m.solids),pedSolids:trim(m.pedSolids)};
+    }
   }
   // The live Maple collector divides the lower residential block. Keep No. 13
   // east of the road and give all six homes the same visible body width.
@@ -102,10 +119,13 @@
   function inDistrict(d,x,y){return x>=d.x&&x<d.x+d.w&&y>=d.y&&y<d.y+d.h;}
   function districtAt(x,y){
     for(const d of districtEntries)if(inDistrict(d,x,y))return d;
+    if(window.ROOKIE_INDUSTRIAL_ART?.containsYards(x,y))
+      return districtEntries.find(d=>d.id==='industrial')||null;
     return null;
   }
   // The atlas and walkable city now use the same authored road plan.
   const roadNetwork=H.worldV115.roadNetwork();
+  const expansion=window.ROOKIE_MAIN_CITY_ACTIVE?window.ROOKIE_STREET_EXPANSION:null;
   if(roadNetwork.worldId!==WORLD_ID || roadNetwork.primary.centerY!==1784)
     throw new Error('Connected-road coordinate contract mismatch');
   // The owner-approved west Midtown connection closes the empty boundary
@@ -130,11 +150,43 @@
       {x:2048,y:588,w:168,h:512,c:'#43474e'});
   }
   const connectedNorthgate=districtEntries.find(d=>d.id==='northgate');
-  if(connectedNorthgate)connectedNorthgate.map={...connectedNorthgate.map,ground:connectedNorthgate.map.ground.map(r=>
-    r.x===695&&r.y===843&&r.w===156&&r.h===257?{...r,x:665}:r)};
+  if(connectedNorthgate){
+    const map=connectedNorthgate.map;
+    const hillcrestSign=map.decors.find(o=>o.t==='sign'&&o.text==='HILLCREST'&&o.x===770&&o.y===884);
+    const shiftSign=boxes=>boxes?.map(box=>hillcrestSign&&box.x===766&&box.y===880&&box.w===8&&box.h===8
+      ?{...box,x:856}:box);
+    connectedNorthgate.map={
+      ...map,
+      ground:map.ground.map(r=>{
+        // End both avenues at the existing ring roads. The reclaimed verges
+        // preserve the original outside sidewalk and the park beyond it.
+        if(r.x===0&&r.w===1600&&(r.y===187||r.y===687))return {...r,x:167,w:1266};
+        if(r.x===0&&r.w===1600&&r.h===34)return {...r,x:133,w:1334};
+        if(r.x===695&&r.y===843&&r.w===156&&r.h===257)return {...r,x:665};
+        if((r.x===659||r.x===851)&&r.y===877&&r.w===36&&r.h===223)return {...r,x:r.x-30};
+        return r;
+      }),
+      // Preserve the real sign/post on the east verge, clear of the turn.
+      decors:map.decors.map(o=>o===hillcrestSign?{...o,x:860}:o),
+      solids:shiftSign(map.solids),
+      pedSolids:shiftSign(map.pedSolids)
+    };
+  }
+  const connectedSouthbay=districtEntries.find(d=>d.id==='southbay');
+  if(connectedSouthbay&&expansion){
+    const m=connectedSouthbay.map;
+    // The road now bends inland. The former last block becomes continuous
+    // pedestrian paving up to the existing marina gate and railings.
+    connectedSouthbay.map={...m,ground:m.ground.flatMap(r=>
+      r.x===0&&r.y===461&&r.w===1600&&r.h===126?
+        [{...r,w:1329},{x:1329,y:r.y,w:271,h:r.h,c:'#c2b8a4'}]:[r])};
+  }
   const nativeRoadSurfaces=districtEntries.filter(d=>d.id!=='waterfront').flatMap(d=>(d.map.ground||[])
     .filter(r=>['#3d4148','#45484f'].includes(String(r.c).toLowerCase())||String(r.c).toLowerCase()==='#43474e'&&Math.min(r.w,r.h)<=168&&Math.max(r.w,r.h)>=380&&Math.max(r.w,r.h)>=Math.min(r.w,r.h)*2)
     .map((r,i)=>({id:'native:'+d.id+':'+i,x:d.x+r.x,y:d.y+r.y,w:r.w,h:r.h,native:true})));
+  for(const road of nativeRoadSurfaces){
+    if(road.x===5751&&road.w===156)road.laneCenter=5812;
+  }
   const crossings=roadNetwork.crossings;
   const streetRelocations=[];
   // Repair only identified lane intrusions, moving the visible object AND
@@ -145,6 +197,7 @@
     {id:'midtown',box:[1653,470,34,10],match:o=>o.t==='rpgProp'&&o.role==='crates'&&o.x===1670&&o.y===480},
     {id:'midtown',box:[1222,1474,16,12],match:o=>o.t==='landscapeV1'&&o.role==='tree'&&o.x===1230&&o.y===1484},
     {id:'downtown',box:[1157,507,96,48],match:o=>o.t==='car'&&o.x===1157&&o.y===507},
+    {id:'westfield',box:[52,894,16,14],match:o=>o.t==='tree'&&o.x===60&&o.y===900},
     {id:'industrial',box:[307,731,96,48],match:o=>o.t==='car'&&o.x===307&&o.y===731}
   ]){
     const d=districtEntries.find(d=>d.id===fix.id);if(!d)continue;
@@ -267,7 +320,110 @@
     connectedMidtown.map=m;
     // The source street stopped 136px short of the existing southern road.
     // Register only that missing asphalt so rendering and routing agree.
-    nativeRoadSurfaces.push({id:'native:midtown:parking-connection',x:connectedMidtown.x+1392,y:connectedMidtown.y+1080,w:168,h:136,native:true});
+    for(const road of nativeRoadSurfaces){
+      if(road.x===connectedMidtown.x+1392&&road.y+road.h===connectedMidtown.y+1080)road.h+=136;
+    }
+  }
+  // Bayview's shared plaza sits on the Midtown side of the Southbay seam.
+  // Only the connected city uses these placements. Legacy mission maps keep
+  // their original decorations, destinations, and collision arrays.
+  const bayviewPlaza=connectedMidtown&&window.ROOKIE_MAIN_CITY_ACTIVE?{
+    x:2800,y:1260,head:{x:485,y:1622,w:438,h:281},
+    stem:{x:615,y:1800,w:170,h:171},layby:{x:256,y:1696,w:318,h:187},
+    island:{x:652,y:1738,w:96,h:68},
+    bays:[1711,1763,1815].map(y=>({x:274,y,w:126,h:52}))
+  }:null;
+  if(bayviewPlaza){
+    const m=connectedMidtown.map, removed=[], moves=new Map(), props=[], solids=[];
+    const exactBox=(x,y,w,h)=>({x,y,w,h});
+    const matches=(a,b)=>a.x===b.x&&a.y===b.y&&a.w===b.w&&a.h===b.h;
+    const moveShop=(name,cx)=>{
+      const o=m.decors.find(d=>d.t==='mtbldg'&&d.name===name&&d.btop>1400);
+      if(!o)throw Error('Missing Bayview storefront '+name);
+      const dx=cx-o.cx;
+      moves.set(o,{...o,cx,doorX:cx,bx:o.bx+dx,dx:o.dx+dx,label:name});
+      const old=exactBox(o.bx+4,o.btop+4,o.bw-8,o.bh-4);
+      removed.push(old);solids.push({...old,x:old.x+dx});
+    };
+    moveShop('CORNER MARKET',375);
+    moveShop('GARDEN CAFÉ',930);
+    for(const [path,x,w,h,label] of [
+      ['southbay-addon/seafood_shop.webp',102,151,153,'BAYVIEW SEAFOOD'],
+      ['southbay-addon/marina_office.webp',1050,112,99,'HARBOR SUPPLY']
+    ]){
+      const bottom=1597;
+      props.push({t:'sbart',path,x,y:bottom-h,w,h,dy:bottom,label});
+      solids.push(exactBox(x+6,bottom-h+16,w-12,h-16));
+    }
+    const reworked=[
+      ['tree',490,1550,16,12],['tree',610,1488,16,12],['tree',1120,1548,16,12],
+      ['shrub',470,1640,50.84,12],['shrub',650,1600,52.48,12],['shrub',1150,1645,54.12,12],
+      ['bench',650,1690,65.6,12],['planter',530,1700,62.32,12],['planter',1090,1700,62.32,12]
+    ];
+    const replaced=new Set();
+    for(const [role,x,y,w,h] of reworked){
+      const decor=m.decors.find(o=>o.t==='landscapeV1'&&o.role===role&&o.x===x&&o.y===y);
+      if(!decor)continue;
+      replaced.add(decor);
+      const box=(m.pedSolids||[]).find(b=>Math.abs(b.x-(x-w/2))<.02&&b.y===y-10&&Math.abs(b.w-w)<.02&&b.h===h);
+      if(box)removed.push(box);
+    }
+    for(const o of m.decors){
+      if(o.t==='mtprop'&&(
+        o.img==='bench'&&o.y===1780&&[360,940].includes(o.x)||
+        o.img==='shade'&&o.y===1756&&[510,1090].includes(o.x)
+      ))replaced.add(o);
+    }
+    const curveBench=m.decors.find(o=>o.t==='landscapeV1'&&o.role==='bench'&&o.x===900&&o.y===1690);
+    if(curveBench){
+      moves.set(curveBench,{...curveBench,x:944,y:1687,dy:1687});
+      const old=exactBox(900-80*.82/2,1680,80*.82,12);
+      removed.push(old);solids.push({...old,x:old.x+44,y:old.y-3});
+    }
+    const prop=(asset,x,y,w,h,footW,footH,extra={})=>{
+      props.push({t:'midtownProp',file:asset.includes('/')?asset:'community-walk/'+asset+'.png',x,y,w,h,dy:y,...extra});
+      if(footW)solids.push(exactBox(x-footW/2,y-footH,footW,footH));
+    };
+    prop('monument',700,1557,232,110,220,24,{plaque:true});
+    for(const x of [548,852])prop('planter',x,1565,72,23,62,18);
+    for(const [x,y] of [[148,1700],[1050,1742],[1110,1854]])prop('tree_flowering',x,y,82,142,24,18);
+    for(const [x,y] of [[166,1774],[1052,1780],[976,1856]])prop('bench',x,y,78,43,66,18);
+    for(const [x,y] of [[128,1650],[216,1678],[1088,1687],[1084,1796],[1084,1880]])
+      prop('planter',x,y,70,25,60,18);
+    for(const [x,y] of [[239,1656],[485,1597],[810,1599],[1110,1668],[570,1939],[830,1939]])
+      prop('lamp',x,y,22,84,10,8,{banner:x===570||x===830});
+    // Café tables and shop displays use separate ground-level footprints.
+    prop('midtown/cafe_patio_set.webp',988,1736,85,78,67,27);
+    prop('southbay-addon/cafe_patio_two_chairs.webp',1061,1833,83,77,62,23);
+    prop('marina-integration/chalkboard.png',1143,1602,19,28,15,10);
+    for(const x of [114,244,279,458,863,1001])
+      prop('marina-integration/flowers.png',x,1598,34,24,29,11);
+    for(const x of [669,731])prop('shrub_flowering',x,1788,36,28,0,0);
+    prop('tree_round',700,1786,49,83,0,0);
+    const bed=bayviewPlaza.island,rx=bed.w/2,ry=bed.h/2;
+    // Use inscribed slices of the visible oval. The standard rectangle index
+    // then has no square corner extending into the turning lane.
+    for(let dy=-ry;dy<ry;dy+=7){
+      const end=Math.min(ry,dy+7),edge=Math.max(Math.abs(dy),Math.abs(end));
+      const width=2*rx*Math.sqrt(1-(edge/ry)**2);
+      if(width>0)solids.push(exactBox(bed.x+rx-width/2,bed.y+ry+dy,width,end-dy));
+    }
+    const keepBox=b=>!removed.some(o=>matches(b,o));
+    connectedMidtown.map={
+      ...m,
+      ground:m.ground.concat([
+        {x:56,y:1756,w:1104,h:144,c:'#c6b5a1'},
+        {x:91,y:1654,w:120,h:198,c:'#639551'},
+        {x:957,y:1671,w:170,h:194,c:'#639551'}
+      ]),
+      decors:m.decors.filter(o=>!replaced.has(o)).map(o=>moves.get(o)||o).concat(props),
+      solids:m.solids.filter(keepBox).concat(solids),
+      pedSolids:m.pedSolids.filter(keepBox).concat(solids)
+    };
+    // Extend the existing AI access line over the real asphalt seam.
+    // The parking aisle and rounded head remain open player maneuvering space.
+    const access={id:'bayview-plaza-access',x:3423,y:3075,w:154,h:145,kind:'driveway',axis:'v',newRoad:true};
+    links.push(access);
   }
   // These legacy fenceH lines have no painter in the connected presentation.
   // Retire only their exact thin colliders, leaving visible fences, walls,
@@ -281,6 +437,12 @@
     d.map={...d.map,decors:d.map.decors.filter(o=>o.t!=='fenceH'),
       solids:d.map.solids?.filter(b=>!retired(b)),pedSolids:d.map.pedSolids?.filter(b=>!retired(b))};
   }
+  const foundryArt=window.ROOKIE_FOUNDRY_ART;
+  foundryArt?.install(districtEntries.find(d=>d.id==='eastside'),[...links,...nativeRoadSurfaces]);
+  const downtownArt=window.ROOKIE_DOWNTOWN_ART;
+  downtownArt?.install(districtEntries.find(d=>d.id==='downtown'),[...links,...nativeRoadSurfaces]);
+  const industrialArt=window.ROOKIE_INDUSTRIAL_ART;
+  industrialArt?.install(districtEntries.find(d=>d.id==='industrial'),[...links,...nativeRoadSurfaces]);
   const linkCollision = []; // Roads are traversable, never scene exits.
   // Keep the authored parked-car footprint and art, but share its live pose
   // with the impact extension instead of leaving an invisible static copy.
@@ -305,6 +467,23 @@
       vehicleOnlySolids.push({x:d.x+b.x,y:d.y+b.y,w:b.w,h:b.h,id:d.id});
   }
   const STX=380, STY=96, PLX=148, PLY=600;
+  let widenedPavement;
+  function roadPavement(){
+    if(widenedPavement)return widenedPavement;
+    const kit=window.ROOKIE_MAIN_CITY_ACTIVE&&window.ROOKIE_ROAD_PAVEMENT;
+    if(!kit)return {links,native:nativeRoadSurfaces,all:[...links,...nativeRoadSurfaces]};
+    const bounds={x:MIN_X,y:MIN_Y,w:W-MIN_X,h:HGT-MIN_Y};
+    const city=window.ROOKIE_V127_CITY,marina=window.ROOKIE_V116_MARINA;
+    const solids=[...districtSolids,...vehicleOnlySolids,...(city?.debugScenicSolids(bounds,districtEntries)||[]),
+      ...(marina?.debugSolids()||[])];
+    const water=(x,y)=>city?.waterBlocked(x,y)||marina?.blocksScenery(x,y,1);
+    const visibleLinks=kit.widen(links,solids,bounds,water),native=kit.widen(nativeRoadSurfaces,solids,bounds,water);
+    const all=[...visibleLinks,...native];
+    const edge=(axis,at,along,side)=>kit.edge(all,axis,at,along,side);
+    widenedPavement={links:visibleLinks,native,all,edge};
+    expansion?.fitToPavement(edge);
+    return widenedPavement;
+  }
   const FRONT={x:STX+568,y:STY+1028}, GARAGE={x:STX+1538,y:STY+1160};
   const rect=(r,ox,oy)=>({x:r.x+ox,y:r.y+oy,w:r.w,h:r.h});
   // The canonical first case puts its refrigerator and staff in this wing.
@@ -314,8 +493,73 @@
     [{...r,h:194},{...r,y:270,h:378}]:[r]).concat([{x:1924,y:0,w:12,h:648},{x:1560,y:636,w:364,h:12}]);
   const roomRects=stationRooms.map(r=>rect(r,STX,STY));
   const walls=stationWalls.map(r=>rect(r,STX,STY));
-  const furniture=ST.furn.filter(f=>f.solid).map(f=>rect(f,STX,STY));
+  const isBreakRoomTable=f=>f.type==='table'&&f.x===1640&&f.y===145;
+  const breakRoomTable=[{x:1684,y:112,w:112,h:55},{x:1722,y:91,w:36,h:21},{x:1722,y:167,w:36,h:30}];
+  const furniture=ST.furn.filter(f=>f.solid)
+    .flatMap(f=>isBreakRoomTable(f)?breakRoomTable:[f]).map(f=>rect(f,STX,STY));
   const collision=walls.concat(furniture,[{x:STX+1780,y:STY+64,w:106,h:30},{x:STX+1600,y:STY+64,w:30,h:26},{x:STX+1690,y:STY+330,w:132,h:52},{x:STX+1785,y:STY+420,w:90,h:34}]);
+  function drawBreakRoomTable(g){
+    const [table,...chairs]=breakRoomTable;
+    const paint=(color,x,y,w,h)=>{g.fillStyle=color;g.fillRect(STX+x,STY+y,w,h);};
+    for(const {x,y,w,h} of chairs){
+      paint('#172733',x,y,w,h);
+      paint('#3c586a',x+3,y+3,w-6,h-7);
+      paint('#587183',x+5,y+4,w-10,2);
+      paint('#243b4a',x+5,y+h-9,w-10,5);
+    }
+    const {x,y,w,h}=table;
+    paint('#24323a',x+4,y+h-10,7,20);
+    paint('#24323a',x+w-11,y+h-10,7,20);
+    paint('#392c27',x,y,w,h-5);
+    paint('#82583c',x+3,y+3,w-6,h-13);
+    paint('#a57853',x+3,y+3,w-6,3);
+    for(let i=1;i<4;i++)paint('#704b36',x+4,y+8+i*9,w-8,1);
+    paint('#553c30',x+3,y+h-10,w-6,5);
+  }
+  const breakRoomAppliances={
+    fridge:{file:'breakroom_fridge_closed.png',x:1777,y:14},
+    coffee:{file:'breakroom_coffee_station.png',x:1580,y:45}
+  };
+  for(const prop of Object.values(breakRoomAppliances)){
+    prop.image=new Image();
+    prop.image.src='./assets/breakroom-appliances/'+prop.file;
+  }
+  function paintBreakRoomAppliance(kind){
+    const {image,x,y}=breakRoomAppliances[kind];
+    if(!image.complete||!image.naturalWidth)return false;
+    ctx.imageSmoothingEnabled=false;
+    ctx.drawImage(image,x,y);
+    return true;
+  }
+  const isCoffeeCabinet=f=>f.x===1580&&f.y===82;
+  function drawBreakRoomProp(kind){
+    ctx.save();
+    ctx.translate(kind==='fridge'?1780:1880,kind==='fridge'?60:217);
+    const paint=(color,x,y,w,h)=>{ctx.fillStyle=color;ctx.fillRect(x,y,w,h);};
+    if(kind==='fridge'){
+      paint('#2e3e48',-2,-43,110,79);
+      paint('#607782',2,-45,103,76);
+      paint('#a2b3b7',5,-44,94,72);
+      paint('#c9d0ce',5,-44,94,4);
+      paint('#84999f',6,-38,91,23);
+      paint('#b2c0c0',6,-10,91,34);
+      paint('#425c69',4,-15,96,4);
+      paint('#536a76',86,-34,5,13);
+      paint('#536a76',86,-6,5,17);
+      paint('#d9c28b',16,-5,21,14);
+      paint('#83714f',20,0,12,1);
+      paint('#455961',8,28,89,5);
+    }else{
+      paint('#253d43',-13,-13,26,28);
+      paint('#50696d',-10,-10,20,22);
+      paint('#72888a',-8,-8,3,17);
+      paint('#344f54',6,-8,4,17);
+      paint('#71898b',-15,-16,30,7);
+      paint('#2d444a',-8,-15,16,3);
+      paint('#c1ac74',-3,-18,6,2);
+    }
+    ctx.restore();
+  }
   const worldSpots=ST.spots.filter(s=>s.id!=='stationDoor'&&s.id!=='garageDoor')
     .map(s=>({id:'station:'+s.id,areaId:'station',x:STX+s.x,y:STY+s.y,label:s.label}));
   worldSpots.push({id:'campus:front',areaId:'precinct-campus',x:FRONT.x,y:FRONT.y+54,label:'Precinct 9 front entrance'},
@@ -365,43 +609,122 @@
     return cells;
   }
   const districtSolidIndex=buildSolidIndex(districtSolids),vehicleSolidIndex=buildSolidIndex(vehicleOnlySolids);
+  function ownedSolid(b){
+    return window.ROOKIE_V116_MARINA?.ownsSolid?.(b)||story?.ownsSolid(b);
+  }
   function indexedSolidHit(index,x,y,r){
     for(let cy=Math.floor((y-r)/192);cy<=Math.floor((y+r)/192);cy++)
       for(let cx=Math.floor((x-r)/192);cx<=Math.floor((x+r)/192);cx++){
         const boxes=index.get(cx+','+cy);if(!boxes)continue;
-        for(const b of boxes)if(circleHitsRect(x,y,r,b)&&!window.ROOKIE_V116_MARINA?.ownsSolid?.(b)&&!story?.ownsSolid(b))return true;
+        for(const b of boxes)if(circleHitsRect(x,y,r,b)&&!ownedSolid(b))return b;
       }
     return false;
   }
-  function blocked(x,y,r=12,ignoreCruiser=false,vehicle=false,ignoreTraffic=false){
-    if(H.campaignScenes?.vehicleBlocks(x,y,r))return true;
-    // Broad rejection first: ownership only matters for an intersecting box.
-    // The ownership result and precise circle collision rules are unchanged.
-    if(vehicle&&indexedSolidHit(vehicleSolidIndex,x,y,r))return true;
-    if(!ignoreCruiser&&cruiser?.blocksWalker(x,y,r))return true;
-    if(x<MIN_X+r||y<MIN_Y+r||x>W-r||y>HGT-r)return true;
-    // Outside the precinct, preserve each district's original solid geometry.
-    // Never let a hidden exterior district building block the rebuilt station.
-    if(!districtAt(x,y)){
-      for(let i=0;i<collision.length;i++)if(circleHitsRect(x,y,r,collision[i]))return true;
-    } else {
-      if(indexedSolidHit(districtSolidIndex,x,y,r))return true;
+  function blocked(x,y,r=12,ignoreCruiser=false,vehicle=false,ignoreTraffic=false,onHit){
+    if(H.campaignScenes?.vehicleBlocks(x,y,r)){
+      if(onHit){
+        const body=(H.campaignScenes.vehicles()||[]).find(v=>circleHitsRect(x,y,r,{x:v.x-v.length/2,y:v.y-v.width/2,w:v.length,h:v.width}));
+        onHit('campaign-vehicle','campaign scene',body&&{x:body.x-body.length/2,y:body.y-body.width/2,w:body.length,h:body.width,id:body.id});
+      }
+      return true;
     }
-    if(story?.collides(x,y,r))return true;
-    // V116 only adds solid coastal structures/water, never replaces legacy solids.
+    const vehicleHit=vehicle&&indexedSolidHit(vehicleSolidIndex,x,y,r);
+    if(vehicleHit){onHit?.('native-vehicle-solid','connected district vehicle solids',vehicleHit);return true;}
+    if(!ignoreCruiser&&cruiser?.blocksWalker(x,y,r)){onHit?.('parked-unit-9','precinct cruiser');return true;}
+    if(x<MIN_X+r||y<MIN_Y+r||x>W-r||y>HGT-r){
+      onHit?.('world-boundary','connected world limits',{x:MIN_X,y:MIN_Y,w:W-MIN_X,h:HGT-MIN_Y});return true;
+    }
+    if(!districtAt(x,y)){
+      for(const b of collision)if(circleHitsRect(x,y,r,b)){onHit?.('precinct-solid','station walls or furniture',b);return true;}
+    } else {
+      const hit=indexedSolidHit(districtSolidIndex,x,y,r);
+      if(hit){onHit?.('district-solid','connected district pedestrian solids',hit);return true;}
+    }
+    if(story?.collides(x,y,r)){onHit?.('interior-solid','connected story interiors');return true;}
     const marina=window.ROOKIE_V116_MARINA;
-    if(marina&&marina.blocksProp(x,y,r))return true;
-    // Citywide coastline uses the SAME player collider. No walking on newly
-    // extended water just outside the original marina material rectangle.
-    if(window.ROOKIE_V127_CITY?.waterBlocked(x,y))return true;
-    // World Completion: authored-feeling new groves are physical at their trunk
-    // feet, and use the SAME player radius and native collision response.
-    if(window.ROOKIE_V127_CITY?.scenicBlocked(x,y,r,districtEntries))return true;
-    if(!ignoreTraffic&&trafficBlocked(x,y,r))return true;
-    // The blank northeast corner of the irregular station footprint is not
-    // usable interior. Existing station west/east/south wall gaps stay real.
+    if(marina?.blocksProp(x,y,r,onHit))return true;
+    if(window.ROOKIE_V127_CITY?.waterBlocked(x,y)){onHit?.('water','city coastline or park pond');return true;}
+    if(window.ROOKIE_V127_CITY?.scenicBlocked(x,y,r,districtEntries,onHit))return true;
+    if(!ignoreTraffic&&trafficBlocked(x,y,r)){onHit?.('traffic','traffic footprint');return true;}
     return false;
   }
+  const drivingQuery=new URLSearchParams(location.search);
+  const drivingQA=drivingQuery.get('pilotQA')==='1';
+  const overlayAllowed=drivingQA||drivingQuery.get('collisionDebug')==='1';
+  let drivingOverlay=drivingQuery.get('collisionDebug')==='1',driveContact=null;
+  const insideRect=(x,y,b)=>x>=b.x&&y>=b.y&&x<b.x+b.w&&y<b.y+b.h;
+  function pavedType(r){
+    const color=String(r.c).toLowerCase();
+    if(['#b9bec4','#c2b8a4','#a9a49a','#9d988c','#b39b78','#a08c68'].includes(color))return 'paving';
+    return '';
+  }
+  function surfaceAt(x,y){
+    if(roadPavement().all.some(r=>insideRect(x,y,r)))return 'road';
+    const d=districtAt(x,y);
+    if(d?.map.ground.some(r=>pavedType(r)&&insideRect(x-d.x,y-d.y,r)))return 'paving';
+    if(expansion?.sidewalks.some(r=>insideRect(x,y,r)))return 'paving';
+    if(PL.ground.some(r=>pavedType(r)&&insideRect(x-PLX,y-PLY,r)))return 'paving';
+    return 'unclassified ground';
+  }
+  function recordDriveContact(hit){
+    driveContact=hit;
+  }
+  function probeDriving(x,y,angle){
+    let hit=null;
+    cruiser?.collisionAt(x,y,angle,contact=>{hit=contact;});
+    return hit;
+  }
+  function drawDrivingOverlay(g,view){
+    if(!drivingOverlay)return;
+    const drawRect=(b,color,fill)=>{
+      if(!b||b.x>view.x+view.w||b.y>view.y+view.h||b.x+b.w<view.x||b.y+b.h<view.y)return;
+      if(fill){g.fillStyle=fill;g.fillRect(b.x,b.y,b.w,b.h);}
+      g.strokeStyle=color;g.strokeRect(b.x,b.y,b.w,b.h);
+    };
+    const drawBody=(body,color)=>{
+      if(!body||!nearViewport(body.x-65,body.y-65,130,130))return;
+      g.save();g.translate(body.x,body.y);g.rotate(body.angle);
+      g.strokeStyle=color;g.strokeRect(-body.length/2,-body.width/2,body.length,body.width);g.restore();
+    };
+    const car=cruiser?.physicsBody(),pulse=H.cityCollisions?.inspect().events.at(-1);
+    g.save();g.lineWidth=1.25/campus.zoom;
+    for(const r of roadPavement().all)drawRect(r,'#6cff86','#20d76c18');
+    for(const d of districtEntries)for(const p of d.map.ground||[])if(pavedType(p))drawRect(rect(p,d.x,d.y),'#a0f79d','#74f3821c');
+    for(const p of PL.ground)if(pavedType(p))drawRect(rect(p,PLX,PLY),'#a0f79d','#74f3821c');
+    for(const b of collision)drawRect(b,'#ff5d68','#ff454824');
+    for(const b of [...districtSolids,...vehicleOnlySolids])if(!ownedSolid(b))drawRect(b,'#ff5d68','#ff454824');
+    for(const b of window.ROOKIE_V116_MARINA?.debugSolids?.()||[])drawRect(b,'#ff5d68','#ff454824');
+    for(const b of window.ROOKIE_V127_CITY?.debugScenicSolids?.(view,districtEntries)||[])drawRect(b,'#ff5d68','#ff454824');
+    for(const b of streetTraffic.concat(parkedBodies,H.campaignScenes?.vehicles()||[]))drawBody(b,'#ffdf58');
+    drawRect({x:MIN_X,y:MIN_Y,w:W-MIN_X,h:HGT-MIN_Y},'#fca73f');
+    if(car){
+      drawBody(car,'#45aaff');
+      const v=cruiser.snapshot().visual?.lastDraw,m=window.ROOKIE_CRUISER_VISUAL?.manifest();
+      const frame=v&&m?.frames[v.index];
+      if(frame){
+        const [left,top,right,bottom]=frame.bodyBounds,[ax,ay]=frame.anchor,s=m.renderScale;
+        drawRect({x:v.imageOrigin[0]+(left-ax)*s,y:v.imageOrigin[1]+(top-ay)*s,w:(right-left)*s,h:(bottom-top)*s},'#d18dff');
+      }
+    }
+    const focus=driveContact?.probe||pulse;
+    const normal=driveContact?.normal||(pulse&&{x:pulse.nx,y:pulse.ny});
+    if(focus&&normal){
+      g.strokeStyle='#ffe2ad';g.beginPath();g.moveTo(focus.x,focus.y);g.lineTo(focus.x+normal.x*32,focus.y+normal.y*32);g.stroke();
+    }
+    const collider=driveContact?.collider;
+    if(collider?.bounds)drawRect(collider.bounds,'#fff8cf','#ff681952');
+    g.font='600 '+12/campus.zoom+'px monospace';g.textAlign='left';g.textBaseline='top';
+    const x=view.x+12/campus.zoom,y=view.y+view.h*.41;
+    const lines=['F8  Collision debug','Green pavement | Red solids | Yellow vehicles','Blue OBB | Violet sprite bounds',
+      'Response: '+(car?.impactState||'controller')+' · '+(collider?.id||((pulse&&pulse.a+' / '+pulse.b)||'no contact'))];
+    const line=16/campus.zoom;
+    g.fillStyle='#101d2be8';g.fillRect(x-5/campus.zoom,y-5/campus.zoom,(Math.max(...lines.map(s=>s.length))*7.4+14)/campus.zoom,lines.length*line+8/campus.zoom);
+    g.fillStyle='#f1f5ff';lines.forEach((s,i)=>g.fillText(s,x,y+i*line));g.restore();
+  }
+  if(overlayAllowed)window.addEventListener('keydown',event=>{
+    if(event.code!=='F8'||event.repeat||!campus.open||H.outbreak?.active()||H.academy?.active())return;
+    event.preventDefault();drivingOverlay=!drivingOverlay;
+  });
   // Read-only browser QA aid: explain actual collider ownership when an
   // apparently open new street is impassable. Never used by normal gameplay.
   function roadCollisionDiagnostic(x,y,r=12){
@@ -450,6 +773,20 @@
     const sp={id:a.id,label:'Talk to Banana',x:a.x,y:a.y,text:"You're dressed like lunch.",ambientActor:a};
     a.interaction=sp;ambientRoutes.push(a);npcActors.push(a);worldSpots.push(sp);
   }
+  function prepareBayviewPedestrians(){
+    if(!bayviewPlaza)return;
+    for(const [index,start,end,style,text] of [
+      [0,270,415,2,'I always stop at the market on my way home.'],
+      [1,868,1005,3,'The café has a good spot in the shade.']
+    ]){
+      const x=bayviewPlaza.x+start,x2=bayviewPlaza.x+end,y=bayviewPlaza.y+1620;
+      if(!safeStreetSegment(x,y,x2,y))continue;
+      const a={id:'ambient:bayview:'+index,name:'Bayview pedestrian',npcStyle:style,
+        x,y,dir:'right',moving:false,distance:index*13,speed:24+index*5,route:[[x,y],[x2,y]]};
+      const spot={id:a.id,label:'Talk to Bayview pedestrian',x,y,text,ambientActor:a};
+      a.interaction=spot;ambientRoutes.push(a);npcActors.push(a);worldSpots.push(spot);
+    }
+  }
   let ambientInit=0;
   function safeStreetSegment(x1,y1,x2,y2){
     const length=Math.hypot(x2-x1,y2-y1);
@@ -490,14 +827,28 @@
       actor.interaction=spot;
       ambientRoutes.push(actor);npcActors.push(actor);worldSpots.push(spot);added++;
     }
+    const walks=d.id==='eastside'?foundryArt?.walks:d.id==='downtown'?downtownArt?.paths:null;
+    const walkPrefix=d.id==='eastside'?'foundry':d.id;
+    for(const w of walks||[]){
+      if(!safeStreetSegment(w.x,w.y,w.x2,w.y2))continue;
+      const actor={id:'ambient:'+walkPrefix+':'+w.id,name:w.name,npcStyle:2,x:w.x,y:w.y,dir:'right',
+        moving:false,distance:0,route:[[w.x,w.y],[w.x2,w.y2]],speed:24};
+      const spot={id:actor.id,label:'Talk to '+w.name,x:w.x,y:w.y,text:w.line,ambientActor:actor};
+      actor.interaction=spot;
+      ambientRoutes.push(actor);npcActors.push(actor);worldSpots.push(spot);
+    }
     if(d.id==='midtown'&&!/[?&]banter=off(?:&|$)/.test(location.search))window.ROOKIE_BANTER?.arrange(ambientRoutes.find(a=>a.id==='ambient:midtown:0'),ambientRoutes.find(a=>a.id==='ambient:midtown:1'),safeStreetSegment);
   }
   function stepAmbientPedestrians(dt){
     // Spread district placement across simulation frames to avoid a long
     // initialization hitch on midrange mobile phones.
-    if(ambientInit<districtEntries.length)prepareDistrictPedestrians(districtEntries[ambientInit++]);
+    if(ambientInit<districtEntries.length){
+      prepareDistrictPedestrians(districtEntries[ambientInit++]);
+      if(ambientInit===districtEntries.length)prepareBayviewPedestrians();
+    }
     for(const a of ambientRoutes){
       if(typeof window!=='undefined'&&window.ROOKIE_PARKING_ENCOUNTER?.holds(a)){a.moving=false;continue;}
+      if(H.comedyCampaign?.holds(a)){a.moving=false;continue;}
       if(a.id==='npc_chicken'&&!window.ROOKIE_PARKING_ENCOUNTER?.controlsActor(a)&&window.ROOKIE_CHICKEN?.talking()){a.moving=false;continue;}
       if(a.id==='npc_banana'&&!window.ROOKIE_PARKING_ENCOUNTER?.controlsActor(a)&&window.ROOKIE_BANANA?.talking()){a.moving=false;continue;}
       // Waypoint zero is the return leg, not an unset target.
@@ -607,7 +958,7 @@
     <button id="v115CampusInteract" class="v115-campus-interact" type="button">Action</button>
     <footer class="v115-campus-footer">Continuous city streets · joystick / WASD · all districts one canvas · Unit 9 parking saved per player</footer>`;
   document.body.appendChild(modal);
-  cruiser=H.connectedCruiser?.install({campus,modal,blocked,actors:()=>npcActors.concat(window.ROOKIE_V133_PRECINCT?.actors?.(performance.now()).filter(a=>!story?.duplicate(a))||[]),clearInput,
+  cruiser=H.connectedCruiser?.install({campus,modal,blocked,trackCollision:()=>drivingQA||drivingOverlay,recordDriveContact,surfaceAt,districtName:(x,y)=>districtAt(x,y)?.id||AREA_ID,actors:()=>npcActors.concat(window.ROOKIE_V133_PRECINCT?.actors?.(performance.now()).filter(a=>!story?.duplicate(a))||[]),clearInput,
     roadContact:(x,y)=>links.some(r=>x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h)});
   const cv=modal.querySelector('canvas'),g=cv.getContext('2d',{alpha:false});
   const storyFurnitureCache=new Map();
@@ -693,6 +1044,7 @@
           }else if(!previous?.room(c,r))drawRoom(r);
         });
         ST.furn.forEach(f=>{
+          if(isBreakRoomTable(f)||H.caper?.active()&&isCoffeeCabinet(f)&&breakRoomAppliances.coffee.image.naturalWidth)return;
           if(previous?.interiorFurnitureActive?.(f,ST.rooms))return;
           if(!previous?.furniture(c,f))drawFurn(f);
         });
@@ -704,7 +1056,7 @@
       c.fillStyle='#253953';c.fillRect(0,0,ST.w,ST.h);
       withOriginalContext(c,()=>{
         stationRooms.forEach(r=>drawRoom(r));
-        ST.furn.forEach(f=>{if(!previous?.interiorFurnitureActive?.(f,ST.rooms))drawFurn(f);});
+        ST.furn.forEach(f=>{if(!isBreakRoomTable(f)&&!(H.caper?.active()&&isCoffeeCabinet(f)&&breakRoomAppliances.coffee.image.naturalWidth)&&!previous?.interiorFurnitureActive?.(f,ST.rooms))drawFurn(f);});
       });
     }
     c.fillStyle='rgba(10,25,44,.36)';
@@ -753,6 +1105,7 @@
   function simulate(dt){
     if(H.profiles.isOpen())return;
     attachMarinaActors();story?.sync();
+    H.comedyCampaign?.tick(dt);
     if(story?.activity())return;
     if(H.campaignScenes?.active()){H.campaignScenes.tick(dt);clearInput();return;}
     H.campaignScenes?.tick(dt);
@@ -770,6 +1123,7 @@
     if(window.ROOKIE_PARKING_ENCOUNTER?.locked()||window.ROOKIE_COMIC?.modalActive()||story?.blocked()){clearInput();campus.moved=false;return;}
     const isDriving=cruiser?.step(dt);
     if(H.cityCollisions){if(collisionOwner!==state){collisionOwner=state;H.cityCollisions.reset();for(const b of parkedBodies)Object.assign(b,b.home,{cos:Math.cos(b.home.angle),sin:Math.sin(b.home.angle)});}H.cityCollisions.step(dt);cruiser?.syncImpact(dt);}
+    H.pursuit?.tick(dt);
     if(isDriving)return;
     let {dx,dy}=direction();
     const shared=window.ROOKIE_JAY,run=!!shared?.requestRun()||!!campus.runHeld;
@@ -878,6 +1232,82 @@
       for(let y=r.y+20;y<r.y+r.h-20;y+=76)g.fillRect(r.x+r.w/2-2,y,4,33);
     }
   }
+  function drawBayviewPlaza(view){
+    if(!bayviewPlaza||!nearViewport(2840,2680,1120,540))return;
+    const {x,y,head,stem,layby,island,bays}=bayviewPlaza;
+    const kit=window.ROOKIE_V135_WALL_KIT;
+    const paths=(inset)=>{
+      const path=new Path2D();
+      const left=stem.x+inset,right=stem.x+stem.w-inset,bottom=stem.y+stem.h;
+      const laneTop=layby.y+inset,laneBottom=layby.y+layby.h-inset;
+      const east=head.x+head.w-inset,north=head.y+inset;
+      const west=layby.x+inset,corner=20-inset;
+      path.moveTo(right,bottom);
+      path.lineTo(right,1926);
+      path.bezierCurveTo(right,1906,804,1903-inset,832,1898-inset);
+      path.bezierCurveTo(887,1888-inset,east,1857,east,1807);
+      path.lineTo(east,1745);
+      path.bezierCurveTo(east,1675,867,north,799,north);
+      path.lineTo(600,north);
+      path.bezierCurveTo(551,north,518,1651,494,1683+inset);
+      path.bezierCurveTo(486,1695+inset,465,laneTop,445,laneTop);
+      path.lineTo(west+corner,laneTop);
+      path.quadraticCurveTo(west,laneTop,west,laneTop+corner);
+      path.lineTo(west,laneBottom-corner);
+      path.quadraticCurveTo(west,laneBottom,west+corner,laneBottom);
+      path.lineTo(512,laneBottom);
+      path.bezierCurveTo(544,laneBottom,554,1891-inset,582,1898-inset);
+      path.bezierCurveTo(608,1905-inset,left,1902,left,1926);
+      path.lineTo(left,bottom);
+      path.closePath();
+      return path;
+    };
+    bayviewPlaza.curbPath??=paths(0);
+    bayviewPlaza.asphaltPath??=paths(7);
+    const materials=window.ROOKIE_V127_CITY;
+    // The continuous storefront walk and two seating pads use existing stone.
+    for(const [left,top,w,h] of [[85,1605,1075,30],[101,1730,102,72],[958,1697,151,153]])
+      materials?.surface(g,{x:x+left,y:y+top,w,h},'stone',view);
+    g.save();g.translate(x,y);
+    // Continue the approach into the district below without an end curb.
+    g.beginPath();g.rect(246,1610,688,350);g.clip();
+    g.fillStyle='#d4bc9e';g.fill(bayviewPlaza.curbPath);
+    g.save();g.clip(bayviewPlaza.asphaltPath);
+    // Keep the same asphalt texture phase as the approach street.
+    g.translate(-x,-y);
+    if(!kit?.fillRoadMaterial(g,x+246,y+1610,688,350)){
+      g.fillStyle='#38424d';g.fillRect(x+246,y+1610,688,350);
+    }
+    g.restore();
+    const ix=island.x+island.w/2,iy=island.y+island.h/2;
+    const ellipse=(offset,fill)=>{
+      g.fillStyle=fill;g.beginPath();
+      g.ellipse(ix,iy,island.w/2-offset,island.h/2-offset,0,0,Math.PI*2);g.fill();
+    };
+    ellipse(0,'#907758');ellipse(3,'#e1c69c');ellipse(8,'#536e39');ellipse(10,'#607a3e');
+    if(campus.zoom>.22){
+      g.strokeStyle='#e9dfbd';g.lineWidth=3;
+      for(const b of bays){
+        g.beginPath();g.moveTo(b.x+b.w,b.y);g.lineTo(b.x+12,b.y);
+        g.lineTo(b.x+12,b.y+b.h);g.lineTo(b.x+b.w,b.y+b.h);g.stroke();
+      }
+      g.fillStyle='#e9dfbd';g.textAlign='center';g.font='800 18px Barlow Condensed, sans-serif';
+      g.fillText('DROP-OFF',700,1667);
+      g.font='800 16px Barlow Condensed, sans-serif';
+      g.fillText('P',300,1742);g.fillText('P',300,1794);g.fillText('P',300,1846);
+      for(let y=1860;y<1960;y+=44)g.fillRect(698,y,4,20);
+    }
+    g.restore();
+  }
+  function drawMarinaWayfinding(){
+    if(campus.zoom<.25||!nearViewport(4260,3678,329,130))return;
+    g.save();
+    g.fillStyle='#233e50';g.fillRect(4421,3711,133,43);
+    g.fillStyle='#f7edc7';g.textAlign='center';
+    g.font='800 21px Barlow Condensed, sans-serif';g.fillText('MARINA',4487,3730);
+    g.font='800 15px Barlow Condensed, sans-serif';g.fillText('ON FOOT  →',4487,3747);
+    g.restore();
+  }
   function drawCrossing(c){
     if(window.ROOKIE_V135_WALL_KIT?.stats?.().roadAtlas)return;
     // Readable curb-to-curb zebra crossings at real street intersections,
@@ -951,6 +1381,9 @@
     if(window.ROOKIE_CITY_PERSPECTIVE_ACTIVE){
       const b=districtBuildingBox(d),meta=d.worldBuilding;
       if(b){
+        if(districtId==='industrial'&&industrialArt?.paintMissionShell(g,b,d))return;
+        if(districtId==='eastside'&&foundryArt?.shell(g,b,d))return;
+        if(districtId==='downtown'&&downtownArt?.shell(g,b,d))return;
         let im=null,crop=null;
         if(d.t==='mchouse')im=connectedHouseImage(d.img);
         else if(meta?.house){im=connectedHouseImage(meta.art.slice(3));crop=meta.rect;}
@@ -1016,7 +1449,7 @@
     const t=o.t,x=o.x||0,y=o.y||0;
     if(t==='midtownProp'){
       const im=connectedNativeImage(o.file);
-      return im?.complete&&im.naturalWidth?{im,x:x-o.w/2,y:y-o.h,w:o.w,h:o.h,depth:o.dy??y,banner:o.banner}:null;
+      return im?.complete&&im.naturalWidth?{im,x:x-o.w/2,y:y-o.h,w:o.w,h:o.h,depth:o.dy??y,banner:o.banner,plaque:o.plaque}:null;
     }
     if(t==='mcprop'||t==='mtprop'){
       const im=window.__EXT?.img?.[o.img];
@@ -1086,7 +1519,8 @@
       if(o.t==='mailbox'){g.fillStyle='#28476b';g.fillRect(x-8,y-14,16,16);continue;}
       if(o.t==='fountain'){g.fillStyle='#70b9cc';g.beginPath();g.arc(x,y,35,0,Math.PI*2);g.fill();}
     }
-    if(campus.zoom>.25&&!(d.id==='waterfront'&&window.ROOKIE_V116_MARINA?.active())){g.font='800 28px Barlow Condensed,sans-serif';g.textAlign='center';
+    if(campus.zoom>.25&&!(d.id==='industrial'&&industrialArt)&&!(d.id==='eastside'&&foundryArt)&&!(d.id==='downtown'&&downtownArt)&&
+       !(d.id==='waterfront'&&window.ROOKIE_V116_MARINA?.active())){g.font='800 28px Barlow Condensed,sans-serif';g.textAlign='center';
       g.fillStyle='#fff0b5';g.fillText(d.map.name,d.w/2,46);}
     g.restore();
   }
@@ -1258,17 +1692,19 @@
     for(const wall of bridge?.interiorDepthProps?.(stationWalls,stationRooms,ST.furn,view)||[])
       entries.push({y:wall.depthY,interiorWall:wall});
     const showCaperFridge=H.caper?.active();
-    for(const f of ST.furn)if(!(showCaperFridge&&f.x===1780&&f.y===60)&&
+    for(const f of ST.furn)if(!isBreakRoomTable(f)&&!(showCaperFridge&&isCoffeeCabinet(f)&&breakRoomAppliances.coffee.image.naturalWidth)&&!(showCaperFridge&&f.x===1780&&f.y===60)&&
       bridge?.interiorFurnitureActive?.(f,ST.rooms)&&nearViewport(STX+f.x-100,STY+f.y-140,f.w+200,f.h+240))
       entries.push({y:STY+f.y+f.h,stationFurniture:f});
+    if(nearViewport(STX+1684,STY+91,112,106))entries.push({y:STY+197,breakRoomTable:true});
     for(const d of ST.decors)if(d.t==='cellInterior')entries.push({y:STY+(d.dy??d.y),stationDecor:d});
     // Approved city pass: existing district silhouettes join the SAME queue
     // as actors. No new geometry, projection, camera or building instances.
-    if(window.ROOKIE_CITY_PERSPECTIVE_ACTIVE&&campus.zoom>=.10)
-      for(const d of districtEntries)if(nearViewport(d.x,d.y,d.w,d.h))
+    if(window.ROOKIE_CITY_PERSPECTIVE_ACTIVE)
+      for(const d of districtEntries)if((campus.zoom>=.10||d.id==='downtown'&&downtownArt)&&nearViewport(d.x,d.y,d.w,d.h))
         for(const o of d.map.decors||[]){
           if(marina?.ownsDecor?.(d.id,o))continue;
           const b=districtBuildingBox(o),native=b?null:nativeDistrictProp(o);
+          if(campus.zoom<.10&&!b)continue;
           if(native){
             if(nearViewport(d.x+native.x,d.y+native.y,native.w,native.h))entries.push({y:d.y+native.depth,nativeProp:{...native,district:d}});
             continue;
@@ -1282,6 +1718,12 @@
               entries.push({y:d.y+(o.dy??y+h),districtBuilding:{object:o,district:d}});
           }else entries.push({y:parkedByObject.get(o)?.y??d.y+y+(o.h||36)/2,parkedVehicle:{object:o,district:d}});
         }
+    for(const prop of foundryArt?.points(view)||[])
+      entries.push({y:prop.depth,foundryProp:prop});
+    for(const prop of downtownArt?.points(view,campus.zoom)||[])
+      entries.push({y:prop.depth,downtownProp:prop});
+    for(const prop of industrialArt?.points(view)||[])
+      entries.push({y:prop.depth,industrialProp:prop});
     for(const prop of window.ROOKIE_V134_PRECINCT?.communityProps?.(view)||[])
       entries.push({y:prop.y,communityProp:prop});
     // Bounded V133 precinct staff share the existing depth queue and classic
@@ -1324,17 +1766,28 @@
         bridge.drawInteriorWall(g,entry.interiorWall,{room:ST.rooms.find(r=>r.label===interiorRoom(campus.x,campus.y)),
           player:{x:campus.x-STX,y:campus.y-STY},roofAlpha:roofAlpha()});continue;
       }
+      if(entry.breakRoomTable){drawBreakRoomTable(g);continue;}
       if(entry.stationFurniture){
         g.save();g.translate(STX,STY);
         withOriginalContext(g,()=>{if(!bridge.furniture(g,entry.stationFurniture))drawFurn(entry.stationFurniture);});
         g.restore();continue;
       }
+      if(entry.foundryProp){foundryArt.paintProp(g,entry.foundryProp);continue;}
+      if(entry.downtownProp){downtownArt.paintProp(g,entry.downtownProp);continue;}
+      if(entry.industrialProp){industrialArt.paintProp(g,entry.industrialProp,t);continue;}
       if(entry.nativeProp){
         const p=entry.nativeProp,x=p.district.x+p.x,y=p.district.y+p.y;
         g.save();g.imageSmoothingEnabled=false;
         if(p.repeat){g.beginPath();g.rect(x,y,p.w,p.h);g.clip();for(let xx=x-25;xx<x+p.w;xx+=48)g.drawImage(p.im,xx,y);}
         else if(p.crop)g.drawImage(p.im,...p.crop,x,y,p.w,p.h);
         else g.drawImage(p.im,x,y,p.w,p.h);
+        if(p.plaque){
+          g.fillStyle='#12425c';g.fillRect(x+34,y+23,p.w-66,48);
+          g.strokeStyle='#dfbf78';g.lineWidth=1.5;g.strokeRect(x+38,y+26,p.w-74,41);
+          g.fillStyle='#fff0c6';g.textAlign='center';
+          g.font='800 28px Barlow Condensed, sans-serif';g.fillText('BAYVIEW',x+p.w/2,y+49);
+          g.font='700 12px Barlow Condensed, sans-serif';g.fillText('NEIGHBORHOOD PLAZA',x+p.w/2,y+63);
+        }
         if(p.banner){
           // Compose existing civic crest art with the lamp in this same pass.
           // The cloth is a small ground-independent accent; no extra collider.
@@ -1429,9 +1882,16 @@
     const pilot=window.ROOKIE_V115_PRECINCT_PILOT;
     if(pilot)pilot.ground(g,{zoom:campus.zoom,view},t);
     const reference=window.ROOKIE_V115_REFERENCE;
-    if(reference)reference.terrain(g,{zoom:campus.zoom,view},t);
     const premium=window.ROOKIE_V115_PREMIUM;
+    const mountain=industrialArt?.mountainReplacement(view);
+    if(mountain){
+      g.save();g.beginPath();g.rect(MIN_X,MIN_Y,W-MIN_X,HGT-MIN_Y);
+      g.rect(mountain.x,mountain.y,mountain.w,mountain.h);g.clip('evenodd');
+    }
+    if(reference)reference.terrain(g,{zoom:campus.zoom,view},t);
     if(premium)premium.terrain(g,{zoom:campus.zoom,view},t);
+    if(mountain)g.restore();
+    industrialArt?.backdrop(g,view);
     g.restore();
     drawLinkedDistricts(t);
     // Precinct 9 art sits over existing station/parking pavement only.
@@ -1450,8 +1910,16 @@
     window.ROOKIE_V133_PRECINCT?.ground(g,{zoom:campus.zoom,view},t);g.restore();
     // One connected-road finish after historical ground layers, before props
     // and actors. It reads the same immutable road graph used by traffic.
-    window.ROOKIE_V135_WALL_KIT?.drawRoadNetwork?.(g,links,crossings,view,nativeRoadSurfaces);
-    window.ROOKIE_V127_CITY?.midtownStreetFinish?.(g,connectedMidtown,view);
+    const roadKit=window.ROOKIE_V135_WALL_KIT,pavement=roadPavement();
+    expansion?.drawSidewalks(g,view);
+    foundryArt?.ground(g,view);
+    downtownArt?.ground(g,view);
+    industrialArt?.warmGround(g,view);
+    roadKit?.drawRoadNetwork?.(g,pavement.links,crossings,view,pavement.native,expansion?.finish);
+    expansion?.drawDetails(g,view,roadKit);
+    downtownArt?.streetDetails(g,view,roadKit,campus.zoom);
+    window.ROOKIE_V127_CITY?.midtownStreetFinish?.(g,connectedMidtown,view,pavement.edge);
+    drawBayviewPlaza(view);
     // Actual reference-guided plaza details, after existing civic pavement.
     window.ROOKIE_V134_PRECINCT?.ground(g,{zoom:campus.zoom,view},t);
     window.ROOKIE_V127_CITY?.civicGround?.(g,view);
@@ -1459,6 +1927,7 @@
     drawOutdoorDecor();
     const marina=window.ROOKIE_V116_MARINA;
     if(marina)marina.background(g,{zoom:campus.zoom,view},t);
+    drawMarinaWayfinding();
     // V118 optional camera-culled light/shadow pass; no gameplay state changes.
     const cinematic=window.ROOKIE_V118_CINEMATIC;
     if(cinematic)cinematic.ground(g,{zoom:campus.zoom,view},t);
@@ -1472,15 +1941,18 @@
     // disappears behind the wall. Interior actors remain behind the facade
     // until the SAME original roof cutaway reveals the rooms.
     // Native clue props use their original coordinates and handlers.
-    if(nearViewport(STX+1558,STY+12,366,624))withOriginalContext(g,()=>{const prior=state.map;state.map='station';g.save();g.translate(STX,STY);try{drawDecor({t:'caperFridge',x:1780,y:60},t);drawDecor({t:'caperCoffee',x:1608,y:82},t);drawFurn({x:1690,y:330,w:132,h:52,type:'table'});drawFurn({x:1785,y:420,w:90,h:34,type:'sofa'});}finally{g.restore();state.map=prior;}});
+    if(nearViewport(STX+1558,STY+12,366,624))withOriginalContext(g,()=>{const prior=state.map;state.map='station';g.save();g.translate(STX,STY);try{if(H.caper?.active()){if(!paintBreakRoomAppliance('fridge'))drawBreakRoomProp('fridge');if(!paintBreakRoomAppliance('coffee'))drawDecor({t:'caperCoffee',x:1608,y:82},t);}drawFurn({x:1690,y:330,w:132,h:52,type:'table'});drawFurn({x:1785,y:420,w:90,h:34,type:'sofa'});}finally{g.restore();state.map=prior;}});
     cruiser?.bayMark(g);
     story?.ground(g);
-    if(H.caper?.active())withOriginalContext(g,()=>{const prior=state.map;state.map='station';g.save();g.translate(STX,STY);try{for(const d of ST.decors)if(d.t.startsWith('caper'))drawDecor(d.t==='caperBreakSign'?{...d,x:1708}:d,t);}finally{g.restore();state.map=prior;}});
+    if(H.caper?.active())withOriginalContext(g,()=>{const prior=state.map;state.map='station';g.save();g.translate(STX,STY);try{for(const d of ST.decors)if(d.t==='caperTrash')drawBreakRoomProp('trash');else if(d.t.startsWith('caper'))drawDecor(d.t==='caperBreakSign'?{...d,x:1708}:d,t);}finally{g.restore();state.map=prior;}});
     window.ROOKIE_COMIC?.drawProps(g);
     drawEntityHighlights(t);
+    downtownArt?.glow(g,view,campus.zoom);
     // Contact flashes/debug labels must follow the cached road and actor
     // passes; drawing them under historical pavement made them disappear.
     H.cityCollisions?.draw(g);
+    drawDrivingOverlay(g,view);
+    H.pursuit?.draw(g);
     // The V115 showcase also drew roof vents; V132 owns that layer now.
     // Avoid double glazing/vents over the ported legacy material and signs.
     if(art&&!window.ROOKIE_V132_PRECINCT)art.precinct(g,{zoom:campus.zoom,view,STX,STY,alpha:roofAlpha()},t);
@@ -1507,16 +1979,18 @@
     const desc=region ? 'PRECINCT 9 · '+region : district ? district.map.name : campus.y>1640?'HARBOR CITY · CONNECTED AVENUES':'PRECINCT 9 · GROUNDS';
     modal.querySelector('#v115CampusRegion').textContent=desc;
     modal.querySelector('#v115CampusCoords').textContent='World '+Math.round(campus.x)+', '+Math.round(campus.y)+'  · '+idOf(campus.x,campus.y)+'  · '+Math.round(campus.zoom*100)+'%';
-    if(window.ROOKIE_V116_HUD)window.ROOKIE_V116_HUD.paint({x:campus.x,y:campus.y},t);
+    if(window.ROOKIE_V116_HUD)window.ROOKIE_V116_HUD.paint({x:campus.x,y:campus.y,heading:cruiser?.active()?cruiser.physicsBody().angle:null,roads:roadPavement().all},t);
     const act=modal.querySelector('#v115CampusInteract');
     const near=campus.near,actor=near&&(near.ambientActor||marina?.actors?.some(a=>a.id===near.id));
     const vehicleAction=cruiser?.active()||cruiser?.near();
-    window.ROOKIE_COMIC?.frame({host:modal,canvas:cv,view,actors:(H.campaignScenes?.actors()||[]).concat(npcActors),traffic:streetTraffic,player:{x:campus.x,y:campus.y,moving:campus.moved,speed:campus.speed},driving:!!cruiser?.active(),area:district?.id||(campus.x>=200&&campus.x<=2600&&campus.y>=1900&&campus.y<=3650?'coast-park':'precinct'),timeOfDay:(typeof H.worldClock?.phase==='function'?H.worldClock.phase():H.worldClock?.phase||state.timeOfDay||'day'),progress:{mission:currentMission(),briefed:!!state.camp?.m2?.brief,cameraFound:!!state.evidence?.m2camera,firstCaseComplete:!!state.caper?.complete},comedyNear:window.ROOKIE_COMIC?.nearComedy(campus.x,campus.y,640),ambientFree:!priorOverlay()&&!csActive&&!H.profiles.isOpen()&&!window.ROOKIE_PARKING_ENCOUNTER?.locked()&&!['hale','warehouse'].includes(story?.room()),visible:a=>a.x>=view.x-30&&a.x<=view.x+view.w+30&&a.y>=view.y&&a.y<=view.y+view.h+60&&(!interiorRoom(a.x,a.y)||roofAlpha()<.5)&&(!marina?.interiorActorVisible||marina.interiorActorVisible(a))&&(!a.storyInterior||story?.available(a,campus.x,campus.y))},t);
+    window.ROOKIE_COMIC?.frame({host:modal,canvas:cv,view,actors:(H.campaignScenes?.actors()||[]).concat(npcActors,H.pursuit?.actor()||[]),traffic:streetTraffic,player:{x:campus.x,y:campus.y,moving:campus.moved,speed:campus.speed},driving:!!cruiser?.active(),area:district?.id||(campus.x>=200&&campus.x<=2600&&campus.y>=1900&&campus.y<=3650?'coast-park':'precinct'),timeOfDay:(typeof H.worldClock?.phase==='function'?H.worldClock.phase():H.worldClock?.phase||state.timeOfDay||'day'),progress:{mission:currentMission(),briefed:!!state.camp?.m2?.brief,cameraFound:!!state.evidence?.m2camera,firstCaseComplete:!!state.caper?.complete},comedyNear:window.ROOKIE_COMIC?.nearComedy(campus.x,campus.y,640),ambientFree:!priorOverlay()&&!csActive&&!H.profiles.isOpen()&&!window.ROOKIE_PARKING_ENCOUNTER?.locked()&&!['hale','warehouse'].includes(story?.room()),visible:a=>a.x>=view.x-30&&a.x<=view.x+view.w+30&&a.y>=view.y&&a.y<=view.y+view.h+60&&(!interiorRoom(a.x,a.y)||roofAlpha()<.5)&&(!marina?.interiorActorVisible||marina.interiorActorVisible(a))&&(!a.storyInterior||story?.available(a,campus.x,campus.y))},t);
     const comicActive=window.ROOKIE_COMIC?.modalActive(),comicNear=!cruiser?.active()&&window.ROOKIE_COMIC?.nearComedy(campus.x,campus.y);
-    const caption=comicActive?'Continue':comicNear?'Talk':vehicleAction?(cruiser.active()?'Exit':'Drive'):
-      near?.nativeId==='caper:fridge'?'Check Fridge':near?(actor?'Talk':'Inspect'):'Action';
+    const pursuitAction=H.pursuit?.caption();
+    const caption=comicActive?'Continue':pursuitAction|| (comicNear?'Talk':vehicleAction?(cruiser.active()?'Exit':'Drive'):
+      near?.nativeId==='caper:fridge'?'Check Fridge':near?(actor?'Talk':'Inspect'):'Action');
     if(act.textContent!==caption)act.textContent=caption;
-    act.disabled=!(comicActive||comicNear||near||vehicleAction);
+    act.disabled=!(comicActive||pursuitAction||comicNear||near||vehicleAction);
+    H.pursuit?.paint();
     if(paintStart!==null){campus.paintCount++;campus.paintCosts.push(performance.now()-paintStart);if(campus.paintCosts.length>180)campus.paintCosts.shift();}
   }
   function loop(timestamp){
@@ -1570,6 +2044,8 @@
     const comic=window.ROOKIE_COMIC;
     if(comic?.modalActive()){comic.advance();return;}
     if(window.ROOKIE_PARKING_ENCOUNTER?.locked())return;
+    if(H.pursuit?.act())return;
+    if(H.comedyCampaign?.interact())return;
     if(comic?.nearComedy(campus.x,campus.y)&&window.ROOKIE_PARKING_ENCOUNTER?.interact())return;
     if(comic?.nearComedy(campus.x,campus.y)&&comic.comedy())return;
     if(cruiser?.interact())return;
@@ -1710,10 +2186,14 @@
     roadTopologyVersion:roadNetwork.version,
     streetRepairs:()=>JSON.parse(JSON.stringify(streetRelocations)),
     sidewalkRepairs:()=>JSON.parse(JSON.stringify(retiredSidewalkBarriers)),
+    drivingDebug:overlayAllowed?Object.freeze({probe:probeDriving,latest:()=>driveContact,clear:()=>{driveContact=null;},
+      toggle:value=>{drivingOverlay=value===undefined?!drivingOverlay:!!value;return drivingOverlay;},
+      overlay:()=>drivingOverlay}):undefined,
     cruiserQA:()=>/[?&]pilotQA=1(?:&|$)/.test(window.location.search)?cruiser:null,
     trafficQA:()=>/[?&]pilotQA=1(?:&|$)/.test(window.location.search)?streetTraffic.map(c=>({...c})):null,
     parkedQA:()=>/[?&]pilotQA=1(?:&|$)/.test(window.location.search)?parkedBodies.map(b=>({...b})):null,
     trafficGraphQA:()=>/[?&]pilotQA=1(?:&|$)/.test(window.location.search)&&trafficRouter?{metrics:trafficRouter.metrics(),roads:trafficRouter.graph.roads,legs:trafficRouter.graph.legs,turns:trafficRouter.graph.turns,nodes:trafficRouter.graph.nodes}:null,
+    roadPavementQA:()=>drivingQA?roadPavement().all.map(r=>({...r})):null,
     trafficAdvanceQA:seconds=>{if(!/[?&]pilotQA=1(?:&|$)/.test(window.location.search))return false;for(let i=0;i<Math.min(60,Math.max(0,seconds))*30;i++){stepAmbientPedestrians(1/30);window.ROOKIE_V116_MARINA?.stepNPCs(1/30);stepStreetTraffic(1/30);}return true;},
     civilianQA:()=>/[?&]pilotQA=1(?:&|$)/.test(window.location.search)?{
       actors:npcActors.map(n=>({id:n.id,name:n.name,role:window.ROOKIE_CIVILIANS?.roleFor(n)||null,
@@ -1768,13 +2248,26 @@
   // Three native display vehicles sit inside solid building/garage footprints.
   // Keep those structures intact; only publicly reachable parked cars move.
   for(const b of parkedBodies){b.sheltered=blocked(b.x,b.y,4,true,true,true);if(!b.sheltered)movableParked.push(b);}
-  if(window.ROOKIE_MAIN_CITY_ACTIVE)H.cityCollisions=window.ROOKIE_WILD_ARCADE?.create({qa:/[?&]pilotQA=1(?:&|$)/.test(location.search),debug:/[?&]collisionDebug=1(?:&|$)/.test(location.search),unit:()=>cruiser?.physicsBody(),fleet:()=>streetTraffic,parked:()=>movableParked,
+  if(window.ROOKIE_MAIN_CITY_ACTIVE)H.cityCollisions=window.ROOKIE_WILD_ARCADE?.create({qa:/[?&]pilotQA=1(?:&|$)/.test(location.search),get debug(){return drivingOverlay;},unit:()=>cruiser?.physicsBody(),fleet:()=>streetTraffic,parked:()=>movableParked,
     blocked:(x,y,angle,b)=>{const c=Math.cos(angle),s=Math.sin(angle),l=(b.length||86)/2-8,w=(b.width||38)/2-8;for(const lx of [-l,-l/2,0,l/2,l])for(const ly of [-w,0,w])if(blocked(x+lx*c-ly*s,y+lx*s+ly*c,8,true,true,true))return true;return false;},
     release:c=>trafficRouter?.release(c),rejoin:c=>trafficRouter?.rejoin(c),reenter:c=>trafficRouter?.reenter(c),
-    impact:(e,a,b)=>{a.impactJolt=b.impactJolt=Math.min(1,e.closing/180);if(a.id==='precinct-unit-9'||b.id==='precinct-unit-9')cruiser?.vehicleImpact();}
+    impact:(e,a,b)=>{a.impactJolt=b.impactJolt=Math.min(1,e.closing/180);if(a.id==='precinct-unit-9'||b.id==='precinct-unit-9')cruiser?.vehicleImpact();return H.pursuit?.impact(e,a,b);}
+  });
+  if(window.ROOKIE_MAIN_CITY_ACTIVE)H.comedyCampaign=window.ROOKIE_COMEDY_CAMPAIGN?.({
+    H,player:()=>campus,goal:()=>story?.objective(),blocked,
+    inside:(x,y)=>interiorRoom(x,y)||story?.roomAt(x,y),
+    visible:a=>a.x>campus.camX-130&&a.x<campus.camX+tw/campus.zoom+130&&a.y>campus.camY-130&&a.y<campus.camY+th/campus.zoom+130,
+    state:()=>state,save:()=>H.save()
+  });
+  if(window.ROOKIE_MAIN_CITY_ACTIVE)H.pursuit=window.ROOKIE_PURSUIT_FACTORY?.({
+    H,host:modal,player:()=>campus,cruiser,fleet:()=>streetTraffic,blocked,release:c=>trafficRouter?.release(c),
+    district:c=>districtAt(c.x,c.y)?.map.name||'Precinct 9',
+    saveState:()=>state,save:()=>H.save(),
+    available:()=>campus.open&&!priorOverlay()&&!H.profiles.isOpen()&&!H.academy.active()&&!H.outbreak.active()&&
+      !H.campaignScenes?.active()&&!story?.blocked()&&!story?.activity()&&!window.ROOKIE_PARKING_ENCOUNTER?.locked()&&!window.ROOKIE_V116_HUD?.blocked()
   });
   if(window.ROOKIE_MAIN_CITY_ACTIVE)H.cityAudio=window.ROOKIE_CITY_AUDIO_FACTORY?.({
-    context:()=>AC,unlock:ensureAudio,gain:avSfxGain,player:()=>campus,traffic:()=>streetTraffic,vehicle:()=>cruiser?.audioState(),
+    pursuit:()=>H.pursuit?.music(),context:()=>AC,unlock:ensureAudio,gain:avSfxGain,player:()=>campus,traffic:()=>streetTraffic,vehicle:()=>cruiser?.audioState(),
     allowed:()=>campus.open&&!H.profiles.isOpen()&&!H.academy.active()&&!H.outbreak.active(),
     environment:()=>{const park=window.ROOKIE_V127_CITY?.parkBounds;return{zone:park&&campus.x>=park.x&&campus.x<park.x+park.w&&campus.y>=park.y&&campus.y<park.y+park.h?'forest':campus.y>=3800?'coast':'city',indoors:!!interiorRoom(campus.x,campus.y)||!!story?.room()||!!window.ROOKIE_V116_MARINA?.interiorAt(campus.x,campus.y),paused:priorOverlay()||!!csActive||!!window.ROOKIE_V116_HUD?.blocked()||!!window.ROOKIE_PARKING_ENCOUNTER?.locked(),dialogue:!!H.speech?.current()};},
     surface:()=>{

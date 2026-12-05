@@ -304,11 +304,11 @@ var MISSION_OBJS = {
 
     {id:"camera", spot:"storeCamera", map:"store", where:"QuickMart — Camera Monitor", text:"Review the wobbly-pickle security video at 02:07", done:function(){ return evGot("m2camera"); }},
 
-    {id:"db", spot:"database", map:"station", where:"Records Room — Precinct 9", text:"Check the truck's partial plate in Records: Voss / 4417", done:function(){ return state.camp.m2.db; }},
+    {id:"db", spot:"database", map:"station", where:"Records Room — Precinct 9", text:"Go to Records. Search for the truck plate ending in 4417.", done:function(){ return state.camp.m2.db; }},
 
-    {id:"ret", spot:"evshelf", map:"station", where:"Evidence Room — Precinct 9", text:"Log the pickle case evidence in the Evidence Room", done:function(){ return state.camp.m2.returned; }},
+    {id:"ret", spot:"evshelf", map:"station", where:"Evidence Room — Precinct 9", text:"Take your QuickMart clues to the Evidence Room.", done:function(){ return state.camp.m2.returned; }},
 
-    {id:"lead", spot:"sergeant", map:"station", where:"Sgt. Brooks' Office — Precinct 9", text:"Tell Brooks what REALLY happened (no seagull arrests)", done:function(){ return state.camp.m2.done; }}
+    {id:"lead", spot:"sergeant", map:"station", where:"Sgt. Brooks' Office — Precinct 9", text:"Tell Brooks what your QuickMart clues show.", done:function(){ return state.camp.m2.done; }}
 
   ],
 
@@ -316,7 +316,7 @@ var MISSION_OBJS = {
 
     {id:"brief", spot:"sergeant", map:"station", where:"Sgt. Brooks' Office — Precinct 9", text:"Get the Case 003 briefing from Sgt. Brooks", done:function(){ return state.camp.m3.brief; }},
 
-    {id:"almeida", spot:"npc:almeida", map:"residential", where:"Maple Court — Mrs. Almeida", text:"Take Mrs. Almeida's statement on Maple Court", done:function(){ return stGot("m3almeida"); }},
+    {id:"almeida", spot:"npc:almeida", map:"residential", where:"Maple Court — Mrs. Almeida", text:"Ask Mrs. Almeida what she saw on Maple Court.", done:function(){ return stGot("m3almeida"); }},
 
     {id:"note", spot:"haleNote", map:"hale", where:"8 Maple Court — Hale's House", text:"Search Hale's house — check the kitchen", done:function(){ return evGot("m3note"); }},
 
@@ -340,9 +340,9 @@ var MISSION_OBJS = {
 
     {id:"marco", spot:"npc:marco", map:"industrial", where:"Industrial District — Foreman Ortiz", text:"Interview Foreman Marco Ortiz at the freight yard", done:function(){ return stGot("m4marco"); }},
 
-    {id:"crates", spot:"whCrates", map:"warehouse", where:"Harbor Freight Warehouse — Bay 3", text:"Search the warehouse — the opened crate row in bay 3", done:function(){ return evGot("m4crates"); }},
+    {id:"crates", spot:"whCrates", map:"warehouse", where:"Harbor Freight Warehouse — Bay 3", text:"Check the open crates in warehouse Bay 3.", done:function(){ return evGot("m4crates"); }},
 
-    {id:"ledger", spot:"whManifest", map:"warehouse", where:"Harbor Freight Warehouse — Foreman's Desk", text:"Check the foreman's desk ledger in the warehouse", done:function(){ return evGot("m4ledger"); }},
+    {id:"ledger", spot:"whManifest", map:"warehouse", where:"Harbor Freight Warehouse — Foreman's Desk", text:"Read the record book on the warehouse desk.", done:function(){ return evGot("m4ledger"); }},
 
     {id:"reyes", spot:"npc:reyes", map:"warehouse", where:"Harbor Freight Warehouse — Night Watchman", text:"Interview Night Watchman Reyes in the warehouse", done:function(){ return stGot("m4reyes"); }},
 
@@ -358,17 +358,17 @@ var MISSION_OBJS = {
 
     {id:"brief", spot:"sergeant", map:"station", where:"Sgt. Brooks' Office — Precinct 9", text:"Get the Case 005 briefing from Sgt. Brooks", done:function(){ return state.camp.m5.brief; }},
 
-    {id:"tom", spot:"npc:tom", map:"waterfront", where:"Waterfront — Old Tom", text:"Take Old Tom's statement at the waterfront", done:function(){ return stGot("m5tom"); }},
+    {id:"tom", spot:"npc:tom", map:"waterfront", where:"Waterfront — Old Tom", text:"Ask Old Tom what he saw at the waterfront.", done:function(){ return stGot("m5tom"); }},
 
     {id:"log", spot:"harborLog", map:"marina", where:"Marina Office — Harbor Log", text:"Check the Harbor Log at the Marina Office", done:function(){ return state.camp.m5.log; }},
 
     {id:"goods", spot:"shedGoods", map:"shedint", where:"Boat Shed B — Waterfront", text:"Open Boat Shed B with Hale's key and search it", done:function(){ return evGot("m5goods"); }},
 
-    {id:"book", spot:"shedDesk", map:"shedint", where:"Boat Shed B — Waterfront", text:"Recover the harbor ledger from the shed desk", done:function(){ return evGot("m5book"); }},
+    {id:"book", spot:"shedDesk", map:"shedint", where:"Boat Shed B — Waterfront", text:"Pick up the harbor record book on the shed desk.", done:function(){ return evGot("m5book"); }},
 
     {id:"ret", spot:"evshelf", map:"station", where:"Evidence Room — Precinct 9", text:"Return the Case 005 evidence to the Evidence Room", done:function(){ return state.camp.m5.returned; }},
 
-    {id:"final", spot:"sergeant", map:"station", where:"Sgt. Brooks' Office — Precinct 9", text:"Final report to Sgt. Brooks — name who runs the ring", done:function(){ return state.camp.m5.done; }}
+    {id:"final", spot:"sergeant", map:"station", where:"Sgt. Brooks' Office — Precinct 9", text:"Tell Brooks who’s behind the stolen shipments.", done:function(){ return state.camp.m5.done; }}
 
   ]
 
@@ -9381,11 +9381,15 @@ function showLines(lines, onDone){
 
     var last = i === lines.length-1;
 
-    setDialogue(L[0], L[1],
+    var renderLine = () => setDialogue(L[0], L[1],
 
       '<button type="button" class="dbtn' + (last ? " gold" : "") + '" id="dlgNext">' +
 
       (last ? (L[2] || "Done") : "Next \u25B8") + "</button>");
+
+    if (L[3] && window.ROOKIE_MAIN_CITY_ACTIVE && window.ROOKIE_COMIC) {
+      window.ROOKIE_COMIC.withLine(L[3], renderLine);
+    } else renderLine();
 
     document.getElementById("dlgNext").addEventListener("click", function(){
 
@@ -9877,7 +9881,7 @@ var BRIEFINGS = {
 
     ["SGT. BROOKS", "QuickMart's mascot, Mr. Pickles, has disappeared. The back door was forced, snack crates are gone, and someone left a rubber chicken at the scene. The chicken has declined to comment."],
 
-    ["SGT. BROOKS", "Talk to Omar, check the rear door and stockroom, watch the security video, check Records, and log your evidence. Remember: being suspiciously silly isn't proof of a crime."],
+    ["SGT. BROOKS", "Start with Omar at QuickMart. Ask him what went missing. The gold marker will show you where to go."],
 
   ],
 
@@ -10029,7 +10033,7 @@ function doMissionConclusion(m){
 
   if(m === "m2"){
 
-    showLines([["SGT. BROOKS", "You found Mr. Pickles! The poor foam fellow was stuck behind cereal boxes. But the real snack crates are still missing. Which lead is supported by your evidence?"]],
+    showLines([["SGT. BROOKS", "Mr. Pickles was stuck behind cereal boxes. Rough day to be a pickle. The snack crates are still missing. What do your clues tell you?"]],
 
       function(){case2ConclusionChoices();});
 
@@ -25371,15 +25375,48 @@ var characterRenderers=(function(){
 
   CHAPTERS.forEach(function(c,i){c.steps.forEach(function(s,j){var map=MAPS[s[0]];function free(x,y){return x>24&&y>24&&x<map.w-24&&y<map.h-24&&!map.solids.some(function(v){return overlaps({x:x-13,y:y-13,w:26,h:26},v);});}if(!free(s[1],s[2])){var found=false;for(var rad=20;rad<=240&&!found;rad+=20)for(var dx=-rad;dx<=rad&&!found;dx+=20)for(var dy=-rad;dy<=rad&&!found;dy+=20)if(free(s[1]+dx,s[2]+dy)){s[1]+=dx;s[2]+=dy;found=true;}}var sp={id:arcSpot(i,j),x:s[1],y:s[2],label:s[3],arcChapter:i,arcStep:j};map.spots.push(sp);});});
 
-  function arcObjective(){var a=arc(),c=chapter();if(!c)return null;var order=[0,1,2];if(a.tracked!==null)order.sort(function(x,y){return x===a.tracked?-1:y===a.tracked?1:0;});for(var k=0;k<order.length;k++){var j=order[k];if(a.steps.indexOf(j)<0){var s=c.steps[j];return {map:s[0],spot:arcSpot(a.index,j),where:locById(s[0]).name,text:s[3]};}}return {map:'plaza',spot:'arcDecision',where:'Story journal',text:'Review the evidence and choose the chapter outcome in Story'};}
+  function arcObjective(){var a=arc(),c=chapter();if(!c)return null;var order=[0,1,2];if(a.tracked!==null)order.sort(function(x,y){return x===a.tracked?-1:y===a.tracked?1:0;});for(var k=0;k<order.length;k++){var j=order[k];if(a.steps.indexOf(j)<0){var s=c.steps[j];return {map:s[0],spot:arcSpot(a.index,j),where:locById(s[0]).name,text:s[3]};}}return {map:'plaza',spot:'arcDecision',where:'Story journal',text:'Open Story and choose what to do with your clues'};}
 
   var oldShiftId=perfShiftId,oldShiftLabel=perfShiftLabel;perfShiftId=function(){return chapter()?'arc:'+arc().index:oldShiftId();};perfShiftLabel=function(){return chapter()?chapter().title:oldShiftLabel();};
+
+  /* connected case flow */
+  function connectedCaseFlow(){
+    return window.ROOKIE_MAIN_CITY_ACTIVE&&window.HARBOR?.seamlessCampusV115?.isOpen()&&
+      !window.HARBOR.academy.active()&&!window.HARBOR.outbreak.active();
+  }
+  function presentCaseDecision(){
+    const a=arc(),c=chapter();
+    if(!c||a.steps.length!==3)return;
+    closeStory();
+    showChoices('CASE REVIEW',c.title+' · You have checked all three leads. What should happen next?',
+      c.choices.map((label,index)=>({label,fn:()=>resolveChapter(index)})));
+  }
+  function caseHandoff(){
+    const a=arc();
+    if(a.done){showJournal();return;}
+    const next=CHAPTERS[a.index];
+    showChoices('DISPATCH','Your findings are recorded. The next case is '+next.title+'.',
+      [{label:'Take the next assignment',fn:beginChapter},
+       {label:'Keep exploring',fn:hideDlgPanel}]);
+  }
 
   function beginChapter(){
 
     var a=arc();if(!campaignDone()||a.done||a.started||!CHAPTERS[a.index])return false;
 
-    a.tracked=null;a.started=true;state.perf.shift='arc:'+a.index;state.perf.shiftTotal=0;var c=CHAPTERS[a.index];state.rank=c.rank;a.scene=c.title;save();refreshPanels();showJournal('brief');return true;
+    a.tracked=null;a.started=true;state.perf.shift='arc:'+a.index;state.perf.shiftTotal=0;var c=CHAPTERS[a.index];state.rank=c.rank;a.scene=c.title;save();refreshPanels();
+    if(a.index===0&&window.ROOKIE_MAIN_CITY_ACTIVE){
+      closeStory();
+      const lines=[['SGT. BROOKS','Medical kits are missing!'],
+        ['DISPATCH',c.intro.slice('Medical kits are missing! '.length)]];
+      if(window.HARBOR.commandBeat?.('command-briefing',lines,()=>toast('Follow the gold marker to your first lead.')))return true;
+    }
+    if(connectedCaseFlow()){
+      closeStory();
+      showLines([['DISPATCH',c.intro]],()=>toast('Follow the gold marker to your first lead.'));
+      return true;
+    }
+    showJournal('brief');return true;
 
   }
 
@@ -25389,11 +25426,11 @@ var characterRenderers=(function(){
 
     var a=arc(),c=chapter(),h='<p class="hc-kicker">'+release+'</p>';
 
-    if(!campaignDone()){h+='<h3>Act I · The Rookie</h3><p>Complete the original five investigations to unlock Command, Outside the Law, and Harbor City. Open Assignments to track your current case. Inventory holds your equipment and evidence.</p><p>13 chapters · choices carried into the ending.</p>';}
+    if(!campaignDone()){h+='<h3>Act I · The Rookie</h3><p>Follow the gold marker to your next clue. Need a reminder? Open Assignments to see what to do next.</p><p>13 chapters · choices carried into the ending.</p>';}
 
     else if(a.done){var finalGood=a.choices[7]===0;h+='<h3>'+ (finalGood?'Harbor Dawn · A City Returned':'Harbor Dawn · Another Command')+'</h3><p>'+htmlEscape(CHAPTERS[7].result[a.choices[7]||0])+'</p><p>'+ (a.trust>=6?'Your neighbors remember how you kept families and witnesses safe.':'Some choices hurt people along the way. The city can rebuild, but earning trust again will take time.')+'</p><p><b>13 / 13 chapters completed</b> · Public trust '+a.trust+' · Performance '+state.perf.total+'</p><p>Free exploration remains available. Export your save to keep this ending.</p>';}
 
-    else if(window.ROOKIE_MAIN_CITY_ACTIVE&&!a.started&&a.index>0&&CHAPTERS[a.index]){var nextChapter=CHAPTERS[a.index];h+='<h3>'+htmlEscape(nextChapter.title)+'</h3><button class="dbtn gold" id="hcBegin">Begin Chapter '+nextChapter.title.split(" · ")[0]+'</button>';}
+    else if(window.ROOKIE_MAIN_CITY_ACTIVE&&!a.started&&a.index>0&&CHAPTERS[a.index]){var nextChapter=CHAPTERS[a.index];h+='<h3>'+htmlEscape(nextChapter.title)+'</h3>';if(a.index===1&&(a.choices[0]===0||a.choices[0]===1))h+='<p>'+htmlEscape(CHAPTERS[0].result[a.choices[0]])+'</p>';h+='<button class="dbtn gold" id="hcBegin">Begin Chapter '+nextChapter.title.split(" · ")[0]+'</button>';}
     else if(!a.started){h+='<h3>Act I complete · Command awaits</h3><p>The Voss case is closed. The next chapters follow Jay through leadership, an unlawful break with City Hall, and a resistance against a fictional occupying coalition.</p><button class="dbtn gold" id="hcBegin">Begin Act II</button>';}
 
     else{
@@ -25402,9 +25439,9 @@ var characterRenderers=(function(){
 
       h+='</ol><p>'+a.steps.length+' of '+c.steps.length+' findings recorded.</p><button class="dbtn" id="hcAssignments">Open Assignments</button>';
 
-      if(a.steps.length===3){h+='<h4>Your decision</h4><p>Your choice changes what happens next and how much people trust you.</p>';c.choices.forEach(function(v,i){h+='<button class="choice-btn hc-decision" data-choice="'+i+'">'+htmlEscape(v)+'</button>';});}
+      if(a.steps.length===3){h+='<h4>Your decision</h4><p>Read both choices. What you pick changes what happens next and how much people trust you.</p>';c.choices.forEach(function(v,i){h+='<button class="choice-btn hc-decision" data-choice="'+i+'">'+htmlEscape(v)+'</button>';});}
 
-      else{h+='<p>Follow the leads on Assignments. Visit the marked places and check each clue. You choose where to start.</p>';}
+      else{h+='<p>Follow the gold marker to your next clue. To pick a different clue, open Assignments and choose Follow this clue.</p>';}
 
     }
 
@@ -25428,7 +25465,22 @@ var characterRenderers=(function(){
 
     if(a.index===CHAPTERS.length){a.done=true;state.rank='Harbor Citizen';}
 
-    save();refreshPanels();showJournal();return true;
+    save();refreshPanels();
+    if(c===CHAPTERS[0]&&window.ROOKIE_MAIN_CITY_ACTIVE){
+      closeStory();
+      const result=c.result[choice];
+      const lines=choice===0?[['DISPATCH',result]]:[
+        ['DISPATCH',result.slice(0,result.indexOf(' Brooks says'))],
+        ['SGT. BROOKS',result.slice(result.indexOf('“')+1,result.lastIndexOf('”'))]
+      ];
+      if(window.HARBOR.commandBeat?.('command-consequence',lines,caseHandoff))return true;
+    }
+    if(connectedCaseFlow()){
+      closeStory();
+      showLines([['DISPATCH',c.result[choice]]],caseHandoff);
+      return true;
+    }
+    showJournal();return true;
 
   }
 
@@ -25438,7 +25490,11 @@ var characterRenderers=(function(){
 
     a.steps.push(j);a.journal.push({title:c.steps[j][3],text:c.steps[j][4]});awardScore('arc:'+i+':'+j,'Finding recorded',10,c.steps[j][3]);save();refreshPanels();
 
-    showLines([[c.steps[j][3].toUpperCase(),c.steps[j][4]]],function(){if(a.steps.length===3)showJournal();});return true;
+    showLines([[c.steps[j][3].toUpperCase(),c.steps[j][4]]],function(){
+      if(a.steps.length===3){
+        if(connectedCaseFlow())presentCaseDecision();else showJournal();
+      }else if(connectedCaseFlow())toast('Finding saved. Follow the gold marker to the next lead.');
+    });return true;
 
   }
 
@@ -25447,6 +25503,18 @@ var characterRenderers=(function(){
   function renderInterview(){
 
     if(!interview)return;var c=CHAPTERS[interview.i],step=c.steps[interview.j];
+    if(connectedCaseFlow()&&interview.i>0){
+      story.classList.remove('show');
+      const choices=[
+        {label:'What happened first?',fn:()=>askInterview('timeline')},
+        {label:'What clues support your story?',fn:()=>askInterview('corroboration')},
+        {label:'Compare with my findings',fn:()=>askInterview('evidence')}
+      ];
+      if(interview.timeline&&interview.corroboration)choices.push({label:'Record this statement',fn:finishInterview});
+      choices.push({label:'Come back later',fn:()=>{interview=null;hideDlgPanel();}});
+      showChoices(step[3].toUpperCase(),interview.response||'Let’s go through what happened and check it against the other clues.',choices);
+      return;
+    }
 
     var h='<div class="hc-scene" style="background-image:linear-gradient(0deg,rgba(8,18,31,.94),rgba(8,18,31,.1)),url(assets/interview.webp)"><p>WITNESS INTERVIEW · '+htmlEscape(c.act)+'</p><h3>'+htmlEscape(step[3])+'</h3></div><p>'+htmlEscape(interview.response||'Listen carefully. Ask what happened and which clues support the story.')+'</p><div class="hc-questions"><button class="choice-btn" id="hcQTimeline">What happened first?</button><button class="choice-btn" id="hcQCorroborate">What clues support your story?</button><button class="choice-btn" id="hcQEvidence">Look at my clues</button><button class="choice-btn" id="hcQAccuse">Blame someone without proof</button></div><button class="dbtn gold" id="hcQRecord" '+(interview.timeline&&interview.corroboration?'':'disabled')+'>Save the witness story</button><p>Ask both questions before saving the story. Blaming someone does not prove they did it.</p>';
 
@@ -25456,13 +25524,19 @@ var characterRenderers=(function(){
 
   }
 
-  function askInterview(kind){if(!interview)return false;var step=CHAPTERS[interview.i].steps[interview.j];if(kind==='timeline'){interview.timeline=true;interview.response=step[4];}else if(kind==='corroboration'){interview.corroboration=true;interview.response='We can compare this story with the papers and places you check. A story is a clue. It still needs checking.';}else if(kind==='evidence'){var notes=arc().journal.filter(function(e){return CHAPTERS[interview.i].steps.some(function(t){return t[3]===e.title;});});interview.response=notes.length?notes.map(function(e){return e.title+': '+e.text;}).join(' '):'You have not saved any other clues yet. Follow another lead, then come back.';}else if(kind==='accuse'){var key='arc-interview:'+interview.i+':'+interview.j;if(!state.perf.flags[key]){awardScore(key,'Unsupported accusation',-10,'A witness was accused without evidence.');arc().trust--;save();}interview.response='Blaming someone is not proof. You can still ask questions and check the clues. Try again.';}else return false;renderInterview();return true;}
+  function askInterview(kind){if(!interview)return false;var step=CHAPTERS[interview.i].steps[interview.j];if(kind==='timeline'){interview.timeline=true;interview.response=step[4];
+    if(window.ROOKIE_MAIN_CITY_ACTIVE&&interview.i===0&&interview.j===1){
+      story.classList.remove('show');
+      if(window.HARBOR.commandBeat?.('command-ortiz',[['FOREMAN ORTIZ',step[4]]],renderInterview))return true;
+    }}else if(kind==='corroboration'){interview.corroboration=true;interview.response='We can compare this story with the papers and places you check. A story is a clue. It still needs checking.';}else if(kind==='evidence'){var notes=arc().journal.filter(function(e){return CHAPTERS[interview.i].steps.some(function(t){return t[3]===e.title;});});interview.response=notes.length?notes.map(function(e){return e.title+': '+e.text;}).join(' '):'You have not saved any other clues yet. Follow another lead, then come back.';}else if(kind==='accuse'){var key='arc-interview:'+interview.i+':'+interview.j;if(!state.perf.flags[key]){awardScore(key,'Unsupported accusation',-10,'A witness was accused without evidence.');arc().trust--;save();}interview.response='Blaming someone is not proof. You can still ask questions and check the clues. Try again.';}else return false;renderInterview();return true;}
 
   function finishInterview(){if(!interview||!interview.timeline||!interview.corroboration)return false;var v=interview;interview=null;closeStory();document.getElementById('hcStoryTitle').textContent='Harbor City · Story Journal';return recordArcFinding(v.i,v.j);}
 
   var activity=null;
 
   function activityKind(text){if(/Interview|Hear |Meet |Check the clinic/.test(text))return'interview';if(/Deliver|broadcast|Receive|evacuation|relief/i.test(text))return'dispatch';if(/assembly|protection|shelter|Return to the precinct/i.test(text))return'community';return'document';}
+
+  function commandLists(){return window.ROOKIE_MAIN_CITY_ACTIVE&&activity?.i===0&&activity.j===0;}
 
   function renderActivity(){if(!activity)return;var c=CHAPTERS[activity.i],s=c.steps[activity.j],k=activity.kind;
 
@@ -25472,9 +25546,33 @@ var characterRenderers=(function(){
 
     var options=k==='document'?[s[4],'Everyone involved must be guilty. We do not need to check anything else.']:k==='dispatch'?['Send the checked clue to the person who needs it. Leave out private details they do not need.','Tell everyone all the names, addresses and guesses on the open radio.']:['Listen to people. Write down what they need. Make the plan with them.','Make the plan without listening. Everyone probably needs the same thing.'];
 
-    var right=(activity.i+activity.j)%2;activity.correct=right;var arranged=right===0?options:[options[1],options[0]];
+    var clue='<blockquote>'+htmlEscape(s[4])+'</blockquote>';
+    if(commandLists()){
+      title='COMPARE THE SUPPLY LISTS';
+      question='How many medical kits are missing?';
+      options=['16 kits','24 kits'];
+      clue='<div class="command-evidence">'+
+        '<figure><img src="assets/chapter-006/ordered.png" alt=""><figcaption>Delivery list <strong>40 kits listed</strong></figcaption></figure>'+
+        '<figure><img src="assets/chapter-006/received.png" alt=""><figcaption>Warehouse list <strong>24 kits received</strong></figcaption></figure></div>';
+    }
+    if(window.ROOKIE_MAIN_CITY_ACTIVE&&activity.i===0&&activity.j===2){
+      title='MUNICIPAL RECORD';
+      clue='<article class="command-order" aria-label="Municipal signed order">'+
+        '<div class="command-order-header"><img src="assets/chapter-006/signed_order.png" alt=""></div>'+
+        '<blockquote>'+htmlEscape(s[4])+'</blockquote></article>';
+    }
+    var right=(activity.i+activity.j)%2;activity.correct=right;
+    if(connectedCaseFlow()&&activity.i>0){
+      story.classList.remove('show');
+      showChoices(s[3].toUpperCase(),s[4],[
+        {label:k==='document'?'Record this evidence':k==='dispatch'?'Make the checked handoff':'Record the community response',
+         fn:()=>{const v=activity;activity=null;hideDlgPanel();recordArcFinding(v.i,v.j);}},
+        {label:'Come back later',fn:()=>{activity=null;hideDlgPanel();}}
+      ]);
+      return;
+    }var arranged=right===0?options:[options[1],options[0]];
 
-    document.getElementById('hcStoryTitle').textContent=title;var h='<p class="hc-kicker">'+htmlEscape(c.title)+'</p><h3>'+htmlEscape(s[3])+'</h3><blockquote>'+htmlEscape(s[4])+'</blockquote><p>'+question+'</p>';
+    document.getElementById('hcStoryTitle').textContent=title;var h='<p class="hc-kicker">'+htmlEscape(c.title)+'</p><h3>'+htmlEscape(s[3])+'</h3>'+clue+'<p>'+question+'</p>';
 
     if(activity.feedback)h+='<p role="status">'+htmlEscape(activity.feedback)+'</p>';
 
@@ -25482,9 +25580,11 @@ var characterRenderers=(function(){
 
   }
 
-  function answerActivity(n){if(!activity||(n!==0&&n!==1))return false;if(n!==activity.correct){activity.feedback=activity.kind==='document'?'That guesses too much. Read the clue and try again!':activity.kind==='dispatch'?'That would share secrets and spread guesses. Can you find a safer way?':'Start by listening to the people who need help. Try again!';renderActivity();return false;}var v=activity;activity=null;closeStory();return recordArcFinding(v.i,v.j);}
+  function answerActivity(n){if(!activity||(n!==0&&n!==1))return false;if(n!==activity.correct){activity.feedback=commandLists()?'Start with 40. Take away the 24 kits that arrived.':activity.kind==='document'?'That guesses too much. Read the clue and try again!':activity.kind==='dispatch'?'That would share secrets and spread guesses. Can you find a safer way?':'Start by listening to the people who need help. Try again!';renderActivity();return false;}var v=activity;activity=null;closeStory();return recordArcFinding(v.i,v.j);}
 
-  function gatherArc(i,j){var c=chapter();if(!c||i!==arc().index||!Number.isInteger(j)||j<0||j>=c.steps.length||arc().steps.indexOf(j)>=0||activity||interview)return false;var kind=activityKind(c.steps[j][3]);if(kind==='interview'){interview={i:i,j:j,timeline:false,corroboration:false,response:''};renderInterview();return true;}activity={i:i,j:j,kind:kind,feedback:''};renderActivity();return true;}
+  function gatherArc(i,j){var c=chapter();if(!c||i!==arc().index||!Number.isInteger(j)||j<0||j>=c.steps.length||arc().steps.indexOf(j)>=0||activity||interview)return false;var kind=activityKind(c.steps[j][3]);if(kind==='interview'){interview={i:i,j:j,timeline:false,corroboration:false,response:''};
+    if(window.ROOKIE_MAIN_CITY_ACTIVE&&i===0&&j===1&&window.HARBOR.commandBeat?.('command-ortiz',null,renderInterview))return true;
+    renderInterview();return true;}activity={i:i,j:j,kind:kind,feedback:''};renderActivity();return true;}
 
   var baseInteract=interact;
 
@@ -25506,7 +25606,9 @@ var characterRenderers=(function(){
 
   var baseRefresh=refreshPanels;
 
-  refreshPanels=function(){baseRefresh();var a=arc(),c=chapter();if(c||a.done){state.rank=a.done?'Harbor Citizen':c.rank;document.getElementById('rankLabel').textContent=a.done?'CITIZEN':c.rank.toUpperCase();var status=document.getElementById('caseStatus');status.textContent=a.done?'STORY COMPLETE':c.title.split(' · ')[0];}};
+  refreshPanels=function(){baseRefresh();var a=arc(),c=chapter();if(c||a.done){state.rank=a.done?'Harbor Citizen':c.rank;const junior=window.ROOKIE_MAIN_CITY_ACTIVE&&c===CHAPTERS[0]&&
+      ['kaleb','gigi','lingling'].includes(window.HARBOR?.profiles?.current());
+    document.getElementById('rankLabel').textContent=junior?'JUNIOR DETECTIVE':a.done?'CITIZEN':c.rank.toUpperCase();var status=document.getElementById('caseStatus');status.textContent=a.done?'STORY COMPLETE':c.title.split(' · ')[0];}};
 
   var storyBtn=document.createElement('button');storyBtn.className='hbtn goldbtn';storyBtn.textContent='Story';storyBtn.title='Campaign journal and next chapter';storyBtn.onclick=function(){if(window.ROOKIE_MAIN_CITY_ACTIVE)closeMenuPage();showJournal();};document.querySelector(window.ROOKIE_MAIN_CITY_ACTIVE?'.menu-actions':'header.topbar').appendChild(storyBtn);
 
@@ -27262,7 +27364,7 @@ window.HARBOR.landscape={spec:spec,placed:placed,cache:cache};})();
 
  }
 
- function render(){var current=currentCase(),a=window.HARBOR.arc();var h='<section class="hc-board-shell"><header><div><small>PRECINCT 9 · SHIFT DESK</small><h2>Assignments</h2></div><button id="boardClose">Return ×</button></header><nav class="hc-case-tabs"><button data-case="001">001 · '+(window.HARBOR.caper&&window.HARBOR.caper.usesNewCase()?'Sandwich Caper':'Missing Drive')+'</button>';MISSION_ORDER.forEach(function(k){h+='<button data-case="'+k+'">'+esc(MISSIONS[k].num+' · '+MISSIONS[k].name)+(current!==k&&!state.camp[k].done?' · Locked':'')+'</button>';});window.HARBOR.chapters.forEach(function(c,i){h+='<button data-case="arc:'+i+'">'+esc(c.title)+(i>a.index||i===a.index&&!a.started?' · Locked':'')+'</button>';});h+='</nav><div class="hc-board-filters"><button data-filter="open">Open tasks</button><button data-filter="all">All tasks</button><button data-filter="done">Completed</button></div><div class="hc-board-cork">';var list=tasks().filter(function(t){return filter==='all'||(filter==='done'?t.done:!t.done);});if(!list.length)h+='<article class="hc-board-note">'+(caseId!==current?'This assignment is handled in story order. Open Story for the next chapter briefing.':'No tasks in this view. Review Story for a chapter decision or speak with Brooks.')+'</article>';list.forEach(function(t){h+='<article class="hc-board-note"><span class="hc-note-pin"></span><small>'+(t.done?'✓ COMPLETED':'OPEN TASK')+'</small><h3>'+esc(t.text)+'</h3><p>'+esc(t.where||'Precinct 9')+'</p>'+(!t.done&&t.canTrack?'<button data-track="'+t.id+'">Track objective</button>':'')+'</article>';});h+='</div><footer>Assignments tracks tasks. Story holds briefings and decisions. Inventory holds equipment and evidence.</footer></section>';root.innerHTML=h;document.getElementById('boardClose').onclick=close;root.querySelectorAll('[data-case]').forEach(function(b){b.onclick=function(){caseId=b.getAttribute('data-case');render();};});root.querySelectorAll('[data-filter]').forEach(function(b){b.onclick=function(){filter=b.getAttribute('data-filter');render();};});root.querySelectorAll('[data-track]').forEach(function(b){b.onclick=function(){track(b.getAttribute('data-track'));};});}
+ function render(){var current=currentCase(),a=window.HARBOR.arc();var h='<section class="hc-board-shell"><header><div><small>PRECINCT 9 · SHIFT DESK</small><h2>Assignments</h2></div><button id="boardClose">Return ×</button></header><nav class="hc-case-tabs"><button data-case="001">001 · '+(window.HARBOR.caper&&window.HARBOR.caper.usesNewCase()?'Sandwich Caper':'Missing Drive')+'</button>';MISSION_ORDER.forEach(function(k){h+='<button data-case="'+k+'">'+esc(MISSIONS[k].num+' · '+MISSIONS[k].name)+(current!==k&&!state.camp[k].done?' · Locked':'')+'</button>';});window.HARBOR.chapters.forEach(function(c,i){h+='<button data-case="arc:'+i+'">'+esc(c.title)+(i>a.index||i===a.index&&!a.started?' · Locked':'')+'</button>';});h+='</nav><div class="hc-board-filters"><button data-filter="open">Open tasks</button><button data-filter="all">All tasks</button><button data-filter="done">Completed</button></div><div class="hc-board-cork">';var list=tasks().filter(function(t){return filter==='all'||(filter==='done'?t.done:!t.done);});if(!list.length)h+='<article class="hc-board-note">'+(caseId!==current?'This assignment is handled in story order. Open Story for the next chapter briefing.':'No tasks in this view. Review Story for a chapter decision or speak with Brooks.')+'</article>';list.forEach(function(t){h+='<article class="hc-board-note"><span class="hc-note-pin"></span><small>'+(t.done?'✓ COMPLETED':'OPEN TASK')+'</small><h3>'+esc(t.text)+'</h3><p>'+esc(t.where||'Precinct 9')+'</p>'+(!t.done&&t.canTrack?'<button data-track="'+t.id+'">Follow this clue</button>':'')+'</article>';});h+='</div><footer>Assignments shows where to go. Story is where you make choices. Inventory holds your gear and clues.</footer></section>';root.innerHTML=h;document.getElementById('boardClose').onclick=close;root.querySelectorAll('[data-case]').forEach(function(b){b.onclick=function(){caseId=b.getAttribute('data-case');render();};});root.querySelectorAll('[data-filter]').forEach(function(b){b.onclick=function(){filter=b.getAttribute('data-filter');render();};});root.querySelectorAll('[data-track]').forEach(function(b){b.onclick=function(){track(b.getAttribute('data-track'));};});}
 
  function open(){closeInvPage();closeMenuPage();window.HARBOR.closeJournal();active=true;caseId=currentCase();filter='open';root.style.display='flex';clearHeldInputs();render();}
 
@@ -27416,7 +27518,7 @@ window.HARBOR.landscape={spec:spec,placed:placed,cache:cache};})();
 
  m.npcs.forEach(function(n){if(n.name==='FERRIS'){n.x=1040;n.y=858;}});
 
- function occupant(i){if(i===1)return state.camp&&state.camp.ferrisIn?'Doyle Ferris':null;return currentMission()==='m2'&&!state.camp.m2.done?'Elias Reed':null;}
+ function occupant(i){if(i===1)return state.camp&&state.camp.ferrisIn?'Doyle Ferris':null;return (currentMission()==='m2'&&!state.camp.m2.done||window.ROOKIE_MAIN_CITY_ACTIVE&&state.camp.m2.done)?'Elias Reed':null;}
 
  var visible=npcVisible;npcVisible=function(n){if(n.name==='ELIAS REED')return !!occupant(0);return visible(n);};m.npcs.push({x:898,y:870,name:'ELIAS REED',color:'#7e776a',hat:false,hideName:true});
 
@@ -35255,7 +35357,7 @@ window.HARBOR.landscape={spec:spec,placed:placed,cache:cache};})();
 
  var dialogue=setDialogue;setDialogue=function(s,t,a){return dialogue(s,simplify(t),a);};
 
- var lines=showLines;showLines=function(items,done){var cards=[];items.forEach(function(l){var parts=chunks(l[1]);parts.forEach(function(t,i){cards.push([l[0],t,i===parts.length-1?l[2]:undefined]);});});return lines(cards,done);};
+ var lines=showLines;showLines=function(items,done){var cards=[];items.forEach(function(l){var parts=chunks(l[1]);parts.forEach(function(t,i){cards.push([l[0],t,i===parts.length-1?l[2]:undefined,l[3]]);});});return lines(cards,done);};
 
  var choices=showChoices;showChoices=function(s,t,list){return choices(s,simplify(t),list.map(function(c){return Object.assign({},c,{label:simplify(c.label)});}));};
 
@@ -38935,7 +39037,9 @@ window.HARBOR.comicDialogue={
  function layout(){window.ROOKIE_COMIC?.decorate(active,panel);
   if(!active||panel.style.display==='none')return;
   if(active.map!==state.map){hideDlgPanel();return;}
-  var v=viewport();if(v.right-v.left<100||v.bottom-v.top<80)return;
+  var v=viewport();
+  if(active.familyLine&&window.ROOKIE_COMIC)v.top=Math.min(v.bottom-80,window.ROOKIE_COMIC.familyTop(active,v));
+  if(v.right-v.left<100||v.bottom-v.top<80)return;
   if(window.ROOKIE_COMIC?.cameraChanged())active.dirty=true;var actor=present(active.actor)?active.actor:null,ap=actor?point(actor):null;var snap=active.snapshot;if(!active.dirty&&snap&&snap.cx===cam.x&&snap.cy===cam.y&&snap.z===effZoom()&&snap.left===v.left&&snap.top===v.top&&snap.right===v.right&&snap.bottom===v.bottom&&snap.ax===(ap&&ap.x)&&snap.ay===(ap&&ap.y))return;active.snapshot={cx:cam.x,cy:cam.y,z:effZoom(),left:v.left,top:v.top,right:v.right,bottom:v.bottom,ax:ap&&ap.x,ay:ap&&ap.y};
   var conf=settings();if(conf.width!==active.width||conf.lines!==active.lines){var rest=active.pages.slice(active.page).join('');active.pages=active.pages.slice(0,active.page).concat(paginate(rest,conf.width-(window.ROOKIE_COMIC?.inset()||32),conf.lines));active.width=conf.width;active.lines=conf.lines;finishType();}
   if(active.dirty){panel.style.width=active.width+'px';panel.style.setProperty('--choice-height',Math.max(44,Math.min(240,(v.bottom-v.top)-130))+'px');panel.style.setProperty('max-height',Math.floor(v.bottom-v.top)+'px','important');panel.style.setProperty('overflow-y','auto','important');active.height=Math.min(v.bottom-v.top,panel.getBoundingClientRect().height);if(panel.scrollHeight<=v.bottom-v.top)panel.style.setProperty('overflow-y','visible','important');active.dirty=false;}
@@ -44498,7 +44602,7 @@ window.HARBOR.comicDialogue={
 
 var H=window.HARBOR,m=MAPS.station,ids=['jay','rosa','kaleb','gigi','lingling'],names={jay:'Jay',rosa:'Rosa',kaleb:'Kaleb',gigi:'Gigi',lingling:'Saritah'},speakers={jay:'PAPI',rosa:'ROSA',kaleb:'KALEB',gigi:'GIGI',lingling:'SARITAH'};
 
-var definition={id:'sandwich-001',version:1,title:'Case 001 · The Great Sandwich Caper',stages:['Talk to Sergeant Brooks in Briefing','Inspect the break room fridge','Talk to the three witnesses','Inspect the cooler in Intake','Explain what happened to Brooks','Case complete · Review your badge'],clues:{fridge:['🧊 Empty fridge','Brooks’s lunch was not on the shelf.'],cooler:['📦 Brooks carried a cooler','Rivera saw Brooks carrying a cooler.'],intake:['📍 Cooler moved to Intake','Maya put the cooler in Intake storage.'],bag:['🥪 Misplaced lunch bag','Brooks’s named lunch bag was inside the cooler.']},witnesses:{rivera:{name:'OFFICER RIVERA',note:'Rivera saw Torres open the fridge. He did not see her take anything.'},torres:{name:'OFFICER TORRES',note:'Torres was putting her own lunch away. Brooks rushed past with a cooler.'},maya:{name:'MAYA',note:'Maya put Brooks’s delivery in Intake storage.'}},rewards:{adult:'First Case Badge',child:'Junior Detective · First Case Badge',notebook:'Detective Notebook'}};
+var definition={id:'sandwich-001',version:1,title:'Case 001 · The Great Sandwich Caper',stages:['Talk to Sergeant Brooks','Check the fridge','Talk to three people','Open the cooler','Tell Brooks what you found','Case complete · Review your badge'],clues:{fridge:['🧊 Empty fridge','Brooks’s lunch was not on the shelf.'],cooler:['📦 Brooks carried a cooler','Rivera saw Brooks carrying a cooler.'],intake:['📍 Cooler moved to Intake','Maya put the cooler in Intake storage.'],bag:['🥪 Misplaced lunch bag','Brooks’s named lunch bag was inside the cooler.']},witnesses:{rivera:{name:'OFFICER RIVERA',note:'Rivera saw Torres open the fridge. He did not see her take anything.'},torres:{name:'OFFICER TORRES',note:'Torres was putting her own lunch away. Brooks rushed past with a cooler.'},maya:{name:'MAYA',note:'Maya put Brooks’s delivery in Intake storage.'}},rewards:{adult:'First Case Badge',child:'Junior Detective · First Case Badge',notebook:'Detective Notebook'}};
 
 var points={brooks:{x:1210,y:242,label:'Talk to Sergeant Brooks'},fridge:{x:1825,y:123,label:'Inspect refrigerator'},rivera:{x:1560,y:245,label:'Talk to Officer Rivera'},torres:{x:556,y:230,label:'Talk to Officer Torres'},maya:{x:280,y:806,label:'Talk to Maya · Intake'},cooler:{x:304,y:884,label:'Inspect cooler'},coffee:{x:1609,y:126,label:'Coffee machine'},table:{x:1738,y:220,label:'Lunch table'},trash:{x:1880,y:245,label:'Trash can'},notice:{x:1690,y:105,label:'Staff noticeboard'}};
 
@@ -44522,7 +44626,7 @@ function active(){return !H.academy.active()&&!state.closed&&!data().complete;}
 
 function stage(){var c=data();return c.complete?5:!c.briefed?0:!c.clues.fridge?1:!['rivera','torres','maya'].every(function(k){return c.witnesses[k];})?2:!c.clues.bag?3:4;}
 
-function obj(){var n=stage(),key=n===0?'brooks':n===1?'fridge':n===2?['rivera','torres','maya'].find(function(k){return !data().witnesses[k];}):n===3?'cooler':'brooks';return{map:'station',spot:'caper:'+key,where:key==='cooler'||key==='maya'?'Intake':key==='torres'?'Records':'Briefing & break room',text:n===2?'Talk to '+definition.witnesses[key].name.replace('OFFICER','Officer')+' · '+Object.keys(data().witnesses).length+'/3 witnesses':definition.stages[n],key:key};}
+function obj(){var n=stage(),key=n===0?'brooks':n===1?'fridge':n===2?['rivera','torres','maya'].find(function(k){return !data().witnesses[k];}):n===3?'cooler':'brooks';return{map:'station',spot:'caper:'+key,where:key==='cooler'||key==='maya'?'Intake':key==='torres'?'Records':key==='fridge'?'Break Room':key==='rivera'?'Hall by the Break Room':'Briefing Room',text:n===2?'Talk to '+definition.witnesses[key].name.replace('OFFICER','Officer')+' · '+Object.keys(data().witnesses).length+' of 3 people talked to':definition.stages[n],key:key};}
 
 function persist(){save();cast();refreshPanels();lastPromptKey='';computeNear();updatePrompt();}
 
@@ -44584,27 +44688,27 @@ function choice(speaker,text,list){var owner=state,profile=who(),used=false;show
 
 function playerSpeaker(){return who()==='lingling'?'LINGLING':names[who()].toUpperCase();}
 
-function familyReaction(list){return list.filter(function(l){var n=m.npcs.find(function(n){return n.familyId===l[0];});return l[0]!==who()&&n&&Math.hypot(n.x-player.x-13,n.y-player.y-13)<650;}).map(function(l){return[speakers[l[0]],l[1]];});}
+function familyReaction(list){return list.filter(function(l){var n=m.npcs.find(function(n){return n.familyId===l[0];});return l[0]!==who()&&n&&Math.hypot(n.x-player.x-13,n.y-player.y-13)<650;}).map(function(l){return[speakers[l[0]],l[1],null,{speakerId:l[0],emotion:l[2]}];});}
 
 function orientation(){if(window.ROOKIE_MAIN_CITY_ACTIVE)return window.HARBOR.mainOpening?.orient()||false;if(!active()||data().orientation)return;var p=who()==='jay'?nearby(1390,520):who()==='rosa'?nearby(655,850):nearby(570,850);state.map='station';state.inCar=false;player.x=p.x-13;player.y=p.y-13;state.intro={done:true,playing:false,setupApplied:true};data().orientation=true;save();csStopAll();updateCam();var t=child()?'Welcome, Junior Detective '+names[who()]+'! Papi and the team are here to help. Let’s meet Brooks in Briefing.':who()==='rosa'?'Welcome, Rosa! The community-support team needs your listening skills. Meet Brooks in Briefing.':'First assignment, Jay. Your locker is here. Brooks is waiting in Briefing.';lines([[child()?'PAPI':'DISPATCH',t]],function(){persist();});return true;}
 
-function briefing(){if(data().briefed)return conclusion();choice('SGT. BROOKS','Everybody, listen up! We have a Code Red situation!',[{label:'Is somebody hurt?',fn:function(){opening('Everyone is safe. My sandwich is missing!');}},{label:'What happened?',fn:function(){opening('My sandwich is missing!');}},{label:'Did the coffee machine explode again?',fn:function(){opening('Not this time. My sandwich is missing!');}}]);}
+function briefing(){if(data().briefed)return conclusion();choice('SGT. BROOKS','Code Red! And by red, I mean tomato.',[{label:'Is somebody hurt?',fn:function(){opening('Everyone is safe. Except my sandwich. It’s missing!');}},{label:'What happened?',fn:function(){opening('My sandwich is missing!');}},{label:'Did the coffee machine explode again?',fn:function(){opening('The coffee machine has an alibi. My sandwich is missing!');}}]);}
 
-function opening(first){var jokes=familyReaction([['kaleb',"That’s not a Code Red."],['gigi','Maybe it ran away.'],['lingling','Did anybody check under the bread?']]);var ls=[['SGT. BROOKS',first]];if(jokes[0])ls.push(jokes[0]);ls.push(['SGT. BROOKS','It had EXTRA BACON!']);if(jokes[1])ls.push(jokes[1]);if(jokes[2])ls.push(jokes[2],['SGT. BROOKS','That’s not how sandwiches work!']);ls.push(['SGT. BROOKS','I left my lunch in the fridge. Now it’s gone.'],[playerSpeaker(),'When did you last see it?'],['SGT. BROOKS','Early this morning, before I carried some things to Intake. Rivera says Torres was near the fridge.']);ls=ls.concat(familyReaction([['jay','Let’s find out what actually happened.'],['rosa','And stop accusing people before breakfast.']]));ls.push(['SGT. BROOKS',child()?'Junior Detective, Papi and the team are supervising. Start at the fridge. Please don’t eat the clues.':who()==='rosa'?'Rosa, start at the fridge. Please don’t eat the clues.':'Find my sandwich, Rookie. Please don’t eat the clues.']);lines(ls,function(){data().briefed=true;persist();});}
+function opening(first){var jokes=familyReaction([['kaleb',"That’s not a Code Red.",'thinking'],['gigi','Maybe it ran away.','happy'],['lingling','Did anybody check under the bread?','thinking']]);var ls=[['SGT. BROOKS',first]];if(jokes[0])ls.push(jokes[0]);ls.push(['SGT. BROOKS','Extra bacon. I need everyone to understand the stakes.']);if(jokes[1])ls.push(jokes[1]);if(jokes[2])ls.push(jokes[2],['SGT. BROOKS','That’s not how sandwiches work!']);ls.push(['SGT. BROOKS','I left my lunch in the fridge. Now it’s gone.'],[playerSpeaker(),'When did you last see it?',null,{speakerId:who(),emotion:'thinking'}],['SGT. BROOKS','This morning. Then I took some stuff to Intake. Rivera saw Torres near the fridge.']);ls=ls.concat(familyReaction([['jay','Let’s find out what actually happened.','determined'],['rosa','And stop accusing people before breakfast.','worried']]));ls.push(['SGT. BROOKS',child()?'Junior Detective, you’re up. Check the fridge in the break room. And please don’t eat the clues.':who()==='rosa'?'Rosa, check the break room fridge first. Please don’t eat the clues.':'Rookie, check the break room fridge first. Please don’t eat the clues.']);lines(ls,function(){data().briefed=true;persist();});}
 
-function inspect(k){var c=data();if(!c.briefed)return lines([['CASE NOTE','Talk to Brooks in Briefing first.']],null);if(k==='fridge'){return lines([[playerSpeaker(),'An empty shelf. No sandwich. Let’s ask who was here.'],['CLUE FOUND','🧊 Empty fridge shelf · Added to your notebook.']],function(){c.clues.fridge=true;persist();});}if(k==='cooler'){if(!c.clues.fridge||!['rivera','torres','maya'].every(function(w){return c.witnesses[w];}))return lines([['MAYA','That cooler is for the morning transfer. Check the fridge and hear all three stories first; then we’ll open it together.']],null);coolerOpen=true;return lines([['MAYA','Ready? I’ll open the transport cooler. It carries sealed office supplies, not dangerous items.'],['INSIDE THE COOLER','A lunch bag, a napkin, and a sandwich container. The note says: BROOKS — DO NOT TOUCH.'],[playerSpeaker(),'Well, that explains a lot.']].concat(familyReaction([['gigi','The sandwich was hiding!'],['kaleb','Technically, it was misplaced.'],['lingling','So… is the sandwich under arrest?'],['jay','I think the sandwich has suffered enough.'],['rosa','Let’s return it before Brooks calls the mayor.']])),function(){c.clues.bag=true;c.flags.FoundPhysicalEvidence=true;persist();});}var jokes={coffee:'The machine sounds like a dying lawnmower.',table:'A crumb, a spoon, and somebody’s crossword. No sandwich.',trash:'Three coffee cups, a banana peel, and a note: PLEASE STOP PUTTING BANANAS IN HERE.',notice:'Label your lunches. Last week’s yogurt incident is still under investigation.'};return lines([[k==='coffee'?'COFFEE MACHINE':'BREAK ROOM',jokes[k]]],null);}
+function inspect(k){var c=data();if(!c.briefed)return lines([['CASE NOTE','Talk to Brooks in Briefing first.']],null);if(k==='fridge'){return lines([[playerSpeaker(),'The shelf is empty. Next up: ask Rivera what he saw.'],['CLUE FOUND','🧊 Empty fridge shelf · Added to your notebook.']],function(){c.clues.fridge=true;persist();});}if(k==='cooler'){if(!c.clues.fridge||!['rivera','torres','maya'].every(function(w){return c.witnesses[w];}))return lines([['MAYA','That cooler is for the morning transfer. Check the fridge and hear all three stories first; then we’ll open it together.']],null);coolerOpen=true;return lines([['MAYA','Let’s open the cooler. If his sandwich is in here, it better be paying rent.'],['INSIDE THE COOLER','A lunch bag, a napkin, and a sandwich container. The note says: BROOKS — DO NOT TOUCH.'],[playerSpeaker(),'The lunch bag has Brooks’s name on it. Let’s tell him what we found.']].concat(familyReaction([['gigi','The sandwich was hiding!'],['kaleb','Technically, it was misplaced.'],['lingling','So… is the sandwich under arrest?'],['jay','I think the sandwich has suffered enough.'],['rosa','Let’s return it before Brooks calls the mayor.']])),function(){c.clues.bag=true;c.flags.FoundPhysicalEvidence=true;persist();});}var jokes={coffee:'The machine sounds like a dying lawnmower.',table:'A crumb, a spoon, and somebody’s crossword. No sandwich.',trash:'Three coffee cups, a banana peel, and a note: PLEASE STOP PUTTING BANANAS IN HERE.',notice:'Label your lunches. Last week’s yogurt incident is still under investigation.'};return lines([[k==='coffee'?'COFFEE MACHINE':'BREAK ROOM',jokes[k]]],null);}
 
-function witness(k){var c=data();if(!c.clues.fridge)return lines([[definition.witnesses[k].name,'Start at the fridge. We should check what’s missing first.']],null);if(k==='maya')return lines([['MAYA','Morning! Please tell me you’re not here about the sandwich.'],[playerSpeaker(),'How did you know?'],['MAYA','Brooks already asked four times! He brought a cooler for a transfer. I put it in Intake storage.'],['CLUE FOUND','📍 Cooler moved to Intake · Added to your notebook.']],function(){c.witnesses.maya=true;c.clues.intake=true;persist();});var opts=k==='rivera'?['So Torres stole it?','Did you see Torres take the sandwich?','What else happened this morning?']:['Rivera thinks you did.','What were you doing near the fridge?','Can you help me understand?'];choice(definition.witnesses[k].name,k==='rivera'?'I saw Torres open the fridge. Then Brooks started yelling.':'I didn’t take anybody’s sandwich.',opts.map(function(t,i){return{label:t,fn:function(){answerWitness(k,i);}};}));}
+function witness(k){var c=data();if(!c.clues.fridge)return lines([[definition.witnesses[k].name,'Start at the fridge. We should check what’s missing first.']],null);if(k==='maya')return lines([['MAYA','Morning! Please tell me you’re not here about the sandwich.'],[playerSpeaker(),'How did you know?'],['MAYA','Brooks asked FOUR times. I put the cooler he brought in Intake storage. It’s right here.'],['CLUE FOUND','📍 Cooler moved to Intake · Added to your notebook.']],function(){c.witnesses.maya=true;c.clues.intake=true;persist();});var opts=k==='rivera'?['So Torres stole it?','Did you see Torres take the sandwich?','What else happened this morning?']:['Rivera thinks you did.','What were you doing near the fridge?','Can you help me understand?'];choice(definition.witnesses[k].name,k==='rivera'?'I saw Torres open the fridge. Then Brooks gave a whole speech about bacon.':'I didn’t take anybody’s sandwich.',opts.map(function(t,i){return{label:t,fn:function(){answerWitness(k,i);}};}));}
 
-function answerWitness(k,i){var c=data();c.questions[k]=['a','b','c'][i];if(i===0)c.flags.AccusedWithoutEvidence=true;else c.flags.AskedRespectfulQuestions=true;save();var response=k==='rivera'?['Well… no. I only saw her open the fridge.','No. I saw her put something inside.','Brooks carried a cooler. He almost dropped it on my foot!'][i]:['Rivera also thinks the vending machine is haunted.','Putting my own lunch away.','I was putting my lunch away. Brooks rushed past with a cooler and nearly knocked over my coffee.'][i];var ls=[[definition.witnesses[k].name,response]];if(k==='rivera'&&i!==2)ls.push(['RIVERA','One more thing: Brooks carried a cooler earlier. Nearly dropped it on my foot.']);if(k==='torres'&&i!==2)ls.push(['OFFICER TORRES','Brooks hurried past with a cooler. That’s what I actually saw.']);lines(ls,function(){c.witnesses[k]=true;if(k==='rivera')c.clues.cooler=true;persist();});}
+function answerWitness(k,i){var c=data();c.questions[k]=['a','b','c'][i];if(i===0)c.flags.AccusedWithoutEvidence=true;else c.flags.AskedRespectfulQuestions=true;save();var response=k==='rivera'?['Well… no. I only saw her open the fridge.','No. I saw her put something inside.','Okay, here’s the tea. Brooks carried a cooler and almost dropped it on my foot.'][i]:['Rivera also thinks the vending machine is haunted. It just owes him a dollar.','Putting my own lunch away.','I was putting my lunch away. Brooks rushed past with a cooler and nearly knocked over my coffee.'][i];var ls=[[definition.witnesses[k].name,response]];if(k==='rivera'&&i!==2)ls.push(['RIVERA','One more thing: Brooks carried a cooler earlier. Nearly dropped it on my foot.']);if(k==='torres'&&i!==2)ls.push(['OFFICER TORRES','Brooks hurried past with a cooler. That’s what I actually saw.']);lines(ls,function(){c.witnesses[k]=true;if(k==='rivera')c.clues.cooler=true;persist();});}
 
-function conclusion(){choice('SGT. BROOKS','Well? Who took it?',[{label:'Officer Torres took it.',fn:function(){data().flags.AccusedWithoutEvidence=true;persist();lines([['SGT. BROOKS','What proof do you have? Let’s check before blaming someone.'],['OFFICER TORRES','Can I finish my coffee before being accused?']],function(){choice(playerSpeaker(),'What will you say?',[{label:'You’re right. I’m sorry.',fn:function(){data().flags.CorrectedMistake=true;persist();lines([['OFFICER TORRES','Apology accepted. Now help me find my coffee.']],conclusion);}},{label:'Let me check my clues.',fn:function(){close();}}]);});}},{label:'I don’t know yet. I need more clues.',fn:function(){lines([['SGT. BROOKS','Fair enough. Better to be certain than blame the wrong person.']],function(){if(data().clues.bag)choice(playerSpeaker(),'Your notebook has the lunch bag clue.',[{label:'Actually, I found something.',fn:function(){explain();}},{label:'Review my notebook.',fn:openNotebook}]);else close();});}},{label:'Nobody stole it. You accidentally moved it.',fn:function(){explain();}}]);}
+function conclusion(){choice('SGT. BROOKS','Okay, spill the tea. What did you find?',[{label:'Officer Torres took it.',fn:function(){data().flags.AccusedWithoutEvidence=true;persist();lines([['SGT. BROOKS','What proof do you have? Let’s check before blaming someone.'],['OFFICER TORRES','Can I finish my coffee before being accused?']],function(){choice(playerSpeaker(),'What will you say?',[{label:'You’re right. I’m sorry.',fn:function(){data().flags.CorrectedMistake=true;persist();lines([['OFFICER TORRES','Apology accepted. Now help me find my coffee.']],conclusion);}},{label:'Let me check my clues.',fn:function(){close();}}]);});}},{label:'I don’t know yet. I need more clues.',fn:function(){lines([['SGT. BROOKS','Fair enough. Better to be certain than blame the wrong person.']],function(){if(data().clues.bag)choice(playerSpeaker(),'Your notebook has the lunch bag clue.',[{label:'Actually, I found something.',fn:function(){explain();}},{label:'Review my notebook.',fn:openNotebook}]);else close();});}},{label:'Nobody stole it. You accidentally moved it.',fn:function(){explain();}}]);}
 
-function explain(){if(!data().clues.bag)return lines([['SGT. BROOKS','That could explain it. Now find something that proves it.']],function(){close();});lines([[playerSpeaker(),'You carried your lunch bag to Intake in the transfer cooler.'],['SGT. BROOKS','Impossible.'],[playerSpeaker(),'Your name is on the bag.'],['SGT. BROOKS','…That does sound like me. So the suspect was me?']].concat(familyReaction([['gigi','CASE CLOSED!'],['lingling','Do we arrest the sandwich?']])),function(){resolve();});}
+function explain(){if(!data().clues.bag)return lines([['SGT. BROOKS','Could be! Check the cooler in Intake for something that proves it.']],function(){close();});lines([[playerSpeaker(),'You took your own lunch to Intake. It was inside the cooler.'],['SGT. BROOKS','Impossible.'],[playerSpeaker(),'Your name is on the bag.'],['SGT. BROOKS','Plot twist. I was my own suspect.']].concat(familyReaction([['gigi','CASE CLOSED!'],['lingling','Do we arrest the sandwich?']])),function(){resolve();});}
 
-function resolve(){var c=data();if(c.complete)return;var ls=[['SGT. BROOKS','Absolutely not. It has suffered enough. Excellent work, '+(child()?'Junior Detective':names[who()])+'.'],['SGT. BROOKS','And for the record, nobody mentions this to the captain.'],['CAPTAIN · FROM THE HALL','Too late.'],['SGT. BROOKS','I need a vacation.']];if(c.flags.AccusedWithoutEvidence&&!c.flags.CorrectedMistake)ls.push(['OFFICER TORRES','Next time, ask before accusing me.'],[playerSpeaker(),'You’re right. I’m sorry.'],['OFFICER TORRES','Apology accepted. Now, where’s my coffee?']);lines(ls,function(){c.complete=true;c.flags.CompletedCase=true;if(c.flags.AccusedWithoutEvidence)c.flags.CorrectedMistake=true;c.reward={badge:child()?definition.rewards.child:definition.rewards.adult,notebook:definition.rewards.notebook};state.closed=true;state.rank=c.legacy&&c.legacy.closed?c.legacy.resumeRank||c.legacy.rank:child()?'Junior Detective':who()==='rosa'?'Community Investigator':'Rookie Officer';if(state.gear.where.notebook==='locker')state.gear.where.notebook='inv';persist();choice('CASE 001 COMPLETE',c.reward.badge+' · Detective Notebook earned. Case 002 is available when you’re ready.',[{label:'Review case journal',fn:openNotebook},{label:'Keep exploring',fn:close}]);});}
+function resolve(){var c=data();if(c.complete)return;var ls=[['SGT. BROOKS','Absolutely not. It has suffered enough. Excellent work, '+(child()?'Junior Detective':names[who()])+'.'],['SGT. BROOKS','And for the record, nobody mentions this to the captain.'],['CAPTAIN · FROM THE HALL','Too late.'],['SGT. BROOKS','I need a vacation. And a second sandwich.']];if(c.flags.AccusedWithoutEvidence&&!c.flags.CorrectedMistake)ls.push(['OFFICER TORRES','Next time, ask before accusing me.'],[playerSpeaker(),'You’re right. I’m sorry.'],['OFFICER TORRES','Apology accepted. Now, where’s my coffee?']);lines(ls,function(){c.complete=true;c.flags.CompletedCase=true;if(c.flags.AccusedWithoutEvidence)c.flags.CorrectedMistake=true;c.reward={badge:child()?definition.rewards.child:definition.rewards.adult,notebook:definition.rewards.notebook};state.closed=true;state.rank=c.legacy&&c.legacy.closed?c.legacy.resumeRank||c.legacy.rank:child()?'Junior Detective':who()==='rosa'?'Community Investigator':'Rookie Officer';if(state.gear.where.notebook==='locker')state.gear.where.notebook='inv';persist();choice('CASE 001 COMPLETE',c.reward.badge+' · You earned a Detective Notebook! Talk to Brooks again to start Case 002.',[{label:'Review case journal',fn:openNotebook},{label:'Keep exploring',fn:close}]);});}
 
-function family(id){data().family[id]=true;persist();lines([[speakers[id],familyLine(id)]],null);}
+function family(id){data().family[id]=true;persist();lines([[speakers[id],familyLine(id),null,{speakerId:id}]],null);}
 
 function interactCase(id){if(id==='brooks')return briefing();if(id.indexOf('family:')===0)return family(id.slice(7));if(definition.witnesses[id])return witness(id);return inspect(id);}
 
@@ -44672,7 +44776,7 @@ var css=document.createElement('style');css.textContent='#caperNotebook{position
 
 document.addEventListener('keydown',function(e){if(e.code==='Escape'&&journal.style.display!=='none')journal.style.display='none';});
 
-H.caper={openingWelcome:function(){return [child()?'PAPI':'DISPATCH',child()?'Welcome, Junior Detective '+names[who()]+'! Papi and the team are here to help. Let’s meet Brooks in Briefing.':who()==='rosa'?'Welcome, Rosa! The community-support team needs your listening skills. Meet Brooks in Briefing.':'First assignment, Jay. Your locker is here. Brooks is waiting in Briefing.'];},openingSpawn:function(){return who()==='jay'?{x:1390,y:520}:who()==='rosa'?{x:655,y:850}:{x:570,y:850};},openingSetup:function(){data().orientation=true;save();},connectedFamilyTalk:function(id){if(ids.indexOf(id)>=0&&id!==who())return lines([[speakers[id],familyLine(id)]],null);},usesNewCase:function(){var c=data();return !(c.legacy&&c.legacy.closed&&c.complete&&!c.reward);},onProfileChosen:profileChosen,definition:definition,presenting:false,active:active,status:function(){return clone(data());},stage:stage,objective:obj,points:points,cast:function(){return m.npcs.filter(function(n){return n.familyId;}).map(function(n){return{familyId:n.familyId,x:n.x,y:n.y};});},notebook:openNotebook,use:use,ui:function(){return{shown:shown,scene:scene,lines:clone(pageLines),choices:uiChoices.map(function(c){return c.label;})};}};
+H.caper={openingWelcome:function(){return [child()?'PAPI':'DISPATCH',child()?'Welcome, Junior Detective '+names[who()]+'! Papi and the team are here to help. Let’s meet Brooks in Briefing.':who()==='rosa'?'Welcome, Rosa! The community-support team needs your listening skills. Meet Brooks in Briefing.':'First assignment, Jay. Your locker is here. Brooks is waiting in Briefing.'];},openingSpawn:function(){return who()==='jay'?{x:1390,y:520}:who()==='rosa'?{x:655,y:850}:{x:570,y:850};},openingSetup:function(){data().orientation=true;save();},connectedFamilyTalk:function(id){if(ids.indexOf(id)>=0&&id!==who())return lines([[speakers[id],familyLine(id),null,{speakerId:id}]],null);},usesNewCase:function(){var c=data();return !(c.legacy&&c.legacy.closed&&c.complete&&!c.reward);},onProfileChosen:profileChosen,definition:definition,presenting:false,active:active,status:function(){return clone(data());},stage:stage,objective:obj,points:points,cast:function(){return m.npcs.filter(function(n){return n.familyId;}).map(function(n){return{familyId:n.familyId,x:n.x,y:n.y};});},notebook:openNotebook,use:use,ui:function(){return{shown:shown,scene:scene,lines:clone(pageLines),choices:uiChoices.map(function(c){return c.label;})};}};
 
 // Keep legacy entry points routed to the single active case, including integrations.
 
@@ -44880,14 +44984,14 @@ cast();refreshPanels();
     version:'115-phase3b-roads-1',worldId:'harbor-main',
     primary:Object.freeze({id:'harbor-avenue',name:'Harbor Avenue',centerY:1784,laneWidth:127}),
     segments:Object.freeze([
+      ...(window.ROOKIE_MAIN_CITY_ACTIVE?window.ROOKIE_STREET_EXPANSION?.roads||[]:[]),
       {id:'harbor-ave-west',x:-3100,y:1721,w:3250,h:127,kind:'arterial'},
       {id:'harbor-ave-east',x:2068,y:1721,w:733,h:127,kind:'arterial'},
       {id:'maple-to-southbay',x:-650,y:1800,w:144,h:1958,kind:'collector'},
       {id:'south-connector',x:-650,y:3680,w:3450,h:128,kind:'collector'},
       // Obsolete isolated Midtown dead-end replaced by the real Bayview feeder below.
-      {id:'northgate-downtown',x:5800,y:945,w:110,h:352,kind:'collector'},
-      {id:'downtown-waterfront',x:5720,y:2230,w:150,h:1640,kind:'collector'},
-      {id:'bayview-link',x:4388,y:3680,w:55,h:128,kind:'collector'},
+      {id:'northgate-downtown',x:5751,y:945,w:156,h:352,kind:'collector',laneCenter:5812},
+      {id:'downtown-waterfront',x:5720,y:2230,w:150,h:930,kind:'collector',laneCenter:5812},
       // Harbor Avenue: a single actual asphalt corridor west -> precinct ->
       // Midtown -> Downtown -> Industrial. Existing district road tiles win.
       {id:'harbor-precinct-link',x:149,y:1721,w:1920,h:127,kind:'arterial',newRoad:true},
@@ -44900,7 +45004,7 @@ cast();refreshPanels();
       {id:'westfield-south-connector',x:-1927,y:3680,w:1278,h:128,kind:'collector',newRoad:true},
       // Southbay's horizontal road is already authored at y=3681..3807.
       // Logical graph edge only: NEVER paint duplicate asphalt on finished art.
-      {id:'southbay-loop',x:2800,y:3680,w:1589,h:128,kind:'collector',newRoad:true,underNative:true},
+      {id:'southbay-loop',x:2800,y:3680,w:1329,h:128,kind:'collector',newRoad:true,underNative:true},
       // Source map inspection: Midtown's REAL lower avenue is at world
       // y=2476..2604 and its east spine at world x=4848..5016.
       {id:'midtown-east-spine',x:4848,y:1847,w:168,h:758,kind:'collector',newRoad:true,underNative:true},
@@ -44908,10 +45012,10 @@ cast();refreshPanels();
       // This NEW clear southbound feeder runs west of Midtown's new deli
       // block, meeting Southbay's *actual* east entrance x=3973..4129.
       {id:'midtown-south',x:3973,y:2603,w:156,h:618,kind:'collector',newRoad:true,corrected:true},
-      {id:'bayview-native-east-spine',x:3973,y:3220,w:156,h:462,kind:'collector',newRoad:true,underNative:true},
+      {id:'bayview-native-east-spine',x:3973,y:3220,w:156,h:588,kind:'collector',newRoad:true,underNative:true},
       // The Northgate and Downtown native roads already meet. Register their
       // through-line as topology; don't cover the original storefront paving.
-      {id:'northgate-through-link',x:5800,y:1296,w:110,h:935,kind:'collector',newRoad:true,underNative:true}
+      {id:'northgate-through-link',x:5751,y:1296,w:156,h:935,kind:'collector',newRoad:true,underNative:true,laneCenter:5812}
     ].map(r=>Object.freeze(r))),
     // Road boundary points are pedestrian crossings and future AI graph nodes;
     // NOT teleports, mission triggers, or server-owned gameplay logic.
@@ -44924,14 +45028,13 @@ cast();refreshPanels();
       {id:'eastside-industrial',x:8156,y:1784,axis:'h',type:'district-seam'},
       {id:'maple-arterial',x:-578,y:1784,axis:'h',type:'intersection'},
       {id:'maple-south-road',x:-578,y:3744,axis:'h',type:'intersection'},
-      {id:'northgate-downtown',x:5855,y:1283,axis:'v',type:'intersection'},
+      {id:'northgate-downtown',x:5829,y:1283,axis:'v',type:'intersection'},
       {id:'downtown-waterfront',x:5795,y:2283,axis:'v',type:'intersection'},
-      {id:'southbay-waterfront',x:4400,y:3744,axis:'v',type:'district-seam'},
       {id:'midtown-harbor-junction',x:4932,y:1784,axis:'h',type:'intersection'},
       {id:'midtown-lower-junction',x:4050,y:2540,axis:'h',type:'intersection'},
       {id:'midtown-southbay-junction',x:4050,y:3744,axis:'h',type:'intersection'},
       {id:'westfield-south-junction',x:-1850,y:3744,axis:'h',type:'intersection'},
-      {id:'northgate-harbor-junction',x:5855,y:1784,axis:'h',type:'intersection'}
+      {id:'northgate-harbor-junction',x:5829,y:1784,axis:'h',type:'intersection'}
     ].map(r=>Object.freeze(r))),
     landmarks:Object.freeze([
       {id:'precinct',label:'PRECINCT 9',x:948,y:1160},
@@ -45215,7 +45318,7 @@ const H=window.HARBOR,SPAWN=Object.freeze({x:1760,y:1568,angle:Math.PI/2});
 const controllerFactory=function(car,keys,window,carCollidesAt,saveThrottled,feedback){
 const driveKeys={},document={getElementById:()=>null},AC=null,traffic=[];
 const syncPlayerToCar=()=>{},checkCarExits=()=>{},perfCollision=feedback,tone=()=>{},toast=()=>{};
-const HANDLING=Object.freeze({"maxSpeed":265,"reverseSpeed":92,"acceleration":165,"accelerationRolloff":0.35,"serviceBrake":128,"emergencyBrake":140,"reverseAcceleration":115,"reverseToForwardBrake":140,"coastDeceleration":30,"steeringResponseSeconds":0.085,"steeringLength":44,"steeringSpeedKnee":105,"steeringSpeedExponent":2,"maxYawRate":1.15,"steeringMinSpeed":0.5,"normalLateralGrip":18,"slidingLateralGrip":3.5,"driftSpeedThreshold":145,"driftSpeedFade":45,"driftDemandStart":115,"driftDemandFull":205,"gripLossResponse":4,"gripRecoveryResponse":8,"countersteerGrip":22,"countersteerMinLateralSpeed":3,"countersteerRecoverySeconds":0.35,"handbrakeGripLoss":0.75,"maxSlipAngle":0.5,"driftDeceleration":50,"driftingSlipAngle":0.1});
+const HANDLING=Object.freeze({"maxSpeed":265,"performanceSpeedMultiplier":1.62,"performanceTorque":1.85,"performanceReleaseDrag":72,"handbrakeDeceleration":58,"handbrakeYawRate":2.65,"handbrakeFullSpeed":135,"handbrakeLateralGrip":0.85,"handbrakeRecoveryRate":4,"burnoutMaxSpeed":16,"rearSpinResponse":11,"rearSpinRecovery":5,"rearLaunchSpinSpeed":85,"rearSpinSpeed":160,"rearPowerOversteer":0.42,"rearPowerGripLoss":0.85,"reverseSpeed":92,"acceleration":165,"accelerationRolloff":0.35,"serviceBrake":128,"emergencyBrake":140,"reverseAcceleration":115,"reverseToForwardBrake":140,"coastDeceleration":30,"steeringResponseSeconds":0.07,"steeringLength":37,"steeringSpeedKnee":105,"steeringSpeedExponent":2,"maxYawRate":1.32,"steeringMinSpeed":0.5,"normalLateralGrip":18,"slidingLateralGrip":3.5,"driftSpeedThreshold":145,"driftSpeedFade":45,"driftDemandStart":115,"driftDemandFull":205,"gripLossResponse":4,"gripRecoveryResponse":8,"countersteerGrip":22,"countersteerMinLateralSpeed":3,"countersteerRecoverySeconds":0.35,"handbrakeGripLoss":0.75,"maxSlipAngle":0.5,"driftDeceleration":50,"driftingSlipAngle":0.1});
 const CAR_MAX=HANDLING.maxSpeed,CAR_REV=-HANDLING.reverseSpeed;
 var connectedSteer=0;
 var carReboundTime=0;
@@ -45239,10 +45342,27 @@ function updateCar(dt, tNow){
   // Connected Sporty Arcade steering: continuous signed speed, reduced
   // high-speed yaw and a short input response. No stationary rotation.
   var steer = (right ? 1 : 0) - (left ? 1 : 0);
+  var boost=!!keys.performance&&car.engine&&!brk&&carReboundTime<=0;
+  var handbrake=!!keys.handbrake&&!car.impactState;
+  var groundSpeed=Math.hypot(driveVX,driveVY);
+  car.handbrakeDirection=handbrake?(car.handbrakeDirection||(car.speed<-4?-1:1)):0;
+  car.burnout=boost&&handbrake&&groundSpeed<HANDLING.burnoutMaxSpeed;
+  gas=gas||boost;
   connectedSteer += (steer-connectedSteer)*(1-Math.exp(-dt/HANDLING.steeringResponseSeconds));
-  if(Math.abs(car.speed)>HANDLING.steeringMinSpeed){
+  // Rear tire speed can exceed road speed while the front axle still steers.
+  var powerSlide=boost&&!handbrake&&!car.impactState?Math.abs(connectedSteer)*Math.min(1,groundSpeed/120):0;
+  var launchSlip=boost&&!handbrake&&!car.impactState?Math.max(0,1-groundSpeed/HANDLING.rearLaunchSpinSpeed)*.65:0;
+  var spinTarget=car.burnout?1:Math.max(launchSlip,powerSlide*.8);
+  var rearSpin=car.rearWheelSlip||0;
+  rearSpin+=(spinTarget-rearSpin)*(1-Math.exp(-dt*(spinTarget>rearSpin?HANDLING.rearSpinResponse:HANDLING.rearSpinRecovery)));
+  car.rearWheelSlip=rearSpin;
+  car.rearWheelSpeed=groundSpeed+rearSpin*HANDLING.rearSpinSpeed;
+  if(!car.impactState&&groundSpeed>HANDLING.steeringMinSpeed&&!car.burnout){
     var yaw=car.speed/HANDLING.steeringLength/(1+Math.pow(Math.abs(car.speed)/HANDLING.steeringSpeedKnee,HANDLING.steeringSpeedExponent));
-    car.angle += connectedSteer*Math.max(-HANDLING.maxYawRate,Math.min(HANDLING.maxYawRate,yaw))*dt;
+    var turn=Math.max(-HANDLING.maxYawRate,Math.min(HANDLING.maxYawRate,yaw));
+    if(steer*(-driveVX*oldSin+driveVY*oldCos)<=HANDLING.countersteerMinLateralSpeed)turn+=powerSlide*rearSpin*HANDLING.rearPowerOversteer;
+    if(handbrake)turn=HANDLING.handbrakeYawRate*Math.min(1,groundSpeed/HANDLING.handbrakeFullSpeed)*car.handbrakeDirection;
+    car.angle += connectedSteer*turn*dt;
   }
   if(carReboundTime>0){gas=false;brk=false;}
   if(carCollidesAt(car.x,car.y,car.angle,car.map)&&!carCollidesAt(car.x,car.y,previousAngle,car.map))car.angle=previousAngle;
@@ -45251,18 +45371,28 @@ function updateCar(dt, tNow){
   if(!impactOwned)car.speed=driveVX*driveCos+driveVY*driveSin;
   // One mutually exclusive longitudinal integration per substep.
   var stop=!!(driveKeys.brake || window.__carSpace);
+  var top=CAR_MAX*HANDLING.performanceSpeedMultiplier,target=boost?top:CAR_MAX;
   if(carReboundTime>0){gas=false;brk=false;}
-  if(stop){
+  if(car.burnout){
+    car.speed*=Math.exp(-12*dt);
+  }else if(stop){
     car.speed=Math.sign(car.speed)*Math.max(0,Math.abs(car.speed)-HANDLING.emergencyBrake*dt) || 0;
+  }else if(handbrake){
+    car.speed*=Math.max(0,1-HANDLING.handbrakeDeceleration*dt/Math.max(groundSpeed,1));
   }else if(brk){
     car.speed=car.speed>0?Math.max(0,car.speed-HANDLING.serviceBrake*dt):Math.max(CAR_REV,car.speed-HANDLING.reverseAcceleration*dt);
   }else if(gas){
     if(car.speed<0)car.speed=Math.min(0,car.speed+HANDLING.reverseToForwardBrake*dt);
-    else {var rolloff=HANDLING.accelerationRolloff,drag=HANDLING.acceleration*rolloff/CAR_MAX;car.speed=CAR_MAX/rolloff+(car.speed-CAR_MAX/rolloff)*Math.exp(-drag*dt);}
+    else if(car.speed<target){
+      var torque=HANDLING.acceleration*(boost?HANDLING.performanceTorque*(1-.15*rearSpin):1);
+      car.speed=Math.min(target,car.speed+torque*(1-HANDLING.accelerationRolloff*car.speed/target)*dt);
+    }
   }else{
     car.speed=Math.sign(car.speed)*Math.max(0,Math.abs(car.speed)-HANDLING.coastDeceleration*dt) || 0;
   }
-  car.speed=Math.max(CAR_REV,Math.min(CAR_MAX,car.speed));
+  if(!boost&&car.speed>CAR_MAX)car.speed=Math.max(CAR_MAX,car.speed-HANDLING.performanceReleaseDrag*dt);
+  // Preserve the longitudinal component through a rotating handbrake slide.
+  if(!handbrake)car.speed=Math.max(CAR_REV,Math.min(top,car.speed));
   if(!impactOwned){
     var lateral=-driveVX*driveSin+driveVY*driveCos,absSpeed=Math.abs(car.speed);
     var yawRate=dt?(car.angle-previousAngle)/dt:0;
@@ -45270,17 +45400,26 @@ function updateCar(dt, tNow){
     car.tractionRecovery=countersteer?HANDLING.countersteerRecoverySeconds:Math.max(0,(car.tractionRecovery||0)-dt);
     var speedLoad=Math.max(0,Math.min(1,(absSpeed-HANDLING.driftSpeedThreshold)/HANDLING.driftSpeedFade));
     var cornerLoad=Math.max(0,Math.min(1,(Math.abs(yawRate)*absSpeed-HANDLING.driftDemandStart)/(HANDLING.driftDemandFull-HANDLING.driftDemandStart)));
-    var targetLoss=speedLoad*Math.max(cornerLoad,stop?HANDLING.handbrakeGripLoss*Math.abs(connectedSteer):0);
-    if(car.tractionRecovery>0)targetLoss=0;
+    var targetLoss=Math.max(speedLoad*cornerLoad,powerSlide*rearSpin*HANDLING.rearPowerGripLoss);
+    if(handbrake)targetLoss=Math.max(targetLoss,HANDLING.handbrakeGripLoss*Math.min(1,groundSpeed/45));
+    if(car.tractionRecovery>0&&!handbrake)targetLoss=0;
     var loss=car.tractionLoss||0,response=targetLoss>loss?HANDLING.gripLossResponse:HANDLING.gripRecoveryResponse;
     loss+=(targetLoss-loss)*(1-Math.exp(-response*dt));
     var grip=HANDLING.normalLateralGrip+(HANDLING.slidingLateralGrip-HANDLING.normalLateralGrip)*loss;
-    if(car.tractionRecovery>0)grip=Math.max(grip,HANDLING.countersteerGrip);
+    if(handbrake)grip=HANDLING.normalLateralGrip+(HANDLING.handbrakeLateralGrip-HANDLING.normalLateralGrip)*Math.min(1,loss/HANDLING.handbrakeGripLoss);
+    else if(car.tractionRecovery>0)grip=Math.max(grip,HANDLING.countersteerGrip);
+    if(car.burnout)grip=18;
     lateral*=Math.exp(-grip*dt);
-    var limit=Math.max(absSpeed,HANDLING.driftSpeedFade)*Math.tan(HANDLING.maxSlipAngle);
+    // A pivot can pass through 90 degrees of slip. Clipping the lateral
+    // component each substep there would erase the slide's momentum.
+    var limit=handbrake?top:Math.max(absSpeed,HANDLING.driftSpeedFade)*Math.tan(HANDLING.maxSlipAngle);
+    if(!handbrake&&car.wasHandbraking)car.slideRecovery=1;
+    car.wasHandbraking=handbrake;
+    car.slideRecovery=Math.max(0,(car.slideRecovery||0)-dt*HANDLING.handbrakeRecoveryRate);
+    if(car.slideRecovery>0)limit=Math.max(limit,Math.abs(lateral)*car.slideRecovery);
     lateral=Math.max(-limit,Math.min(limit,lateral));
     car.speed=Math.sign(car.speed)*Math.max(0,absSpeed-HANDLING.driftDeceleration*loss*Math.min(1,Math.abs(lateral)/Math.max(absSpeed,1))*dt);
-    var total=Math.hypot(car.speed,lateral),cap=car.speed<0?-CAR_REV:CAR_MAX;
+    var total=Math.hypot(car.speed,lateral),cap=car.speed<0&&!handbrake&&loss<.2?-CAR_REV:top;
     if(total>cap){car.speed*=cap/total;lateral*=cap/total;}
     car.driveVelocityX=car.speed*driveCos-lateral*driveSin;
     car.driveVelocityY=car.speed*driveSin+lateral*driveCos;
@@ -45359,38 +45498,472 @@ function updateCar(dt, tNow){
 return updateCar;};
 function valid(v){return !!v&&v.id==='precinct-unit-9'&&Number.isFinite(v.x)&&Number.isFinite(v.y)&&Number.isFinite(v.angle)&&v.x>=-3100&&v.x<=9656&&v.y>=0&&v.y<=4680;}
 function restored(v){return {...(valid(v)?{x:v.x,y:v.y,angle:v.angle}:SPAWN),id:'precinct-unit-9',map:'harbor-main',speed:0,engine:false,lightMode:['off','red','blue','alternating'].includes(v?.lightMode)?v.lightMode:'off'};}
-H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}){
+H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact,trackCollision,recordDriveContact,surfaceAt,districtName}){
  let owner=null,car=null,update=null,driving=false,lastSave=0,collisions=0,saveError=false,lastContact=null;
  const V=window.ROOKIE_CRUISER_VISUAL;let visual=V?.create(),lightHeld=false;
  const artOptions={candidate:new URLSearchParams(location.search).get('cruiserCandidate')==='1',legacy:new URLSearchParams(location.search).get('cruiserLegacy')==='1'};
- const input={up:false,down:false,left:false,right:false},proxy={__carSpace:false};
+ const input={up:false,down:false,left:false,right:false,performance:false,handbrake:false},proxy={__carSpace:false};
+ const heldKeys=new Map(),heldPointers=new Map();
+ function syncControl(action){
+  const held=[...heldKeys.values(),...heldPointers.values()].includes(action);
+  if(action==='brake')proxy.__carSpace=held;else input[action]=held;
+  controls.querySelector('[data-car="'+action+'"]')?.classList.toggle('held',held);
+ }
  const image=new Image();let loading=false;
  const controls=document.createElement('div');controls.id='connectedDriveControls';controls.hidden=true;
- controls.innerHTML='<div class="drive-meta"><output aria-live="off"></output><button id="connectedCruiserLight" type="button">LIGHTS: OFF</button></div><div><button data-car="left" aria-label="Hold to steer left">◀</button><button data-car="right" aria-label="Hold to steer right">▶</button><button data-car="brake" aria-label="Hold to stop">STOP</button><button data-car="down" aria-label="Hold to brake then reverse">BRAKE / R</button><button data-car="up" aria-label="Hold to accelerate">GAS</button></div>';
+ controls.setAttribute('role','group');
+ controls.setAttribute('aria-label','Driving controls');
+ controls.innerHTML=`
+  <div class="drive-wordmark" aria-label="ROOKIE Harbor City"><strong>ROOKIE</strong><span>HARBOR CITY</span></div>
+  <div class="drive-shell" aria-hidden="true"><span></span></div>
+  <output aria-live="off">
+   <span class="drive-keyboard"></span>
+   <span class="drive-speed"><span><strong>0</strong> <small>MPH</small></span><small class="drive-gear" aria-label="Gear">D</small></span>
+  </output>
+  <div class="drive-secondary">
+   <div class="drive-utility" role="group" aria-label="Vehicle functions">
+    <button id="connectedCruiserLight" type="button">
+     <span>Lights</span><small>Off</small>
+    </button>
+    <button type="button" class="drive-flash" aria-label="Flash" aria-pressed="false">Flash</button>
+    <button type="button" data-car="brake" aria-label="Hold to stop">Stop</button>
+    <button type="button" class="drive-exit" aria-label="Exit">Exit</button>
+   </div>
+   <div class="drive-performance" role="group" aria-label="Performance controls">
+    <button type="button" data-car="handbrake" aria-label="Hold the handbrake">Handbrake</button>
+    <button type="button" data-car="performance" aria-label="Hold for full acceleration"><span class="drive-touch-label">Boost</span><span class="drive-keyboard-label">Accelerator</span></button>
+   </div>
+  </div>
+  <div class="drive-primary">
+   <div class="drive-steering" role="group" aria-label="Steering">
+    <button type="button" data-car="left" aria-label="Hold to steer left">‹</button>
+    <button type="button" data-car="right" aria-label="Hold to steer right">›</button>
+   </div>
+   <div class="drive-pedals" role="group" aria-label="Pedals">
+    <button type="button" data-car="down" aria-label="Hold to brake, then reverse"><span>Brake<small>Reverse</small></span></button>
+    <button type="button" data-car="up" aria-label="Hold to accelerate">Gas</button>
+   </div>
+  </div>`;
+ const lightButton=controls.querySelector('#connectedCruiserLight');
+ const lightLabel=lightButton.querySelector('small');
+ const keyboardLabel=controls.querySelector('.drive-keyboard');
+ const speedLabel=controls.querySelector('.drive-speed strong');
+ const gearLabel=controls.querySelector('.drive-gear');
+ const flashButton=controls.querySelector('.drive-flash');
+ const touchLayout=matchMedia('(max-width: 760px), (pointer: coarse) and (max-height: 550px)');
+ function showLightMode(){
+  const mode=car?.lightMode||'off';
+  lightLabel.textContent=mode==='alternating'?'Flash':mode;
+  lightButton.dataset.mode=mode;
+  lightButton.setAttribute('aria-label','Lights. Current mode: '+mode);
+  lightButton.setAttribute('aria-pressed',String(mode==='red'||mode==='blue'));
+  flashButton.setAttribute('aria-pressed',String(mode==='alternating'));
+ }
+ function updateReadout(){
+  const speed=String(Math.round(Math.abs(car.speed)*.22));
+  const reverse=car.speed<-3;
+  if(speedLabel.textContent!==speed)speedLabel.textContent=speed;
+  gearLabel.textContent=reverse?'R':'D';
+  const hint=(reverse?'REVERSE · ':'UNIT 9 · ')+speed+' mph · E / Exit · Shift: accelerator · Space: handbrake'+(saveError?' · Save unavailable':'');
+  if(keyboardLabel.textContent!==hint)keyboardLabel.textContent=hint;
+ }
  modal.appendChild(controls);
  const style=document.createElement('style');style.textContent=`
- #connectedDriveControls{position:absolute;bottom:22px;left:20px;right:20px;pointer-events:none;z-index:18;color:#fff0c5;font:700 13px system-ui}
- #connectedDriveControls[hidden]{display:none}#connectedDriveControls output{display:block;text-align:center;text-shadow:1px 2px #102238;margin-bottom:12px}
- #connectedDriveControls>div{display:flex;gap:6px;justify-content:space-between}#connectedDriveControls button{pointer-events:auto;touch-action:none;flex:1;min-width:40px;min-height:66px;background:#193c50ed;color:#fff0c5;border:3px solid #d9bc77;border-radius:18px;font:800 12px system-ui;box-shadow:0 4px #0b2332}
- #connectedDriveControls .drive-meta{align-items:center;margin-bottom:10px}#connectedDriveControls .drive-meta output{flex:1;margin:0;font-size:11px}#connectedDriveControls #connectedCruiserLight{flex:0 0 96px;min-height:32px;border-width:2px;border-radius:10px;font-size:10px}
- #connectedDriveControls button.held{background:#b58b35;color:#102238}body.v116-play-mode #v115Campus.connected-cruiser-driving #v115CampusPad,body.v116-play-mode #v115Campus.connected-cruiser-driving #v125CampusSprint{display:none!important}
- body.v116-play-mode #v115Campus.connected-cruiser-driving #v115CampusInteract{top:auto!important;bottom:155px!important;right:16px!important;transform:none!important;z-index:30!important}
- @media(min-width:900px){#connectedDriveControls{left:calc(50% - 270px);right:calc(50% - 270px)}}
- `;document.head.appendChild(style);
+ #connectedDriveControls {
+  position:absolute;
+  bottom:22px;
+  left:max(20px,calc(50% - 270px));
+  right:max(20px,calc(50% - 270px));
+  z-index:18;
+  display:grid;
+  grid-template-columns:repeat(10,minmax(0,1fr));
+  gap:6px;
+  color:#fff0c5;
+  font:700 13px system-ui;
+  pointer-events:none;
+ }
+ #connectedDriveControls[hidden]{display:none}
+ #connectedDriveControls :is(.drive-secondary,.drive-primary,.drive-utility,.drive-steering,.drive-pedals,.drive-performance){display:contents}
+ #connectedDriveControls button {
+  min-width:44px;
+  min-height:44px;
+  padding:4px;
+  border:2px solid #d9bc77;
+  border-radius:14px;
+  background:#193c50ed;
+  color:inherit;
+  font:inherit;
+  text-align:center;
+  touch-action:none;
+  pointer-events:auto;
+  user-select:none;
+  -webkit-tap-highlight-color:transparent;
+ }
+ #connectedDriveControls button.held {background:#b58b35;color:#102238}
+ #connectedDriveControls button:focus-visible {outline:2px solid #e6f3ff;outline-offset:-4px}
+ #connectedDriveControls output {grid-area:1/1/2/9;align-self:center;text-align:center;text-shadow:0 1px 3px #051220}
+ #connectedDriveControls :is(.drive-speed,.drive-touch-label,.drive-flash,.drive-exit) {display:none}
+ #connectedCruiserLight {grid-area:1/9/2/11}
+ #connectedCruiserLight small {font:inherit;text-transform:uppercase}
+ #connectedCruiserLight small::before {content:": "}
+ #connectedDriveControls [data-car="left"] {grid-area:2/1/3/3}
+ #connectedDriveControls [data-car="right"] {grid-area:2/3/3/5}
+ #connectedDriveControls [data-car="brake"] {grid-area:2/5/3/7}
+ #connectedDriveControls [data-car="down"] {grid-area:2/7/3/9}
+ #connectedDriveControls [data-car="up"] {grid-area:2/9/3/11}
+ #connectedDriveControls [data-car="performance"] {grid-area:3/1/4/6}
+ #connectedDriveControls [data-car="handbrake"] {grid-area:3/6/4/11}
+ #connectedDriveControls .drive-primary button {min-height:66px}
+ #connectedDriveControls .drive-steering button {font-size:24px}
+ #connectedDriveControls [data-car="down"] small {display:block;margin-top:3px}
+ body.v116-play-mode #v115Campus.connected-cruiser-driving :is(#v115CampusPad,#v125CampusSprint) {display:none!important}
+ body.v116-play-mode #v115Campus.connected-cruiser-driving #v115CampusInteract {top:auto!important;bottom:211px!important;right:16px!important;transform:none!important;z-index:30!important}
+ @media (max-width:760px), (pointer:coarse) and (max-height:550px) {
+  #v115Campus.connected-cruiser-driving {
+   --drive-edge-left:max(10px,env(safe-area-inset-left,0px));
+   --drive-edge-right:max(10px,env(safe-area-inset-right,0px));
+   --drive-bottom:calc(10px + env(safe-area-inset-bottom,0px));
+   --drive-pedal-height:clamp(64px,10vh,88px);
+   --drive-gold:#d3b572;
+   --drive-glass:#152333f2;
+   --drive-stroke:#9fb7ce62;
+  }
+  body.v116-play-mode #v115Campus.connected-cruiser-driving #v115CampusInteract {display:none!important}
+  #connectedDriveControls {
+   left:var(--drive-edge-left);
+   right:var(--drive-edge-right);
+   bottom:var(--drive-bottom);
+   isolation:isolate;
+   display:flex;
+   flex-direction:column;
+   gap:8px;
+   color:#f5f8ff;
+  }
+  #connectedDriveControls::before {
+   content:"";
+   position:absolute;
+   inset:-26px calc(-1 * var(--drive-edge-right)) calc(-1 * var(--drive-bottom)) calc(-1 * var(--drive-edge-left));
+   z-index:-1;
+   background:linear-gradient(180deg,transparent,#0a131dcf 32%,#0a131dec 100%);
+  }
+  #connectedDriveControls button {
+   border:1px solid var(--drive-stroke);
+   border-radius:14px;
+   background:linear-gradient(145deg,#243648f2,var(--drive-glass));
+   box-shadow:inset 0 1px #ffffff1a,0 2px 8px #040d1a50;
+   font-size:12px;
+   font-weight:750;
+  }
+  #connectedDriveControls :is(.drive-keyboard,.drive-keyboard-label,#connectedCruiserLight small) {display:none}
+  #connectedDriveControls :is(.drive-touch-label,.drive-flash,.drive-exit) {display:inline-block}
+  #connectedDriveControls output {display:flex;width:100%;align-items:center;gap:8px;text-shadow:none}
+  #connectedDriveControls output::before,
+  #connectedDriveControls output::after {content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,var(--drive-gold))}
+  #connectedDriveControls output::after {transform:scaleX(-1)}
+  #connectedDriveControls .drive-speed {display:flex;align-items:center;gap:4px}
+  #connectedDriveControls .drive-speed > span,
+  #connectedDriveControls .drive-gear {box-sizing:border-box;border:1px solid var(--drive-gold);border-radius:999px;background:#132131;color:#f6f9ff}
+  #connectedDriveControls .drive-speed > span {min-width:78px;padding:3px 10px;font-variant-numeric:tabular-nums}
+  #connectedDriveControls .drive-speed strong {font-size:23px;line-height:1}
+  #connectedDriveControls .drive-speed small {font-size:10px}
+  #connectedDriveControls .drive-gear {min-width:26px;padding:5px 6px;font-size:11px;font-weight:800}
+  #connectedDriveControls .drive-secondary {display:flex;gap:6px;justify-content:space-between}
+  #connectedDriveControls .drive-utility {
+   display:grid;
+   grid-template-columns:repeat(4,minmax(44px,1fr));
+   flex:1;
+   border-radius:13px;
+   background:var(--drive-glass);
+   box-shadow:inset 0 0 0 1px var(--drive-stroke);
+  }
+  #connectedDriveControls .drive-utility button {
+   grid-area:auto;
+   border:0;
+   border-radius:0;
+   box-shadow:none;
+   background:transparent;
+   text-align:center;
+   min-height:47px;
+   font-size:11px;
+  }
+  #connectedDriveControls .drive-utility button + button {border-inline-start:1px solid #9fb7ce44}
+  #connectedDriveControls .drive-utility button:first-child {border-radius:13px 0 0 13px}
+  #connectedDriveControls .drive-utility button:last-child {border-radius:0 13px 13px 0}
+  #connectedDriveControls .drive-utility button::before {
+   display:block;
+   font-size:16px;
+   font-weight:500;
+   line-height:1;
+   margin-bottom:3px;
+  }
+  #connectedCruiserLight::before {content:"☼"}
+  #connectedDriveControls .drive-flash::before {content:"✦"}
+  #connectedDriveControls [data-car="brake"]::before {content:"□"}
+  #connectedDriveControls .drive-exit::before {content:"↪"}
+  #connectedDriveControls [aria-pressed="true"] {color:#b8dfff;background:#285078}
+  #connectedDriveControls .drive-performance {display:flex;gap:4px}
+  #connectedDriveControls .drive-performance button {min-height:47px;padding-inline:5px;font-size:11px}
+  #connectedDriveControls [data-car="handbrake"] {min-width:66px;order:0}
+  #connectedDriveControls [data-car="performance"] {order:1}
+  #connectedDriveControls .drive-primary {display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  #connectedDriveControls :is(.drive-steering,.drive-pedals) {display:grid;grid-template-columns:1fr 1fr;gap:5px}
+  #connectedDriveControls .drive-primary button {grid-area:auto;min-height:var(--drive-pedal-height);border-radius:18px}
+  #connectedDriveControls .drive-steering {
+   border-radius:19px;
+   background:#172737aa;
+   box-shadow:0 2px 7px #040c1644;
+  }
+  #connectedDriveControls .drive-steering button {font-size:43px;font-weight:350;line-height:1}
+  #connectedDriveControls [data-car="down"] {
+   background:linear-gradient(145deg,#593c54,#341f34);
+   border-color:#c88daeb3;
+   color:#fff2fa;
+   font-size:clamp(13px,4vw,17px);
+   text-transform:uppercase;
+  }
+  #connectedDriveControls [data-car="down"] small {color:#f4bbdf;font-size:9px;letter-spacing:.025em}
+  #connectedDriveControls [data-car="up"] {
+   background:linear-gradient(145deg,#b6ffda,#71e7b7);
+   border-color:#d7ffec;
+   color:#102d24;
+   font-size:clamp(17px,5vw,23px);
+   font-weight:850;
+   text-transform:uppercase;
+  }
+  #connectedDriveControls button.held,
+  #connectedDriveControls .drive-exit:active {background:#cde4fc;color:#142536;box-shadow:inset 0 0 0 2px #162f4840}
+  #connectedDriveControls [data-car="down"].held small {color:#402339}
+  #v115Campus.connected-cruiser-driving #v116Dialogue {bottom:calc(var(--drive-bottom) + var(--drive-pedal-height) + 102px);z-index:19}
+  body.v116-play-mode #v115Campus.connected-cruiser-driving #v116MarinaHUD.v125-ready :is(.v116-identity,.v116-minimap) {
+   border-color:#d3b572b5;
+   background:#142436ee;
+   box-shadow:inset 0 1px #fff2bf22,0 4px 12px #03142355;
+  }
+ }
+ @media (orientation:landscape) and (max-height:550px) and (pointer:coarse) {
+  #connectedDriveControls .drive-secondary {align-self:center;width:min(100%,410px)}
+  #connectedDriveControls .drive-primary {grid-template-columns:repeat(2,minmax(0,170px));justify-content:space-between}
+ }
+ #connectedDriveControls .drive-wordmark {display:none}
+ @media (orientation:portrait) and (max-width:760px) {
+  #v115Campus.connected-cruiser-driving {
+   --cockpit-top:env(safe-area-inset-top,0px);
+   --cockpit-header-x:max(8px,env(safe-area-inset-left,0px));
+   --cockpit-width:clamp(176px,49vw,225px);
+   --cockpit-height:clamp(214px,54vw,270px);
+   --cockpit-silver:#a4c3dd;
+  }
+  #connectedDriveControls {display:block;top:0}
+  #connectedDriveControls::before {content:none}
+  #connectedDriveControls .drive-wordmark {
+   position:absolute;top:calc(var(--cockpit-top) + 6px);left:0;display:grid;justify-items:center;
+   color:#fff;font:950 clamp(24px,8vw,44px)/.83 system-ui,sans-serif;letter-spacing:-.065em;
+   transform:rotate(-3deg);filter:drop-shadow(0 2px 2px #000);
+  }
+  #connectedDriveControls .drive-wordmark strong {-webkit-text-stroke:1px #121923;paint-order:stroke fill;text-shadow:0 2px #121923,2px 2px #121923,-2px 2px #121923}
+  #connectedDriveControls .drive-wordmark span {
+   padding:2px 12px 3px;background:linear-gradient(#fff296,#e6a42e 55%,#a65a16);color:#17151f;
+   font:900 clamp(8px,2.4vw,13px)/1 system-ui,sans-serif;letter-spacing:.07em;
+   clip-path:polygon(0 0,100% 0,95% 52%,100% 100%,0 100%,5% 52%);
+  }
+  #connectedDriveControls .drive-secondary,
+  #connectedDriveControls .drive-primary {display:contents}
+  #connectedDriveControls .drive-utility {
+   position:absolute;top:calc(var(--cockpit-top) + 112px);left:0;width:var(--cockpit-width);
+   grid-template-columns:repeat(4,minmax(44px,1fr));border-radius:13px;
+   background:linear-gradient(170deg,#314f70,#091526 53%,#102941);
+   border:1px solid #cad7dc;box-sizing:content-box;
+   box-shadow:0 2px 0 #211816,0 3px 9px #020b18bd,inset 0 0 0 2px #60799550;
+  }
+  #connectedDriveControls .drive-utility button {min-height:44px;font-size:10px;text-shadow:0 1px 2px #000}
+  #connectedDriveControls .drive-utility button::before {
+   display:grid;place-items:center;box-sizing:border-box;width:19px;height:19px;margin:0 auto 2px;
+   border:1px solid var(--utility-edge);border-radius:6px;background:var(--utility-fill);
+   color:#fff9ed;text-shadow:0 0 5px #fff9;box-shadow:inset 0 1px #fff8,0 0 7px var(--utility-fill);
+   font-size:13px;font-weight:900;
+  }
+  #connectedCruiserLight {--utility-fill:#ce4a1d;--utility-edge:#ffbd59}
+  #connectedDriveControls .drive-flash {--utility-fill:#3a4ed3;--utility-edge:#9caaff}
+  #connectedDriveControls [data-car="brake"] {--utility-fill:#b31832;--utility-edge:#f68484}
+  #connectedDriveControls .drive-exit {--utility-fill:#1d628c;--utility-edge:#80dfff}
+  #connectedDriveControls [aria-pressed="true"] {box-shadow:inset 0 -2px #bdeaff;background:#28608c}
+  #connectedDriveControls .drive-shell {
+   --shell-shape:polygon(0% 88%,1% 76%,3% 69%,6% 65%,34% 65%,36% 62%,38% 54%,41% 48%,46% 43%,50% 42%,55% 43%,59% 48%,62% 54%,64% 57%,66% 53%,73% 12%,75% 5%,79% 1%,95% 1%,98% 5%,100% 12%,100% 84%,99% 92%,96% 98%,92% 100%,7% 100%,3% 97%);
+   position:absolute;inset:auto 0 0;height:var(--cockpit-height);z-index:-1;
+   filter:drop-shadow(0 5px 6px #020918ef);
+  }
+  #connectedDriveControls .drive-shell::before,
+  #connectedDriveControls .drive-shell::after {
+   content:"";position:absolute;inset:0;clip-path:var(--shell-shape);
+   background:linear-gradient(173deg,#d2e5f6 0%,#7789a3 28%,#2d4763 46%,#c8daee 68%,#637389 83%,#16192a 95%,#ba8951);
+  }
+  #connectedDriveControls .drive-shell::after {
+   inset:3px;
+   background:radial-gradient(ellipse at 50% 65%,#0d2749,transparent 48%),
+              linear-gradient(175deg,#354a64,#101c2b 45%,#101e30 78%,#253f59 93%,#0a1427);
+  }
+  #connectedDriveControls .drive-shell span {
+   position:absolute;z-index:1;left:12%;right:9%;bottom:0;height:3px;
+   background:linear-gradient(90deg,transparent,#ffb43d 14%,transparent 35%,#91cfff 47%,transparent 58%,#ffb43d 82%,transparent);
+   filter:drop-shadow(0 0 4px #ffd88b);
+  }
+  #connectedDriveControls output {
+   position:absolute;left:48%;bottom:calc(var(--cockpit-height) * .07);translate:-50% 0;
+   display:block;width:20%;height:calc(var(--cockpit-height) * .52);max-width:126px;aspect-ratio:auto;
+   border-radius:50% 50% 28% 28%;box-shadow:inset 0 1px 5px #8bcfff6e,inset 0 -2px 5px #000c;
+   background:radial-gradient(ellipse at 50% 60%,#071426,#102a4b 68%,#122036 82%);
+  }
+  #connectedDriveControls output::before {
+   position:absolute;inset:7% 7% 18%;height:auto;border-radius:50%;
+   background:conic-gradient(from 225deg,#13aef7 0deg,#41c8ff 215deg,#ff4449 222deg 270deg,transparent 271deg);
+   mask:radial-gradient(ellipse,transparent 62%,#000 64%,#000 71%,transparent 73%);
+   filter:drop-shadow(0 0 3px #2bc2ff);
+  }
+  #connectedDriveControls output::after {
+   position:absolute;inset:13% 13% 22%;height:auto;border-radius:50%;transform:none;
+   background:repeating-conic-gradient(from 225deg,#9bcfec 0deg 1.5deg,transparent 1.5deg 22.5deg);
+   mask:radial-gradient(ellipse,transparent 62%,#000 65% 69%,transparent 72%);
+   clip-path:polygon(0 0,100% 0,100% 78%,76% 75%,50% 47%,24% 75%,0 78%);
+  }
+  #connectedDriveControls .drive-speed {
+   position:absolute;z-index:1;inset:23% 5% 4%;display:flex;flex-direction:column;gap:1px;
+   justify-content:center;font-family:system-ui,sans-serif;
+  }
+  #connectedDriveControls .drive-speed > span {display:grid;justify-content:center;min-width:0;padding:0;border:0;background:none}
+  #connectedDriveControls .drive-speed strong {font-size:clamp(22px,7.3vw,39px);line-height:.9;font-weight:900;text-shadow:0 2px 8px #83cfff30}
+  #connectedDriveControls .drive-speed small {font-size:clamp(8px,2.5vw,13px);line-height:1.1;font-weight:850}
+  #connectedDriveControls .drive-gear {
+   min-width:57%;padding:2px 5px;margin-top:4px;border-color:#95c9f5;
+   background:linear-gradient(#315985,#132943 48%,#080f22);box-shadow:inset 0 0 3px #9bdfff7d;
+  }
+  #connectedDriveControls .drive-steering {
+   position:absolute;left:2%;bottom:10px;width:36%;height:calc(var(--cockpit-height) * .30);display:flex;gap:5px;
+   border-radius:19px;background:none;box-shadow:none;
+  }
+  #connectedDriveControls .drive-steering button {
+   flex:1;min-height:44px;font-size:clamp(40px,14vw,70px);font-weight:850;line-height:.65;padding:0 0 6px;
+   background:linear-gradient(162deg,#42698d 0%,#1d3d63 30%,#08172d 55%,#173250);
+   border:1px solid #c4e1fa;box-shadow:inset 0 0 6px #8dd9ff99,0 0 7px #1a80ba5e;
+   text-shadow:0 0 7px #a2dcff88;
+  }
+  #connectedDriveControls [data-car="left"] {border-radius:23px 7px 7px 20px}
+  #connectedDriveControls [data-car="right"] {border-radius:7px 20px 20px 7px}
+  #connectedDriveControls :is(.drive-performance,.drive-pedals) {display:contents}
+  #connectedDriveControls :is(.drive-performance,.drive-pedals) button {
+   --bevel-angle:-12deg;
+   position:absolute;right:4%;display:flex;align-items:center;justify-content:center;gap:7px;
+   min-width:0;min-height:44px;padding:0 5px;border-radius:12px;transform:skewX(var(--bevel-angle));
+   border:1px solid var(--pedal-edge);background:var(--pedal-fill);box-shadow:inset 0 0 6px var(--pedal-glow),0 0 6px var(--pedal-glow);
+   color:#fff;font-size:clamp(9px,2.7vw,16px);font-weight:900;font-style:italic;text-transform:uppercase;
+   text-shadow:0 1px 3px #071123;
+  }
+  #connectedDriveControls :is(.drive-performance,.drive-pedals) button::before {
+   content:var(--pedal-symbol);font-size:1.35em;font-weight:950;font-style:normal;color:var(--pedal-edge);
+  }
+  #connectedDriveControls [data-car="performance"] {
+   --pedal-edge:#94e6ff;--pedal-fill:linear-gradient(#146da6,#0b2850 46%,#112e56);--pedal-glow:#2e9cf495;--pedal-symbol:"ϟ";
+   top:auto;bottom:calc(var(--cockpit-height) - 49px);width:24%;height:44px;
+  }
+  #connectedDriveControls [data-car="handbrake"] {
+   --pedal-edge:#ffe5a2;--pedal-fill:linear-gradient(#5b412a,#201923 47%,#382414);--pedal-glow:#f1a83085;--pedal-symbol:"Ⓟ";
+   bottom:calc(var(--cockpit-height) - 97px);width:28%;height:44px;
+  }
+  #connectedDriveControls [data-car="down"] {
+   --pedal-edge:#ff9fb4;--pedal-fill:linear-gradient(#8f1a43,#420e26 52%,#6b1735);--pedal-glow:#f4497180;--pedal-symbol:"⊡";
+   bottom:calc(var(--cockpit-height) - 145px);width:31%;height:44px;line-height:1;
+  }
+  #connectedDriveControls [data-car="down"] small {margin:0;color:#ffd8e4;font-size:8px}
+  #connectedDriveControls [data-car="up"] {
+   --pedal-edge:#c8ffe0;--pedal-fill:linear-gradient(#47d880,#087539 45%,#0d8e42);--pedal-glow:#7eff9cb0;--pedal-symbol:"▦";
+   bottom:10px;width:36%;height:calc(var(--cockpit-height) - 159px);
+   border-radius:18px;font-size:clamp(20px,6vw,31px);
+  }
+  #connectedDriveControls :is(.drive-steering,.drive-performance,.drive-pedals) button.held {
+   background:linear-gradient(#dcf0ff,#81bada);color:#0a1b29;text-shadow:none;box-shadow:inset 0 0 12px #051f3e70;
+  }
+  #connectedDriveControls [data-car="down"].held small {color:#381e31}
+  #v115Campus.connected-cruiser-driving #v116Dialogue {bottom:calc(var(--drive-bottom) + var(--cockpit-height) + 16px)}
+  body.v116-play-mode #v115Campus.connected-cruiser-driving #v116MarinaHUD.v125-ready .v116-identity {
+   top:calc(var(--cockpit-top) + 51px)!important;left:var(--cockpit-header-x)!important;
+   width:calc(var(--cockpit-width) - 14px);height:55px;gap:6px;padding:4px 5px;
+   border-radius:14px;background:linear-gradient(160deg,#1e3f62,#071526 57%,#132b44);
+   border:1px solid #c4d4e1;box-shadow:inset 0 0 6px #96c6f269,0 3px 7px #051325c0;
+  }
+  body.v116-play-mode #v115Campus.connected-cruiser-driving #v116MarinaHUD.v125-ready .v116-identity img {width:42px;height:42px}
+  body.v116-play-mode #v115Campus.connected-cruiser-driving #v116MarinaHUD.v125-ready .v116-identity small {
+   align-self:start;padding:2px 5px;margin:2px 0 0;border-radius:4px;font-size:9px;font-weight:900;
+   color:#1c1620;background:linear-gradient(#ffeb89,#e9b841);
+  }
+  body.v116-play-mode #v115Campus.connected-cruiser-driving #v116MarinaHUD.v125-ready .v116-minimap {
+   top:calc(var(--cockpit-top) + 21px)!important;width:clamp(110px,30vw,162px);padding:3px;
+   border:1px solid #d1dbe5;border-radius:17px;background:#0c2037;box-shadow:0 3px 8px #06132ac9,inset 0 0 0 2px #7897b87d;
+  }
+  body.v116-play-mode #v115Campus.connected-cruiser-driving #v116MarinaHUD.v125-ready .v116-minimap canvas {height:clamp(51px,14vw,75px)}
+  body.v116-play-mode #v115Campus.connected-cruiser-driving #v116MarinaHUD.v125-ready #v125HudMenu {top:calc(var(--cockpit-top) + 107px);left:auto;right:var(--drive-edge-right)}
+  body.v116-play-mode #v115Campus.connected-cruiser-driving #v116MarinaHUD.v125-ready .v116-actions {top:calc(var(--cockpit-top) + 156px)}
+
+ #v115Campus.connected-cruiser-driving #hcPursuit {
+   top:calc(var(--cockpit-top) + 107px);left:auto;right:calc(var(--drive-edge-right) + 71px);
+ }
+ @media (max-width:365px) {
+   #v115Campus.connected-cruiser-driving #hcPursuit {top:calc(var(--cockpit-top) + 154px);right:var(--drive-edge-right)}
+ }
+   #connectedDriveControls .drive-pedals button[data-car="up"] {
+   font-size:clamp(21px,6.2vw,36px);gap:10px;letter-spacing:.025em;
+  }
+  #connectedDriveControls .drive-pedals button[data-car="up"]::before {
+   content:"⠿";display:grid;place-items:center;
+   width:.68em;height:1.04em;padding-bottom:.06em;border:2px solid currentColor;border-radius:5px;
+   font:800 1em/1 system-ui,sans-serif;
+  }
+  #connectedDriveControls .drive-steering button {font-size:0}
+  #connectedDriveControls .drive-steering button::before {
+   content:"";display:inline-block;width:19px;height:19px;border:solid #f5fbff;
+   border-width:0 6px 6px 0;border-radius:3px;transform:rotate(-45deg);
+   filter:drop-shadow(0 0 4px #72caffcc);
+  }
+  #connectedDriveControls .drive-steering [data-car="left"]::before {transform:rotate(135deg)}
+  #connectedDriveControls .drive-steering button.held::before {border-color:#132943}
+  #connectedDriveControls output::before {inset:7% 4% auto;aspect-ratio:1}
+  #connectedDriveControls output::after {inset:13% 10% auto;aspect-ratio:1}
+  #connectedDriveControls .drive-speed {inset:23% 5% 6%}
+
+ }
+`;document.head.appendChild(style);
  function eligible(){return campus.open&&!H.academy?.active()&&!H.outbreak?.active();}
- function clearMotion(){if(car){car.driveVelocityX=car.driveVelocityY=car.lateralSpeed=car.slipAngle=car.tractionLoss=car.tractionRecovery=0;car.drifting=false;}}
- function reset(){lightHeld=false;Object.keys(input).forEach(k=>input[k]=false);proxy.__carSpace=false;controls.querySelectorAll('button').forEach(b=>b.classList.remove('held'));}
- function ensure(){if(eligible()&&!loading){loading=true;V?.load();image.src='./assets/police-driving/cruiser-16-source.png';}if(owner===state)return;owner=state;car=restored(state.connectedCruiser);visual=V?.create();driving=false;reset();show();update=controllerFactory(car,input,proxy,collides,()=>persist(false),impact=>{collisions++;if(lastContact&&impact>3)window.ROOKIE_BANTER?.contact(lastContact,'vehicle-contact',performance.now());});}
+ function clearMotion(){if(car){car.driveVelocityX=car.driveVelocityY=car.lateralSpeed=car.slipAngle=car.tractionLoss=car.tractionRecovery=car.handbrakeDirection=car.slideRecovery=0;car.rearWheelSlip=car.rearWheelSpeed=0;car.drifting=car.burnout=car.wasHandbraking=false;}}
+ function reset(){lightHeld=false;heldKeys.clear();heldPointers.clear();Object.keys(input).forEach(k=>input[k]=false);proxy.__carSpace=false;controls.querySelectorAll('button').forEach(b=>b.classList.remove('held'));}
+ function ensure(){if(eligible()&&!loading){loading=true;V?.load();image.src='./assets/police-driving/cruiser-16-source.png';}if(owner===state)return;owner=state;car=restored(state.connectedCruiser);visual=V?.create();driving=false;reset();show();update=controllerFactory(car,input,proxy,(x,y,a)=>collides(x,y,a,trackCollision?.()?recordDriveContact:null),()=>persist(false),impact=>{collisions++;H.pursuit?.obstacle(impact);if(lastContact&&impact>3)window.ROOKIE_BANTER?.contact(lastContact,'vehicle-contact',performance.now());});}
  function persist(force=true){if(!owner||owner!==state||!eligible())return false;if(!force&&Date.now()-lastSave<700)return true;lastSave=Date.now();state.connectedCruiser={id:car.id,x:car.x,y:car.y,angle:car.angle,lightMode:car.lightMode};saveError=H.save()===false;if(saveError)message('Your cruiser could not be saved. Keep this page open and export your save from Menu.');return !saveError;}
- function collides(x,y,angle){
+ function collides(x,y,angle,trace){
   lastContact=null;
   const c=Math.cos(angle),s=Math.sin(angle);
-  // Cover the complete 96×48 footprint, using the SAME solid/water/traffic gate.
-  for(const lx of [-40,-20,0,20,40])for(const ly of [-16,0,16])if(blocked(x+lx*c-ly*s,y+lx*s+ly*c,9,true,true,!!H.cityCollisions))return true;
-  for(const a of actors())if(obbHitsRect(x,y,angle,{x:a.x-11,y:a.y-11,w:22,h:22})){lastContact=a;return true;}
+  let px,py;
+  const report=trace&&( (kind,source,box)=>{
+   const dx=x-car.x,dy=y-car.y;
+   let nx=box?px-Math.max(box.x,Math.min(box.x+box.w,px)):0;
+   let ny=box?py-Math.max(box.y,Math.min(box.y+box.h,py)):0;
+   if(!nx&&!ny){nx=-dx;ny=-dy;}
+   const n=Math.hypot(nx,ny)||1;
+   trace({district:districtName?.(px,py),car:{x:car.x,y:car.y,angle:car.angle,speed:car.speed,vx:car.driveVelocityX||0,vy:car.driveVelocityY||0},
+    attempted:{x,y,angle,dx,dy},probe:{x:px,y:py},surface:surfaceAt?.(px,py),
+    collider:{kind,source,id:box?.id||kind,bounds:box||null},normal:{x:nx/n,y:ny/n},
+    response:car.impactState||'static-contact'});
+  });
+  // Physical samples follow the real heading, independently of the sprite.
+  for(const lx of [-40,-20,0,20,40])for(const ly of [-16,0,16]){
+   px=x+lx*c-ly*s;py=y+lx*s+ly*c;
+   if(blocked(px,py,9,true,true,!!H.cityCollisions,report))return true;
+  }
+  for(const a of actors()){
+   const box={x:a.x-11,y:a.y-11,w:22,h:22,id:a.id||a.name};
+   if(obbHitsRect(x,y,angle,box)){
+    lastContact=a;px=a.x;py=a.y;report?.('pedestrian','connected actors',box);return true;
+   }
+  }
   return false;
  }
- function show(){controls.querySelector('#connectedCruiserLight').textContent='LIGHTS: '+(car?.lightMode||'off').toUpperCase();controls.hidden=!driving;modal.classList.toggle('connected-cruiser-driving',driving);}
+ function show(){showLightMode();controls.hidden=!driving;modal.classList.toggle('connected-cruiser-driving',driving);}
  function door(){const s=Math.sin(car.angle),c=Math.cos(car.angle);return {x:car.x+s*42-c*8,y:car.y-c*42-s*8};}
  function near(){ensure();return eligible()&&!driving&&Math.hypot(campus.x-car.x,campus.y-car.y)<88;}
  function message(text){const d=modal.querySelector('#v116Dialogue');if(d){d.hidden=false;d.textContent=text;}}
@@ -45406,18 +45979,43 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
   driving=true;car.engine=true;car.speed=0;clearMotion();clearInput();reset();campus.x=car.x;campus.y=car.y;campus.follow=true;show();persist();modal.querySelector('#v116Dialogue').hidden=true;return true;
  }
  for(const b of controls.querySelectorAll('[data-car]')){
-  let pointer=null;const release=e=>{if(e&&pointer!==e.pointerId)return;pointer=null;if(b.dataset.car==='brake')proxy.__carSpace=false;else input[b.dataset.car]=false;b.classList.remove('held');};
-  b.addEventListener('pointerdown',e=>{if(!driving||window.ROOKIE_V116_HUD?.blocked())return;e.preventDefault();pointer=e.pointerId;b.setPointerCapture?.(pointer);if(b.dataset.car==='brake')proxy.__carSpace=true;else input[b.dataset.car]=true;b.classList.add('held');});
-  for(const t of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(t,release);
+  const action=b.dataset.car;
+  b.addEventListener('pointerdown',e=>{
+   if(!driving||window.ROOKIE_V116_HUD?.blocked()||heldPointers.has(e.pointerId))return;
+   e.preventDefault();
+   heldPointers.set(e.pointerId,action);
+   b.setPointerCapture?.(e.pointerId);syncControl(action);
+  });
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(type,e=>{
+   if(heldPointers.get(e.pointerId)!==action)return;
+   heldPointers.delete(e.pointerId);syncControl(action);
+  });
  }
  function bayMark(g){g.save();g.fillStyle='#f5db98';g.textAlign='center';g.font='bold 14px system-ui';g.fillText('UNIT 9',1760,1641);g.restore();}
- function cycleLights(){const modes=['off','alternating','red','blue'];car.lightMode=modes[(modes.indexOf(car.lightMode)+1)%modes.length];controls.querySelector('#connectedCruiserLight').textContent='LIGHTS: '+car.lightMode.toUpperCase();persist();}
- controls.querySelector('#connectedCruiserLight').onclick=()=>{if(driving)cycleLights();};
- function key(k,down){if(!driving)return false;if(k==='l'){if(down&&!lightHeld)cycleLights();lightHeld=down;return true;}const map={w:'up',arrowup:'up',s:'down',arrowdown:'down',a:'left',arrowleft:'left',d:'right',arrowright:'right'};if(map[k]){input[map[k]]=down;return true;}if(k===' '){proxy.__carSpace=down;return true;}return false;}
- function updateVisual(dt){if(visual)V.update(visual,car,dt,{up:input.up,down:input.down,brake:proxy.__carSpace,roadContact});}
+ function cycleLights(){const modes=['off','alternating','red','blue'];car.lightMode=modes[(modes.indexOf(car.lightMode)+1)%modes.length];showLightMode();persist();}
+ function setLightMode(mode){
+  if(!driving||window.ROOKIE_V116_HUD?.blocked())return;
+  car.lightMode=mode;
+  showLightMode();
+  persist();
+ }
+ lightButton.onclick=()=>{
+  if(!driving||window.ROOKIE_V116_HUD?.blocked())return;
+  if(touchLayout.matches)setLightMode(car.lightMode==='red'||car.lightMode==='blue'?'off':'blue');
+  else cycleLights();
+ };
+ flashButton.onclick=()=>{if(driving)setLightMode(car.lightMode==='alternating'?'off':'alternating');};
+ controls.querySelector('.drive-exit').onclick=()=>{if(driving&&!window.ROOKIE_V116_HUD?.blocked())modal.querySelector('#v115CampusInteract').click();};
+ const bindings={w:'up',arrowup:'up',s:'down',arrowdown:'down',a:'left',arrowleft:'left',d:'right',arrowright:'right',shift:'performance',' ':'handbrake'};
+ function key(k,down){if(!driving)return false;if(k==='l'){if(down&&!lightHeld)cycleLights();lightHeld=down;return true;}
+  const action=bindings[k];if(!action)return false;
+  if(down)heldKeys.set(k,action);else heldKeys.delete(k);
+  syncControl(action);return true;
+ }
+ function updateVisual(dt){if(visual)V.update(visual,car,dt,{up:input.up||input.performance,down:input.down,brake:proxy.__carSpace,roadContact});}
  function step(dt){ensure();if(!eligible())return false;
   H.cityCollisions?.beforeControl(car);
-  if(driving){const n=Math.max(1,Math.ceil(dt/(1/120)));for(let i=0;i<n;i++)update(dt/n,performance.now());campus.x=car.x;campus.y=car.y;campus.moved=false;const d=modal.querySelector('#v116Dialogue');if(Math.abs(car.speed)<=6&&d.textContent==='Brake to a complete stop before getting out.')d.hidden=true;controls.querySelector('output').textContent=(car.speed<-3?'REVERSE · ':'UNIT 9 · ')+Math.round(Math.abs(car.speed)*.22)+' mph · E / Exit · Space: stop'+(saveError?' · Save unavailable':'');}
+  if(driving){const n=Math.max(1,Math.ceil(dt/(1/120)));for(let i=0;i<n;i++)update(dt/n,performance.now());campus.x=car.x;campus.y=car.y;campus.moved=false;const d=modal.querySelector('#v116Dialogue');if(Math.abs(car.speed)<=6&&d.textContent==='Brake to a complete stop before getting out.')d.hidden=true;updateReadout();}
   H.cityCollisions?.afterControl(car);
   if(!H.cityCollisions)updateVisual(dt);
   return driving;
@@ -45444,16 +46042,23 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
   vehicleImpact:()=>{collisions++;},
   physicsBody:()=>{ensure();Object.assign(car,{kind:'patrol',length:96,width:48,driving});return car;},
   syncImpact:dt=>{if(driving){campus.x=car.x;campus.y=car.y;}updateVisual(dt);if(car.impactState)persist(false);},
-  cameraVelocity:()=>driving?{x:car.driveVelocityX??car.speed*Math.cos(car.angle),y:car.driveVelocityY??car.speed*Math.sin(car.angle)}:null,
+  cameraVelocity:()=>{
+   if(!driving)return null;
+   const c=Math.cos(car.angle),s=Math.sin(car.angle);
+   const launch=input.performance&&!input.handbrake&&car.speed>0&&car.speed<85
+    ?Math.min(22,Math.max(0,(visual?.acceleration||0)*.12)):0;
+   return{x:(car.driveVelocityX??car.speed*c)+c*launch,y:(car.driveVelocityY??car.speed*s)+s*launch};
+  },
   audioState:()=>{ensure();return{x:car.x,y:car.y,speed:car.speed,engine:car.engine,driving,
-   acceleration:visual?.acceleration||0,throttle:!proxy.__carSpace&&(car.speed<0?input.down&&!input.up:input.up&&!input.down)};},
-  active:()=>driving,position:()=>{ensure();return {x:car.x,y:car.y};},
+   acceleration:visual?.acceleration||0,burnout:car.burnout,slip:visual?.slip||0,
+   throttle:!proxy.__carSpace&&(car.speed<0?input.down&&!input.up:(input.up||input.performance)&&!input.down&&!input.handbrake)};},
+  active:()=>driving,speed:()=>car?.speed||0,position:()=>{ensure();return {x:car.x,y:car.y};},
   blocksWalker:(x,y,r)=>{ensure();return !driving&&obbHitsRect(car.x,car.y,car.angle,{x:x-r,y:y-r,w:r*2,h:r*2});},
   overlapsTraffic:tc=>{ensure();if(Math.abs(car.x-tc.x)>180||Math.abs(car.y-tc.y)>180)return false;if(Number.isFinite(tc.angle)&&window.ROOKIE_CITY_TRAFFIC)return window.ROOKIE_CITY_TRAFFIC.overlap({x:car.x,y:car.y,angle:car.angle,length:96,width:48},tc);const h=tc.dir==='left'||tc.dir==='right',w=h?(tc.kind==='delivery'?104:86):38,l=h?38:(tc.kind==='delivery'?104:86);return obbHitsRect(car.x,car.y,car.angle,{x:tc.x-w/2,y:tc.y-l/2,w,h:l});},
   yields:tc=>{ensure();const dx=car.x-tc.x,lateral=Math.abs(Math.sin(car.angle))*48+Math.abs(Math.cos(car.angle))*24+19;return Math.abs(car.y-tc.y)<lateral&&Math.abs(dx)<165&&(tc.dir==='left'?dx<0:dx>0);},
   suspend:()=>{ensure();if(driving){car.speed=0;car.engine=false;clearMotion();interact();if(driving)return false;}reset();persist();return true;},
   snapshot:()=>{ensure();return {...car,driving,collisions,saveError,assetReady:image.complete&&image.naturalWidth>0,count:1,visual:visual?V.inspect(visual):null,art:V?.status()};},
-  collisionAt:(x,y,a)=>{ensure();return collides(x,y,a);}
+  collisionAt:(x,y,a,trace)=>{ensure();return collides(x,y,a,trace);}
  });
 }};
 })();
@@ -45497,16 +46102,33 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
     const originalColliderX=1210-benchWidth/2,relocatedX=900;
     const oldBench=(original.decors||[]).filter(o=>
       o.t==='landscapeV1'&&o.role==='bench'&&o.x===1210&&o.y===1690);
-    const oldSolid=(original.pedSolids||[]).filter(b=>
-      Math.abs(b.x-originalColliderX)<.1&&b.y===1680&&
-      Math.abs(b.w-benchWidth)<.1&&b.h===12);
-    if(oldBench.length!==1||oldSolid.length!==1)
+    const isOriginalBench=b=>Math.abs(b.x-originalColliderX)<.1&&b.y===1680&&
+      Math.abs(b.w-benchWidth)<.1&&b.h===12;
+    const shiftBench=boxes=>boxes?.map(b=>isOriginalBench(b)?{...b,x:relocatedX-benchWidth/2}:b);
+    if(oldBench.length!==1||(original.pedSolids||[]).filter(isOriginalBench).length!==1||
+       (original.solids||[]).filter(isOriginalBench).length!==1)
       throw new Error('Midtown bench/road alignment changed: verify connected feeder before release');
     connectedMidtown.map={
       ...original,
       decors:original.decors.map(o=>o===oldBench[0]?{...o,x:relocatedX}:o),
-      pedSolids:original.pedSolids.map(b=>b===oldSolid[0]?{...b,x:relocatedX-benchWidth/2}:b)
+      pedSolids:shiftBench(original.pedSolids),
+      solids:shiftBench(original.solids)
     };
+  }
+  // The lower deli retains its old foundation across the completed collector.
+  // Keep only the east-side foundation beyond the road and sidewalk.
+  if(connectedMidtown){
+    const m=connectedMidtown.map;
+    const deli=m.decors.find(o=>o.t==='mtbldg'&&o.name==='NEIGHBORHOOD DELI');
+    if(deli){
+      const oldX=deli.bx+4,oldY=deli.btop+4,oldW=deli.bw-8,oldH=deli.bh-4;
+      const trim=boxes=>boxes?.flatMap(b=>{
+        if(Math.abs(b.x-oldX)>.01||Math.abs(b.y-oldY)>.01||Math.abs(b.w-oldW)>.01||Math.abs(b.h-oldH)>.01)return [b];
+        const x=Math.max(b.x,1580),right=b.x+b.w;
+        return right>x?[{...b,x,w:right-x}]:[];
+      });
+      connectedMidtown.map={...m,solids:trim(m.solids),pedSolids:trim(m.pedSolids)};
+    }
   }
   // The live Maple collector divides the lower residential block. Keep No. 13
   // east of the road and give all six homes the same visible body width.
@@ -45562,10 +46184,13 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
   function inDistrict(d,x,y){return x>=d.x&&x<d.x+d.w&&y>=d.y&&y<d.y+d.h;}
   function districtAt(x,y){
     for(const d of districtEntries)if(inDistrict(d,x,y))return d;
+    if(window.ROOKIE_INDUSTRIAL_ART?.containsYards(x,y))
+      return districtEntries.find(d=>d.id==='industrial')||null;
     return null;
   }
   // The atlas and walkable city now use the same authored road plan.
   const roadNetwork=H.worldV115.roadNetwork();
+  const expansion=window.ROOKIE_MAIN_CITY_ACTIVE?window.ROOKIE_STREET_EXPANSION:null;
   if(roadNetwork.worldId!==WORLD_ID || roadNetwork.primary.centerY!==1784)
     throw new Error('Connected-road coordinate contract mismatch');
   // The owner-approved west Midtown connection closes the empty boundary
@@ -45590,11 +46215,43 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
       {x:2048,y:588,w:168,h:512,c:'#43474e'});
   }
   const connectedNorthgate=districtEntries.find(d=>d.id==='northgate');
-  if(connectedNorthgate)connectedNorthgate.map={...connectedNorthgate.map,ground:connectedNorthgate.map.ground.map(r=>
-    r.x===695&&r.y===843&&r.w===156&&r.h===257?{...r,x:665}:r)};
+  if(connectedNorthgate){
+    const map=connectedNorthgate.map;
+    const hillcrestSign=map.decors.find(o=>o.t==='sign'&&o.text==='HILLCREST'&&o.x===770&&o.y===884);
+    const shiftSign=boxes=>boxes?.map(box=>hillcrestSign&&box.x===766&&box.y===880&&box.w===8&&box.h===8
+      ?{...box,x:856}:box);
+    connectedNorthgate.map={
+      ...map,
+      ground:map.ground.map(r=>{
+        // End both avenues at the existing ring roads. The reclaimed verges
+        // preserve the original outside sidewalk and the park beyond it.
+        if(r.x===0&&r.w===1600&&(r.y===187||r.y===687))return {...r,x:167,w:1266};
+        if(r.x===0&&r.w===1600&&r.h===34)return {...r,x:133,w:1334};
+        if(r.x===695&&r.y===843&&r.w===156&&r.h===257)return {...r,x:665};
+        if((r.x===659||r.x===851)&&r.y===877&&r.w===36&&r.h===223)return {...r,x:r.x-30};
+        return r;
+      }),
+      // Preserve the real sign/post on the east verge, clear of the turn.
+      decors:map.decors.map(o=>o===hillcrestSign?{...o,x:860}:o),
+      solids:shiftSign(map.solids),
+      pedSolids:shiftSign(map.pedSolids)
+    };
+  }
+  const connectedSouthbay=districtEntries.find(d=>d.id==='southbay');
+  if(connectedSouthbay&&expansion){
+    const m=connectedSouthbay.map;
+    // The road now bends inland. The former last block becomes continuous
+    // pedestrian paving up to the existing marina gate and railings.
+    connectedSouthbay.map={...m,ground:m.ground.flatMap(r=>
+      r.x===0&&r.y===461&&r.w===1600&&r.h===126?
+        [{...r,w:1329},{x:1329,y:r.y,w:271,h:r.h,c:'#c2b8a4'}]:[r])};
+  }
   const nativeRoadSurfaces=districtEntries.filter(d=>d.id!=='waterfront').flatMap(d=>(d.map.ground||[])
     .filter(r=>['#3d4148','#45484f'].includes(String(r.c).toLowerCase())||String(r.c).toLowerCase()==='#43474e'&&Math.min(r.w,r.h)<=168&&Math.max(r.w,r.h)>=380&&Math.max(r.w,r.h)>=Math.min(r.w,r.h)*2)
     .map((r,i)=>({id:'native:'+d.id+':'+i,x:d.x+r.x,y:d.y+r.y,w:r.w,h:r.h,native:true})));
+  for(const road of nativeRoadSurfaces){
+    if(road.x===5751&&road.w===156)road.laneCenter=5812;
+  }
   const crossings=roadNetwork.crossings;
   const streetRelocations=[];
   // Repair only identified lane intrusions, moving the visible object AND
@@ -45605,6 +46262,7 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
     {id:'midtown',box:[1653,470,34,10],match:o=>o.t==='rpgProp'&&o.role==='crates'&&o.x===1670&&o.y===480},
     {id:'midtown',box:[1222,1474,16,12],match:o=>o.t==='landscapeV1'&&o.role==='tree'&&o.x===1230&&o.y===1484},
     {id:'downtown',box:[1157,507,96,48],match:o=>o.t==='car'&&o.x===1157&&o.y===507},
+    {id:'westfield',box:[52,894,16,14],match:o=>o.t==='tree'&&o.x===60&&o.y===900},
     {id:'industrial',box:[307,731,96,48],match:o=>o.t==='car'&&o.x===307&&o.y===731}
   ]){
     const d=districtEntries.find(d=>d.id===fix.id);if(!d)continue;
@@ -45727,7 +46385,110 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
     connectedMidtown.map=m;
     // The source street stopped 136px short of the existing southern road.
     // Register only that missing asphalt so rendering and routing agree.
-    nativeRoadSurfaces.push({id:'native:midtown:parking-connection',x:connectedMidtown.x+1392,y:connectedMidtown.y+1080,w:168,h:136,native:true});
+    for(const road of nativeRoadSurfaces){
+      if(road.x===connectedMidtown.x+1392&&road.y+road.h===connectedMidtown.y+1080)road.h+=136;
+    }
+  }
+  // Bayview's shared plaza sits on the Midtown side of the Southbay seam.
+  // Only the connected city uses these placements. Legacy mission maps keep
+  // their original decorations, destinations, and collision arrays.
+  const bayviewPlaza=connectedMidtown&&window.ROOKIE_MAIN_CITY_ACTIVE?{
+    x:2800,y:1260,head:{x:485,y:1622,w:438,h:281},
+    stem:{x:615,y:1800,w:170,h:171},layby:{x:256,y:1696,w:318,h:187},
+    island:{x:652,y:1738,w:96,h:68},
+    bays:[1711,1763,1815].map(y=>({x:274,y,w:126,h:52}))
+  }:null;
+  if(bayviewPlaza){
+    const m=connectedMidtown.map, removed=[], moves=new Map(), props=[], solids=[];
+    const exactBox=(x,y,w,h)=>({x,y,w,h});
+    const matches=(a,b)=>a.x===b.x&&a.y===b.y&&a.w===b.w&&a.h===b.h;
+    const moveShop=(name,cx)=>{
+      const o=m.decors.find(d=>d.t==='mtbldg'&&d.name===name&&d.btop>1400);
+      if(!o)throw Error('Missing Bayview storefront '+name);
+      const dx=cx-o.cx;
+      moves.set(o,{...o,cx,doorX:cx,bx:o.bx+dx,dx:o.dx+dx,label:name});
+      const old=exactBox(o.bx+4,o.btop+4,o.bw-8,o.bh-4);
+      removed.push(old);solids.push({...old,x:old.x+dx});
+    };
+    moveShop('CORNER MARKET',375);
+    moveShop('GARDEN CAFÉ',930);
+    for(const [path,x,w,h,label] of [
+      ['southbay-addon/seafood_shop.webp',102,151,153,'BAYVIEW SEAFOOD'],
+      ['southbay-addon/marina_office.webp',1050,112,99,'HARBOR SUPPLY']
+    ]){
+      const bottom=1597;
+      props.push({t:'sbart',path,x,y:bottom-h,w,h,dy:bottom,label});
+      solids.push(exactBox(x+6,bottom-h+16,w-12,h-16));
+    }
+    const reworked=[
+      ['tree',490,1550,16,12],['tree',610,1488,16,12],['tree',1120,1548,16,12],
+      ['shrub',470,1640,50.84,12],['shrub',650,1600,52.48,12],['shrub',1150,1645,54.12,12],
+      ['bench',650,1690,65.6,12],['planter',530,1700,62.32,12],['planter',1090,1700,62.32,12]
+    ];
+    const replaced=new Set();
+    for(const [role,x,y,w,h] of reworked){
+      const decor=m.decors.find(o=>o.t==='landscapeV1'&&o.role===role&&o.x===x&&o.y===y);
+      if(!decor)continue;
+      replaced.add(decor);
+      const box=(m.pedSolids||[]).find(b=>Math.abs(b.x-(x-w/2))<.02&&b.y===y-10&&Math.abs(b.w-w)<.02&&b.h===h);
+      if(box)removed.push(box);
+    }
+    for(const o of m.decors){
+      if(o.t==='mtprop'&&(
+        o.img==='bench'&&o.y===1780&&[360,940].includes(o.x)||
+        o.img==='shade'&&o.y===1756&&[510,1090].includes(o.x)
+      ))replaced.add(o);
+    }
+    const curveBench=m.decors.find(o=>o.t==='landscapeV1'&&o.role==='bench'&&o.x===900&&o.y===1690);
+    if(curveBench){
+      moves.set(curveBench,{...curveBench,x:944,y:1687,dy:1687});
+      const old=exactBox(900-80*.82/2,1680,80*.82,12);
+      removed.push(old);solids.push({...old,x:old.x+44,y:old.y-3});
+    }
+    const prop=(asset,x,y,w,h,footW,footH,extra={})=>{
+      props.push({t:'midtownProp',file:asset.includes('/')?asset:'community-walk/'+asset+'.png',x,y,w,h,dy:y,...extra});
+      if(footW)solids.push(exactBox(x-footW/2,y-footH,footW,footH));
+    };
+    prop('monument',700,1557,232,110,220,24,{plaque:true});
+    for(const x of [548,852])prop('planter',x,1565,72,23,62,18);
+    for(const [x,y] of [[148,1700],[1050,1742],[1110,1854]])prop('tree_flowering',x,y,82,142,24,18);
+    for(const [x,y] of [[166,1774],[1052,1780],[976,1856]])prop('bench',x,y,78,43,66,18);
+    for(const [x,y] of [[128,1650],[216,1678],[1088,1687],[1084,1796],[1084,1880]])
+      prop('planter',x,y,70,25,60,18);
+    for(const [x,y] of [[239,1656],[485,1597],[810,1599],[1110,1668],[570,1939],[830,1939]])
+      prop('lamp',x,y,22,84,10,8,{banner:x===570||x===830});
+    // Café tables and shop displays use separate ground-level footprints.
+    prop('midtown/cafe_patio_set.webp',988,1736,85,78,67,27);
+    prop('southbay-addon/cafe_patio_two_chairs.webp',1061,1833,83,77,62,23);
+    prop('marina-integration/chalkboard.png',1143,1602,19,28,15,10);
+    for(const x of [114,244,279,458,863,1001])
+      prop('marina-integration/flowers.png',x,1598,34,24,29,11);
+    for(const x of [669,731])prop('shrub_flowering',x,1788,36,28,0,0);
+    prop('tree_round',700,1786,49,83,0,0);
+    const bed=bayviewPlaza.island,rx=bed.w/2,ry=bed.h/2;
+    // Use inscribed slices of the visible oval. The standard rectangle index
+    // then has no square corner extending into the turning lane.
+    for(let dy=-ry;dy<ry;dy+=7){
+      const end=Math.min(ry,dy+7),edge=Math.max(Math.abs(dy),Math.abs(end));
+      const width=2*rx*Math.sqrt(1-(edge/ry)**2);
+      if(width>0)solids.push(exactBox(bed.x+rx-width/2,bed.y+ry+dy,width,end-dy));
+    }
+    const keepBox=b=>!removed.some(o=>matches(b,o));
+    connectedMidtown.map={
+      ...m,
+      ground:m.ground.concat([
+        {x:56,y:1756,w:1104,h:144,c:'#c6b5a1'},
+        {x:91,y:1654,w:120,h:198,c:'#639551'},
+        {x:957,y:1671,w:170,h:194,c:'#639551'}
+      ]),
+      decors:m.decors.filter(o=>!replaced.has(o)).map(o=>moves.get(o)||o).concat(props),
+      solids:m.solids.filter(keepBox).concat(solids),
+      pedSolids:m.pedSolids.filter(keepBox).concat(solids)
+    };
+    // Extend the existing AI access line over the real asphalt seam.
+    // The parking aisle and rounded head remain open player maneuvering space.
+    const access={id:'bayview-plaza-access',x:3423,y:3075,w:154,h:145,kind:'driveway',axis:'v',newRoad:true};
+    links.push(access);
   }
   // These legacy fenceH lines have no painter in the connected presentation.
   // Retire only their exact thin colliders, leaving visible fences, walls,
@@ -45741,6 +46502,12 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
     d.map={...d.map,decors:d.map.decors.filter(o=>o.t!=='fenceH'),
       solids:d.map.solids?.filter(b=>!retired(b)),pedSolids:d.map.pedSolids?.filter(b=>!retired(b))};
   }
+  const foundryArt=window.ROOKIE_FOUNDRY_ART;
+  foundryArt?.install(districtEntries.find(d=>d.id==='eastside'),[...links,...nativeRoadSurfaces]);
+  const downtownArt=window.ROOKIE_DOWNTOWN_ART;
+  downtownArt?.install(districtEntries.find(d=>d.id==='downtown'),[...links,...nativeRoadSurfaces]);
+  const industrialArt=window.ROOKIE_INDUSTRIAL_ART;
+  industrialArt?.install(districtEntries.find(d=>d.id==='industrial'),[...links,...nativeRoadSurfaces]);
   const linkCollision = []; // Roads are traversable, never scene exits.
   // Keep the authored parked-car footprint and art, but share its live pose
   // with the impact extension instead of leaving an invisible static copy.
@@ -45765,6 +46532,23 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
       vehicleOnlySolids.push({x:d.x+b.x,y:d.y+b.y,w:b.w,h:b.h,id:d.id});
   }
   const STX=380, STY=96, PLX=148, PLY=600;
+  let widenedPavement;
+  function roadPavement(){
+    if(widenedPavement)return widenedPavement;
+    const kit=window.ROOKIE_MAIN_CITY_ACTIVE&&window.ROOKIE_ROAD_PAVEMENT;
+    if(!kit)return {links,native:nativeRoadSurfaces,all:[...links,...nativeRoadSurfaces]};
+    const bounds={x:MIN_X,y:MIN_Y,w:W-MIN_X,h:HGT-MIN_Y};
+    const city=window.ROOKIE_V127_CITY,marina=window.ROOKIE_V116_MARINA;
+    const solids=[...districtSolids,...vehicleOnlySolids,...(city?.debugScenicSolids(bounds,districtEntries)||[]),
+      ...(marina?.debugSolids()||[])];
+    const water=(x,y)=>city?.waterBlocked(x,y)||marina?.blocksScenery(x,y,1);
+    const visibleLinks=kit.widen(links,solids,bounds,water),native=kit.widen(nativeRoadSurfaces,solids,bounds,water);
+    const all=[...visibleLinks,...native];
+    const edge=(axis,at,along,side)=>kit.edge(all,axis,at,along,side);
+    widenedPavement={links:visibleLinks,native,all,edge};
+    expansion?.fitToPavement(edge);
+    return widenedPavement;
+  }
   const FRONT={x:STX+568,y:STY+1028}, GARAGE={x:STX+1538,y:STY+1160};
   const rect=(r,ox,oy)=>({x:r.x+ox,y:r.y+oy,w:r.w,h:r.h});
   // The canonical first case puts its refrigerator and staff in this wing.
@@ -45774,8 +46558,73 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
     [{...r,h:194},{...r,y:270,h:378}]:[r]).concat([{x:1924,y:0,w:12,h:648},{x:1560,y:636,w:364,h:12}]);
   const roomRects=stationRooms.map(r=>rect(r,STX,STY));
   const walls=stationWalls.map(r=>rect(r,STX,STY));
-  const furniture=ST.furn.filter(f=>f.solid).map(f=>rect(f,STX,STY));
+  const isBreakRoomTable=f=>f.type==='table'&&f.x===1640&&f.y===145;
+  const breakRoomTable=[{x:1684,y:112,w:112,h:55},{x:1722,y:91,w:36,h:21},{x:1722,y:167,w:36,h:30}];
+  const furniture=ST.furn.filter(f=>f.solid)
+    .flatMap(f=>isBreakRoomTable(f)?breakRoomTable:[f]).map(f=>rect(f,STX,STY));
   const collision=walls.concat(furniture,[{x:STX+1780,y:STY+64,w:106,h:30},{x:STX+1600,y:STY+64,w:30,h:26},{x:STX+1690,y:STY+330,w:132,h:52},{x:STX+1785,y:STY+420,w:90,h:34}]);
+  function drawBreakRoomTable(g){
+    const [table,...chairs]=breakRoomTable;
+    const paint=(color,x,y,w,h)=>{g.fillStyle=color;g.fillRect(STX+x,STY+y,w,h);};
+    for(const {x,y,w,h} of chairs){
+      paint('#172733',x,y,w,h);
+      paint('#3c586a',x+3,y+3,w-6,h-7);
+      paint('#587183',x+5,y+4,w-10,2);
+      paint('#243b4a',x+5,y+h-9,w-10,5);
+    }
+    const {x,y,w,h}=table;
+    paint('#24323a',x+4,y+h-10,7,20);
+    paint('#24323a',x+w-11,y+h-10,7,20);
+    paint('#392c27',x,y,w,h-5);
+    paint('#82583c',x+3,y+3,w-6,h-13);
+    paint('#a57853',x+3,y+3,w-6,3);
+    for(let i=1;i<4;i++)paint('#704b36',x+4,y+8+i*9,w-8,1);
+    paint('#553c30',x+3,y+h-10,w-6,5);
+  }
+  const breakRoomAppliances={
+    fridge:{file:'breakroom_fridge_closed.png',x:1777,y:14},
+    coffee:{file:'breakroom_coffee_station.png',x:1580,y:45}
+  };
+  for(const prop of Object.values(breakRoomAppliances)){
+    prop.image=new Image();
+    prop.image.src='./assets/breakroom-appliances/'+prop.file;
+  }
+  function paintBreakRoomAppliance(kind){
+    const {image,x,y}=breakRoomAppliances[kind];
+    if(!image.complete||!image.naturalWidth)return false;
+    ctx.imageSmoothingEnabled=false;
+    ctx.drawImage(image,x,y);
+    return true;
+  }
+  const isCoffeeCabinet=f=>f.x===1580&&f.y===82;
+  function drawBreakRoomProp(kind){
+    ctx.save();
+    ctx.translate(kind==='fridge'?1780:1880,kind==='fridge'?60:217);
+    const paint=(color,x,y,w,h)=>{ctx.fillStyle=color;ctx.fillRect(x,y,w,h);};
+    if(kind==='fridge'){
+      paint('#2e3e48',-2,-43,110,79);
+      paint('#607782',2,-45,103,76);
+      paint('#a2b3b7',5,-44,94,72);
+      paint('#c9d0ce',5,-44,94,4);
+      paint('#84999f',6,-38,91,23);
+      paint('#b2c0c0',6,-10,91,34);
+      paint('#425c69',4,-15,96,4);
+      paint('#536a76',86,-34,5,13);
+      paint('#536a76',86,-6,5,17);
+      paint('#d9c28b',16,-5,21,14);
+      paint('#83714f',20,0,12,1);
+      paint('#455961',8,28,89,5);
+    }else{
+      paint('#253d43',-13,-13,26,28);
+      paint('#50696d',-10,-10,20,22);
+      paint('#72888a',-8,-8,3,17);
+      paint('#344f54',6,-8,4,17);
+      paint('#71898b',-15,-16,30,7);
+      paint('#2d444a',-8,-15,16,3);
+      paint('#c1ac74',-3,-18,6,2);
+    }
+    ctx.restore();
+  }
   const worldSpots=ST.spots.filter(s=>s.id!=='stationDoor'&&s.id!=='garageDoor')
     .map(s=>({id:'station:'+s.id,areaId:'station',x:STX+s.x,y:STY+s.y,label:s.label}));
   worldSpots.push({id:'campus:front',areaId:'precinct-campus',x:FRONT.x,y:FRONT.y+54,label:'Precinct 9 front entrance'},
@@ -45825,43 +46674,122 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
     return cells;
   }
   const districtSolidIndex=buildSolidIndex(districtSolids),vehicleSolidIndex=buildSolidIndex(vehicleOnlySolids);
+  function ownedSolid(b){
+    return window.ROOKIE_V116_MARINA?.ownsSolid?.(b)||story?.ownsSolid(b);
+  }
   function indexedSolidHit(index,x,y,r){
     for(let cy=Math.floor((y-r)/192);cy<=Math.floor((y+r)/192);cy++)
       for(let cx=Math.floor((x-r)/192);cx<=Math.floor((x+r)/192);cx++){
         const boxes=index.get(cx+','+cy);if(!boxes)continue;
-        for(const b of boxes)if(circleHitsRect(x,y,r,b)&&!window.ROOKIE_V116_MARINA?.ownsSolid?.(b)&&!story?.ownsSolid(b))return true;
+        for(const b of boxes)if(circleHitsRect(x,y,r,b)&&!ownedSolid(b))return b;
       }
     return false;
   }
-  function blocked(x,y,r=12,ignoreCruiser=false,vehicle=false,ignoreTraffic=false){
-    if(H.campaignScenes?.vehicleBlocks(x,y,r))return true;
-    // Broad rejection first: ownership only matters for an intersecting box.
-    // The ownership result and precise circle collision rules are unchanged.
-    if(vehicle&&indexedSolidHit(vehicleSolidIndex,x,y,r))return true;
-    if(!ignoreCruiser&&cruiser?.blocksWalker(x,y,r))return true;
-    if(x<MIN_X+r||y<MIN_Y+r||x>W-r||y>HGT-r)return true;
-    // Outside the precinct, preserve each district's original solid geometry.
-    // Never let a hidden exterior district building block the rebuilt station.
-    if(!districtAt(x,y)){
-      for(let i=0;i<collision.length;i++)if(circleHitsRect(x,y,r,collision[i]))return true;
-    } else {
-      if(indexedSolidHit(districtSolidIndex,x,y,r))return true;
+  function blocked(x,y,r=12,ignoreCruiser=false,vehicle=false,ignoreTraffic=false,onHit){
+    if(H.campaignScenes?.vehicleBlocks(x,y,r)){
+      if(onHit){
+        const body=(H.campaignScenes.vehicles()||[]).find(v=>circleHitsRect(x,y,r,{x:v.x-v.length/2,y:v.y-v.width/2,w:v.length,h:v.width}));
+        onHit('campaign-vehicle','campaign scene',body&&{x:body.x-body.length/2,y:body.y-body.width/2,w:body.length,h:body.width,id:body.id});
+      }
+      return true;
     }
-    if(story?.collides(x,y,r))return true;
-    // V116 only adds solid coastal structures/water, never replaces legacy solids.
+    const vehicleHit=vehicle&&indexedSolidHit(vehicleSolidIndex,x,y,r);
+    if(vehicleHit){onHit?.('native-vehicle-solid','connected district vehicle solids',vehicleHit);return true;}
+    if(!ignoreCruiser&&cruiser?.blocksWalker(x,y,r)){onHit?.('parked-unit-9','precinct cruiser');return true;}
+    if(x<MIN_X+r||y<MIN_Y+r||x>W-r||y>HGT-r){
+      onHit?.('world-boundary','connected world limits',{x:MIN_X,y:MIN_Y,w:W-MIN_X,h:HGT-MIN_Y});return true;
+    }
+    if(!districtAt(x,y)){
+      for(const b of collision)if(circleHitsRect(x,y,r,b)){onHit?.('precinct-solid','station walls or furniture',b);return true;}
+    } else {
+      const hit=indexedSolidHit(districtSolidIndex,x,y,r);
+      if(hit){onHit?.('district-solid','connected district pedestrian solids',hit);return true;}
+    }
+    if(story?.collides(x,y,r)){onHit?.('interior-solid','connected story interiors');return true;}
     const marina=window.ROOKIE_V116_MARINA;
-    if(marina&&marina.blocksProp(x,y,r))return true;
-    // Citywide coastline uses the SAME player collider. No walking on newly
-    // extended water just outside the original marina material rectangle.
-    if(window.ROOKIE_V127_CITY?.waterBlocked(x,y))return true;
-    // World Completion: authored-feeling new groves are physical at their trunk
-    // feet, and use the SAME player radius and native collision response.
-    if(window.ROOKIE_V127_CITY?.scenicBlocked(x,y,r,districtEntries))return true;
-    if(!ignoreTraffic&&trafficBlocked(x,y,r))return true;
-    // The blank northeast corner of the irregular station footprint is not
-    // usable interior. Existing station west/east/south wall gaps stay real.
+    if(marina?.blocksProp(x,y,r,onHit))return true;
+    if(window.ROOKIE_V127_CITY?.waterBlocked(x,y)){onHit?.('water','city coastline or park pond');return true;}
+    if(window.ROOKIE_V127_CITY?.scenicBlocked(x,y,r,districtEntries,onHit))return true;
+    if(!ignoreTraffic&&trafficBlocked(x,y,r)){onHit?.('traffic','traffic footprint');return true;}
     return false;
   }
+  const drivingQuery=new URLSearchParams(location.search);
+  const drivingQA=drivingQuery.get('pilotQA')==='1';
+  const overlayAllowed=drivingQA||drivingQuery.get('collisionDebug')==='1';
+  let drivingOverlay=drivingQuery.get('collisionDebug')==='1',driveContact=null;
+  const insideRect=(x,y,b)=>x>=b.x&&y>=b.y&&x<b.x+b.w&&y<b.y+b.h;
+  function pavedType(r){
+    const color=String(r.c).toLowerCase();
+    if(['#b9bec4','#c2b8a4','#a9a49a','#9d988c','#b39b78','#a08c68'].includes(color))return 'paving';
+    return '';
+  }
+  function surfaceAt(x,y){
+    if(roadPavement().all.some(r=>insideRect(x,y,r)))return 'road';
+    const d=districtAt(x,y);
+    if(d?.map.ground.some(r=>pavedType(r)&&insideRect(x-d.x,y-d.y,r)))return 'paving';
+    if(expansion?.sidewalks.some(r=>insideRect(x,y,r)))return 'paving';
+    if(PL.ground.some(r=>pavedType(r)&&insideRect(x-PLX,y-PLY,r)))return 'paving';
+    return 'unclassified ground';
+  }
+  function recordDriveContact(hit){
+    driveContact=hit;
+  }
+  function probeDriving(x,y,angle){
+    let hit=null;
+    cruiser?.collisionAt(x,y,angle,contact=>{hit=contact;});
+    return hit;
+  }
+  function drawDrivingOverlay(g,view){
+    if(!drivingOverlay)return;
+    const drawRect=(b,color,fill)=>{
+      if(!b||b.x>view.x+view.w||b.y>view.y+view.h||b.x+b.w<view.x||b.y+b.h<view.y)return;
+      if(fill){g.fillStyle=fill;g.fillRect(b.x,b.y,b.w,b.h);}
+      g.strokeStyle=color;g.strokeRect(b.x,b.y,b.w,b.h);
+    };
+    const drawBody=(body,color)=>{
+      if(!body||!nearViewport(body.x-65,body.y-65,130,130))return;
+      g.save();g.translate(body.x,body.y);g.rotate(body.angle);
+      g.strokeStyle=color;g.strokeRect(-body.length/2,-body.width/2,body.length,body.width);g.restore();
+    };
+    const car=cruiser?.physicsBody(),pulse=H.cityCollisions?.inspect().events.at(-1);
+    g.save();g.lineWidth=1.25/campus.zoom;
+    for(const r of roadPavement().all)drawRect(r,'#6cff86','#20d76c18');
+    for(const d of districtEntries)for(const p of d.map.ground||[])if(pavedType(p))drawRect(rect(p,d.x,d.y),'#a0f79d','#74f3821c');
+    for(const p of PL.ground)if(pavedType(p))drawRect(rect(p,PLX,PLY),'#a0f79d','#74f3821c');
+    for(const b of collision)drawRect(b,'#ff5d68','#ff454824');
+    for(const b of [...districtSolids,...vehicleOnlySolids])if(!ownedSolid(b))drawRect(b,'#ff5d68','#ff454824');
+    for(const b of window.ROOKIE_V116_MARINA?.debugSolids?.()||[])drawRect(b,'#ff5d68','#ff454824');
+    for(const b of window.ROOKIE_V127_CITY?.debugScenicSolids?.(view,districtEntries)||[])drawRect(b,'#ff5d68','#ff454824');
+    for(const b of streetTraffic.concat(parkedBodies,H.campaignScenes?.vehicles()||[]))drawBody(b,'#ffdf58');
+    drawRect({x:MIN_X,y:MIN_Y,w:W-MIN_X,h:HGT-MIN_Y},'#fca73f');
+    if(car){
+      drawBody(car,'#45aaff');
+      const v=cruiser.snapshot().visual?.lastDraw,m=window.ROOKIE_CRUISER_VISUAL?.manifest();
+      const frame=v&&m?.frames[v.index];
+      if(frame){
+        const [left,top,right,bottom]=frame.bodyBounds,[ax,ay]=frame.anchor,s=m.renderScale;
+        drawRect({x:v.imageOrigin[0]+(left-ax)*s,y:v.imageOrigin[1]+(top-ay)*s,w:(right-left)*s,h:(bottom-top)*s},'#d18dff');
+      }
+    }
+    const focus=driveContact?.probe||pulse;
+    const normal=driveContact?.normal||(pulse&&{x:pulse.nx,y:pulse.ny});
+    if(focus&&normal){
+      g.strokeStyle='#ffe2ad';g.beginPath();g.moveTo(focus.x,focus.y);g.lineTo(focus.x+normal.x*32,focus.y+normal.y*32);g.stroke();
+    }
+    const collider=driveContact?.collider;
+    if(collider?.bounds)drawRect(collider.bounds,'#fff8cf','#ff681952');
+    g.font='600 '+12/campus.zoom+'px monospace';g.textAlign='left';g.textBaseline='top';
+    const x=view.x+12/campus.zoom,y=view.y+view.h*.41;
+    const lines=['F8  Collision debug','Green pavement | Red solids | Yellow vehicles','Blue OBB | Violet sprite bounds',
+      'Response: '+(car?.impactState||'controller')+' · '+(collider?.id||((pulse&&pulse.a+' / '+pulse.b)||'no contact'))];
+    const line=16/campus.zoom;
+    g.fillStyle='#101d2be8';g.fillRect(x-5/campus.zoom,y-5/campus.zoom,(Math.max(...lines.map(s=>s.length))*7.4+14)/campus.zoom,lines.length*line+8/campus.zoom);
+    g.fillStyle='#f1f5ff';lines.forEach((s,i)=>g.fillText(s,x,y+i*line));g.restore();
+  }
+  if(overlayAllowed)window.addEventListener('keydown',event=>{
+    if(event.code!=='F8'||event.repeat||!campus.open||H.outbreak?.active()||H.academy?.active())return;
+    event.preventDefault();drivingOverlay=!drivingOverlay;
+  });
   // Read-only browser QA aid: explain actual collider ownership when an
   // apparently open new street is impassable. Never used by normal gameplay.
   function roadCollisionDiagnostic(x,y,r=12){
@@ -45910,6 +46838,20 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
     const sp={id:a.id,label:'Talk to Banana',x:a.x,y:a.y,text:"You're dressed like lunch.",ambientActor:a};
     a.interaction=sp;ambientRoutes.push(a);npcActors.push(a);worldSpots.push(sp);
   }
+  function prepareBayviewPedestrians(){
+    if(!bayviewPlaza)return;
+    for(const [index,start,end,style,text] of [
+      [0,270,415,2,'I always stop at the market on my way home.'],
+      [1,868,1005,3,'The café has a good spot in the shade.']
+    ]){
+      const x=bayviewPlaza.x+start,x2=bayviewPlaza.x+end,y=bayviewPlaza.y+1620;
+      if(!safeStreetSegment(x,y,x2,y))continue;
+      const a={id:'ambient:bayview:'+index,name:'Bayview pedestrian',npcStyle:style,
+        x,y,dir:'right',moving:false,distance:index*13,speed:24+index*5,route:[[x,y],[x2,y]]};
+      const spot={id:a.id,label:'Talk to Bayview pedestrian',x,y,text,ambientActor:a};
+      a.interaction=spot;ambientRoutes.push(a);npcActors.push(a);worldSpots.push(spot);
+    }
+  }
   let ambientInit=0;
   function safeStreetSegment(x1,y1,x2,y2){
     const length=Math.hypot(x2-x1,y2-y1);
@@ -45950,14 +46892,28 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
       actor.interaction=spot;
       ambientRoutes.push(actor);npcActors.push(actor);worldSpots.push(spot);added++;
     }
+    const walks=d.id==='eastside'?foundryArt?.walks:d.id==='downtown'?downtownArt?.paths:null;
+    const walkPrefix=d.id==='eastside'?'foundry':d.id;
+    for(const w of walks||[]){
+      if(!safeStreetSegment(w.x,w.y,w.x2,w.y2))continue;
+      const actor={id:'ambient:'+walkPrefix+':'+w.id,name:w.name,npcStyle:2,x:w.x,y:w.y,dir:'right',
+        moving:false,distance:0,route:[[w.x,w.y],[w.x2,w.y2]],speed:24};
+      const spot={id:actor.id,label:'Talk to '+w.name,x:w.x,y:w.y,text:w.line,ambientActor:actor};
+      actor.interaction=spot;
+      ambientRoutes.push(actor);npcActors.push(actor);worldSpots.push(spot);
+    }
     if(d.id==='midtown'&&!/[?&]banter=off(?:&|$)/.test(location.search))window.ROOKIE_BANTER?.arrange(ambientRoutes.find(a=>a.id==='ambient:midtown:0'),ambientRoutes.find(a=>a.id==='ambient:midtown:1'),safeStreetSegment);
   }
   function stepAmbientPedestrians(dt){
     // Spread district placement across simulation frames to avoid a long
     // initialization hitch on midrange mobile phones.
-    if(ambientInit<districtEntries.length)prepareDistrictPedestrians(districtEntries[ambientInit++]);
+    if(ambientInit<districtEntries.length){
+      prepareDistrictPedestrians(districtEntries[ambientInit++]);
+      if(ambientInit===districtEntries.length)prepareBayviewPedestrians();
+    }
     for(const a of ambientRoutes){
       if(typeof window!=='undefined'&&window.ROOKIE_PARKING_ENCOUNTER?.holds(a)){a.moving=false;continue;}
+      if(H.comedyCampaign?.holds(a)){a.moving=false;continue;}
       if(a.id==='npc_chicken'&&!window.ROOKIE_PARKING_ENCOUNTER?.controlsActor(a)&&window.ROOKIE_CHICKEN?.talking()){a.moving=false;continue;}
       if(a.id==='npc_banana'&&!window.ROOKIE_PARKING_ENCOUNTER?.controlsActor(a)&&window.ROOKIE_BANANA?.talking()){a.moving=false;continue;}
       // Waypoint zero is the return leg, not an unset target.
@@ -46067,11 +47023,15 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
     <button id="v115CampusInteract" class="v115-campus-interact" type="button">Action</button>
     <footer class="v115-campus-footer">Continuous city streets · joystick / WASD · all districts one canvas · Unit 9 parking saved per player</footer>`;
   document.body.appendChild(modal);
-  cruiser=H.connectedCruiser?.install({campus,modal,blocked,actors:()=>npcActors.concat(window.ROOKIE_V133_PRECINCT?.actors?.(performance.now()).filter(a=>!story?.duplicate(a))||[]),clearInput,
+  cruiser=H.connectedCruiser?.install({campus,modal,blocked,trackCollision:()=>drivingQA||drivingOverlay,recordDriveContact,surfaceAt,districtName:(x,y)=>districtAt(x,y)?.id||AREA_ID,actors:()=>npcActors.concat(window.ROOKIE_V133_PRECINCT?.actors?.(performance.now()).filter(a=>!story?.duplicate(a))||[]),clearInput,
     roadContact:(x,y)=>links.some(r=>x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h)});
   const cv=modal.querySelector('canvas'),g=cv.getContext('2d',{alpha:false});
   const storyFurnitureCache=new Map();
   const storyFactory=/* Local connected-world adapter. Canonical case handlers, cast artwork and
+ * profile saves remain authoritative. Compiled inside the existing campus. */
+/* Local connected-world adapter. Canonical case handlers, cast artwork and
+ * profile saves remain authoritative. Compiled inside the existing campus. */
+/* Local connected-world adapter. Canonical case handlers, cast artwork and
  * profile saves remain authoritative. Compiled inside the existing campus. */
 (function connectedStory(o){
  'use strict';
@@ -46088,6 +47048,7 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
  fridgeHint.innerHTML='<strong>Find the fridge</strong><span></span>';
  if(window.ROOKIE_MAIN_CITY_ACTIVE)modal.appendChild(fridgeHint);
  const fridgeInstruction=fridgeHint.querySelector('span');
+ const leadTitle=fridgeHint.querySelector('strong');
  const touchControls=matchMedia('(pointer: coarse)');
  // Reparent the existing panels so their own callbacks/focus handling work
  // above this canvas. Restore their original homes when leaving the city.
@@ -46108,8 +47069,13 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
   for(const [i,n] of actors.entries()){
    const key=n.familyId||familyKey(n.name);
    if(key){if(placedFamily.has(key))continue;placedFamily.add(key);}
-   const a={...n,id:'station-npc:'+i,source:n,storyStation:true,familyId:key,x:n.x+STX,y:n.y+STY};if(n.legacy&&o.blocked(a.x,a.y)){const room=ST.rooms.find(r=>n.x>=r.x&&n.x<r.x+r.w&&n.y>=r.y&&n.y<r.y+r.h);let found=false;for(let r=16;r<=112&&!found;r+=16)for(let dx=-r;dx<=r&&!found;dx+=16)for(let dy=-r;dy<=r;dy+=16){const x=n.x+dx,y=n.y+dy;if(room&&(x<room.x+16||x>room.x+room.w-16||y<room.y+16||y>room.y+room.h-16))continue;if(!o.blocked(x+STX,y+STY)){a.x=x+STX;a.y=y+STY;found=true;break;}}}npcActors.push(a);
-   if(n.talk)worldSpots.push({id:a.id,x:a.x,y:a.y+18,label:'Talk to '+n.name,nativeMap:'station',nativeId:n.legacy&&['chen','park'].includes(n.talk)?'legacy:'+n.talk:!H.caper?.active()&&n.talk.startsWith('caperFamily')?'family:'+key:'npc:'+n.talk,nativeX:n.x,nativeY:n.y,storyStation:true,sourceActor:n});
+   // Position the detainees' feet past the front bars and clear of the bunks.
+   // Keep the authored NPC and interaction coordinates for case dispatch.
+   const cellIndex=n.name==='ELIAS REED'?0:n.name==='FERRIS'?1:-1;
+   const cell=H.cellblock?.cells[cellIndex];
+   const a={...n,id:'station-npc:'+i,source:n,storyStation:true,familyId:key,
+    x:(cell?cell.x+cell.w-38:n.x)+STX,y:(cell?905:n.y)+STY};if(n.legacy&&o.blocked(a.x,a.y)){const room=ST.rooms.find(r=>n.x>=r.x&&n.x<r.x+r.w&&n.y>=r.y&&n.y<r.y+r.h);let found=false;for(let r=16;r<=112&&!found;r+=16)for(let dx=-r;dx<=r&&!found;dx+=16)for(let dy=-r;dy<=r;dy+=16){const x=n.x+dx,y=n.y+dy;if(room&&(x<room.x+16||x>room.x+room.w-16||y<room.y+16||y>room.y+room.h-16))continue;if(!o.blocked(x+STX,y+STY)){a.x=x+STX;a.y=y+STY;found=true;break;}}}npcActors.push(a);
+   if(n.talk)worldSpots.push({id:a.id,x:cell?n.x+STX:a.x,y:(cell?n.y+STY:a.y)+18,label:'Talk to '+n.name,nativeMap:'station',nativeId:n.legacy&&['chen','park'].includes(n.talk)?'legacy:'+n.talk:!H.caper?.active()&&n.talk.startsWith('caperFamily')?'family:'+key:'npc:'+n.talk,nativeX:n.x,nativeY:n.y,storyStation:true,sourceActor:n});
   }
   for(const s of currentSpots)if(!s.to)worldSpots.push({...s,id:'station:'+s.id,areaId:'station',x:s.x+STX,y:s.y+STY,nativeMap:'station',nativeId:s.id,nativeX:s.x,nativeY:s.y,storyStation:true});
   initInteriors();
@@ -46227,12 +47193,42 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
  function step(dt){initInteriors();syncArc();clearClock+=dt;if(clearClock>.5&&clearAttempts<8){clearClock=0;clearAttempts++;clearEntrances();}for(const b of interiors){const near=Math.abs(campus.x-b.door.x)<b.door.w/2&&Math.abs(campus.y-b.door.y)<24;const target=roomAt(campus.x,campus.y)===b||near?0:1;b.roof+=(target-b.roof)*(1-Math.exp(-12*dt));}}
  function ownsSolid(r){if(clearedProps.some(p=>r.w<=p.w+12&&r.h<=p.h+12&&r.x<p.x+p.w&&r.x+r.w>p.x&&r.y<p.y+p.h&&r.y+r.h>p.y))return true;return interiors.some(b=>!b.existing&&r.x>=b.exterior.x-18&&r.y>=b.exterior.y-18&&r.x+r.w<=b.exterior.x+b.exterior.w+18&&r.y+r.h<=b.exterior.y+b.exterior.h+18&&r.w>b.exterior.w*.45&&r.h>b.exterior.h*.4);}
  function collides(x,y,r){if(x>=STX+768&&x<=STX+1148&&y>=STY+796&&y<=STY+1040&&(ST.pedSolids||ST.solids).some(p=>p.x>=780&&p.x<1140&&p.y>=808&&o.circleHitsRect(x,y,r,{...p,x:p.x+STX,y:p.y+STY})))return true;return interiors.some(b=>[...b.walls,...b.furniture,...(!o.canEnter(b.map)?[{x:b.door.x-b.door.w/2,y:b.door.y-6,w:b.door.w,h:12}]:[])].some(p=>o.circleHitsRect(x,y,r,p)));}
- function objective(){const goal=H.objective()||(H.caper?.active()?H.caper.objective():window.ROOKIE.objective());if(!goal)return null;const sp=worldSpots.find(s=>s.nativeMap===goal.map&&s.nativeId===goal.spot);if(!sp)return null;const b=interiors.find(b=>b.map===sp.storyRoom);return b&&roomAt(campus.x,campus.y)!==b?{x:b.door.x,y:b.door.y+22}:sp;}
+ function objective(goal=H.objective()||(H.caper?.active()?H.caper.objective():window.ROOKIE.objective())){if(!goal)return null;const sp=worldSpots.find(s=>s.nativeMap===goal.map&&s.nativeId===goal.spot);if(!sp)return null;const b=interiors.find(b=>b.map===sp.storyRoom);return b&&roomAt(campus.x,campus.y)!==b?{x:b.door.x,y:b.door.y+22,doorway:true}:sp;}
+ function nextStepGuide(g,view,goal,target){
+  const near=campus.near?.nativeId===goal.spot;
+  const dx=target.x-campus.x,dy=target.y-campus.y;
+  const arrow=Math.abs(dx)>Math.abs(dy)?(dx<0?'←':'→'):(dy<0?'↑':'↓');
+  const button=document.getElementById('v115CampusInteract');
+  const action=button?.textContent.trim()||'Action';
+  const instruction=near?(touchControls.matches?'Tap '+action+'.':'Press E or click '+action+'.'):
+   arrow+' '+goal.where+(target.doorway?' · front door':'');
+  if(leadTitle.textContent!==goal.text)leadTitle.textContent=goal.text;
+  if(fridgeInstruction.textContent!==instruction)fridgeInstruction.textContent=instruction;
+  if(target.x<view.x||target.x>view.x+view.w||target.y<view.y||target.y>view.y+view.h)return;
+  g.save();
+  g.strokeStyle='#182537';g.lineWidth=5/view.zoom;
+  g.beginPath();g.arc(target.x,target.y,17,0,Math.PI*2);g.stroke();
+  g.strokeStyle='#ffe079';g.lineWidth=2.5/view.zoom;g.stroke();
+  g.restore();
+ }
  function fridgeGuide(g,view,inside,free){
-  const searching=window.ROOKIE_MAIN_CITY_ACTIVE&&H.caper?.active()&&H.caper.stage()===1;
-  const show=searching&&free;
+  const main=window.ROOKIE_MAIN_CITY_ACTIVE&&free;
+  const caper=main&&H.caper?.active()?H.caper.objective():null;
+  const searching=caper?.spot==='caper:fridge';
+  const goal=main&&!searching?(caper||H.objective()||window.ROOKIE.objective()):null;
+  const target=goal&&objective(goal);
+  const decision=goal?.spot==='arcDecision';
+  const show=main&&(searching||!!target||decision);
   if(fridgeHint.hidden===show)fridgeHint.hidden=!show;
   if(!show)return;
+  if(target){nextStepGuide(g,view,goal,target);return;}
+  if(decision){
+   if(leadTitle.textContent!=='Time to make a choice')leadTitle.textContent='Time to make a choice';
+   const path='Menu → Settings → Story';
+   if(fridgeInstruction.textContent!==path)fridgeInstruction.textContent=path;
+   return;
+  }
+  if(leadTitle.textContent!=='Find the fridge')leadTitle.textContent='Find the fridge';
   const near=campus.near?.nativeId==='caper:fridge';
   const inBreakRoom=inside&&campus.x>=STX+1560&&campus.x<STX+1924&&campus.y<STY+636;
   const instruction=near?(touchControls.matches?'Tap Check Fridge.':'Press E or select Check Fridge.'):
@@ -46279,7 +47275,7 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
   }
  }):null;
  observer?.observe(tools,{attributes:true,attributeFilter:['style','class']});
- return {sync,duplicate,drawActor,drawPlayer,interact,blocked,activity,restorePanels,available,step,ground,fridgeGuide,roofFor,ownsSolid,collides,travel,locate,roomData:()=>roomAt(campus.x,campus.y),room:()=>roomAt(campus.x,campus.y)?.map||null,
+ return {objective,roomAt,sync,duplicate,drawActor,drawPlayer,interact,blocked,activity,restorePanels,available,step,ground,fridgeGuide,roofFor,ownsSolid,collides,travel,locate,roomData:()=>roomAt(campus.x,campus.y),room:()=>roomAt(campus.x,campus.y)?.map||null,
   qa:()=>({profile,clearedEntranceProps:clearedProps.length,near:campus.near?.id,interiors:interiors.map(b=>({map:b.map,floor:b.floor,door:b.door,roof:b.roof,locked:!o.canEnter(b.map)})),actors:npcActors.filter(n=>n.storyStation||n.storyInterior).map(n=>({id:n.id,name:n.name,familyId:n.familyId,x:n.x,y:n.y})),spots:worldSpots.filter(s=>s.nativeMap).map(s=>({...s}))})};
 })
 ;
@@ -46364,6 +47360,7 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
           }else if(!previous?.room(c,r))drawRoom(r);
         });
         ST.furn.forEach(f=>{
+          if(isBreakRoomTable(f)||H.caper?.active()&&isCoffeeCabinet(f)&&breakRoomAppliances.coffee.image.naturalWidth)return;
           if(previous?.interiorFurnitureActive?.(f,ST.rooms))return;
           if(!previous?.furniture(c,f))drawFurn(f);
         });
@@ -46375,7 +47372,7 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
       c.fillStyle='#253953';c.fillRect(0,0,ST.w,ST.h);
       withOriginalContext(c,()=>{
         stationRooms.forEach(r=>drawRoom(r));
-        ST.furn.forEach(f=>{if(!previous?.interiorFurnitureActive?.(f,ST.rooms))drawFurn(f);});
+        ST.furn.forEach(f=>{if(!isBreakRoomTable(f)&&!(H.caper?.active()&&isCoffeeCabinet(f)&&breakRoomAppliances.coffee.image.naturalWidth)&&!previous?.interiorFurnitureActive?.(f,ST.rooms))drawFurn(f);});
       });
     }
     c.fillStyle='rgba(10,25,44,.36)';
@@ -46424,6 +47421,7 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
   function simulate(dt){
     if(H.profiles.isOpen())return;
     attachMarinaActors();story?.sync();
+    H.comedyCampaign?.tick(dt);
     if(story?.activity())return;
     if(H.campaignScenes?.active()){H.campaignScenes.tick(dt);clearInput();return;}
     H.campaignScenes?.tick(dt);
@@ -46441,6 +47439,7 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
     if(window.ROOKIE_PARKING_ENCOUNTER?.locked()||window.ROOKIE_COMIC?.modalActive()||story?.blocked()){clearInput();campus.moved=false;return;}
     const isDriving=cruiser?.step(dt);
     if(H.cityCollisions){if(collisionOwner!==state){collisionOwner=state;H.cityCollisions.reset();for(const b of parkedBodies)Object.assign(b,b.home,{cos:Math.cos(b.home.angle),sin:Math.sin(b.home.angle)});}H.cityCollisions.step(dt);cruiser?.syncImpact(dt);}
+    H.pursuit?.tick(dt);
     if(isDriving)return;
     let {dx,dy}=direction();
     const shared=window.ROOKIE_JAY,run=!!shared?.requestRun()||!!campus.runHeld;
@@ -46549,6 +47548,82 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
       for(let y=r.y+20;y<r.y+r.h-20;y+=76)g.fillRect(r.x+r.w/2-2,y,4,33);
     }
   }
+  function drawBayviewPlaza(view){
+    if(!bayviewPlaza||!nearViewport(2840,2680,1120,540))return;
+    const {x,y,head,stem,layby,island,bays}=bayviewPlaza;
+    const kit=window.ROOKIE_V135_WALL_KIT;
+    const paths=(inset)=>{
+      const path=new Path2D();
+      const left=stem.x+inset,right=stem.x+stem.w-inset,bottom=stem.y+stem.h;
+      const laneTop=layby.y+inset,laneBottom=layby.y+layby.h-inset;
+      const east=head.x+head.w-inset,north=head.y+inset;
+      const west=layby.x+inset,corner=20-inset;
+      path.moveTo(right,bottom);
+      path.lineTo(right,1926);
+      path.bezierCurveTo(right,1906,804,1903-inset,832,1898-inset);
+      path.bezierCurveTo(887,1888-inset,east,1857,east,1807);
+      path.lineTo(east,1745);
+      path.bezierCurveTo(east,1675,867,north,799,north);
+      path.lineTo(600,north);
+      path.bezierCurveTo(551,north,518,1651,494,1683+inset);
+      path.bezierCurveTo(486,1695+inset,465,laneTop,445,laneTop);
+      path.lineTo(west+corner,laneTop);
+      path.quadraticCurveTo(west,laneTop,west,laneTop+corner);
+      path.lineTo(west,laneBottom-corner);
+      path.quadraticCurveTo(west,laneBottom,west+corner,laneBottom);
+      path.lineTo(512,laneBottom);
+      path.bezierCurveTo(544,laneBottom,554,1891-inset,582,1898-inset);
+      path.bezierCurveTo(608,1905-inset,left,1902,left,1926);
+      path.lineTo(left,bottom);
+      path.closePath();
+      return path;
+    };
+    bayviewPlaza.curbPath??=paths(0);
+    bayviewPlaza.asphaltPath??=paths(7);
+    const materials=window.ROOKIE_V127_CITY;
+    // The continuous storefront walk and two seating pads use existing stone.
+    for(const [left,top,w,h] of [[85,1605,1075,30],[101,1730,102,72],[958,1697,151,153]])
+      materials?.surface(g,{x:x+left,y:y+top,w,h},'stone',view);
+    g.save();g.translate(x,y);
+    // Continue the approach into the district below without an end curb.
+    g.beginPath();g.rect(246,1610,688,350);g.clip();
+    g.fillStyle='#d4bc9e';g.fill(bayviewPlaza.curbPath);
+    g.save();g.clip(bayviewPlaza.asphaltPath);
+    // Keep the same asphalt texture phase as the approach street.
+    g.translate(-x,-y);
+    if(!kit?.fillRoadMaterial(g,x+246,y+1610,688,350)){
+      g.fillStyle='#38424d';g.fillRect(x+246,y+1610,688,350);
+    }
+    g.restore();
+    const ix=island.x+island.w/2,iy=island.y+island.h/2;
+    const ellipse=(offset,fill)=>{
+      g.fillStyle=fill;g.beginPath();
+      g.ellipse(ix,iy,island.w/2-offset,island.h/2-offset,0,0,Math.PI*2);g.fill();
+    };
+    ellipse(0,'#907758');ellipse(3,'#e1c69c');ellipse(8,'#536e39');ellipse(10,'#607a3e');
+    if(campus.zoom>.22){
+      g.strokeStyle='#e9dfbd';g.lineWidth=3;
+      for(const b of bays){
+        g.beginPath();g.moveTo(b.x+b.w,b.y);g.lineTo(b.x+12,b.y);
+        g.lineTo(b.x+12,b.y+b.h);g.lineTo(b.x+b.w,b.y+b.h);g.stroke();
+      }
+      g.fillStyle='#e9dfbd';g.textAlign='center';g.font='800 18px Barlow Condensed, sans-serif';
+      g.fillText('DROP-OFF',700,1667);
+      g.font='800 16px Barlow Condensed, sans-serif';
+      g.fillText('P',300,1742);g.fillText('P',300,1794);g.fillText('P',300,1846);
+      for(let y=1860;y<1960;y+=44)g.fillRect(698,y,4,20);
+    }
+    g.restore();
+  }
+  function drawMarinaWayfinding(){
+    if(campus.zoom<.25||!nearViewport(4260,3678,329,130))return;
+    g.save();
+    g.fillStyle='#233e50';g.fillRect(4421,3711,133,43);
+    g.fillStyle='#f7edc7';g.textAlign='center';
+    g.font='800 21px Barlow Condensed, sans-serif';g.fillText('MARINA',4487,3730);
+    g.font='800 15px Barlow Condensed, sans-serif';g.fillText('ON FOOT  →',4487,3747);
+    g.restore();
+  }
   function drawCrossing(c){
     if(window.ROOKIE_V135_WALL_KIT?.stats?.().roadAtlas)return;
     // Readable curb-to-curb zebra crossings at real street intersections,
@@ -46622,6 +47697,9 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
     if(window.ROOKIE_CITY_PERSPECTIVE_ACTIVE){
       const b=districtBuildingBox(d),meta=d.worldBuilding;
       if(b){
+        if(districtId==='industrial'&&industrialArt?.paintMissionShell(g,b,d))return;
+        if(districtId==='eastside'&&foundryArt?.shell(g,b,d))return;
+        if(districtId==='downtown'&&downtownArt?.shell(g,b,d))return;
         let im=null,crop=null;
         if(d.t==='mchouse')im=connectedHouseImage(d.img);
         else if(meta?.house){im=connectedHouseImage(meta.art.slice(3));crop=meta.rect;}
@@ -46687,7 +47765,7 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
     const t=o.t,x=o.x||0,y=o.y||0;
     if(t==='midtownProp'){
       const im=connectedNativeImage(o.file);
-      return im?.complete&&im.naturalWidth?{im,x:x-o.w/2,y:y-o.h,w:o.w,h:o.h,depth:o.dy??y,banner:o.banner}:null;
+      return im?.complete&&im.naturalWidth?{im,x:x-o.w/2,y:y-o.h,w:o.w,h:o.h,depth:o.dy??y,banner:o.banner,plaque:o.plaque}:null;
     }
     if(t==='mcprop'||t==='mtprop'){
       const im=window.__EXT?.img?.[o.img];
@@ -46757,7 +47835,8 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
       if(o.t==='mailbox'){g.fillStyle='#28476b';g.fillRect(x-8,y-14,16,16);continue;}
       if(o.t==='fountain'){g.fillStyle='#70b9cc';g.beginPath();g.arc(x,y,35,0,Math.PI*2);g.fill();}
     }
-    if(campus.zoom>.25&&!(d.id==='waterfront'&&window.ROOKIE_V116_MARINA?.active())){g.font='800 28px Barlow Condensed,sans-serif';g.textAlign='center';
+    if(campus.zoom>.25&&!(d.id==='industrial'&&industrialArt)&&!(d.id==='eastside'&&foundryArt)&&!(d.id==='downtown'&&downtownArt)&&
+       !(d.id==='waterfront'&&window.ROOKIE_V116_MARINA?.active())){g.font='800 28px Barlow Condensed,sans-serif';g.textAlign='center';
       g.fillStyle='#fff0b5';g.fillText(d.map.name,d.w/2,46);}
     g.restore();
   }
@@ -46929,17 +48008,19 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
     for(const wall of bridge?.interiorDepthProps?.(stationWalls,stationRooms,ST.furn,view)||[])
       entries.push({y:wall.depthY,interiorWall:wall});
     const showCaperFridge=H.caper?.active();
-    for(const f of ST.furn)if(!(showCaperFridge&&f.x===1780&&f.y===60)&&
+    for(const f of ST.furn)if(!isBreakRoomTable(f)&&!(showCaperFridge&&isCoffeeCabinet(f)&&breakRoomAppliances.coffee.image.naturalWidth)&&!(showCaperFridge&&f.x===1780&&f.y===60)&&
       bridge?.interiorFurnitureActive?.(f,ST.rooms)&&nearViewport(STX+f.x-100,STY+f.y-140,f.w+200,f.h+240))
       entries.push({y:STY+f.y+f.h,stationFurniture:f});
+    if(nearViewport(STX+1684,STY+91,112,106))entries.push({y:STY+197,breakRoomTable:true});
     for(const d of ST.decors)if(d.t==='cellInterior')entries.push({y:STY+(d.dy??d.y),stationDecor:d});
     // Approved city pass: existing district silhouettes join the SAME queue
     // as actors. No new geometry, projection, camera or building instances.
-    if(window.ROOKIE_CITY_PERSPECTIVE_ACTIVE&&campus.zoom>=.10)
-      for(const d of districtEntries)if(nearViewport(d.x,d.y,d.w,d.h))
+    if(window.ROOKIE_CITY_PERSPECTIVE_ACTIVE)
+      for(const d of districtEntries)if((campus.zoom>=.10||d.id==='downtown'&&downtownArt)&&nearViewport(d.x,d.y,d.w,d.h))
         for(const o of d.map.decors||[]){
           if(marina?.ownsDecor?.(d.id,o))continue;
           const b=districtBuildingBox(o),native=b?null:nativeDistrictProp(o);
+          if(campus.zoom<.10&&!b)continue;
           if(native){
             if(nearViewport(d.x+native.x,d.y+native.y,native.w,native.h))entries.push({y:d.y+native.depth,nativeProp:{...native,district:d}});
             continue;
@@ -46953,6 +48034,12 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
               entries.push({y:d.y+(o.dy??y+h),districtBuilding:{object:o,district:d}});
           }else entries.push({y:parkedByObject.get(o)?.y??d.y+y+(o.h||36)/2,parkedVehicle:{object:o,district:d}});
         }
+    for(const prop of foundryArt?.points(view)||[])
+      entries.push({y:prop.depth,foundryProp:prop});
+    for(const prop of downtownArt?.points(view,campus.zoom)||[])
+      entries.push({y:prop.depth,downtownProp:prop});
+    for(const prop of industrialArt?.points(view)||[])
+      entries.push({y:prop.depth,industrialProp:prop});
     for(const prop of window.ROOKIE_V134_PRECINCT?.communityProps?.(view)||[])
       entries.push({y:prop.y,communityProp:prop});
     // Bounded V133 precinct staff share the existing depth queue and classic
@@ -46995,17 +48082,28 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
         bridge.drawInteriorWall(g,entry.interiorWall,{room:ST.rooms.find(r=>r.label===interiorRoom(campus.x,campus.y)),
           player:{x:campus.x-STX,y:campus.y-STY},roofAlpha:roofAlpha()});continue;
       }
+      if(entry.breakRoomTable){drawBreakRoomTable(g);continue;}
       if(entry.stationFurniture){
         g.save();g.translate(STX,STY);
         withOriginalContext(g,()=>{if(!bridge.furniture(g,entry.stationFurniture))drawFurn(entry.stationFurniture);});
         g.restore();continue;
       }
+      if(entry.foundryProp){foundryArt.paintProp(g,entry.foundryProp);continue;}
+      if(entry.downtownProp){downtownArt.paintProp(g,entry.downtownProp);continue;}
+      if(entry.industrialProp){industrialArt.paintProp(g,entry.industrialProp,t);continue;}
       if(entry.nativeProp){
         const p=entry.nativeProp,x=p.district.x+p.x,y=p.district.y+p.y;
         g.save();g.imageSmoothingEnabled=false;
         if(p.repeat){g.beginPath();g.rect(x,y,p.w,p.h);g.clip();for(let xx=x-25;xx<x+p.w;xx+=48)g.drawImage(p.im,xx,y);}
         else if(p.crop)g.drawImage(p.im,...p.crop,x,y,p.w,p.h);
         else g.drawImage(p.im,x,y,p.w,p.h);
+        if(p.plaque){
+          g.fillStyle='#12425c';g.fillRect(x+34,y+23,p.w-66,48);
+          g.strokeStyle='#dfbf78';g.lineWidth=1.5;g.strokeRect(x+38,y+26,p.w-74,41);
+          g.fillStyle='#fff0c6';g.textAlign='center';
+          g.font='800 28px Barlow Condensed, sans-serif';g.fillText('BAYVIEW',x+p.w/2,y+49);
+          g.font='700 12px Barlow Condensed, sans-serif';g.fillText('NEIGHBORHOOD PLAZA',x+p.w/2,y+63);
+        }
         if(p.banner){
           // Compose existing civic crest art with the lamp in this same pass.
           // The cloth is a small ground-independent accent; no extra collider.
@@ -47100,9 +48198,16 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
     const pilot=window.ROOKIE_V115_PRECINCT_PILOT;
     if(pilot)pilot.ground(g,{zoom:campus.zoom,view},t);
     const reference=window.ROOKIE_V115_REFERENCE;
-    if(reference)reference.terrain(g,{zoom:campus.zoom,view},t);
     const premium=window.ROOKIE_V115_PREMIUM;
+    const mountain=industrialArt?.mountainReplacement(view);
+    if(mountain){
+      g.save();g.beginPath();g.rect(MIN_X,MIN_Y,W-MIN_X,HGT-MIN_Y);
+      g.rect(mountain.x,mountain.y,mountain.w,mountain.h);g.clip('evenodd');
+    }
+    if(reference)reference.terrain(g,{zoom:campus.zoom,view},t);
     if(premium)premium.terrain(g,{zoom:campus.zoom,view},t);
+    if(mountain)g.restore();
+    industrialArt?.backdrop(g,view);
     g.restore();
     drawLinkedDistricts(t);
     // Precinct 9 art sits over existing station/parking pavement only.
@@ -47121,8 +48226,16 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
     window.ROOKIE_V133_PRECINCT?.ground(g,{zoom:campus.zoom,view},t);g.restore();
     // One connected-road finish after historical ground layers, before props
     // and actors. It reads the same immutable road graph used by traffic.
-    window.ROOKIE_V135_WALL_KIT?.drawRoadNetwork?.(g,links,crossings,view,nativeRoadSurfaces);
-    window.ROOKIE_V127_CITY?.midtownStreetFinish?.(g,connectedMidtown,view);
+    const roadKit=window.ROOKIE_V135_WALL_KIT,pavement=roadPavement();
+    expansion?.drawSidewalks(g,view);
+    foundryArt?.ground(g,view);
+    downtownArt?.ground(g,view);
+    industrialArt?.warmGround(g,view);
+    roadKit?.drawRoadNetwork?.(g,pavement.links,crossings,view,pavement.native,expansion?.finish);
+    expansion?.drawDetails(g,view,roadKit);
+    downtownArt?.streetDetails(g,view,roadKit,campus.zoom);
+    window.ROOKIE_V127_CITY?.midtownStreetFinish?.(g,connectedMidtown,view,pavement.edge);
+    drawBayviewPlaza(view);
     // Actual reference-guided plaza details, after existing civic pavement.
     window.ROOKIE_V134_PRECINCT?.ground(g,{zoom:campus.zoom,view},t);
     window.ROOKIE_V127_CITY?.civicGround?.(g,view);
@@ -47130,6 +48243,7 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
     drawOutdoorDecor();
     const marina=window.ROOKIE_V116_MARINA;
     if(marina)marina.background(g,{zoom:campus.zoom,view},t);
+    drawMarinaWayfinding();
     // V118 optional camera-culled light/shadow pass; no gameplay state changes.
     const cinematic=window.ROOKIE_V118_CINEMATIC;
     if(cinematic)cinematic.ground(g,{zoom:campus.zoom,view},t);
@@ -47143,15 +48257,18 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
     // disappears behind the wall. Interior actors remain behind the facade
     // until the SAME original roof cutaway reveals the rooms.
     // Native clue props use their original coordinates and handlers.
-    if(nearViewport(STX+1558,STY+12,366,624))withOriginalContext(g,()=>{const prior=state.map;state.map='station';g.save();g.translate(STX,STY);try{drawDecor({t:'caperFridge',x:1780,y:60},t);drawDecor({t:'caperCoffee',x:1608,y:82},t);drawFurn({x:1690,y:330,w:132,h:52,type:'table'});drawFurn({x:1785,y:420,w:90,h:34,type:'sofa'});}finally{g.restore();state.map=prior;}});
+    if(nearViewport(STX+1558,STY+12,366,624))withOriginalContext(g,()=>{const prior=state.map;state.map='station';g.save();g.translate(STX,STY);try{if(H.caper?.active()){if(!paintBreakRoomAppliance('fridge'))drawBreakRoomProp('fridge');if(!paintBreakRoomAppliance('coffee'))drawDecor({t:'caperCoffee',x:1608,y:82},t);}drawFurn({x:1690,y:330,w:132,h:52,type:'table'});drawFurn({x:1785,y:420,w:90,h:34,type:'sofa'});}finally{g.restore();state.map=prior;}});
     cruiser?.bayMark(g);
     story?.ground(g);
-    if(H.caper?.active())withOriginalContext(g,()=>{const prior=state.map;state.map='station';g.save();g.translate(STX,STY);try{for(const d of ST.decors)if(d.t.startsWith('caper'))drawDecor(d.t==='caperBreakSign'?{...d,x:1708}:d,t);}finally{g.restore();state.map=prior;}});
+    if(H.caper?.active())withOriginalContext(g,()=>{const prior=state.map;state.map='station';g.save();g.translate(STX,STY);try{for(const d of ST.decors)if(d.t==='caperTrash')drawBreakRoomProp('trash');else if(d.t.startsWith('caper'))drawDecor(d.t==='caperBreakSign'?{...d,x:1708}:d,t);}finally{g.restore();state.map=prior;}});
     window.ROOKIE_COMIC?.drawProps(g);
     drawEntityHighlights(t);
+    downtownArt?.glow(g,view,campus.zoom);
     // Contact flashes/debug labels must follow the cached road and actor
     // passes; drawing them under historical pavement made them disappear.
     H.cityCollisions?.draw(g);
+    drawDrivingOverlay(g,view);
+    H.pursuit?.draw(g);
     // The V115 showcase also drew roof vents; V132 owns that layer now.
     // Avoid double glazing/vents over the ported legacy material and signs.
     if(art&&!window.ROOKIE_V132_PRECINCT)art.precinct(g,{zoom:campus.zoom,view,STX,STY,alpha:roofAlpha()},t);
@@ -47178,16 +48295,18 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
     const desc=region ? 'PRECINCT 9 · '+region : district ? district.map.name : campus.y>1640?'HARBOR CITY · CONNECTED AVENUES':'PRECINCT 9 · GROUNDS';
     modal.querySelector('#v115CampusRegion').textContent=desc;
     modal.querySelector('#v115CampusCoords').textContent='World '+Math.round(campus.x)+', '+Math.round(campus.y)+'  · '+idOf(campus.x,campus.y)+'  · '+Math.round(campus.zoom*100)+'%';
-    if(window.ROOKIE_V116_HUD)window.ROOKIE_V116_HUD.paint({x:campus.x,y:campus.y},t);
+    if(window.ROOKIE_V116_HUD)window.ROOKIE_V116_HUD.paint({x:campus.x,y:campus.y,heading:cruiser?.active()?cruiser.physicsBody().angle:null,roads:roadPavement().all},t);
     const act=modal.querySelector('#v115CampusInteract');
     const near=campus.near,actor=near&&(near.ambientActor||marina?.actors?.some(a=>a.id===near.id));
     const vehicleAction=cruiser?.active()||cruiser?.near();
-    window.ROOKIE_COMIC?.frame({host:modal,canvas:cv,view,actors:(H.campaignScenes?.actors()||[]).concat(npcActors),traffic:streetTraffic,player:{x:campus.x,y:campus.y,moving:campus.moved,speed:campus.speed},driving:!!cruiser?.active(),area:district?.id||(campus.x>=200&&campus.x<=2600&&campus.y>=1900&&campus.y<=3650?'coast-park':'precinct'),timeOfDay:(typeof H.worldClock?.phase==='function'?H.worldClock.phase():H.worldClock?.phase||state.timeOfDay||'day'),progress:{mission:currentMission(),briefed:!!state.camp?.m2?.brief,cameraFound:!!state.evidence?.m2camera,firstCaseComplete:!!state.caper?.complete},comedyNear:window.ROOKIE_COMIC?.nearComedy(campus.x,campus.y,640),ambientFree:!priorOverlay()&&!csActive&&!H.profiles.isOpen()&&!window.ROOKIE_PARKING_ENCOUNTER?.locked()&&!['hale','warehouse'].includes(story?.room()),visible:a=>a.x>=view.x-30&&a.x<=view.x+view.w+30&&a.y>=view.y&&a.y<=view.y+view.h+60&&(!interiorRoom(a.x,a.y)||roofAlpha()<.5)&&(!marina?.interiorActorVisible||marina.interiorActorVisible(a))&&(!a.storyInterior||story?.available(a,campus.x,campus.y))},t);
+    window.ROOKIE_COMIC?.frame({host:modal,canvas:cv,view,actors:(H.campaignScenes?.actors()||[]).concat(npcActors,H.pursuit?.actor()||[]),traffic:streetTraffic,player:{x:campus.x,y:campus.y,moving:campus.moved,speed:campus.speed},driving:!!cruiser?.active(),area:district?.id||(campus.x>=200&&campus.x<=2600&&campus.y>=1900&&campus.y<=3650?'coast-park':'precinct'),timeOfDay:(typeof H.worldClock?.phase==='function'?H.worldClock.phase():H.worldClock?.phase||state.timeOfDay||'day'),progress:{mission:currentMission(),briefed:!!state.camp?.m2?.brief,cameraFound:!!state.evidence?.m2camera,firstCaseComplete:!!state.caper?.complete},comedyNear:window.ROOKIE_COMIC?.nearComedy(campus.x,campus.y,640),ambientFree:!priorOverlay()&&!csActive&&!H.profiles.isOpen()&&!window.ROOKIE_PARKING_ENCOUNTER?.locked()&&!['hale','warehouse'].includes(story?.room()),visible:a=>a.x>=view.x-30&&a.x<=view.x+view.w+30&&a.y>=view.y&&a.y<=view.y+view.h+60&&(!interiorRoom(a.x,a.y)||roofAlpha()<.5)&&(!marina?.interiorActorVisible||marina.interiorActorVisible(a))&&(!a.storyInterior||story?.available(a,campus.x,campus.y))},t);
     const comicActive=window.ROOKIE_COMIC?.modalActive(),comicNear=!cruiser?.active()&&window.ROOKIE_COMIC?.nearComedy(campus.x,campus.y);
-    const caption=comicActive?'Continue':comicNear?'Talk':vehicleAction?(cruiser.active()?'Exit':'Drive'):
-      near?.nativeId==='caper:fridge'?'Check Fridge':near?(actor?'Talk':'Inspect'):'Action';
+    const pursuitAction=H.pursuit?.caption();
+    const caption=comicActive?'Continue':pursuitAction|| (comicNear?'Talk':vehicleAction?(cruiser.active()?'Exit':'Drive'):
+      near?.nativeId==='caper:fridge'?'Check Fridge':near?(actor?'Talk':'Inspect'):'Action');
     if(act.textContent!==caption)act.textContent=caption;
-    act.disabled=!(comicActive||comicNear||near||vehicleAction);
+    act.disabled=!(comicActive||pursuitAction||comicNear||near||vehicleAction);
+    H.pursuit?.paint();
     if(paintStart!==null){campus.paintCount++;campus.paintCosts.push(performance.now()-paintStart);if(campus.paintCosts.length>180)campus.paintCosts.shift();}
   }
   function loop(timestamp){
@@ -47241,6 +48360,8 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
     const comic=window.ROOKIE_COMIC;
     if(comic?.modalActive()){comic.advance();return;}
     if(window.ROOKIE_PARKING_ENCOUNTER?.locked())return;
+    if(H.pursuit?.act())return;
+    if(H.comedyCampaign?.interact())return;
     if(comic?.nearComedy(campus.x,campus.y)&&window.ROOKIE_PARKING_ENCOUNTER?.interact())return;
     if(comic?.nearComedy(campus.x,campus.y)&&comic.comedy())return;
     if(cruiser?.interact())return;
@@ -47381,10 +48502,14 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
     roadTopologyVersion:roadNetwork.version,
     streetRepairs:()=>JSON.parse(JSON.stringify(streetRelocations)),
     sidewalkRepairs:()=>JSON.parse(JSON.stringify(retiredSidewalkBarriers)),
+    drivingDebug:overlayAllowed?Object.freeze({probe:probeDriving,latest:()=>driveContact,clear:()=>{driveContact=null;},
+      toggle:value=>{drivingOverlay=value===undefined?!drivingOverlay:!!value;return drivingOverlay;},
+      overlay:()=>drivingOverlay}):undefined,
     cruiserQA:()=>/[?&]pilotQA=1(?:&|$)/.test(window.location.search)?cruiser:null,
     trafficQA:()=>/[?&]pilotQA=1(?:&|$)/.test(window.location.search)?streetTraffic.map(c=>({...c})):null,
     parkedQA:()=>/[?&]pilotQA=1(?:&|$)/.test(window.location.search)?parkedBodies.map(b=>({...b})):null,
     trafficGraphQA:()=>/[?&]pilotQA=1(?:&|$)/.test(window.location.search)&&trafficRouter?{metrics:trafficRouter.metrics(),roads:trafficRouter.graph.roads,legs:trafficRouter.graph.legs,turns:trafficRouter.graph.turns,nodes:trafficRouter.graph.nodes}:null,
+    roadPavementQA:()=>drivingQA?roadPavement().all.map(r=>({...r})):null,
     trafficAdvanceQA:seconds=>{if(!/[?&]pilotQA=1(?:&|$)/.test(window.location.search))return false;for(let i=0;i<Math.min(60,Math.max(0,seconds))*30;i++){stepAmbientPedestrians(1/30);window.ROOKIE_V116_MARINA?.stepNPCs(1/30);stepStreetTraffic(1/30);}return true;},
     civilianQA:()=>/[?&]pilotQA=1(?:&|$)/.test(window.location.search)?{
       actors:npcActors.map(n=>({id:n.id,name:n.name,role:window.ROOKIE_CIVILIANS?.roleFor(n)||null,
@@ -47439,13 +48564,26 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
   // Three native display vehicles sit inside solid building/garage footprints.
   // Keep those structures intact; only publicly reachable parked cars move.
   for(const b of parkedBodies){b.sheltered=blocked(b.x,b.y,4,true,true,true);if(!b.sheltered)movableParked.push(b);}
-  if(window.ROOKIE_MAIN_CITY_ACTIVE)H.cityCollisions=window.ROOKIE_WILD_ARCADE?.create({qa:/[?&]pilotQA=1(?:&|$)/.test(location.search),debug:/[?&]collisionDebug=1(?:&|$)/.test(location.search),unit:()=>cruiser?.physicsBody(),fleet:()=>streetTraffic,parked:()=>movableParked,
+  if(window.ROOKIE_MAIN_CITY_ACTIVE)H.cityCollisions=window.ROOKIE_WILD_ARCADE?.create({qa:/[?&]pilotQA=1(?:&|$)/.test(location.search),get debug(){return drivingOverlay;},unit:()=>cruiser?.physicsBody(),fleet:()=>streetTraffic,parked:()=>movableParked,
     blocked:(x,y,angle,b)=>{const c=Math.cos(angle),s=Math.sin(angle),l=(b.length||86)/2-8,w=(b.width||38)/2-8;for(const lx of [-l,-l/2,0,l/2,l])for(const ly of [-w,0,w])if(blocked(x+lx*c-ly*s,y+lx*s+ly*c,8,true,true,true))return true;return false;},
     release:c=>trafficRouter?.release(c),rejoin:c=>trafficRouter?.rejoin(c),reenter:c=>trafficRouter?.reenter(c),
-    impact:(e,a,b)=>{a.impactJolt=b.impactJolt=Math.min(1,e.closing/180);if(a.id==='precinct-unit-9'||b.id==='precinct-unit-9')cruiser?.vehicleImpact();}
+    impact:(e,a,b)=>{a.impactJolt=b.impactJolt=Math.min(1,e.closing/180);if(a.id==='precinct-unit-9'||b.id==='precinct-unit-9')cruiser?.vehicleImpact();return H.pursuit?.impact(e,a,b);}
+  });
+  if(window.ROOKIE_MAIN_CITY_ACTIVE)H.comedyCampaign=window.ROOKIE_COMEDY_CAMPAIGN?.({
+    H,player:()=>campus,goal:()=>story?.objective(),blocked,
+    inside:(x,y)=>interiorRoom(x,y)||story?.roomAt(x,y),
+    visible:a=>a.x>campus.camX-130&&a.x<campus.camX+tw/campus.zoom+130&&a.y>campus.camY-130&&a.y<campus.camY+th/campus.zoom+130,
+    state:()=>state,save:()=>H.save()
+  });
+  if(window.ROOKIE_MAIN_CITY_ACTIVE)H.pursuit=window.ROOKIE_PURSUIT_FACTORY?.({
+    H,host:modal,player:()=>campus,cruiser,fleet:()=>streetTraffic,blocked,release:c=>trafficRouter?.release(c),
+    district:c=>districtAt(c.x,c.y)?.map.name||'Precinct 9',
+    saveState:()=>state,save:()=>H.save(),
+    available:()=>campus.open&&!priorOverlay()&&!H.profiles.isOpen()&&!H.academy.active()&&!H.outbreak.active()&&
+      !H.campaignScenes?.active()&&!story?.blocked()&&!story?.activity()&&!window.ROOKIE_PARKING_ENCOUNTER?.locked()&&!window.ROOKIE_V116_HUD?.blocked()
   });
   if(window.ROOKIE_MAIN_CITY_ACTIVE)H.cityAudio=window.ROOKIE_CITY_AUDIO_FACTORY?.({
-    context:()=>AC,unlock:ensureAudio,gain:avSfxGain,player:()=>campus,traffic:()=>streetTraffic,vehicle:()=>cruiser?.audioState(),
+    pursuit:()=>H.pursuit?.music(),context:()=>AC,unlock:ensureAudio,gain:avSfxGain,player:()=>campus,traffic:()=>streetTraffic,vehicle:()=>cruiser?.audioState(),
     allowed:()=>campus.open&&!H.profiles.isOpen()&&!H.academy.active()&&!H.outbreak.active(),
     environment:()=>{const park=window.ROOKIE_V127_CITY?.parkBounds;return{zone:park&&campus.x>=park.x&&campus.x<park.x+park.w&&campus.y>=park.y&&campus.y<park.y+park.h?'forest':campus.y>=3800?'coast':'city',indoors:!!interiorRoom(campus.x,campus.y)||!!story?.room()||!!window.ROOKIE_V116_MARINA?.interiorAt(campus.x,campus.y),paused:priorOverlay()||!!csActive||!!window.ROOKIE_V116_HUD?.blocked()||!!window.ROOKIE_PARKING_ENCOUNTER?.locked(),dialogue:!!H.speech?.current()};},
     surface:()=>{
@@ -47513,6 +48651,7 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
  let scene=null,owner=null,replay=false,snapshot=null,pan=null,worldCamera=false,beat=null,presenting=false,starts=0,trafficOffset=null,planning=false;
  const trace=[],names={jay:'JAY',rosa:'ROSA',kaleb:'KALEB',gigi:'GIGI',lingling:'LINGLING'};
  const actorRefs={officer:{},brooks:{},driver:{}};
+ let commandFrame=null;
  const originalStages={locker:introStageLocker,briefing:introStageBriefing,corridor:introStageCorridor,officer:introOfficerIn};
  const trafficVehicle={id:'story-traffic-sedan',kind:'civilian',color:'#a66852',length:78,width:38,parked:true,angle:0,cos:1,sin:0,dir:'right'};
  function record(event,detail={}){trace.push({event,profile:H.profiles.current(),beat,world:'harbor-main',...detail});if(trace.length>140)trace.shift();}
@@ -47534,12 +48673,49 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
  dawnPlatesStart=function(){if(!scene)return oldDawnStart();csPlate.on=false;};
  dawnPlatesEnd=function(){pan=null;if(!scene)return oldDawnEnd();csPlate.on=false;};
  function sourceSteps(isReplay){return originalBuild(isReplay).map(st=>{if(st.t!=='say')return st;const stale=st.lines.some(l=>l[1].includes('Case 001 \u2014 The Missing Drive'));
-   const lines=stale?[H.caper.openingWelcome(),st.lines[1]]:st.lines.filter(l=>!l[1].includes("A drive isn't where")&&!l[1].startsWith('Start there. Tell me'));
-   return{...st,lines:lines.map(l=>[l[0]==='JAY'?names[H.profiles.current()]:l[0],l[1].replace('tap INTERACT','tap Action')])};});}
+   const lines=stale?[H.caper.openingWelcome(),['SGT. BROOKS','Meet me in the briefing room. Look for the gold marker when you’re ready.']]:st.lines.filter(l=>!l[1].includes("A drive isn't where")&&!l[1].startsWith('Start there. Tell me'));
+   const profile=H.profiles.current();
+   return{...st,lines:lines.map(([speaker,text,button,metadata])=>[
+    speaker==='JAY'?names[profile]:speaker,text.replace('tap INTERACT','tap Action'),button,
+    speaker==='JAY'?{speakerId:profile}:speaker==='PAPI'?{speakerId:'jay'}:metadata
+   ])};});}
  function begin(id){if(!api.isOpen()||H.academy.active()||H.outbreak.active())return false;scene=id;owner=state;pan=null;beat=id==='intro'?'opening':id;record('begin',{id});document.body.classList.add('connected-cinematic');o.clearInput();return true;}
- function finish(){const id=scene;scene=null;pan=null;worldCamera=false;document.body.classList.remove('connected-cinematic');H.caper.presenting=presenting;
+ function finish(){const id=scene;restoreCommandFrame();scene=null;pan=null;worldCamera=false;document.body.classList.remove('connected-cinematic');H.caper.presenting=presenting;
   if(owner===state){if(id==='intro'&&!replay){state.intro={done:true,playing:false,setupApplied:true};state.connectedEvents={...state.connectedEvents,firstShiftComplete:true};}campus.follow=snapshot?.campus.follow??true;campus.zoom=snapshot?.campus.zoom||.9;campus.moved=false;o.clearInput();H.mainCity?.save();}record('finish',{id,replay});snapshot=null;owner=null;replay=false;}
  csPlay=function(id,steps,done){if(!api.isOpen()||H.academy.active()||H.outbreak.active())return originalPlay.apply(this,arguments);if(csActive)return false;begin(id);return originalPlay(id,steps,function(){try{done?.();}finally{finish();}});};
+ function restoreCommandFrame(){
+  if(!commandFrame)return;
+  const {camera,actor,direction,dir}=commandFrame;
+  if(actor)actor.dir=direction;
+  if(owner===state){Object.assign(campus,camera);campus.dir=dir;}
+  commandFrame=null;
+ }
+ function commandBeat(id,lines,done){
+  if(!api.isOpen()||scene||csActive||o.cruiser?.active()||H.academy.active()||H.outbreak.active())return false;
+  const isOrtiz=id==='command-ortiz';
+  const actor=o.npcActors.find(a=>(isOrtiz?(a.talk==='marco'||a.source?.talk==='marco'||/\bORTIZ\b/i.test(a.name)):
+   a.storyStation&&/^SGT\.?\s+BROOKS$/i.test(a.name))&&Math.hypot(a.x-campus.x,a.y-campus.y)<200);
+  if(isOrtiz&&!actor)return false;
+  const x=actor?(actor.x+campus.x)/2:campus.x;
+  const y=actor?(actor.y+campus.y)/2:campus.y;
+  const camera={zoom:campus.zoom,follow:campus.follow,camX:campus.camX,camY:campus.camY};
+  commandFrame={camera,actor,direction:actor?.dir,dir:campus.dir};
+  snapshot={campus:camera};
+  presenting=!!H.caper.presenting;
+  H.caper.presenting=true;
+  if(actor){
+   const dx=campus.x-actor.x,dy=campus.y-actor.y;
+   const horizontal=Math.abs(dx)>Math.abs(dy);
+   actor.dir=horizontal?(dx>0?'right':'left'):(dy>0?'down':'up');
+   campus.dir=horizontal?(dx>0?'left':'right'):(dy>0?'up':'down');
+  }
+  const speech=!actor&&lines?lines.map(([name,line])=>[name==='SGT. BROOKS'?'SGT. BROOKS · RADIO':name,line]):lines;
+  return csPlay(id,[
+   {t:'letterbox',on:true},
+   {t:'cam',world:true,x,y:y-35,zoom:Math.max(camera.zoom,1.05),dur:.45},
+   speech?{t:'say',lines:speech}:{t:'wait',dur:.45}
+  ],done);
+ }
  csRunStep=function(st){if(!scene)return originalRun(st);if(st.t==='plate'){
    const shots={docks:[[3585,4020],[3760,3970],.8],street:[[2600,1790],[2820,1790],.85],precinct:[[948,1320],[948,1130],.85]},s=shots[st.src];
    if(s){beat=st.src;pan={from:s[0],to:s[1],zoom:s[2],start:performance.now(),dur:st.dur*1000};record('shot',{from:s[0],to:s[1]});}csNext();return;
@@ -47571,12 +48747,13 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
  function syncTraffic(){if(!planTraffic())return;if(!scene&&!csActive){if(tsStage()==='arrival'){tsHandoff();record('traffic-recovered',{stage:'encounter'});}else if(tsStage()==='outcome'){applyTrafficOutcome();record('traffic-recovered',{stage:'done'});}}
   for(let i=o.worldSpots.length-1;i>=0;i--)if(o.worldSpots[i].campaignTraffic)o.worldSpots.splice(i,1);const start=o.worldSpots.find(s=>s.nativeId==='trafficStop');if(start){Object.assign(start,locate(TS.map,TS.sedan.x,TS.sedan.y-42));start.campaignHidden=tsStage()!=='idle';}if(tsStage()!=='encounter')return;for(const sp of TS_SPOTS){const p=safe(locate(TS.map,sp.x,sp.y));if(p)o.worldSpots.push({...sp,...p,id:'campaign:'+sp.id,nativeId:sp.id,nativeMap:TS.map,nativeX:sp.x,nativeY:sp.y,campaignTraffic:true});}}
  function vehicles(){if(planning||!trafficOffset||!api.isOpen()||tsStage()==='done')return[];const p=locate(TS.map,TS.sedan.x,TS.sedan.y);if(!p)return[];Object.assign(trafficVehicle,p);return[trafficVehicle];}
- function abort(){if(replay&&owner===state)introRestore();csStopAll();introActorsHide();scene=null;pan=null;document.body.classList.remove('connected-cinematic');H.caper.presenting=presenting;snapshot=null;owner=null;replay=false;record('cancel');}
- function tick(dt){if(!scene){syncTraffic();return;}if(owner!==state||!csActive){abort();return;}const x=campus.x,y=campus.y;updateCutscene(dt);if(!scene)return;const raw=locate(state.map,player.x+player.w/2,player.y+player.h/2),p=raw&&(scene.startsWith('traffic')?safe(raw):raw);if(p){campus.x=p.x;campus.y=p.y;campus.dir=player.dir;campus.moved=!!player.moving;const distance=Math.hypot(p.x-x,p.y-y);if(campus.moved&&distance<30)campus.stride+=distance*.055;}syncTraffic();}
+ function abort(){if(replay&&owner===state)introRestore();restoreCommandFrame();csStopAll();introActorsHide();scene=null;pan=null;document.body.classList.remove('connected-cinematic');H.caper.presenting=presenting;snapshot=null;owner=null;replay=false;record('cancel');}
+ function tick(dt){if(!scene){syncTraffic();return;}if(owner!==state||!csActive){abort();return;}const x=campus.x,y=campus.y;updateCutscene(dt);if(!scene||commandFrame)return;const raw=locate(state.map,player.x+player.w/2,player.y+player.h/2),p=raw&&(scene.startsWith('traffic')?safe(raw):raw);if(p){campus.x=p.x;campus.y=p.y;campus.dir=player.dir;campus.moved=!!player.moving;const distance=Math.hypot(p.x-x,p.y-y);if(campus.moved&&distance<30)campus.stride+=distance*.055;}syncTraffic();}
  function camera(){if(!scene)return null;if(pan){const u=Math.min(1,Math.max(0,(performance.now()-pan.start)/pan.dur)),t=u*u*(3-2*u);return{x:pan.from[0]+(pan.to[0]-pan.from[0])*t,y:pan.from[1]+(pan.to[1]-pan.from[1])*t,zoom:pan.zoom,ease:6};}if(csCam.on){const p=worldCamera?{x:csCam.cx,y:csCam.cy}:locate(state.map,csCam.cx,csCam.cy);if(p)return{...p,zoom:csCam.zoom,ease:6};}return{x:campus.x,y:campus.y,zoom:campus.zoom,ease:9};}
  startIntro=isReplay=>start(!!isReplay);window.ROOKIE.cutscene.startIntro=startIntro;window.ROOKIE.cutscene.play=csPlay;const oldSkip=H.skipIntro;H.skipIntro=()=>scene?skipCutscene():oldSkip();
  H.mainOpening=Object.freeze({start,maybeStart,orient,active:()=>scene==='intro',inspect:()=>({active:scene==='intro',starts,beat,source:'First Shift',trace:trace.slice()})});
- H.campaignScenes=Object.freeze({active:()=>!!scene,suspend:()=>{if(scene){snapshot=null;replay=false;abort();}},tick,camera,actors,vehicles,resolve:name=>{const n=String(name).toUpperCase(),a=actors().find(a=>n===a.name.toUpperCase()||n.startsWith(a.name.toUpperCase()+' — '));return a?{ref:a,kind:'connected'}:null;},vehicleBlocks:(x,y,r)=>vehicles().some(v=>Math.max(0,Math.abs(x-v.x)-v.length/2)**2+Math.max(0,Math.abs(y-v.y)-v.width/2)**2<r*r),suppress:a=>!a.openingActor&&scene==='intro'&&INTRO_ACTORS.brooks.on&&/SGT\.?\s*BROOKS/i.test(a.name||''),drawActor:a=>{if(!a.openingActor)return false;if(!window.ROOKIE_CIVILIANS?.draw(g,a))o.paintActor(a);return true;},startTraffic:(sp,dispatch)=>{if(scene||H.speech.current()||!planTraffic())return false;if(tsStage()!=='idle'){dispatch();return true;}const p=locate(TS.map,TS.unit.x,TS.unit.y);if(!p||!o.cruiser.stageForScene({...p,angle:0})){record('traffic-staging-blocked',{point:p});toast('Move clear of the traffic-stop staging area first.');return false;}dispatch();return true;},inspect:()=>({scene,beat,starts,world:'harbor-main',trace:trace.slice()})});
+ H.commandBeat=commandBeat;
+ H.campaignScenes=Object.freeze({active:()=>!!scene,suspend:()=>{if(scene){snapshot=null;replay=false;abort();}},tick,camera,actors,vehicles,resolve:name=>{const n=String(name).toUpperCase();const staged=commandFrame?.actor&&n===(scene==='command-ortiz'?'FOREMAN ORTIZ':'SGT. BROOKS')?commandFrame.actor:null;const a=staged||actors().find(a=>n===a.name.toUpperCase()||n.startsWith(a.name.toUpperCase()+' — '));return a?{ref:a,kind:'connected'}:null;},vehicleBlocks:(x,y,r)=>vehicles().some(v=>Math.max(0,Math.abs(x-v.x)-v.length/2)**2+Math.max(0,Math.abs(y-v.y)-v.width/2)**2<r*r),suppress:a=>!a.openingActor&&scene==='intro'&&INTRO_ACTORS.brooks.on&&/SGT\.?\s*BROOKS/i.test(a.name||''),drawActor:a=>{if(!a.openingActor)return false;if(!window.ROOKIE_CIVILIANS?.draw(g,a))o.paintActor(a);return true;},startTraffic:(sp,dispatch)=>{if(scene||H.speech.current()||!planTraffic())return false;if(tsStage()!=='idle'){dispatch();return true;}const p=locate(TS.map,TS.unit.x,TS.unit.y);if(!p||!o.cruiser.stageForScene({...p,angle:0})){record('traffic-staging-blocked',{point:p});toast('Move clear of the traffic-stop staging area first.');return false;}dispatch();return true;},inspect:()=>({scene,beat,starts,world:'harbor-main',trace:trace.slice()})});
 })
 ;
   if(window.ROOKIE_MAIN_CITY_ACTIVE)campaignFactory?.({H,api,campus,STX,STY,worldSpots,npcActors,cruiser,clearInput,streetGraph:()=>trafficRouter?.graph,paintActor:a=>withOriginalContext(g,()=>drawPerson(a.x,a.y,a.color,a.hat,a.name,a.dir||'down',false,true,0,a.moving?a.distance/22:null))});

@@ -43,12 +43,13 @@ function create(io){
    const tx=-c.ny,ty=c.nx,va=(b.vx-b.omega*rby-a.vx+a.omega*ray)*tx+(b.vy+b.omega*rbx-a.vy-a.omega*rax)*ty;
    const rat=rax*ty-ray*tx,rbt=rbx*ty-rby*tx,jt=clamp(-va/(a.inv+b.inv+rat*rat/a.inertia+rbt*rbt/b.inertia),-T.friction*j,T.friction*j);
    apply(a,-jt*tx,-jt*ty,rax,ray);apply(b,jt*tx,jt*ty,rbx,rby);stats.impulses++;
-   const key=ar.id<br.id?ar.id+'|'+br.id:br.id+'|'+ar.id;if(-vn>9&&time>(lastEvent.get(key)||-1)+.22){lastEvent.set(key,time);const e={a:ar.id,b:br.id,x:c.x,y:c.y,nx:c.nx,ny:c.ny,impulse:j,closing:-vn,at:time,before,after:{a:[a.vx,a.vy,a.omega],b:[b.vx,b.vy,b.omega]}};events.push(e);if(events.length>60)events.shift();io.impact?.(e,ar,br);if(ar===io.unit?.()||br===io.unit?.())shake=Math.max(shake,Math.min(3,-vn/80)*T.cameraIntensity);for(let i=0;i<Math.min(9,2+Math.floor(-vn/40))*T.particleIntensity;i++)effects.push({x:c.x,y:c.y,vx:Math.cos(i*2.4)*Math.min(50,-vn*.25),vy:Math.sin(i*2.4)*Math.min(50,-vn*.25),life:.32,max:.32});}
+   const key=ar.id<br.id?ar.id+'|'+br.id:br.id+'|'+ar.id;if(-vn>9&&time>(lastEvent.get(key)||-1)+.22){lastEvent.set(key,time);const e={a:ar.id,b:br.id,x:c.x,y:c.y,nx:c.nx,ny:c.ny,impulse:j,closing:-vn,at:time,before,after:{a:[a.vx,a.vy,a.omega],b:[b.vx,b.vy,b.omega]}};events.push(e);if(events.length>60)events.shift();const response=io.impact?.(e,ar,br);
+    if(response?.target===ar||response?.target===br){const affected=response.target===ar?a:b;affected.omega=clamp(affected.omega+response.spin,-T.maxAngularSpeed,T.maxAngularSpeed);affected.pitUntil=time+1.25;}if(ar===io.unit?.()||br===io.unit?.())shake=Math.max(shake,Math.min(3,-vn/80)*T.cameraIntensity);for(let i=0;i<Math.min(9,2+Math.floor(-vn/40))*T.particleIntensity;i++)effects.push({x:c.x,y:c.y,vx:Math.cos(i*2.4)*Math.min(50,-vn*.25),vy:Math.sin(i*2.4)*Math.min(50,-vn*.25),life:.32,max:.32});}
   }
   const correction=Math.min(T.maxCorrection,Math.max(0,c.depth-T.slop)*T.correction)/(a.inv+b.inv);if(correction>0){if(!a.active)activate(a);if(!b.active)activate(b);shift(a,-c.nx*correction*a.inv,-c.ny*correction*a.inv);shift(b,c.nx*correction*b.inv,c.ny*correction*b.inv);}stats.contacts++;
  }
  const lastEvent=new Map();
- function integrate(b,dt){if(!b.active)return;const r=b.ref;b.age+=dt;const c=Math.cos(r.angle),s=Math.sin(r.angle),long=b.vx*c+b.vy*s,lat=-b.vx*s+b.vy*c,grip=T.tireGrip*(.25+.75*Math.min(b.age/1.8,1));
+ function integrate(b,dt){if(!b.active)return;const r=b.ref;b.age+=dt;const c=Math.cos(r.angle),s=Math.sin(r.angle),long=b.vx*c+b.vy*s,lat=-b.vx*s+b.vy*c,grip=T.tireGrip*(.25+.75*Math.min(b.age/1.8,1))*(time<(b.pitUntil||0)?.45:1);
   const drag=r.parked||r===io.unit?.()&&!r.driving?T.parkedDrag:T.linearDamping,l=long*Math.exp(-drag*dt),q=lat*Math.exp(-(drag+grip)*dt);b.vx=l*c-q*s;b.vy=l*s+q*c;b.omega*=Math.exp(-T.angularDamping*dt);
   const angle=wrap(r.angle+b.omega*dt),dx=b.vx*dt,dy=b.vy*dt;
   if(safe(r,r.x+dx,r.y+dy,angle)){r.x+=dx;r.y+=dy;r.angle=angle;}

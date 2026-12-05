@@ -18,6 +18,22 @@ window.ROOKIE_CITY_AUDIO_FACTORY=function cityAudio(o){
   for(let i=0;i<n;i++){const a=2*Math.PI*i/n;data[i]=.22*Math.sin(194*a+1.2*Math.sin(7*a))+.075*Math.sin(389*a);}
   buffers.set('car_tire_squeal',sample);
  }return bus;}
+ function preparePursuitAudio(){
+  if(buffers.has('pursuit_radio'))return;
+  const rate=bound.sampleRate;
+  for(const [id,length,notes,beat] of [
+   ['pursuit_radio',.24,[740,560],.12],
+   ['pursuit_music',2.88,[110,110,165,131,110,147,165,98,110,110,165,131,110,147,196,98],.18]
+  ]){
+   const n=Math.round(rate*length),buffer=bound.createBuffer(1,n,rate),data=buffer.getChannelData(0);
+   for(let i=0;i<n;i++){
+    const time=i/rate,step=Math.floor(time/beat),age=time-step*beat;
+    const phase=2*Math.PI*(notes[step]||notes[0])*age;
+    data[i]=Math.min(1,age*180)*Math.max(0,1-age/beat)*(.48*Math.sin(phase)+.13*Math.sin(phase*2));
+   }
+   buffers.set(id,buffer);
+  }
+ }
  function pump(){const c=o.context();if(!c||!unlocked||!o.allowed())return;
   while(decoding<2&&jobs.length){const {id,resolve}=jobs.shift(),entry=spec.get(id);decoding++;
    const formats=[preferred,preferred==='ogg'?'mp3':'ogg'];
@@ -77,7 +93,10 @@ window.ROOKIE_CITY_AUDIO_FACTORY=function cityAudio(o){
   if(!allowed()){stop();return;}sharedBus();environment=o.environment();
   if(environment.paused){stop();return;}
   bus.gain.setTargetAtTime(o.gain()*(environment.dialogue?.3:1),bound.currentTime,.10);
-  updateCruiser(t);footstep(p);if(t<nextScan)return;nextScan=t+250;
+  updateCruiser(t);footstep(p);
+  if(o.pursuit?.()){preparePursuitAudio();loop('pursuit','pursuit_music',.085);}
+  else loop('pursuit',null,0);
+  if(t<nextScan)return;nextScan=t+250;
   const forest=environment.zone==='forest',coast=environment.zone==='coast',outside=!environment.indoors;
   loop('ambience',outside?(forest?'ambience_forest_birds':'ambience_city_traffic'):null,forest?.12:coast?.075:.10);
   const traffic=o.traffic();
@@ -93,6 +112,9 @@ window.ROOKIE_CITY_AUDIO_FACTORY=function cityAudio(o){
  document.addEventListener('pointerdown',unlock,true);document.addEventListener('keydown',unlock,true);
  window.addEventListener('blur',()=>{focused=false;stop();});window.addEventListener('focus',()=>focused=true);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});window.addEventListener('pagehide',stop);
- return Object.freeze({tick,stop,horn,load,play,
+ return Object.freeze({tick,stop,horn,load,play(id,...args){
+   if(id==='pursuit_radio'&&allowed()&&sharedBus())preparePursuitAudio();
+   return play(id,...args);
+  },
   stats:()=>({unlocked,contextState:o.context()?.state||'none',sharedContext:bound===o.context(),preferred,loaded:[...buffers.keys()],loading:[...loads.keys()],failed:[...failed.keys()],voices:voices.size,loops:[...loops.values()].map(v=>({id:v.id,volume:v.volume,rate:v.source.playbackRate.value})),decodedBytes:[...buffers.values()].reduce((n,b)=>n+b.length*b.numberOfChannels*4,0),counts:{...counts},recent:history.slice(),gain:bus?.gain.value||0})});
 };

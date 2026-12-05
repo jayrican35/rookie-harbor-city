@@ -121,6 +121,13 @@ function paint(state,t){
    const x=Math.max(6,Math.min(170,(state.x-4400)/1500*176)),y=Math.max(9,Math.min(103,(state.y-3220)/1000*112));mapMarker(g,x,y,state.heading);
  }
  if(Number.isFinite(state.heading))mapCompass(g);
+ const target=window.HARBOR.pursuit?.marker();
+ if(target){
+   const x=Math.max(6,Math.min(170,inMarina?(target.x-4400)/1500*176:88+(target.x-state.x)/1560*176));
+   const y=Math.max(6,Math.min(106,inMarina?(target.y-3220)/1000*112:56+(target.y-state.y)/995*112));
+   g.save();g.fillStyle='#ffab65';g.strokeStyle='#10283b';g.lineWidth=2;
+   g.beginPath();g.moveTo(x,y-5);g.lineTo(x+5,y);g.lineTo(x,y+5);g.lineTo(x-5,y);g.closePath();g.fill();g.stroke();g.restore();
+ }
 }
 window.ROOKIE_V116_HUD=Object.freeze({paint,
  blocked:()=>!!panel&&!panel.hidden||!!root?.classList?.contains?.('v125-menu-open'),

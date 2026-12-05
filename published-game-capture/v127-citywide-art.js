@@ -505,11 +505,16 @@ function parkObjects(view,margin=190){const p=ensurePark(),items=[],s=p.cellSize
  for(const o of p.cells.get(cx+':'+cy)||[])if(visible({x:o.x-o.w*(o.anchor??.5),y:o.y-o.h,w:o.w,h:o.h},view,12))items.push(o);
  return items;
 }
-function parkBlocked(x,y,r){
- if(!parkInside(x,y,48)&&(y<3880||y>4140))return false;if(parkInside(x,y)&&parkWater(x,y,r))return true;
+function parkBlocked(x,y,r,onHit){
+ if(!parkInside(x,y,48)&&(y<3880||y>4140))return false;if(parkInside(x,y)&&parkWater(x,y,r)){
+   onHit?.('water','v127-citywide-art.js: park pond');return true;
+ }
  const p=ensurePark(),s=p.cellSize;
  for(let cy=Math.floor((y-r)/s);cy<=Math.floor((y+r)/s);cy++)for(let cx=Math.floor((x-r)/s);cx<=Math.floor((x+r)/s);cx++)for(const o of p.solidCells.get(cx+':'+cy)||[]){
-   const b=o.foot;if(!b)continue;const px=Math.max(b.x,Math.min(x,b.x+b.w)),py=Math.max(b.y,Math.min(y,b.y+b.h));if((x-px)**2+(y-py)**2<r*r)return true;
+   const b=o.foot;if(!b)continue;const px=Math.max(b.x,Math.min(x,b.x+b.w)),py=Math.max(b.y,Math.min(y,b.y+b.h));if((x-px)**2+(y-py)**2<r*r){
+     if(onHit)onHit('scenic-solid','v127-citywide-art.js: park prop',{...b,id:o.id||o.file});
+     return true;
+   }
  }return false;
 }
 function coastY(x){
@@ -803,8 +808,8 @@ function scenicFor(d){
  }
  scenicCache.set(d.id,{map:d.map,trees,cells,cellSize:CELL});return trees;
 }
-function scenicBlocked(x,y,r=12,districts=[]){
- if(parkBlocked(x,y,r))return true;
+function scenicBlocked(x,y,r=12,districts=[],onHit){
+ if(parkBlocked(x,y,r,onHit))return true;
  for(const d of districts){
    if(d.id==='waterfront'||x<d.x-24||y<d.y-24||x>d.x+d.w+24||y>d.y+d.h+24)continue;
    scenicFor(d); // lazily build a deterministic index just once per native map
@@ -816,13 +821,29 @@ function scenicBlocked(x,y,r=12,districts=[]){
    for(let cy=y0;cy<=y1;cy++)for(let cx=x0;cx<=x1;cx++){
      for(const o of index.cells.get(cx+':'+cy)||[]){
        const px=dx-o.x,py=dy-o.y,limit=r+(o.t==='bigtree'?17:12);
-       if(px*px+py*py<limit*limit)return true;
+       if(px*px+py*py<limit*limit){
+         const radius=limit-r;
+         if(onHit)onHit('tree-trunk','v127-citywide-art.js: scenic trunk index',{x:d.x+o.x-radius,y:d.y+o.y-radius,w:radius*2,h:radius*2,id:o.t+'@'+(d.x+o.x)+','+(d.y+o.y)});
+         return true;
+       }
      }
    }
  }
  return false;
 }
 
+function debugScenicSolids(view,districts){
+ const boxes=parkObjects(view).filter(o=>o.foot).map(o=>({...o.foot}));
+ for(const d of districts){
+  if(d.id==='waterfront'||!visible(d,view,24))continue;
+  for(const o of scenicFor(d)){
+   const r=o.t==='bigtree'?17:12;
+   const b={x:d.x+o.x-r,y:d.y+o.y-r,w:r*2,h:r*2};
+   if(visible(b,view,0))boxes.push(b);
+  }
+ }
+ return boxes;
+}
 function depthProps(view,districts){
  const entries=[];
  if(frameZoom<.18){
@@ -904,7 +925,7 @@ window.ROOKIE_V127_CITY=Object.freeze({
  base,surface,colorKind,districtGround,midtownStreetFinish,refinesCrossing,boundaryGround,road,coastline,beachGround,walkways,parkGround,civicGround,parkBounds:PARK,depthProps,drawDepthProp,
  parkQA:()=>/[?&]pilotQA=1(?:&|$)/.test(window.location.search)?{bounds:{...PARK},trails:parkTrails.map(p=>p.map(x=>x.slice())),pond:{...pond},objects:ensurePark().objects.map(o=>({...o})),images:[...parkImages].map(([file,im])=>({file,ready:im.complete&&im.naturalWidth>0})),indexCells:ensurePark().cells.size}:null,
  civicQA:()=>/[?&]pilotQA=1(?:&|$)/.test(window.location.search)?{plaza:{...CIVIC},objects:ensurePark().objects.filter(o=>o.id?.startsWith('civic:')).map(o=>({...o}))}:null,
- building,handlesDecor,propGeometry,scenicBlocked,spriteImage:type=>spriteReady(type)?sprites[type]:null,waterBlocked:coastalWater,location,map,
+ building,handlesDecor,propGeometry,scenicBlocked,debugScenicSolids,spriteImage:type=>spriteReady(type)?sprites[type]:null,waterBlocked:coastalWater,location,map,
  metrics:()=>({...metrics,cacheMax:CAP,atlasReady:atlas.complete&&atlas.naturalWidth>0})
 });
 })();

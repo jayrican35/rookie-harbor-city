@@ -69,6 +69,18 @@ function create({roads,blocked,districtAt,actors=()=>[],player=()=>null,cruiser=
  const shape=c=>({...legPose(c),length:c.kind==='delivery'?104:86});
  function assign(c){Object.assign(c,legPose(c));c.cos=Math.cos(c.angle);c.sin=Math.sin(c.angle);c.dir=Math.abs(c.cos)>=Math.abs(c.sin)?(c.cos>0?'right':'left'):(c.sin>0?'down':'up');c.length=c.kind==='delivery'?104:86;}
  function choose(c){const reachable=graph.destinations.get(c.leg)||[];
+  if(c.pursuit){
+   const threat=c.pursuit.threat();
+   const options=graph.legs[c.leg].next.filter(id=>{
+    const route=graph.turns[id];return graph.live.has(route.to)&&!closures.has(route.to);
+   }).map(id=>{
+    const turn=graph.turns[id],exit=graph.legs[turn.to].path;
+    const ahead=pose(exit,Math.min(380,exit.length));
+    const blockedExit=obstructed(c,pose(exit,Math.min(80,exit.length)),4);
+    return {id,score:dist(ahead,threat)+random()*c.pursuit.turnBias*8-(blockedExit?450:0)-(turn.kind==='uturn'?120:0)};
+   });
+   if(options.length)return options.sort((a,b)=>b.score-a.score)[0].id;
+  }
   const available=reachable.filter(id=>!closures.has(id));if(c.destination===undefined||c.destination===c.leg||closures.has(c.destination)||!reachable.includes(c.destination))c.destination=available[Math.floor(random()*available.length)];
   const queue=[c.leg],via=new Map([[c.leg,null]]);let found=null;
   while(queue.length){const id=queue.shift();if(id===c.destination){found=id;break;}for(const t of graph.legs[id].next){const to=graph.turns[t].to;if(graph.live.has(to)&&!closures.has(to)&&!via.has(to)){via.set(to,{prev:id,turn:t});queue.push(to);}}}
@@ -99,6 +111,7 @@ function create({roads,blocked,districtAt,actors=()=>[],player=()=>null,cruiser=
  let recoveries=0,reroutes=0,offscreenReentries=0;
  function outside(p){const v=view();return !!v&&(p.x<v.x-250||p.y<v.y-250||p.x>v.x+v.w+250||p.y>v.y+v.h+250);}
  function reenter(c){
+  if(c.pursuitTracked)return false;
   // Bounded ambient management only: source AND destination must be outside
   // the expanded camera. Unit 9 never uses this pool. Visible cars never snap.
   if(!outside(c))return false;
@@ -132,6 +145,7 @@ function create({roads,blocked,districtAt,actors=()=>[],player=()=>null,cruiser=
  }
  function release(c){for(const [n,owner]of reservations)if(owner===c.id)reservations.delete(n);c.wait=0;c.playerWait=0;c.stopReason='impact';}
  function rejoin(c){
+  if(c.pursuitHold)return false;
   // Search only when a displaced car has settled, never every frame. The
   // connector begins at its actual pose and ends on a validated live lane.
   const choices=[];for(const id of ids){const l=graph.legs[id];for(let s=0;s<=l.path.length;s+=40){const p=pose(l.path,s),d=dist(c,p);if(d<230)choices.push({id,s,p,d,score:d+Math.abs(wrap(p.angle-c.angle))*35});}}
@@ -144,10 +158,12 @@ function create({roads,blocked,districtAt,actors=()=>[],player=()=>null,cruiser=
  }
  function step(dt){accumulator+=Math.max(0,Math.min(.05,dt||0));while(accumulator>=1/30){tick(1/30);accumulator-=1/30;}}
  function tick(dt){clock+=dt;for(const [id,until] of closures)if(until<clock)closures.delete(id);
-  for(const c of cars){if(impacts()?.owns(c))continue;const current=c.recovery||(c.turn===null?graph.legs[c.leg]:graph.turns[c.turn]),remaining=current.path.length-c.distance;
+  for(const c of cars){if(impacts()?.owns(c))continue;
+   if(c.pursuitHold){c.velocity=0;c.stopped=true;continue;}
+   const current=c.recovery||(c.turn===null?graph.legs[c.leg]:graph.turns[c.turn]),remaining=current.path.length-c.distance;
    if(c.wait>30&&reenter(c))continue;
-   if(c.wait>7&&c.turn===null&&!c.recovery&&clock>(c.retryAt||0)){
-    c.retryAt=clock+3;
+   if(c.wait>(c.pursuit?1.1:7)&&c.turn===null&&!c.recovery&&clock>(c.retryAt||0)){
+    c.retryAt=clock+(c.pursuit?1.5:3);
     const options=graph.legs[c.leg].next.filter(t=>graph.live.has(graph.turns[t].to)&&!obstructed(c,pose(graph.legs[graph.turns[t].to].path,80),5));
     if(remaining<125&&options.length&&options.some(t=>t!==c.nextTurn)){c.nextTurn=options.find(t=>t!==c.nextTurn);c.destination=graph.turns[c.nextTurn].to;reroutes++;}
     else if(recover(c))continue;
@@ -161,10 +177,20 @@ function create({roads,blocked,districtAt,actors=()=>[],player=()=>null,cruiser=
    const district=districtAt(c.x,c.y),base=/residential|southbay|waterfront|westfield/.test(district)?70:/industrial/.test(district)?80:c.speed;
    let target=c.recovery?28:c.turn===null?base:(current.kind==='uturn'?28:current.kind==='straight'?base:52);
    if(!c.recovery&&c.turn===null&&remaining<130)target=Math.min(target,55);
+   if(c.pursuit){
+    c.pursuit.reaction=Math.max(0,c.pursuit.reaction-dt);
+    if(!c.pursuit.reaction&&!c.recovery){
+     const turn=c.turn===null?graph.turns[c.nextTurn]:current;
+     const corner=turn?.kind==='uturn'?58:turn?.kind==='straight'?c.pursuit.pace:c.pursuit.corner;
+     target=c.turn===null?Math.min(c.pursuit.pace,Math.sqrt(corner**2+480*remaining)):corner;
+    }
+   }
    if(hold)target=Math.min(target,Math.max(0,(remaining-84)*1.2));
-   const look=Math.min(remaining,Math.max(65,c.velocity*.85)),lookReason=obstructionReason(c,pose(current.path,c.distance+look),14);if(lookReason)target=0;
-   if(c.deliveryUntil>clock)target=0;
-   c.velocity=target<c.velocity?Math.max(target,c.velocity-240*dt):Math.min(target,c.velocity+65*dt);
+   const look=Math.min(remaining,c.pursuit?Math.max(28,c.velocity*.44):Math.max(65,c.velocity*.85));
+   const lookReason=obstructionReason(c,pose(current.path,c.distance+look),14);
+   if(lookReason)target=c.pursuit?Math.min(target,look*1.2):0;
+   if(!c.pursuit&&c.deliveryUntil>clock)target=0;
+   c.velocity=target<c.velocity?Math.max(target,c.velocity-240*dt):Math.min(target,c.velocity+(c.pursuit?.accel||65)*dt);
    let move=Math.min(c.velocity*dt,remaining);if(hold)move=Math.min(move,Math.max(0,remaining-84));
    const next=pose(current.path,c.distance+move),nextReason=obstructionReason(c,next,5);if(nextReason){move=0;c.velocity=0;}
    c.distance+=move;c.stopped=move<.01;c.wait=c.stopped?c.wait+dt:0;assign(c);

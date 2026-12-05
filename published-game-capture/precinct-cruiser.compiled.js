@@ -187,7 +187,7 @@ function updateCar(dt, tNow){
 return updateCar;};
 function valid(v){return !!v&&v.id==='precinct-unit-9'&&Number.isFinite(v.x)&&Number.isFinite(v.y)&&Number.isFinite(v.angle)&&v.x>=-3100&&v.x<=9656&&v.y>=0&&v.y<=4680;}
 function restored(v){return {...(valid(v)?{x:v.x,y:v.y,angle:v.angle}:SPAWN),id:'precinct-unit-9',map:'harbor-main',speed:0,engine:false,lightMode:['off','red','blue','alternating'].includes(v?.lightMode)?v.lightMode:'off'};}
-H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}){
+H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact,trackCollision,recordDriveContact,surfaceAt,districtName}){
  let owner=null,car=null,update=null,driving=false,lastSave=0,collisions=0,saveError=false,lastContact=null;
  const V=window.ROOKIE_CRUISER_VISUAL;let visual=V?.create(),lightHeld=false;
  const artOptions={candidate:new URLSearchParams(location.search).get('cruiserCandidate')==='1',legacy:new URLSearchParams(location.search).get('cruiserLegacy')==='1'};
@@ -225,8 +225,8 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
   </div>
   <div class="drive-primary">
    <div class="drive-steering" role="group" aria-label="Steering">
-    <button type="button" data-car="left" aria-label="Hold to steer left">â€¹</button>
-    <button type="button" data-car="right" aria-label="Hold to steer right">â€º</button>
+    <button type="button" data-car="left" aria-label="Hold to steer left">‹</button>
+    <button type="button" data-car="right" aria-label="Hold to steer right">›</button>
    </div>
    <div class="drive-pedals" role="group" aria-label="Pedals">
     <button type="button" data-car="down" aria-label="Hold to brake, then reverse"><span>Brake<small>Reverse</small></span></button>
@@ -622,14 +622,34 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
  function eligible(){return campus.open&&!H.academy?.active()&&!H.outbreak?.active();}
  function clearMotion(){if(car){car.driveVelocityX=car.driveVelocityY=car.lateralSpeed=car.slipAngle=car.tractionLoss=car.tractionRecovery=car.handbrakeDirection=car.slideRecovery=0;car.rearWheelSlip=car.rearWheelSpeed=0;car.drifting=car.burnout=car.wasHandbraking=false;}}
  function reset(){lightHeld=false;heldKeys.clear();heldPointers.clear();Object.keys(input).forEach(k=>input[k]=false);proxy.__carSpace=false;controls.querySelectorAll('button').forEach(b=>b.classList.remove('held'));}
- function ensure(){if(eligible()&&!loading){loading=true;V?.load();image.src='./assets/police-driving/cruiser-16-source.png';}if(owner===state)return;owner=state;car=restored(state.connectedCruiser);visual=V?.create();driving=false;reset();show();update=controllerFactory(car,input,proxy,collides,()=>persist(false),impact=>{collisions++;if(lastContact&&impact>3)window.ROOKIE_BANTER?.contact(lastContact,'vehicle-contact',performance.now());});}
+ function ensure(){if(eligible()&&!loading){loading=true;V?.load();image.src='./assets/police-driving/cruiser-16-source.png';}if(owner===state)return;owner=state;car=restored(state.connectedCruiser);visual=V?.create();driving=false;reset();show();update=controllerFactory(car,input,proxy,(x,y,a)=>collides(x,y,a,trackCollision?.()?recordDriveContact:null),()=>persist(false),impact=>{collisions++;H.pursuit?.obstacle(impact);if(lastContact&&impact>3)window.ROOKIE_BANTER?.contact(lastContact,'vehicle-contact',performance.now());});}
  function persist(force=true){if(!owner||owner!==state||!eligible())return false;if(!force&&Date.now()-lastSave<700)return true;lastSave=Date.now();state.connectedCruiser={id:car.id,x:car.x,y:car.y,angle:car.angle,lightMode:car.lightMode};saveError=H.save()===false;if(saveError)message('Your cruiser could not be saved. Keep this page open and export your save from Menu.');return !saveError;}
- function collides(x,y,angle){
+ function collides(x,y,angle,trace){
   lastContact=null;
   const c=Math.cos(angle),s=Math.sin(angle);
-  // Cover the complete 96×48 footprint, using the SAME solid/water/traffic gate.
-  for(const lx of [-40,-20,0,20,40])for(const ly of [-16,0,16])if(blocked(x+lx*c-ly*s,y+lx*s+ly*c,9,true,true,!!H.cityCollisions))return true;
-  for(const a of actors())if(obbHitsRect(x,y,angle,{x:a.x-11,y:a.y-11,w:22,h:22})){lastContact=a;return true;}
+  let px,py;
+  const report=trace&&( (kind,source,box)=>{
+   const dx=x-car.x,dy=y-car.y;
+   let nx=box?px-Math.max(box.x,Math.min(box.x+box.w,px)):0;
+   let ny=box?py-Math.max(box.y,Math.min(box.y+box.h,py)):0;
+   if(!nx&&!ny){nx=-dx;ny=-dy;}
+   const n=Math.hypot(nx,ny)||1;
+   trace({district:districtName?.(px,py),car:{x:car.x,y:car.y,angle:car.angle,speed:car.speed,vx:car.driveVelocityX||0,vy:car.driveVelocityY||0},
+    attempted:{x,y,angle,dx,dy},probe:{x:px,y:py},surface:surfaceAt?.(px,py),
+    collider:{kind,source,id:box?.id||kind,bounds:box||null},normal:{x:nx/n,y:ny/n},
+    response:car.impactState||'static-contact'});
+  });
+  // Physical samples follow the real heading, independently of the sprite.
+  for(const lx of [-40,-20,0,20,40])for(const ly of [-16,0,16]){
+   px=x+lx*c-ly*s;py=y+lx*s+ly*c;
+   if(blocked(px,py,9,true,true,!!H.cityCollisions,report))return true;
+  }
+  for(const a of actors()){
+   const box={x:a.x-11,y:a.y-11,w:22,h:22,id:a.id||a.name};
+   if(obbHitsRect(x,y,angle,box)){
+    lastContact=a;px=a.x;py=a.y;report?.('pedestrian','connected actors',box);return true;
+   }
+  }
   return false;
  }
  function show(){showLightMode();controls.hidden=!driving;modal.classList.toggle('connected-cruiser-driving',driving);}
@@ -721,13 +741,13 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
   audioState:()=>{ensure();return{x:car.x,y:car.y,speed:car.speed,engine:car.engine,driving,
    acceleration:visual?.acceleration||0,burnout:car.burnout,slip:visual?.slip||0,
    throttle:!proxy.__carSpace&&(car.speed<0?input.down&&!input.up:(input.up||input.performance)&&!input.down&&!input.handbrake)};},
-  active:()=>driving,position:()=>{ensure();return {x:car.x,y:car.y};},
+  active:()=>driving,speed:()=>car?.speed||0,position:()=>{ensure();return {x:car.x,y:car.y};},
   blocksWalker:(x,y,r)=>{ensure();return !driving&&obbHitsRect(car.x,car.y,car.angle,{x:x-r,y:y-r,w:r*2,h:r*2});},
   overlapsTraffic:tc=>{ensure();if(Math.abs(car.x-tc.x)>180||Math.abs(car.y-tc.y)>180)return false;if(Number.isFinite(tc.angle)&&window.ROOKIE_CITY_TRAFFIC)return window.ROOKIE_CITY_TRAFFIC.overlap({x:car.x,y:car.y,angle:car.angle,length:96,width:48},tc);const h=tc.dir==='left'||tc.dir==='right',w=h?(tc.kind==='delivery'?104:86):38,l=h?38:(tc.kind==='delivery'?104:86);return obbHitsRect(car.x,car.y,car.angle,{x:tc.x-w/2,y:tc.y-l/2,w,h:l});},
   yields:tc=>{ensure();const dx=car.x-tc.x,lateral=Math.abs(Math.sin(car.angle))*48+Math.abs(Math.cos(car.angle))*24+19;return Math.abs(car.y-tc.y)<lateral&&Math.abs(dx)<165&&(tc.dir==='left'?dx<0:dx>0);},
   suspend:()=>{ensure();if(driving){car.speed=0;car.engine=false;clearMotion();interact();if(driving)return false;}reset();persist();return true;},
   snapshot:()=>{ensure();return {...car,driving,collisions,saveError,assetReady:image.complete&&image.naturalWidth>0,count:1,visual:visual?V.inspect(visual):null,art:V?.status()};},
-  collisionAt:(x,y,a)=>{ensure();return collides(x,y,a);}
+  collisionAt:(x,y,a,trace)=>{ensure();return collides(x,y,a,trace);}
  });
 }};
 })();

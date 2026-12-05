@@ -291,7 +291,7 @@ function prepareRoadPlan(source,nodes,native=[]){
  roadMetrics.junctions=roads.reduce((sum,a,i)=>sum+roads.slice(i+1).filter(b=>a.axis!==b.axis&&a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y).length,0);
  return {roads,crossings:paintCrossings};
 }
-function drawRoadNetwork(g,source,nodes,view,native=[]){
+function drawRoadNetwork(g,source,nodes,view,native=[],finish){
  prepareRoadAssets();if(!roadImage)return false;
  if(!roadPlan)roadPlan=prepareRoadPlan(source,nodes,native);
  const {roads,crossings}=roadPlan;
@@ -304,6 +304,7 @@ function drawRoadNetwork(g,source,nodes,view,native=[]){
   const outside=at+(side?0.5:-0.5);
   const cuts=roads.filter(o=>o!==r&&(horizontal?outside>=o.y&&outside<o.y+o.h:outside>=o.x&&outside<o.x+o.w))
    .map(o=>horizontal?[o.x,o.x+o.w]:[o.y,o.y+o.h]);
+  for(const cut of finish?.cuts||[])if(cut.axis===r.axis&&cut.at===at)cuts.push([cut.from,cut.to]);
   if(horizontal&&r.y===1721){cuts.push([900,996]);if(!side)cuts.push([1856,2002]);}
   for(const [lo,hi]of cuts)spans=spans.flatMap(([a,b])=>hi<=a||lo>=b?[[a,b]]:[[a,Math.max(a,lo)],[Math.min(b,hi),b]].filter(([x,y])=>y>x));
   return {at,spans};
@@ -326,6 +327,7 @@ function drawRoadNetwork(g,source,nodes,view,native=[]){
    if(r.axis==='h')curb(side?'curb_bottom':'curb_top',a,e.at+(side?0:-9),b-a,9);
    else curb('curb_vertical',e.at+(side?0:-9),a,9,b-a);
   }}
+  if(r.kind==='turnaround')continue;
   const horizontal=r.axis==='h',start=Math.max(horizontal?r.x:r.y,horizontal?view.x-64:view.y-64),end=Math.min(horizontal?r.x+r.w:r.y+r.h,horizontal?view.x+view.w+64:view.y+view.h+64);
   for(let a=Math.floor(start/42)*42;a<end;a+=42){
    if(a<start)continue; // do not spill a dash before a native segment begins
@@ -334,6 +336,7 @@ function drawRoadNetwork(g,source,nodes,view,native=[]){
    const box=horizontal?{x:a-22,y:center-3,w:44,h:6}:{x:center-3,y:a-22,w:6,h:44};
    if(roads.some(o=>o.axis!==r.axis&&intersects(r,o)&&(horizontal?
     box.x<o.x+o.w&&box.x+box.w>o.x:box.y<o.y+o.h&&box.y+box.h>o.y)))continue;
+   if(finish?.crossings.some(c=>c.axis===r.axis&&Math.abs((horizontal?c.y:c.x)-center)<10&&Math.abs((horizontal?c.x:c.y)-a)<40))continue;
    if(crossings.some(c=>c.axis===r.axis&&Math.abs((horizontal?c.y:c.x)-center)<4&&Math.abs((horizontal?c.x:c.y)-a)<70))continue;
    drawRoadDecal(g,'yellow_dashes',horizontal?a:center,horizontal?center:a,1,horizontal?0:Math.PI/2);
   }
@@ -419,6 +422,11 @@ function trafficGroundScale(car){
  if(car.kind==='patrol')return window.ROOKIE_CRUISER_VISUAL?.manifest()?.groundScaleY||1;
  if(fleetMode==='previous'||fleetMode==='pilot'&&car.kind!=='civilian')return 1;
  return car.kind==='civilian'||car.kind==='delivery'?fleetGroundY:1;
+}
+function trafficDescription(car){
+ const art=fleetMode==='pilot'&&car.kind==='civilian'?'family_sedan_sand':fleetStyle(car);
+ const [body,shape,...paint]=art.split('_');
+ return paint.join(' ')+' '+body+' '+shape;
 }
 const trafficHeadings={right:0,down:Math.PI/2,left:Math.PI,up:-Math.PI/2};
 function trafficHeading(car){
@@ -508,7 +516,7 @@ window.ROOKIE_V135_WALL_KIT=Object.freeze({
  version:'v135-phase1-wall-kit',
  drawTest,drawFacadeWindow,drawEntranceStatic,drawEntranceDoors,drawGroundSprite,fillGround,drawCommunitySprite,prepareCommunityAssets,fillCommunityGround,drawCommunityBorder,
  drawRoadNetwork,fillRoadMaterial,drawRoadDecal,
- preparePerspectivePilot,drawPilotVehicle,trafficContactSize,trafficGroundScale,
+ preparePerspectivePilot,drawPilotVehicle,trafficContactSize,trafficGroundScale,trafficDescription,
  fleetQA:()=>fleetQA?{limit:fleetLimit,loaded:[...fleetImages.keys()],loads:fleetLoads,evictions:fleetEvictions,samples:Object.fromEntries(fleetSamples)}:null,
  prepareInteriorWalls,drawInteriorModule,
  interiorWalls:()=>({loaded:!!interiorSheet,error:interiorError,frames:Object.keys(interiorManifest?.frames||{}).length,draws:interiorDraws}),

@@ -12,7 +12,7 @@
    route:[[720,1376],[770,1376],[770,1312],[720,1312]]};return actor;
  }
  function talking(){const s=window.HARBOR?.speech?.current();return enabled()&&!!s&&['Chicken','Banana'].includes(s.speaker);}
- function pose(a,t){const speech=window.HARBOR?.speech?.current(),hint=window.ROOKIE_PARKING_ENCOUNTER?.poseFor(a),argue=hint==='argue'||hint!=='walk'&&talking()&&speech.speaker==='Chicken';
+ function pose(a,t){const speech=window.HARBOR?.speech?.current(),hint=window.ROOKIE_PARKING_ENCOUNTER?.poseFor(a),argue=a.cinematicPose==='argue'||hint==='argue'||hint!=='walk'&&talking()&&speech.speaker==='Chicken';
   const set=argue?pack.argue:pack.walk,dir=pack.walk.directions.includes(a.dir)?a.dir:'down';
   return{kind:argue?'argue':'walk',dir,row:argue?0:pack.walk.directions.indexOf(dir),
    frame:argue?Math.floor(t/set.durationMsPerFrame)%4:a.moving?Math.floor(a.distance/a.stepLength)%4:0,

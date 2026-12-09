@@ -72,6 +72,11 @@ window.ROOKIE_COMEDY_CAMPAIGN=function(io){
  ];
  let owner=null,active=null,playing=null,clock=0,homes=null;
  const pair=()=>[window.ROOKIE_CHICKEN?.actor(),window.ROOKIE_BANANA?.actor()];
+ const adventures=window.ROOKIE_COMEDY_ACTIONS?.(io,pair,covered=>{
+  if(playing)return false;
+  if(active&&covered){restore();active=null;}
+  return !active;
+ });
  function stage(){
   const s=state(),arc=s.arc;
   if(arc?.done)return 'dawn';
@@ -92,10 +97,13 @@ window.ROOKIE_COMEDY_CAMPAIGN=function(io){
  function enabled(){
   return window.ROOKIE_MAIN_CITY_ACTIVE&&H.seamlessCampusV115.isOpen()&&!H.academy.active()&&!H.outbreak.active();
  }
- function tick(dt){
+ function storyTick(dt){
   const s=state();
   if(owner!==s){restore();owner=s;active=null;playing=null;clock=0;}
   if(playing&&!H.speech.current())playing=null;
+  if(active&&!playing&&(active.key!==stage()||s.connectedEvents?.comedyCampaign?.[active.key]||adventures?.tracked())&&
+    !active.actors.some(visible)&&!homes?.some(visible)){restore();active=null;}
+  if(adventures?.owns()||adventures?.tracked())return;
   if(!enabled()||!s.connectedEvents?.precinctParkingEncounter||H.pursuit?.inspect().phase||H.speech.current()||H.campaignScenes?.active()||window.ROOKIE_PARKING_ENCOUNTER?.locked())return;
   clock+=dt;if(clock<1)return;clock=0;
   const key=stage(),episode=episodes.find(e=>e[0]===key);
@@ -144,8 +152,13 @@ window.ROOKIE_COMEDY_CAMPAIGN=function(io){
   if(ok)playing=scene;
   return ok;
  }
- return Object.freeze({tick,near,interact,
-  holds:a=>!!playing&&playing.actors.includes(a),
+ return Object.freeze({tick(dt){storyTick(dt);adventures?.tick(dt);},near,interact:()=>interact()||adventures?.interact(),
+  camera:()=>adventures?.camera(),departing:()=>adventures?.departing(),
+  actionNear:()=>adventures?.canUse(),trafficLimit:car=>adventures?.trafficLimit(car)??Infinity,blocked:()=>adventures?.blocked(),
+  drawActions:g=>adventures?.paint(g),drawDeparture:g=>adventures?.drawDeparture(g),drawActor:(g,a,draw)=>adventures?adventures.drawActor(g,a,draw):draw(),
+  close:()=>adventures?.close(),dismiss:()=>adventures?.dismiss(),qa:()=>adventures?.qa(),stageAdventure:id=>adventures?.stage(id),
+  occupied:()=>adventures?.owns()||!!playing,journal:()=>adventures?.journal(),
+  holds:a=>(!!playing&&playing.actors.includes(a))||adventures?.holds(a),
   inspect:()=>({stage:stage(),goal:goal(),active:active?.key||null,title:active?.episode[1],actors:active?.actors.map(a=>({id:a.id,x:a.x,y:a.y})),episodes:episodes.map(e=>({id:e[0],title:e[1],lines:e[2]}))})
  });
 };

@@ -168,9 +168,10 @@ function npc(g,actor){
  // Only the original physical precinct cast, NOT pedestrians, city NPCs,
  // the player's Jay sprite or Marina/Zombie/Academy actors.
  const id=String(actor?.id||'');
- if(!id.startsWith('station-npc:')&&id!=='campus-npc:diaz'&&
+ const footPatrol=id==='ambient:midtown:precinct-patrol';
+ if(!footPatrol&&!id.startsWith('station-npc:')&&id!=='campus-npc:diaz'&&
    !id.startsWith('v133-precinct:'))return false;
- const key=H.cast?.identity?.(actor.name,false);
+ const key=footPatrol?'okafor':H.cast?.identity?.(actor.name,false);
  // MAYA is not on the 8-file officer atlas: the original classic precinct
  // drew her from the separate, measured station-cast.png visitor sheet.
  const visitor=!key&&actor.name==='MAYA'&&H.precinctVisual?.spec?.actors?.maya;
@@ -185,7 +186,9 @@ function npc(g,actor){
  }
  if(!imageReady(im)){stats.fallbacks++;return false;}
  const dir=actor.dir==='up'?1:actor.dir==='left'?2:actor.dir==='right'?3:0;
- const frame=spec.frames[dir*3];
+ const phase=footPatrol&&actor.moving?actor.distance/12:actor.walkPhase;
+ const pose=H.walkAnimation?.column(phase)??0;
+ const frame=spec.frames[dir*3+pose];
  if(!frame||!Array.isArray(frame.rect))return false;
  const [sx,sy,sw,sh]=frame.rect;
  const scale=(spec.heightInWorld||66)/(visitor?spec.sourceHeight:spec.frames[0].rect[3]);

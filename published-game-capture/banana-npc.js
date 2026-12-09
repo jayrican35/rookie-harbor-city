@@ -11,7 +11,7 @@
  function talking(){return enabled()&&['Chicken','Banana'].includes(window.HARBOR?.speech?.current()?.speaker);}
  function pose(a,t){const s=window.HARBOR?.speech?.current(),speaks=talking()&&s.speaker===pack.name;
   const mood=speaks?document.getElementById('dlgPanel')?.dataset.comicStyle:null;
-  const hint=window.ROOKIE_PARKING_ENCOUNTER?.poseFor(a),kind=hint||(speaks?(['angry','excited'].includes(mood)?'argue':'talk'):a.moving?'walk':'idle'),set=pack[kind];
+  const hint=window.ROOKIE_PARKING_ENCOUNTER?.poseFor(a),kind=a.cinematicPose||hint||(speaks?(['angry','excited'].includes(mood)?'argue':'talk'):a.moving?'walk':'idle'),set=pack[kind];
   const dir=pack.walk.directions.includes(a.dir)?a.dir:'down',phase=Math.floor(t/set.durationMsPerFrame)%4;
   // Owner-supplied repair restores all four complete talking cells.
   const frame=kind==='walk'?(a.moving?Math.floor(a.distance/a.stepLength)%4:0):phase;

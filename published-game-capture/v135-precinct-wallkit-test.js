@@ -68,6 +68,10 @@ function drawGroundSprite(g,id,x,y,w,h){
 function fillGround(g,id,x,y,w,h){
  const f=groundManifest?.frames?.[id];
  if(!groundLoaded||!groundSheet||!f||w<=0||h<=0)return false;
+ const city=window.ROOKIE_V127_CITY;
+ if((id==='grass'||id==='grass_var')&&city){
+  city.bakeGrass(g,x,y,w,h);groundDraws++;return true;
+ }
  const a=f.atlas;
  // Repeating the true native-size PNGs — NO resizing — clipped to the
  // EXISTING walk/road/parking rectangles in the original V133 ground cache.
@@ -125,7 +129,7 @@ function drawFacadeWindow(g,x,y,w,h){
  }
  return success;
 }
-function drawEntranceStatic(g,centerX=572){
+function drawEntranceStatic(g,centerX=572,includeAwning=true){
  if(!loaded||manifest.version!=='precinct9-entrance-phase3')return false;
  const x=Math.round(centerX);
  // Reuse original Phase-1 columns and caps, as well as original V134
@@ -137,11 +141,9 @@ function drawEntranceStatic(g,centerX=572){
   ['pilaster_divider',x-94,517],
   ['pilaster_divider',x+62,517],
   ['stone_column_cap',x-110,510],
-  ['stone_column_cap',x+46,510],
-  ['entry_blue_awning_roof',x-128,458],
-  ['entry_blue_awning_edge',x-128,510],
-  ['entry_main_entrance_sign',x-96,514]
+  ['stone_column_cap',x+46,510]
  ];
+ if(includeAwning)parts.push(['entry_blue_awning_roof',x-128,458],['entry_blue_awning_edge',x-128,510],['entry_main_entrance_sign',x-96,514]);
  for(const [id,px,py]of parts)tile(g,id,px,py);
  entranceFrames++;return true;
 }
@@ -181,6 +183,8 @@ function drawCommunitySprite(g,id,x,y){
 }
 function fillCommunityGround(g,id,x,y,w,h){
  const f=communityManifest?.frames?.[id];if(!f||!communityAtlas)return false;
+ const city=window.ROOKIE_V127_CITY;
+ if(id==='grass'&&city){city.bakeGrass(g,x,y,w,h);return true;}
  g.save();g.imageSmoothingEnabled=false;g.beginPath();g.rect(x,y,w,h);g.clip();
  for(let yy=Math.floor(y/f.h)*f.h;yy<y+h;yy+=f.h)
   for(let xx=Math.floor(x/f.w)*f.w;xx<x+w;xx+=f.w)

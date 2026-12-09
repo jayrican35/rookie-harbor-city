@@ -12,7 +12,7 @@ if(!H?.worldV115||!H?.seamlessCampusV115) {
   // draw-time, but initialization requires only the canonical world registry.
 }
 const WORLD={minX:-3100,maxX:9656,minY:0,maxY:4680};
-const CHUNK=256,CAP=112;
+const CHUNK=256,CAP=112,GRASS_CAP=144;
 const atlas=new Image();atlas.decoding='async';atlas.src='./assets/v116-marina/marina-detail-tiles.png';
 const spriteFiles={
  tree:'shade_tree.webp',bigtree:'shade_tree.webp',palm:'palm.webp',
@@ -26,8 +26,8 @@ for(const [type,file] of Object.entries(spriteFiles)){
  const im=new Image();im.decoding='async';im.src='./assets/exterior/'+file;sprites[type]=im;
 }
 const spriteReady=type=>!!(sprites[type]?.complete&&sprites[type]?.naturalWidth>0);
-const cache=new Map();const metrics={chunks:0,drawn:0,props:0,coast:0,details:0};
-let frameZoom=1; // use color LOD only when whole-city overview is zoomed far out
+const cache=new Map(),grassCache=new Map();const metrics={chunks:0,drawn:0,props:0,coast:0,details:0};
+let frameZoom=1,grassFrameDetail=true; // use color LOD only when whole-city overview is zoomed far out
 // Invalidate fallback-color chunks as soon as the shared atlas decodes.
 // Otherwise first-frame blank tiles could remain cached across the whole city.
 atlas.addEventListener('load',()=>cache.clear());
@@ -46,6 +46,84 @@ function colorKind(c){
  if(r>g*1.2&&g>b*.99)return 'sand';
  return r>125?'brick':'stone';
 }
+  const mix=(a,b,t)=>a+(b-a)*t;
+  const limit=n=>Math.max(0,Math.min(1,n));
+  const fade=n=>{const t=limit(n);return t*t*(3-2*t);};
+  function grassSeed(x,y,salt=0){
+    let n=Math.imul(x+salt,374761393)+Math.imul(y-salt,668265263)|0;
+    n=Math.imul(n^(n>>>13),1274126177);
+    return ((n^(n>>>16))>>>0)/4294967295;
+  }
+  function grassField(x,y,scale,salt){
+    const sx=x/scale,sy=y/scale,ix=Math.floor(sx),iy=Math.floor(sy),fx=fade(sx-ix),fy=fade(sy-iy);
+    return mix(mix(grassSeed(ix,iy,salt),grassSeed(ix+1,iy,salt),fx),mix(grassSeed(ix,iy+1,salt),grassSeed(ix+1,iy+1,salt),fx),fy);
+  }
+  const GRASS_PIXELS=CHUNK/2;
+  const grassEdge=(x,y,b)=>Math.min(x-b.x,b.x+b.w-x,y-b.y,b.y+b.h-y);
+  function cityGrassProfile(x,y,grid,turf){
+    // Feather broader woodland and open lawn patches without marking district edges.
+    const woodland=fade((grassField(x,y,780,41)-.38)*2.5);
+    const lawn=fade((grassField(x,y,420,67)-.49)*3)*(1-woodland);
+    const stripe=Math.sin((y+x*.17)*.071)*lawn;
+    const coarse=grid-.5,fine=turf-.5;
+    return [
+      94+coarse*31+fine*16-woodland*22+stripe*3.8,
+      141+coarse*31+fine*17-woodland*20+stripe*5.3,
+      60+coarse*17+fine*13-woodland*7+stripe*2.3
+    ];
+  }
+  let grassOverview;
+  function drawGrassOverview(g,r){
+    // A single coarse texture keeps the same geography at whole-city zoom.
+    if(!grassOverview){
+      grassOverview=document.createElement('canvas');
+      grassOverview.width=Math.ceil((WORLD.maxX-WORLD.minX)/64);
+      grassOverview.height=Math.ceil((WORLD.maxY-WORLD.minY)/64);
+      const c=grassOverview.getContext('2d'),pixels=c.createImageData(grassOverview.width,grassOverview.height);
+      for(let y=0;y<grassOverview.height;y++)for(let x=0;x<grassOverview.width;x++){
+        const wx=WORLD.minX+x*64,wy=WORLD.minY+y*64;
+        const color=cityGrassProfile(wx,wy,grassField(wx,wy,186,7),.5);
+        pixels.data.set([...color,255],(y*grassOverview.width+x)*4);
+      }
+      c.putImageData(pixels,0,0);
+    }
+    g.save();g.imageSmoothingEnabled=true;
+    g.drawImage(grassOverview,(r.x-WORLD.minX)/64,(r.y-WORLD.minY)/64,r.w/64,r.h/64,r.x,r.y,r.w,r.h);
+    g.restore();
+  }
+  function renderGrassTile(x,y,profile=cityGrassProfile,bounds=null){
+    const canvas=document.createElement('canvas');canvas.width=canvas.height=GRASS_PIXELS;
+    const c=canvas.getContext('2d'),raster=c.createImageData(GRASS_PIXELS,GRASS_PIXELS);
+    for(let py=0;py<GRASS_PIXELS;py++)for(let px=0;px<GRASS_PIXELS;px++){
+      const wx=x+px*2,wy=y+py*2;
+      const patterned=grassField(wx,wy,186,7),texture=grassField(wx,wy,24,19);
+      const palette=profile(wx,wy,patterned,texture);
+      const fleck=(grassSeed(wx,wy,29)-.5)*18;
+      const edge=bounds?grassEdge(wx,wy,bounds):Infinity;
+      const density=fade((edge+(patterned-.5)*76+(texture-.5)*46)/160);
+      const i=(py*GRASS_PIXELS+px)*4;
+      raster.data[i]=palette[0]+fleck;raster.data[i+1]=palette[1]+fleck*.86;raster.data[i+2]=palette[2]+fleck*.63;
+      raster.data[i+3]=255*density;
+    }
+    c.putImageData(raster,0,0);
+    // Sparse grass blades and clover breaks are baked once at world-aligned coordinates.
+    const blooms=['#e6d9a8','#c7b877','#c5c38e'];
+    for(let py=3;py<GRASS_PIXELS-2;py+=4)for(let px=2;px<GRASS_PIXELS-2;px+=4){
+      const wx=x+px*2,wy=y+py*2;
+      const edge=bounds?grassEdge(wx,wy,bounds):Infinity;
+      if(edge<105)continue;
+      const density=grassField(wx,wy,58,35);
+      if(grassSeed(wx,wy,49)>.17+density*.32)continue;
+      const tx=px+Math.floor(grassSeed(wx,wy,73)*3),ty=py+Math.floor(grassSeed(wx,wy,76)*3);
+      c.fillStyle=density>.53?'#3b593272':'#50663765';
+      c.fillRect(tx,ty+1,3,1);c.fillRect(tx+1,ty-1,1,3);
+      c.fillStyle=density>.53?'#7c9e4a':'#92a54e';c.fillRect(tx,ty,1,1);
+      if(grassSeed(wx,wy,27)>.94&&density>.49){
+        c.fillStyle=blooms[Math.floor(grassSeed(wx,wy,24)*blooms.length)];c.fillRect(tx+2,ty,1,1);
+      }
+    }
+    return canvas;
+  }
 function tileChunk(type,cx,cy){
  const key=type+':'+cx+':'+cy;
  if(cache.has(key)){const im=cache.get(key);cache.delete(key);cache.set(key,im);return im;}
@@ -61,7 +139,7 @@ function tileChunk(type,cx,cy){
  for(let y=0;y<CHUNK;y+=32)for(let x=0;x<CHUNK;x+=32){
    const wx=cx+x,wy=cy+y,n=hash(wx/32,wy/32,47);
    if(ready&&type!=='road'&&type!=='stone'&&type!=='sand'){
-     const ids=type==='grass'?[4,5,6,7]:type==='brick'?[0,1,2,3]:[16,17,18,19];
+     const ids=type==='brick'?[0,1,2,3]:[16,17,18,19];
      const id=ids[n%ids.length];
      g.drawImage(atlas,(id%8)*32,Math.floor(id/8)*32,32,32,x,y,32,32);
    }else if(type==='road'||type==='stone'||type==='sand'){
@@ -70,11 +148,7 @@ function tileChunk(type,cx,cy){
        ['#d4bc87','#d6bd89','#d5bd88'][n%3];
      g.fillRect(x,y,32,32);
    }
-   // A restrained, world-seeded 1px pixel texture (never noisy glitter).
-   if(type==='grass'){
-     g.fillStyle=n%2?'rgba(21,71,40,.28)':'rgba(211,238,135,.26)';
-     for(let k=0;k<4;k++){const xx=x+(hash(n,k)%29),yy=y+(hash(k,n)%29);g.fillRect(xx,yy,2,2);}
-   }else if(type==='road'||type==='stone'){
+   if(type==='road'||type==='stone'){
      g.fillStyle='rgba(19,38,45,.13)';
      for(let k=0;k<5;k++)g.fillRect(x+hash(n,k)%29,y+hash(n,k+3)%30,2,1);
    }else if(type==='sand'){
@@ -91,23 +165,38 @@ function tileChunk(type,cx,cy){
  if(cache.size>=CAP)cache.delete(cache.keys().next().value);
  cache.set(key,c);metrics.chunks=cache.size;return c;
 }
-function surface(g,r,type,view){
+function cityGrassChunk(x,y){
+ const key=x+':'+y;
+ if(grassCache.has(key)){
+   const tile=grassCache.get(key);
+   grassCache.delete(key);grassCache.set(key,tile);return tile;
+ }
+ const tile=renderGrassTile(x,y);
+ if(grassCache.size>=GRASS_CAP)grassCache.delete(grassCache.keys().next().value);
+ grassCache.set(key,tile);return tile;
+}
+function surface(g,r,type,view,bake=false){
  if(!visible(r,view)||r.w<=0||r.h<=0)return;
  // High-level atlas/overview: no 900-chunk texture thrashing at tiny zoom.
- if(frameZoom<.16){g.fillStyle=colors[type]||colors.grass;g.fillRect(r.x,r.y,r.w,r.h);return;}
+ if(type==='grass'){
+   if(!bake&&(frameZoom<.16||!grassFrameDetail)){drawGrassOverview(g,r);return;}
+ }else if(frameZoom<.16){
+   g.fillStyle=colors[type]||colors.grass;g.fillRect(r.x,r.y,r.w,r.h);return;
+ }
  const left=Math.max(r.x,view?.x??WORLD.minX),right=Math.min(r.x+r.w,(view?.x??WORLD.minX)+(view?.w??(WORLD.maxX-WORLD.minX)));
  const top=Math.max(r.y,view?.y??WORLD.minY),bottom=Math.min(r.y+r.h,(view?.y??WORLD.minY)+(view?.h??WORLD.maxY));
  if(left>=right||top>=bottom)return;
  g.save();g.beginPath();g.rect(r.x,r.y,r.w,r.h);g.clip();g.imageSmoothingEnabled=false;
  const x0=Math.floor(left/CHUNK)*CHUNK,y0=Math.floor(top/CHUNK)*CHUNK;
  for(let yy=y0;yy<bottom;yy+=CHUNK)for(let xx=x0;xx<right;xx+=CHUNK){
-   g.drawImage(tileChunk(type,xx,yy),xx,yy);metrics.drawn++;
+   g.drawImage(type==='grass'?cityGrassChunk(xx,yy):tileChunk(type,xx,yy),xx,yy,CHUNK,CHUNK);metrics.drawn++;
  }
  g.restore();
 }
 function base(g,opt){
  frameZoom=opt.zoom||1;
  const view=opt.view||{x:WORLD.minX,y:0,w:WORLD.maxX-WORLD.minX,h:WORLD.maxY};
+ grassFrameDetail=(Math.ceil(view.w/CHUNK)+1)*(Math.ceil(view.h/CHUNK)+1)<=GRASS_CAP;
  surface(g,{x:WORLD.minX,y:0,w:WORLD.maxX-WORLD.minX,h:WORLD.maxY},'grass',view);
 }
 // Subtle art-directed ground dressing follows *existing* district ground layers.
@@ -123,26 +212,6 @@ function districtGround(g,d,view){
  }
  if(m.connectedParking)midtownParking(g,d,view);
  if(frameZoom<.45||d.id==='waterfront')return; // protected Marina art is authoritative
- const step=92,fromX=Math.max(d.x,Math.floor(view.x/step)*step),
-   fromY=Math.max(d.y,Math.floor(view.y/step)*step);
- const maxX=Math.min(d.x+d.w,view.x+view.w+step),
-   maxY=Math.min(d.y+d.h,view.y+view.h+step);
- for(let y=fromY;y<maxY;y+=step)for(let x=fromX;x<maxX;x+=step){
-   const n=hash(Math.floor(x/step),Math.floor(y/step),String(d.id||'generic').length);
-   if(n%4===0)continue;
-   const lx=x-d.x+19+(n%37),ly=y-d.y+20+((n>>>5)%37);
-   if(lx<8||ly<8||lx>d.w-8||ly>d.h-8)continue;
-   let type=colorKind(m.base||'#729763');
-   for(const r of ground)if(lx>=r.x&&lx<r.x+r.w&&ly>=r.y&&ly<r.y+r.h)type=colorKind(r.c);
-   if(type!=='grass')continue; // never plant tufts onto streets or brick
-   const px=d.x+lx,py=d.y+ly;
-   // Grass blades, leaf litter and occasional tiny wildflowers (not fake trees).
-   g.fillStyle=n%2?'rgba(28,92,46,.42)':'rgba(194,221,114,.46)';
-   g.fillRect(px,py-3,2,6);g.fillRect(px-4,py,4,2);g.fillRect(px+3,py-2,3,3);
-   if(n%9===0){g.fillStyle='#e7d18a';g.fillRect(px+8,py-4,3,3);
-     g.fillStyle='#476a45';g.fillRect(px+9,py-1,1,3);}
-   metrics.details++;
- }
  districtFinish(g,d,view);
 }
 // Ground dressing in the existing district pass. Original depth props and
@@ -343,13 +412,15 @@ const CIVIC=Object.freeze({x:528,y:1900,w:840,h:228,centerX:948,
  steps:{x:904,y:2128,w:88,h:40}});
 function civicContains(x,y,pad=0){return x>=CIVIC.x-pad&&x<=CIVIC.x+CIVIC.w+pad&&y>=CIVIC.y-pad&&y<=CIVIC.y+CIVIC.h+pad;}
 function civicOverlaps(x,y,w,h,pad=12){return x<CIVIC.x+CIVIC.w+pad&&x+w>CIVIC.x-pad&&y<CIVIC.y+CIVIC.h+pad&&y+h>CIVIC.y-pad;}
+const shapedParkEntry=window.ROOKIE_MAIN_CITY_ACTIVE;
 const parkWaypoints=[
- [[1460,1900],[1440,2680],[1120,2880],[950,2980],[650,3080],[550,3290],[740,3440],[1130,3520],[1460,3470],[1700,3370],[1850,3200],[2020,3010],[1910,2880],[1670,2850],[1440,2930],[1170,2900],[950,2980]],
+ [[1460,1900],...(shapedParkEntry?[[1437,1968],[1453,2026],[1491,2088],[1508,2149],[1480,2227],[1451,2340]]:[]),[1440,2680],[1120,2880],[950,2980],[650,3080],[550,3290],[740,3440],[1130,3520],[1460,3470],[1700,3370],[1850,3200],[2020,3010],[1910,2880],[1670,2850],[1440,2930],[1170,2900],[950,2980]],
  [[200,3260],[380,3220],[550,3290]],[[1350,3650],[1380,3560],[1460,3470]],
  [[2600,3480],[2280,3440],[2100,3370],[1700,3370]],
  [[1130,3520],[1220,3390],[1340,3260],[1380,3220]],
  [[2020,3010],[2020,2940],[2060,2918]],
- [[948,2168],[1040,2260],[1260,2310],[1472.5,2277.5]]
+ [[948,2168],[1040,2260],[1260,2310],[1472.5,2277.5]],
+ ...(shapedParkEntry?[[[1351,1973],[1390,1973],[1437,1968]]]:[])
 ];
 const parkTrails=parkWaypoints.map(points=>{
  const samples=[];
@@ -360,10 +431,16 @@ const parkTrails=parkWaypoints.map(points=>{
    }
  }samples.push(points.at(-1).slice());return samples;
 });
+const parkTrailShape=new Path2D();
+for(const [i,points] of parkTrails.entries()){
+ if(i===4)continue; // the quiet clearing stays grass
+ points.forEach(([x,y],n)=>parkTrailShape[n?'lineTo':'moveTo'](x,y));
+}
 const pond={x:930,y:3290,rx:142,ry:86};
 let parkPlan=null;const parkImages=new Map([['v121-marina/water-body.png',ocean]]);
 function parkImage(file){if(!parkImages.has(file)){const im=new Image();im.decoding='async';im.src='./assets/'+file;parkImages.set(file,im);}return parkImages.get(file);}
-function trailDistance(x,y){let best=Infinity;for(const points of parkTrails)for(let i=1;i<points.length;i++){
+function trailDistance(x,y,driving=false){let best=Infinity;for(const points of parkTrails)for(let i=1;i<points.length;i++){
+ if(driving&&points===parkTrails[4])continue;
  const a=points[i-1],b=points[i],dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy)));
  best=Math.min(best,Math.hypot(x-a[0]-dx*t,y-a[1]-dy*t));
 }return best;}
@@ -423,6 +500,20 @@ function ensurePark(){
  }
  for(const [x,y]of [[682,1968],[1212,1968]])add('community-walk/pot_square.png',x,y,32,32*52/45,24,10);
  for(const x of [574,1322])add('community-walk/hedge.png',x,2116,62,62*32/95,54,8);
+ if(shapedParkEntry){
+   for(const [x,y] of [[610,1958],[1261,1969]])
+    add('exterior/palm.webp',x,y,89,123,18,12,null,.5,null,'civic:palm:'+x);
+   for(const x of [750,1140])
+    add('community-walk/planter.png',x,2115,100,29,88,10,null,.5,null,'civic:planter:'+x);
+   for(const [x,y] of [[1404,2023],[1552,2131]])
+    add('community-walk/lamp.png',x,y,27,105,9,8);
+   for(const [x,y] of [[1396,2032],[1391,2055],[1514,1969],[1530,1992],[1557,2142],[1460,2121]])
+    add('community-walk/flower_patch.png',x,y,46,21,0,12,[9,10,48,19]);
+   for(const x of [734,1162]){
+    const bed=add('community-walk/precinct-garden-bed.png',x,1928,155,49,140,21,null,.5,null,'civic:arrival-bed:'+x);
+    bed.shadow=[68,7];
+   }
+ }
  // Beach furniture stays outside the continuous 72px promenade and the
  // broad sand walking corridor. Reuse this queue and footprint index.
  for(let x=-2700;x<9600;x+=480){
@@ -467,6 +558,42 @@ function paintCivicGround(g,view){
  for(let y=s.y;y<s.y+s.h;y+=8){kit?.fillCommunityGround(g,'curb_straight',s.x,y,s.w,6);g.fillStyle='rgba(58,53,47,.19)';g.fillRect(s.x,y+6,s.w,2);}
  // Open the south border visually onto the walkable steps and forest path.
  kit?.fillGround(g,'paver_stone',s.x,s.y-8,s.w,8);
+ if(shapedParkEntry){
+   kit?.fillGround(g,'paver_stone',1338,1951,30,43);
+   // Cream flagstones define a continuous arrival axis through the brick plaza.
+   const walkX=891,walkW=114;
+   g.fillStyle='#897766';g.fillRect(walkX,1876,walkW,254);
+   if(!kit?.fillGround(g,'paver_stone_var',walkX+3,1878,walkW-6,248)){
+    g.fillStyle='#baa88f';g.fillRect(walkX+3,1878,walkW-6,248);
+   }
+   for(const x of [walkX+5,walkX+walkW-7]){
+    g.fillStyle='#e0bb83';g.fillRect(x,1879,2,245);
+   }
+   for(const y of [1910,2114]){
+    kit?.fillGround(g,'paver_brick_var',534,y,828,11);
+    g.fillStyle='#cbab83';g.fillRect(536,y+1,824,1);
+   }
+  for(const x of [881,987]){
+   g.fillStyle='#ac8b51';g.fillRect(x,1863,28,10);
+   g.fillStyle='#deae5c';g.fillRect(x+1,1864,26,8);
+   g.fillStyle='#946f3d';
+   for(let i=0;i<6;i++)for(let j=0;j<2;j++)g.fillRect(x+3+i*4,1866+j*3,2,2);
+  }
+   for(const x of [553,1314]){
+     kit?.fillGround(g,'paver_stone_var',x,1908,24,211);
+     g.fillStyle='rgba(220,175,103,.64)';g.fillRect(x+3,1911,3,205);
+   }
+   // Flagpoles cast shadows. Only the stair lanterns and inset planter lights emit.
+   for(const [x,y,rx,ry] of [[878,2148,75,54],[1018,2148,75,54],
+     [696,1938,39,24],[772,1938,39,24],[1124,1938,39,24],[1200,1938,39,24]]){
+     g.save();g.translate(x,y);g.scale(rx,ry);
+     const warm=g.createRadialGradient(0,0,0,0,0,1);
+     warm.addColorStop(0,'rgba(255,217,150,.49)');
+     warm.addColorStop(.48,'rgba(250,170,81,.20)');
+     warm.addColorStop(1,'rgba(240,135,46,0)');
+     g.fillStyle=warm;g.fillRect(-1,-1,2,2);g.restore();
+   }
+ }
 }
 function parkGround(g,opt){
  const view=opt.view;if(!visible(PARK,view,30))return;ensurePark();
@@ -476,10 +603,35 @@ function parkGround(g,opt){
  for(let x=Math.max(PARK.x,Math.floor(view.x/96)*96);x<Math.min(PARK.x+PARK.w,view.x+view.w);x+=96){
    const n=hash(x,y,81);g.fillStyle=n%2?'rgba(29,70,33,.11)':'rgba(177,185,75,.09)';g.beginPath();g.ellipse(x+40,y+45,52,34,n%5,0,Math.PI*2);g.fill();
  }
- g.lineJoin='round';g.lineCap='round';
- for(const points of parkTrails){
-   if(points===parkTrails[4])continue; // quiet clearing stays grass, still walkable
-   g.beginPath();points.forEach((p,i)=>g[i?'lineTo':'moveTo'](p[0],p[1]));g.strokeStyle='#7f8650';g.lineWidth=68;g.stroke();g.strokeStyle='#b29b69';g.lineWidth=56;g.stroke();g.strokeStyle='rgba(224,204,148,.24)';g.lineWidth=46;g.stroke();
+ g.lineJoin='round';g.lineCap='butt';
+ // Lay each trail material across the whole junction before narrowing the stroke.
+ for(const [width,paint] of [[68,'#7f8650'],[56,'#b29b69'],[46,'rgba(224,204,148,.24)']]){
+   g.lineWidth=width;g.strokeStyle=paint;g.stroke(parkTrailShape);
+ }
+ if(shapedParkEntry&&visible({x:1380,y:1900,w:175,h:360},view)){
+  g.save();g.beginPath();g.moveTo(1460,1900);
+  const threshold=parkTrails[0].filter(p=>p[1]<=2250);
+  for(const [x,y] of threshold)g.lineTo(x,y);
+  for(const [width,rgb] of [[61,'132,116,96'],[54,'217,189,150'],[45,'188,160,132']]){
+   const fade=g.createLinearGradient(0,2101,0,2250);
+   fade.addColorStop(0,`rgba(${rgb},1)`);
+   fade.addColorStop(.62,`rgba(${rgb},.70)`);
+   fade.addColorStop(1,`rgba(${rgb},0)`);
+   g.lineWidth=width;g.strokeStyle=fade;g.stroke();
+  }
+  for(let i=1;i<threshold.length;i+=3){
+   const [x,y]=threshold[i],[px,py]=threshold[i-1],length=Math.hypot(x-px,y-py)||1;
+   const dx=(y-py)*22/length,dy=(px-x)*22/length;
+   const fade=Math.max(0,Math.min(1,(2240-y)/116));
+   const joint=i%2===0?.24:-.27,jx=x+dx*joint,jy=y+dy*joint;
+   g.strokeStyle=`rgba(116,96,77,${fade*.65})`;g.lineWidth=1.2;
+   g.beginPath();g.moveTo(x-dx,y-dy);g.lineTo(jx,jy);g.lineTo(x+dx,y+dy);g.stroke();
+   if(i>=4){
+    const [ax,ay]=threshold[i-3];
+    g.beginPath();g.moveTo(jx,jy);g.lineTo(ax+dx*joint,ay+dy*joint);g.stroke();
+   }
+  }
+  g.restore();
  }
  // Sand grain and tiny stones follow the actual path, rather than a new texture pack.
  for(const points of parkTrails)for(let j=1;j<points.length;j++){
@@ -785,6 +937,7 @@ function scenicFor(d){
    if(groundTypeAt(d,x,y)!=='grass')continue;
    if(groundTypeAt(d,x-44,y-40)!=='grass'||groundTypeAt(d,x+44,y+36)!=='grass')continue;
    const wx=d.x+x,wy=d.y+y;
+   if(d.id==='westfield'&&window.ROOKIE_WESTFIELD_ART?.reservesScenery(wx,wy))continue;
    // Original road graph, sidewalks, doors and interaction spots stay clear.
    if(roads.some(r=>wx>r.x-66&&wx<r.x+r.w+66&&wy>r.y-66&&wy<r.y+r.h+66))continue;
    if(solids.some(s=>x>s.x-63&&x<s.x+s.w+63&&y>s.y-60&&y<s.y+s.h+67))continue;
@@ -924,11 +1077,14 @@ function map(g,x,y,drivingRoads){
  g.restore();
 }
 window.ROOKIE_V127_CITY=Object.freeze({
+ tireSurface:(x,y)=>parkInside(x,y)?(trailDistance(x,y,true)<25?'dirt':'grass'):null,
  version:'127-citywide-material-continuity',worldId:'harbor-main',
- base,surface,colorKind,districtGround,midtownStreetFinish,refinesCrossing,boundaryGround,road,coastline,beachGround,walkways,parkGround,civicGround,parkBounds:PARK,depthProps,drawDepthProp,
+ base,surface,renderGrassTile,
+ bakeGrass:(g,x,y,w,h)=>{const r={x,y,w,h};surface(g,r,'grass',r,true);},
+ colorKind,districtGround,midtownStreetFinish,refinesCrossing,boundaryGround,road,coastline,beachGround,walkways,parkGround,civicGround,parkBounds:PARK,depthProps,drawDepthProp,
  parkQA:()=>/[?&]pilotQA=1(?:&|$)/.test(window.location.search)?{bounds:{...PARK},trails:parkTrails.map(p=>p.map(x=>x.slice())),pond:{...pond},objects:ensurePark().objects.map(o=>({...o})),images:[...parkImages].map(([file,im])=>({file,ready:im.complete&&im.naturalWidth>0})),indexCells:ensurePark().cells.size}:null,
  civicQA:()=>/[?&]pilotQA=1(?:&|$)/.test(window.location.search)?{plaza:{...CIVIC},objects:ensurePark().objects.filter(o=>o.id?.startsWith('civic:')).map(o=>({...o}))}:null,
  building,handlesDecor,propGeometry,scenicBlocked,debugScenicSolids,spriteImage:type=>spriteReady(type)?sprites[type]:null,waterBlocked:coastalWater,location,map,
- metrics:()=>({...metrics,cacheMax:CAP,atlasReady:atlas.complete&&atlas.naturalWidth>0})
+ metrics:()=>({...metrics,cacheMax:CAP,grassChunks:grassCache.size,grassCacheMax:GRASS_CAP,atlasReady:atlas.complete&&atlas.naturalWidth>0})
 });
 })();

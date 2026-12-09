@@ -59,6 +59,7 @@
  function initInteriors(){
   if(interiorsReady)return;const marina=window.ROOKIE_V116_MARINA;if(!marina?.interiors)return;
   interiorsReady=true;
+  interiors.push(...(o.neighborhoodRooms||[]));
   // Case-only rebuilds use the existing building footprint, a 64px doorway,
   // perimeter furnishings and a clear central aisle. No whole-map shrinking.
   const wanted=new Set(Object.keys(MAPS).filter(id=>MAPS[id].indoor&&!['station','training'].includes(id)));
@@ -148,7 +149,7 @@
   }
  }
  function clearEntrances(){
-  for(const b of interiors){if(b.existing)continue;const d=districtEntries.find(d=>d.id===b.entry.map);if(!d)continue;
+  for(const b of interiors){if(b.existing||b.home)continue;const d=districtEntries.find(d=>d.id===b.entry.map);if(!d)continue;
    const removed=new Set();for(const prop of d.map.decors||[]){if(!/flower|planter|hedge|bench|bin/i.test([prop.role,prop.img,prop.t].join(' ')))continue;
     const p=o.nativeProp(prop)||window.ROOKIE_V127_CITY?.propGeometry?.(prop,{x:0,y:0});if(!p)continue;const box={x:d.x+p.x,y:d.y+p.y,w:p.w,h:p.h};
     if(box.x<b.door.x+42&&box.x+box.w>b.door.x-42&&box.y<b.door.y+100&&box.y+box.h>b.door.y-8){removed.add(prop);clearedProps.push(box);}
@@ -158,8 +159,12 @@
  function roomAt(x,y){return interiors.find(b=>x>b.floor.x+6&&x<b.floor.x+b.floor.w-6&&y>b.floor.y+6&&y<b.door.y)||null;}
  function available(sp,x,y){return !sp.campaignHidden&&(!sp.sourceActor||o.actorVisible(sp.sourceActor))&&(!sp.storyRoom||roomAt(x,y)?.map===sp.storyRoom);}
  function step(dt){initInteriors();syncArc();clearClock+=dt;if(clearClock>.5&&clearAttempts<8){clearClock=0;clearAttempts++;clearEntrances();}for(const b of interiors){const near=Math.abs(campus.x-b.door.x)<b.door.w/2&&Math.abs(campus.y-b.door.y)<24;const target=roomAt(campus.x,campus.y)===b||near?0:1;b.roof+=(target-b.roof)*(1-Math.exp(-12*dt));}}
- function ownsSolid(r){if(clearedProps.some(p=>r.w<=p.w+12&&r.h<=p.h+12&&r.x<p.x+p.w&&r.x+r.w>p.x&&r.y<p.y+p.h&&r.y+r.h>p.y))return true;return interiors.some(b=>!b.existing&&r.x>=b.exterior.x-18&&r.y>=b.exterior.y-18&&r.x+r.w<=b.exterior.x+b.exterior.w+18&&r.y+r.h<=b.exterior.y+b.exterior.h+18&&r.w>b.exterior.w*.45&&r.h>b.exterior.h*.4);}
- function collides(x,y,r){if(x>=STX+768&&x<=STX+1148&&y>=STY+796&&y<=STY+1040&&(ST.pedSolids||ST.solids).some(p=>p.x>=780&&p.x<1140&&p.y>=808&&o.circleHitsRect(x,y,r,{...p,x:p.x+STX,y:p.y+STY})))return true;return interiors.some(b=>[...b.walls,...b.furniture,...(!o.canEnter(b.map)?[{x:b.door.x-b.door.w/2,y:b.door.y-6,w:b.door.w,h:12}]:[])].some(p=>o.circleHitsRect(x,y,r,p)));}
+ function ownsSolid(r){if(clearedProps.some(p=>r.w<=p.w+12&&r.h<=p.h+12&&r.x<p.x+p.w&&r.x+r.w>p.x&&r.y<p.y+p.h&&r.y+r.h>p.y))return true;return interiors.some(b=>!b.existing&&!b.home&&r.x>=b.exterior.x-18&&r.y>=b.exterior.y-18&&r.x+r.w<=b.exterior.x+b.exterior.w+18&&r.y+r.h<=b.exterior.y+b.exterior.h+18&&r.w>b.exterior.w*.45&&r.h>b.exterior.h*.4);}
+ function collides(x,y,r){if(x>=STX+768&&x<=STX+1148&&y>=STY+796&&y<=STY+1040&&(ST.pedSolids||ST.solids).some(p=>p.x>=780&&p.x<1140&&p.y>=808&&o.circleHitsRect(x,y,r,{...p,x:p.x+STX,y:p.y+STY})))return true;return interiors.some(b=>{
+  if(b.home&&(x<b.floor.x-r||x>b.floor.x+b.floor.w+r||y<b.floor.y-r||y>b.door.y+r))return false;
+  return b.walls.some(p=>o.circleHitsRect(x,y,r,p))||b.furniture.some(p=>o.circleHitsRect(x,y,r,p))||
+    (!o.canEnter(b.map)&&o.circleHitsRect(x,y,r,{x:b.door.x-b.door.w/2,y:b.door.y-6,w:b.door.w,h:12}));
+ });}
  function objective(goal=H.objective()||(H.caper?.active()?H.caper.objective():window.ROOKIE.objective())){if(!goal)return null;const sp=worldSpots.find(s=>s.nativeMap===goal.map&&s.nativeId===goal.spot);if(!sp)return null;const b=interiors.find(b=>b.map===sp.storyRoom);return b&&roomAt(campus.x,campus.y)!==b?{x:b.door.x,y:b.door.y+22,doorway:true}:sp;}
  function nextStepGuide(g,view,goal,target){
   const near=campus.near?.nativeId===goal.spot;
@@ -220,7 +225,7 @@
   g.fillStyle='#ffe079';g.beginPath();g.moveTo(-6,-9);g.lineTo(6,-9);g.lineTo(0,-2);g.fill();
   g.restore();
  }
- function ground(g){const target=objective();if(target){g.save();g.strokeStyle='#ffdc76';g.lineWidth=3;g.beginPath();g.arc(target.x,target.y,14,0,Math.PI*2);g.stroke();g.restore();}for(const b of interiors)if(!b.existing&&b.roof<.995){const f=b.floor;g.save();g.fillStyle=b.map==='warehouse'?'#727d7e':'#d6c7aa';g.fillRect(f.x,f.y,f.w,f.h);g.strokeStyle='#9c947f';g.lineWidth=1;for(let y=f.y;y<f.y+f.h;y+=24){g.beginPath();g.moveTo(f.x,y);g.lineTo(f.x+f.w,y);g.stroke();}for(let x=f.x;x<f.x+f.w;x+=24){g.beginPath();g.moveTo(x,f.y);g.lineTo(x,f.y+f.h);g.stroke();}for(const w of b.walls){g.fillStyle='#405262';g.fillRect(w.x,w.y-12,w.w,w.h+12);}g.restore();for(const f of b.furniture)o.drawFurniture(f);}}
+ function ground(g,phase){const target=objective();if(target){g.save();g.strokeStyle='#ffdc76';g.lineWidth=3;g.beginPath();g.arc(target.x,target.y,14,0,Math.PI*2);g.stroke();g.restore();}for(const b of interiors)if(!b.existing&&b.roof<.995){if(b.home){b.paint(g,b,phase);continue;}const f=b.floor;g.save();g.fillStyle=b.map==='warehouse'?'#727d7e':'#d6c7aa';g.fillRect(f.x,f.y,f.w,f.h);g.strokeStyle='#9c947f';g.lineWidth=1;for(let y=f.y;y<f.y+f.h;y+=24){g.beginPath();g.moveTo(f.x,y);g.lineTo(f.x+f.w,y);g.stroke();}for(let x=f.x;x<f.x+f.w;x+=24){g.beginPath();g.moveTo(x,f.y);g.lineTo(x,f.y+f.h);g.stroke();}for(const w of b.walls){g.fillStyle='#405262';g.fillRect(w.x,w.y-12,w.w,w.h+12);}g.restore();for(const f of b.furniture)o.drawFurniture(f);}}
  function roofFor(object){return buildingOwners.get(object)?.roof??1;}
  function locate(map,x,y){
   const b=interiors.find(b=>b.map===map);if(b)return {x:b.door.x,y:b.door.y-24};
@@ -228,6 +233,21 @@
   const d=districtEntries.find(d=>d.id===map);return d?{x:d.x+x,y:d.y+y}:null;
  }
  function travel(map,x,y){if(!campus.open||!o.canEnter(map))return false;const p=locate(map,x,y);if(!p)return false;campus.x=p.x;campus.y=p.y;campus.follow=true;return true;}
+ function homeDoor(){
+  const inside=roomAt(campus.x,campus.y);
+  const room=interiors.find(b=>b.home&&Math.abs(campus.x-b.door.x)<b.door.w/2&&
+    Math.abs(campus.y-b.door.y)<25&&(!inside||inside===b));
+  return room?{room,leaving:inside===room}:null;
+ }
+ function useHomeDoor(){
+  const access=homeDoor();
+  if(!access)return false;
+  const {room,leaving}=access;
+  const {x,y}=room.door,target=y+(leaving?18:-18);
+  if(o.blocked(x,target))return false;
+  o.clearInput();campus.speed=0;campus.x=x;campus.y=target;campus.dir=leaving?'down':'up';campus.follow=true;
+  return true;
+ }
  function blocked(){return !!o.nativeOverlay();}
  function activity(){
   if(!H.academy?.active()&&!H.outbreak?.active())return false;
@@ -242,6 +262,6 @@
   }
  }):null;
  observer?.observe(tools,{attributes:true,attributeFilter:['style','class']});
- return {objective,roomAt,sync,duplicate,drawActor,drawPlayer,interact,blocked,activity,restorePanels,available,step,ground,fridgeGuide,roofFor,ownsSolid,collides,travel,locate,roomData:()=>roomAt(campus.x,campus.y),room:()=>roomAt(campus.x,campus.y)?.map||null,
-  qa:()=>({profile,clearedEntranceProps:clearedProps.length,near:campus.near?.id,interiors:interiors.map(b=>({map:b.map,floor:b.floor,door:b.door,roof:b.roof,locked:!o.canEnter(b.map)})),actors:npcActors.filter(n=>n.storyStation||n.storyInterior).map(n=>({id:n.id,name:n.name,familyId:n.familyId,x:n.x,y:n.y})),spots:worldSpots.filter(s=>s.nativeMap).map(s=>({...s}))})};
+ return {objective,roomAt,homeDoor,useHomeDoor,sync,duplicate,drawActor,drawPlayer,interact,blocked,activity,restorePanels,available,step,ground,fridgeGuide,roofFor,ownsSolid,collides,travel,locate,roomData:()=>roomAt(campus.x,campus.y),room:()=>roomAt(campus.x,campus.y)?.map||null,
+  qa:()=>({profile,clearedEntranceProps:clearedProps.length,near:campus.near?.id,interiors:interiors.map(b=>({map:b.map,floor:b.floor,door:b.door,roof:b.roof,locked:!o.canEnter(b.map),...(b.home?{label:b.label,furniture:b.furniture,walls:b.walls,walkChecks:b.walkChecks}:null)})),actors:npcActors.filter(n=>n.storyStation||n.storyInterior).map(n=>({id:n.id,name:n.name,familyId:n.familyId,x:n.x,y:n.y})),spots:worldSpots.filter(s=>s.nativeMap).map(s=>({...s}))})};
 })

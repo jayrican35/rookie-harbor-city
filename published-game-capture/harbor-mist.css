@@ -1,0 +1,20 @@
+/* Only the actual cinematic owns the full screen and the existing Skip button. */
+body.harbor-mist-active #v115Campus > :not(canvas):not(#btnSkipCs) {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+body.harbor-mist-active #v115Campus > #btnSkipCs {
+  color: #fff0d0;
+  background: #122536b5;
+  border: 1px solid #f1d49880;
+  border-radius: 10px;
+  padding: 7px 12px;
+  min-height: 44px;
+  font-size: 12px;
+  box-shadow: 0 3px 12px #07122264;
+}
+body.harbor-mist-active #v115Campus > #btnSkipCs:focus-visible {
+  outline: 2px solid #f2ce86;
+}
+
+body.harbor-mist-preroll #v115Campus > #btnSkipCs { visibility: hidden !important; }

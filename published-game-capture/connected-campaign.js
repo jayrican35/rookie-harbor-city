@@ -3,6 +3,11 @@
 (function connectedCampaign(o){
  'use strict';const {H,api,campus}=o,originalPlay=csPlay,originalRun=csRunStep,originalBuild=buildIntroSteps;
  let scene=null,owner=null,replay=false,snapshot=null,pan=null,worldCamera=false,beat=null,presenting=false,starts=0,trafficOffset=null,planning=false;
+ const introChoice=new URLSearchParams(location.search).get('intro'),classic=introChoice==='classic';
+ const originalMist=introChoice==='mist-original';
+ const mist=originalMist?window.ROOKIE_HARBOR_MIST_ORIGINAL?.():window.ROOKIE_HARBOR_MIST?.();
+ const noir=window.ROOKIE_NOIR_MENU;
+ let startupMenu=false,menuCamera=null,menuLane=null;
  const trace=[],names={jay:'JAY',rosa:'ROSA',kaleb:'KALEB',gigi:'GIGI',lingling:'LINGLING'};
  const actorRefs={officer:{},brooks:{},driver:{}};
  let commandFrame=null;
@@ -26,16 +31,30 @@
  const oldDawnStart=dawnPlatesStart,oldDawnEnd=dawnPlatesEnd;
  dawnPlatesStart=function(){if(!scene)return oldDawnStart();csPlate.on=false;};
  dawnPlatesEnd=function(){pan=null;if(!scene)return oldDawnEnd();csPlate.on=false;};
- function sourceSteps(isReplay){return originalBuild(isReplay).map(st=>{if(st.t!=='say')return st;const stale=st.lines.some(l=>l[1].includes('Case 001 \u2014 The Missing Drive'));
+ function sourceSteps(isReplay){return originalBuild(isReplay).filter(st=>st.t!=='music').map(st=>{if(st.t!=='say')return st;const stale=st.lines.some(l=>l[1].includes('Case 001 \u2014 The Missing Drive'));
    const lines=stale?[H.caper.openingWelcome(),['SGT. BROOKS','Meet me in the briefing room. Look for the gold marker when you’re ready.']]:st.lines.filter(l=>!l[1].includes("A drive isn't where")&&!l[1].startsWith('Start there. Tell me'));
    const profile=H.profiles.current();
    return{...st,lines:lines.map(([speaker,text,button,metadata])=>[
     speaker==='JAY'?names[profile]:speaker,text.replace('tap INTERACT','tap Action'),button,
     speaker==='JAY'?{speakerId:profile}:speaker==='PAPI'?{speakerId:'jay'}:metadata
    ])};});}
- function begin(id){if(!api.isOpen()||H.academy.active()||H.outbreak.active())return false;scene=id;owner=state;pan=null;beat=id==='intro'?'opening':id;record('begin',{id});document.body.classList.add('connected-cinematic');o.clearInput();return true;}
- function finish(){const id=scene;restoreCommandFrame();scene=null;pan=null;worldCamera=false;document.body.classList.remove('connected-cinematic');H.caper.presenting=presenting;
-  if(owner===state){if(id==='intro'&&!replay){state.intro={done:true,playing:false,setupApplied:true};state.connectedEvents={...state.connectedEvents,firstShiftComplete:true};}campus.follow=snapshot?.campus.follow??true;campus.zoom=snapshot?.campus.zoom||.9;campus.moved=false;o.clearInput();H.mainCity?.save();}record('finish',{id,replay});snapshot=null;owner=null;replay=false;}
+ function begin(id){if(!api.isOpen()||H.academy.active()||H.outbreak.active())return false;scene=id;owner=state;pan=null;beat=id==='intro'?'opening':id;record('begin',{id});document.body.classList.add('connected-cinematic');o.clearInput();if(id==='intro')H.campaignMusic?.startIntro();return true;}
+ function showMenu(){
+  if(!noir?.enabled||!mist?.settle||H.academy.active()||H.outbreak.active())return false;
+  startupMenu=true;menuCamera??=o.cameraState?.();
+  mist.settle();noir.show();return true;
+ }
+ function dismissMenu(){
+  if(!mist?.idling?.())return;
+  mist.stop();
+  if(menuCamera)o.restoreCamera?.(menuCamera);
+  menuCamera=null;o.clearInput();H.campaignMusic?.sync();
+ }
+ function finish(){const id=scene,hadMist=mist?.active(),natural=mist?.finished();document.body.classList.remove('harbor-mist-active');restoreCommandFrame();scene=null;pan=null;worldCamera=false;document.body.classList.remove('connected-cinematic');H.caper.presenting=presenting;
+  if(hadMist)H.campaignMusic?.sync();
+  if(owner===state){if(id==='intro'&&!replay){state.intro={done:true,playing:false,setupApplied:true};state.connectedEvents={...state.connectedEvents,firstShiftComplete:true};}campus.follow=snapshot?.campus.follow??true;campus.zoom=snapshot?.campus.zoom||.9;if(hadMist&&!replay)o.restoreCamera?.({x:campus.x,y:campus.y,zoom:campus.zoom,follow:true,autoZoom:snapshot?.campus.autoZoom??true});campus.moved=false;o.clearInput();H.mainCity?.save();}
+  if(hadMist&&!showMenu()){mist.stop();if(natural)queueMicrotask(()=>H.mainCity?.openNative('menu'));}
+  record('finish',{id,replay});snapshot=null;owner=null;replay=false;}
  csPlay=function(id,steps,done){if(!api.isOpen()||H.academy.active()||H.outbreak.active())return originalPlay.apply(this,arguments);if(csActive)return false;begin(id);return originalPlay(id,steps,function(){try{done?.();}finally{finish();}});};
  function restoreCommandFrame(){
   if(!commandFrame)return;
@@ -88,10 +107,13 @@
   const moves=route.map(p=>({...st,x:a.x+(p.x-from.x),y:a.y+(p.y-from.y),connectedPath:true}));record('walk',{who:st.who,from,target,waypoints:route});csScript.splice(csIdx,0,...moves.slice(1));return moves[0];
  }
  function progressed(s){return !!(s.closed||s.intro?.setupApplied||s.caper?.orientation||s.caper?.briefed||s.caper?.complete||Object.keys(s.caper?.clues||{}).length||Object.keys(s.evidence||{}).length||Object.keys(s.statements||{}).length||Object.keys(s.findings||{}).some(k=>s.findings[k])||Object.values(s.camp||{}).some(c=>c.done||c.brief)||Object.values(s.gear?.where||{}).some(v=>v==='inv'||v==='equipped')||s.cs?.traffic?.outcomeApplied||s.cs?.traffic?.stage&&s.cs.traffic.stage!=='idle'||s.chapter);}
- function start(isReplay=false){if(scene||csActive||H.profiles.isOpen()||H.academy.active()||H.outbreak.active()||H.speech.current())return false;if(o.cruiser?.active()){toast('Step out of Unit 9 first, then replay the intro');return false;}closeMenuPage();closeInvPage();closeMap();if(!api.isOpen())H.mainCity?.resume();if(!api.isOpen())return false;
-  introActorsHide();snapshot={map:state.map,x:player.x,y:player.y,dir:player.dir,uniform:state.uniform,inCar:state.inCar,campus:{x:campus.x,y:campus.y,dir:campus.dir,zoom:campus.zoom,follow:campus.follow}};replay=isReplay;presenting=!!H.caper.presenting;H.caper.presenting=true;ensureAudio();if(!isReplay){state.intro={done:false,playing:true,setupApplied:false};H.mainCity.save();}starts++;return csPlay('intro',sourceSteps(isReplay),null);
+ function start(isReplay=false,forceDialogue=false){if(window.__rookieDialogueReset){window.__rookieDialogueReset=false;forceDialogue=true;}if(scene||csActive||H.profiles.isOpen()||H.academy.active()||H.outbreak.active()||H.speech.current())return false;if(o.cruiser?.active()){toast('Step out of Unit 9 first, then replay the intro');return false;}closeMenuPage();closeInvPage();closeMap();if(!api.isOpen())H.mainCity?.resume();if(!api.isOpen())return false;
+  introActorsHide();snapshot={map:state.map,x:player.x,y:player.y,dir:player.dir,uniform:state.uniform,inCar:state.inCar,campus:{x:campus.x,y:campus.y,dir:campus.dir,zoom:campus.zoom,follow:campus.follow,autoZoom:campus.autoZoom,camX:campus.camX,camY:campus.camY}};replay=isReplay;presenting=!!H.caper.presenting;H.caper.presenting=true;ensureAudio();if(!isReplay){state.intro={done:false,playing:true,setupApplied:false};H.mainCity.save();}starts++;
+  if(forceDialogue||classic||!mist)return csPlay('intro',sourceSteps(isReplay),null);
+  mist.start();document.body.classList.add('harbor-mist-active');
+  return csPlay('intro',[{t:'wait',dur:mist.duration??50},{t:'call',fn:isReplay?introRestore:introApplySetup}],null);
  }
- function maybeStart(){if(!api.isOpen()||H.profiles.isOpen()||scene||csActive||H.speech.current())return;const s=state;s.intro=s.intro||{done:false,playing:false,setupApplied:false};if(s.intro.done)return;
+ function maybeStart(){if(!api.isOpen()||H.profiles.isOpen()||scene||csActive||H.speech.current())return;const s=state;s.intro=s.intro||{done:false,playing:false,setupApplied:false};if(s.intro.done){if(!startupMenu){startupMenu=true;showMenu();}return;}
   if(s.intro.playing){owner=state;introApplySetup();s.intro={done:true,playing:false,setupApplied:true};s.connectedEvents={...s.connectedEvents,firstShiftComplete:true};owner=null;H.mainCity.save();record('recovered');return;}
   if(progressed(s)){s.intro={done:true,playing:false,setupApplied:true};H.mainCity.save();record('existing-progress-preserved');return;}start(false);
  }
@@ -100,12 +122,33 @@
   if(['encounter','arrival','outcome'].includes(tsStage())&&(csDriver.on||tsStage()==='encounter')){const a=tsDriverPos(),raw=locate(TS.map,a.x,a.y),p=raw&&safe(raw);if(p)list.push(Object.assign(actorRefs.driver,{id:'traffic:driver',name:'DANA COLE',...p,dir:a.dir,moving:csDriver.walking,distance:csDriver.walkPhase*22,openingActor:true,source:a,role:'office_worker',hat:false,color:'#a34a3a'}));}return list;}
  function syncTraffic(){if(!planTraffic())return;if(!scene&&!csActive){if(tsStage()==='arrival'){tsHandoff();record('traffic-recovered',{stage:'encounter'});}else if(tsStage()==='outcome'){applyTrafficOutcome();record('traffic-recovered',{stage:'done'});}}
   for(let i=o.worldSpots.length-1;i>=0;i--)if(o.worldSpots[i].campaignTraffic)o.worldSpots.splice(i,1);const start=o.worldSpots.find(s=>s.nativeId==='trafficStop');if(start){Object.assign(start,locate(TS.map,TS.sedan.x,TS.sedan.y-42));start.campaignHidden=tsStage()!=='idle';}if(tsStage()!=='encounter')return;for(const sp of TS_SPOTS){const p=safe(locate(TS.map,sp.x,sp.y));if(p)o.worldSpots.push({...sp,...p,id:'campaign:'+sp.id,nativeId:sp.id,nativeMap:TS.map,nativeX:sp.x,nativeY:sp.y,campaignTraffic:true});}}
- function vehicles(){if(planning||!trafficOffset||!api.isOpen()||tsStage()==='done')return[];const p=locate(TS.map,TS.sedan.x,TS.sedan.y);if(!p)return[];Object.assign(trafficVehicle,p);return[trafficVehicle];}
- function abort(){if(replay&&owner===state)introRestore();restoreCommandFrame();csStopAll();introActorsHide();scene=null;pan=null;document.body.classList.remove('connected-cinematic');H.caper.presenting=presenting;snapshot=null;owner=null;replay=false;record('cancel');}
- function tick(dt){if(!scene){syncTraffic();return;}if(owner!==state||!csActive){abort();return;}const x=campus.x,y=campus.y;updateCutscene(dt);if(!scene||commandFrame)return;const raw=locate(state.map,player.x+player.w/2,player.y+player.h/2),p=raw&&(scene.startsWith('traffic')?safe(raw):raw);if(p){campus.x=p.x;campus.y=p.y;campus.dir=player.dir;campus.moved=!!player.moving;const distance=Math.hypot(p.x-x,p.y-y);if(campus.moved&&distance<30)campus.stride+=distance*.055;}syncTraffic();}
- function camera(){if(!scene)return null;if(pan){const u=Math.min(1,Math.max(0,(performance.now()-pan.start)/pan.dur)),t=u*u*(3-2*u);return{x:pan.from[0]+(pan.to[0]-pan.from[0])*t,y:pan.from[1]+(pan.to[1]-pan.from[1])*t,zoom:pan.zoom,ease:6};}if(csCam.on){const p=worldCamera?{x:csCam.cx,y:csCam.cy}:locate(state.map,csCam.cx,csCam.cy);if(p)return{...p,zoom:csCam.zoom,ease:6};}return{x:campus.x,y:campus.y,zoom:campus.zoom,ease:9};}
+ const menuVehicle={...trafficVehicle,id:'menu-marina-sedan',color:'#697989'};
+ const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+ function menuVehicles(){
+  if(reducedMotion.matches)return [];
+  if(!menuLane){
+   const graph=o.streetGraph();if(!graph)return [];
+   menuLane=graph.live.map(id=>graph.legs[id]).filter(leg=>leg.path.length>160)
+    .map(leg=>{const p=window.ROOKIE_CITY_TRAFFIC.pose(leg.path,leg.path.length/2);return {leg,score:Math.hypot(p.x-5320,p.y-3650)};})
+    .sort((a,b)=>a.score-b.score)[0]?.leg;
+  }
+  if(!menuLane)return [];
+  const span=menuLane.path.length,t=(performance.now()/1000)%(span/33+8);
+  const distance=t*33;if(distance<23||distance>span-23)return [];
+  const {x,y,angle}=window.ROOKIE_CITY_TRAFFIC.pose(menuLane.path,distance);
+  const cos=Math.cos(angle),sin=Math.sin(angle);
+  Object.assign(menuVehicle,{x,y,angle,cos,sin,dir:Math.abs(cos)>Math.abs(sin)?(cos>0?'right':'left'):(sin>0?'down':'up')});
+  return [menuVehicle];
+ }
+ function vehicles(){if(mist?.idling?.())return menuVehicles();if(planning||!trafficOffset||!api.isOpen()||tsStage()==='done')return[];const p=locate(TS.map,TS.sedan.x,TS.sedan.y);if(!p)return[];Object.assign(trafficVehicle,p);return[trafficVehicle];}
+ function abort(){mist?.stop();document.body.classList.remove('harbor-mist-active');if(replay&&owner===state)introRestore();restoreCommandFrame();csStopAll();introActorsHide();scene=null;pan=null;document.body.classList.remove('connected-cinematic');H.caper.presenting=presenting;snapshot=null;owner=null;replay=false;record('cancel');}
+ function tick(dt){if(!scene){syncTraffic();return;}if(owner!==state||!csActive){abort();return;}if(mist?.active()){
+   const advance=mist.tick(dt,H.cityAudio?.introSurfTime(),H.campaignMusic?.position());
+   updateCutscene(advance??dt);H.campaignMusic?.sync();return;
+  }const x=campus.x,y=campus.y;updateCutscene(dt);if(!scene||commandFrame)return;const raw=locate(state.map,player.x+player.w/2,player.y+player.h/2),p=raw&&(scene.startsWith('traffic')?safe(raw):raw);if(p){campus.x=p.x;campus.y=p.y;campus.dir=player.dir;campus.moved=!!player.moving;const distance=Math.hypot(p.x-x,p.y-y);if(campus.moved&&distance<30)campus.stride+=distance*.055;}syncTraffic();}
+ function camera(){if(!scene){const nm=window.ROOKIE_NOIR_MENU;return nm&&nm.isOpen()&&nm.camera?nm.camera():null;}if(pan){const u=Math.min(1,Math.max(0,(performance.now()-pan.start)/pan.dur)),t=u*u*(3-2*u);return{x:pan.from[0]+(pan.to[0]-pan.from[0])*t,y:pan.from[1]+(pan.to[1]-pan.from[1])*t,zoom:pan.zoom,ease:6};}if(csCam.on){const p=worldCamera?{x:csCam.cx,y:csCam.cy}:locate(state.map,csCam.cx,csCam.cy);if(p)return{...p,zoom:csCam.zoom,ease:6};}return{x:campus.x,y:campus.y,zoom:campus.zoom,ease:9};}
  startIntro=isReplay=>start(!!isReplay);window.ROOKIE.cutscene.startIntro=startIntro;window.ROOKIE.cutscene.play=csPlay;const oldSkip=H.skipIntro;H.skipIntro=()=>scene?skipCutscene():oldSkip();
- H.mainOpening=Object.freeze({start,maybeStart,orient,active:()=>scene==='intro',inspect:()=>({active:scene==='intro',starts,beat,source:'First Shift',trace:trace.slice()})});
+ H.mainOpening=Object.freeze({start,startDialogue:isReplay=>start(!!isReplay,true),maybeStart,orient,dismissMenu,active:()=>scene==='intro',inspect:()=>({active:scene==='intro',starts,beat,source:classic?'First Shift':originalMist?'Harbor Mist Mystery (previous cut)':'Harbor Mist Mystery',cinematic:mist?.active()?mist.inspect():null,trace:trace.slice()})});
  H.commandBeat=commandBeat;
- H.campaignScenes=Object.freeze({active:()=>!!scene,suspend:()=>{if(scene){snapshot=null;replay=false;abort();}},tick,camera,actors,vehicles,resolve:name=>{const n=String(name).toUpperCase();const staged=commandFrame?.actor&&n===(scene==='command-ortiz'?'FOREMAN ORTIZ':'SGT. BROOKS')?commandFrame.actor:null;const a=staged||actors().find(a=>n===a.name.toUpperCase()||n.startsWith(a.name.toUpperCase()+' — '));return a?{ref:a,kind:'connected'}:null;},vehicleBlocks:(x,y,r)=>vehicles().some(v=>Math.max(0,Math.abs(x-v.x)-v.length/2)**2+Math.max(0,Math.abs(y-v.y)-v.width/2)**2<r*r),suppress:a=>!a.openingActor&&scene==='intro'&&INTRO_ACTORS.brooks.on&&/SGT\.?\s*BROOKS/i.test(a.name||''),drawActor:a=>{if(!a.openingActor)return false;if(!window.ROOKIE_CIVILIANS?.draw(g,a))o.paintActor(a);return true;},startTraffic:(sp,dispatch)=>{if(scene||H.speech.current()||!planTraffic())return false;if(tsStage()!=='idle'){dispatch();return true;}const p=locate(TS.map,TS.unit.x,TS.unit.y);if(!p||!o.cruiser.stageForScene({...p,angle:0})){record('traffic-staging-blocked',{point:p});toast('Move clear of the traffic-stop staging area first.');return false;}dispatch();return true;},inspect:()=>({scene,beat,starts,world:'harbor-main',trace:trace.slice()})});
+ H.campaignScenes=Object.freeze({active:()=>!!scene,suspend:()=>{if(scene){snapshot=null;replay=false;abort();}},tick,camera,opening:()=>(mist?.active()||mist?.idling?.())?mist:null,actors,vehicles,resolve:name=>{const n=String(name).toUpperCase();const staged=commandFrame?.actor&&n===(scene==='command-ortiz'?'FOREMAN ORTIZ':'SGT. BROOKS')?commandFrame.actor:null;const a=staged||actors().find(a=>n===a.name.toUpperCase()||n.startsWith(a.name.toUpperCase()+' — '));return a?{ref:a,kind:'connected'}:null;},vehicleBlocks:(x,y,r)=>vehicles().some(v=>Math.max(0,Math.abs(x-v.x)-v.length/2)**2+Math.max(0,Math.abs(y-v.y)-v.width/2)**2<r*r),suppress:a=>!a.openingActor&&scene==='intro'&&INTRO_ACTORS.brooks.on&&/SGT\.?\s*BROOKS/i.test(a.name||''),drawActor:a=>{if(!a.openingActor)return false;if(!window.ROOKIE_CIVILIANS?.draw(g,a))o.paintActor(a);return true;},startTraffic:(sp,dispatch)=>{if(scene||H.speech.current()||!planTraffic())return false;if(tsStage()!=='idle'){dispatch();return true;}const p=locate(TS.map,TS.unit.x,TS.unit.y);if(!p||!o.cruiser.stageForScene({...p,angle:0})){record('traffic-staging-blocked',{point:p});toast('Move clear of the traffic-stop staging area first.');return false;}dispatch();return true;},inspect:()=>({scene,beat,starts,world:'harbor-main',trace:trace.slice()})});
 })

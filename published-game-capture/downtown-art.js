@@ -79,7 +79,12 @@
     const replacedPlanter=o=>o.t==='dtProp'&&o.role==='planter'&&o.x===1378&&o.y===375;
     const oldFoot=b=>b.x===1341&&b.y===365&&b.w===74&&b.h===10;
     const replace=source.decors.some(replacedPlanter);
-    const withoutOldFoot=list=>(list||[]).filter(b=>!(replace&&oldFoot(b)));
+    // The legacy waterfront sign was placed inside the southbound lane.
+    // Its vehicle-only post survives even when the road paint covers the sign.
+    const retiredSign=o=>o.t==='sign'&&o.x===730&&o.y===640;
+    const retireSign=source.decors.some(retiredSign);
+    const streetSignFoot=b=>b.x===726&&b.y===636&&b.w===8&&b.h===8;
+    const withoutOldFoot=list=>(list||[]).filter(b=>!(replace&&oldFoot(b))&&!(retireSign&&streetSignFoot(b)));
     const solids=withoutOldFoot(source.solids),pedSolids=withoutOldFoot(source.pedSolids||source.solids);
     const occupied=[...solids,...pedSolids]
       .map(b=>({...b,x:d.x+b.x,y:d.y+b.y}));
@@ -141,7 +146,7 @@
       bulbs.push([x,y-56,26]);
       if(o.y===410||o.y===590||o.y===920)banners.push([x,y-38]);
     }
-    d.map={...source,decors:source.decors.filter(o=>o.t!=='fountain'&&!coversDoor(o)&&!(replace&&replacedPlanter(o))),
+    d.map={...source,decors:source.decors.filter(o=>o.t!=='fountain'&&!retiredSign(o)&&!coversDoor(o)&&!(replace&&replacedPlanter(o))),
       solids:[...solids,...relative],pedSolids:[...pedSolids,...relative]};
     for(const name of facades.values())image('downtown/'+name+'.png');
   }
@@ -179,7 +184,11 @@
     const layer=makeCanvas(frontage.w,frontage.h),g=layer.getContext('2d');
     g.translate(-frontage.x,-frontage.y);
     const patterns=Object.fromEntries(Object.keys(groundTiles).map(k=>[k,groundTexture(g,k)]));
-    const fill=(kind,x,y,w,h)=>{g.fillStyle=patterns[kind];g.fillRect(x,y,w,h);};
+    const fill=(kind,x,y,w,h)=>{
+      const city=window.ROOKIE_V127_CITY;
+      if(kind==='grass'&&city){city.bakeGrass(g,x,y,w,h);return;}
+      g.fillStyle=patterns[kind];g.fillRect(x,y,w,h);
+    };
     for(const r of surfaces)fill(...r);
     function garden(x,y,w,h){
       g.fillStyle='#4c413a';g.fillRect(x+1,y+3,w,h);

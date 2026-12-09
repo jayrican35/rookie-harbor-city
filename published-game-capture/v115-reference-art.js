@@ -1,4 +1,4 @@
-/* ROOKIE Harbor City — V115 reference-guided city composition, pass 1.
+/* ROOKIE Harbor City â€” V115 reference-guided city composition, pass 1.
  * Render-only world features for the user's city panorama reference.
  * The exact same objects/coordinates paint the playable exploration canvas
  * and the atlas. No mutation to game state, collision, maps, saves, vehicle,
@@ -65,6 +65,7 @@
     }
   }
   function waterfall(g,opt){
+    if(window.ROOKIE_WESTFIELD_ART?.waterfall(g,opt))return;
     if(!visible({x:-3070,y:110,w:1550,h:1000},opt.view))return;
     poly(g,[[-3100,400],[-2800,485],[-2650,605],[-2360,655],[-2030,830],[-1620,1000],[-1630,1160],[-2150,1030],[-2500,910],[-2830,810],[-3100,750]],'#245c69','#173e4f',18);
     line(g,[[-3100,594],[-2860,640],[-2630,745],[-2360,795],[-2100,940],[-1610,1070]],'#1989a1',155);
@@ -102,15 +103,21 @@
     const z=opt.zoom, v=opt.view;
     for(const group of FORESTS){
       if(!visible(group,v))continue;
-      // A large forest canopy mass gives broad color composition at overview.
-      const wide=g.createRadialGradient(group.x+group.w*.48,group.y+group.h*.48,20,
-          group.x+group.w*.48,group.y+group.h*.48,Math.max(group.w,group.h)*.62);
-      wide.addColorStop(0,'rgba(20,91,57,.70)');wide.addColorStop(.70,'rgba(31,106,62,.55)');wide.addColorStop(1,'rgba(37,94,49,0)');
-      g.fillStyle=wide;g.fillRect(group.x,group.y,group.w,group.h);
+      // Keep the canopy shade inside its original footprint and fade out before its bounds.
+      g.save();
+      g.translate(group.x+group.w/2,group.y+group.h/2);
+      g.scale(group.w/2,group.h/2);
+      const shade=g.createRadialGradient(0,0,0,0,0,1);
+      shade.addColorStop(0,'rgba(20,91,57,.54)');
+      shade.addColorStop(.65,'rgba(31,106,62,.30)');
+      shade.addColorStop(1,'rgba(37,94,49,0)');
+      g.fillStyle=shade;g.fillRect(-1,-1,2,2);
+      g.restore();
       const count=z<.095?Math.floor(group.count*.45):group.count;
       for(let i=0;i<count;i++){
         const x=group.x+26+random(i+group.seed,17)*(group.w-52);
         const y=group.y+25+random(i+group.seed,29)*(group.h-50);
+        if(group.id==='waterfall-woods'&&window.ROOKIE_WESTFIELD_ART?.waterAt(x,y,-8))continue;
         const size=17+random(i+group.seed,31)*24;
         if(!visible({x:x-size,y:y-size,w:size*2,h:size*2},v,10))continue;
         tree(g,x,y,z<.095?size*1.6:size,z,i+group.seed);
@@ -119,15 +126,27 @@
   }
   function park(g,opt){
     if(!visible({x:-2820,y:2650,w:1830,h:1450},opt.view))return;
-    poly(g,[[-2870,2750],[-2200,2610],[-1510,2680],[-1110,2990],[-1130,3940],[-2080,4080],[-2910,3900]],'#548d55','#306948',22);
-    // District-scale park trail — visible from both zoom levels.
+    const parkOutline=[[-2870,2750],[-2200,2610],[-1510,2680],[-1110,2990],[-1130,3940],[-2080,4080],[-2910,3900]];
+    const city=opt.view&&window.ROOKIE_V127_CITY;
+    if(city){
+      const path=new Path2D();
+      path.moveTo(...parkOutline[0]);
+      for(const point of parkOutline.slice(1))path.lineTo(...point);
+      path.closePath();
+      g.save();g.clip(path);
+      city.surface(g,{x:-2910,y:2610,w:1800,h:1470},'grass',opt.view);
+      g.restore();
+      g.strokeStyle='#306948';g.lineWidth=22;g.stroke(path);
+    }else poly(g,parkOutline,'#548d55','#306948',22);
+    // District-scale park trail â€” visible from both zoom levels.
     g.strokeStyle='#d6bc86';g.lineWidth=67;g.beginPath();g.moveTo(-2790,3260);g.bezierCurveTo(-2640,2770,-1750,2750,-1680,3230);g.bezierCurveTo(-1450,3800,-2250,3940,-2780,3680);g.stroke();
     g.strokeStyle='rgba(255,249,205,.43)';g.lineWidth=8;g.stroke();
     poly(g,[[-2180,3070],[-1920,2960],[-1700,3080],[-1650,3430],[-1950,3540],[-2260,3360]],'#2386a0','#d1eadc',14);
     if(opt.zoom>.15){
       // Playful field / gazebo feels like a family city without adding a mission.
       g.fillStyle='#e1cda4';g.fillRect(-2690,3630,310,220);
-      g.fillStyle='#53925c';g.fillRect(-2660,3660,250,160);
+      if(city)city.surface(g,{x:-2660,y:3660,w:250,h:160},'grass',opt.view);
+      else{g.fillStyle='#53925c';g.fillRect(-2660,3660,250,160);}
       g.strokeStyle='#f4eacb';g.lineWidth=6;g.strokeRect(-2610,3680,150,120);
       g.fillStyle='#c17b5a';g.beginPath();g.arc(-1290,3600,69,0,7);g.fill();
       g.fillStyle='#efc980';g.beginPath();g.arc(-1290,3600,55,0,7);g.fill();
@@ -273,9 +292,9 @@
     const modal=document.getElementById('v115Campus');
     if(modal && !document.getElementById('v115ReferenceTag')){
       const tag=document.createElement('span');tag.id='v115ReferenceTag';
-      tag.textContent='WORLD ART · REFERENCE PASS 01';modal.appendChild(tag);
+      tag.textContent='WORLD ART Â· REFERENCE PASS 01';modal.appendChild(tag);
       const brand=modal.querySelector('.v115-campus-brand span');
-      if(brand)brand.textContent='HARBOR CITY · REFERENCE-GUIDED COMPOSITION';
+      if(brand)brand.textContent='HARBOR CITY Â· REFERENCE-GUIDED COMPOSITION';
       const note=modal.querySelector('#v115CampusNote');
       if(note)note.textContent='Citywide art pass: waterfall, mountains, forests, coast, park, marina and actual building footprints. Missions and vehicles remain in the classic game.';
     }

@@ -21,10 +21,7 @@
     22,
     16
   ],
-  "physicsFootprint": [
-    96,
-    48
-  ],
+  "physicsFootprint": [84, 38],
   "frames": [
     {
       "index": 0,

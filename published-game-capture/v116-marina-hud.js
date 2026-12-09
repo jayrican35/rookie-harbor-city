@@ -97,12 +97,12 @@ function paint(state,t){
  // This HUD belongs to the one continuous playable city, not the marina map.
  root.hidden=false;
  const id=window.HARBOR.profiles?.current()||'jay';
- if(id!==current){current=id;root.querySelector('.v116-identity img').src='./assets/family-v1/'+id+'-portrait.webp';root.querySelector('.v116-identity strong').textContent=(names[id]||id).toUpperCase();
+ if(id!==current){current=id;root.querySelector('.v116-identity img').src=id==='jay'&&window.ROOKIE_MAIN_CITY_ACTIVE?'./assets/jay-option-c/portrait.webp':'./assets/family-v1/'+id+'-portrait.webp';root.querySelector('.v116-identity strong').textContent=(names[id]||id).toUpperCase();
  root.querySelector('.v116-identity small').textContent=['kaleb','gigi','lingling'].includes(id)?'ACADEMY SIMULATION':'ON DUTY';
  for(const b of root.querySelectorAll('[data-profile]'))b.classList.toggle('selected',b.dataset.profile===id);}
  const g=context,marina=window.ROOKIE_V116_MARINA,metrics=marina.metrics();
  const inMarina=state.x>=4400&&state.x<5900&&state.y>=3220&&state.y<4220,city=window.ROOKIE_V127_CITY;
- const district=city?.location(state.x,state.y)||'HARBOR CITY';
+ const district=state.room||city?.location(state.x,state.y)||'HARBOR CITY';
  const label=root.querySelector('.v116-identity i');
  if(label&&label.textContent!==district)label.textContent=district;
  if(!mapArt&&metrics.decoded===metrics.assets){

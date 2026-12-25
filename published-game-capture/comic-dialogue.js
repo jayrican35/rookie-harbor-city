@@ -32,7 +32,8 @@
   const emotion=active.familyLine.emotion;
   // The LingLing expression crops contain remnants of the source board.
   const expression=id!=='lingling'&&expressions.has(emotion)?emotion:'neutral';
-  const base='./assets/family-dialogue/'+id+'/'+id+'_';
+  const base=id==='jay'&&!window.HARBOR?.academy?.active()&&!window.HARBOR?.outbreak?.active()
+   ?'./assets/jay-option-c/jay_':'./assets/family-dialogue/'+id+'/'+id+'_';
   const candidates=[base+expression+'.png',base+'neutral.png','./assets/family-v1/'+id+'-portrait.webp'];
   const src=candidates.find(path=>!failedPortraits.has(path));
   if(!src){pic?.remove();return;}
@@ -133,6 +134,6 @@
   ambientAllowed:()=>connected()&&(!context.driving||!!window.ROOKIE_BANTER&&query.get('banter')!=='off')&&context.ambientFree&&!window.ROOKIE_V116_HUD?.blocked(),
   font:()=>enabled()?'700 18px "Trebuchet MS", sans-serif':null,inset:()=>enabled()?68:32,
   preview:(type,actor)=>{if(!query.has('pilotQA')||!enabled())return false;meta={actors:actor?[actor]:[],style:type};window.HARBOR.comicDialogue.lines([[actor?.name||'Presentation test','A little personality goes a long way!']]);return true;},
-  nearComedy:(x,y,r=80)=>enabled()&&stage!=='civilian'&&comedyActors().some(a=>Math.hypot(x-a.x,y-a.y)<r),
+  nearComedy:(x,y,r=80)=>enabled()&&stage!=='civilian'&&comedyActors().some(a=>!a.comedyHidden&&Math.hypot(x-a.x,y-a.y)<r),
   qa:()=>query.has('pilotQA')?{stage,connected:connected(),active:modalActive(),mascots:comedyActors().map(a=>({id:a.id,name:a.name,x:a.x,y:a.y,head:a.head})),styles:Object.keys(shapes),ambientSerial}:null});
 })();

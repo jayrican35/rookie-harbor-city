@@ -9,12 +9,12 @@
   if(isolated()||!api.isOpen()||H.speech.current())return false;
   save();return H.campaignScenes?.startTraffic(sp,dispatch)||false;
  }
- const panels=['familySelect','menuPage','mapOverlay','invPage','manualOverlay','tutOverlay','avOverlay','hcStoryOverlay','fade','lbTop','lbBot','csTitle','csCaption','btnSkipCs'];
+ const panels=['familySelect','menuPage','carModal','mapOverlay','invPage','manualOverlay','tutOverlay','avOverlay','hcStoryOverlay','fade','lbTop','lbBot','csTitle','csCaption','btnSkipCs'];
  const homes=new Map();
  function host(){document.body.classList.remove('main-activity-open');for(const id of panels){const el=document.getElementById(id);if(el&&el.parentNode!==document.getElementById('v115Campus')){if(!homes.has(el))homes.set(el,{parent:el.parentNode,next:el.nextSibling});document.getElementById('v115Campus').appendChild(el);}}}
  function suspend(){document.body.classList.add('main-activity-open');for(const [el,h]of homes){if(h.parent?.isConnected)h.parent.insertBefore(el,h.next?.parentNode===h.parent?h.next:null);}homes.clear();}
  function persist(){
-  if(!api.isOpen()||isolated()||H.campaignScenes?.active()||H.profiles.isOpen()||o.state()!==owner||H.profiles.current()!==profile)return;
+  if(!api.isOpen()||isolated()||H.campaignScenes?.active()||window.ROOKIE_NOIR_MENU?.isOpen()||H.profiles.isOpen()||o.state()!==owner||H.profiles.current()!==profile)return;
   const s=api.snapshot();o.state().connectedWorld={schema:1,worldId:'harbor-main',x:s.x,y:s.y,dir:s.dir,zoom:s.zoom};
  }
  const nativeSave=o.getSave();

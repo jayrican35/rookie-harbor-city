@@ -33999,13 +33999,17 @@ var PROTECT={};
  'MP-CAGE-SIDE01','MP-CAGE-SIDE02','MP-CAGE-SIDE03','MP-CAGE-SIDE04','MP-LOCKERS','MP-WORKBENCH'].forEach(function(id){ PROTECT[id]=1; });
 var stageById={}, propById=PROP;
 STAGE.forEach(function(s){ stageById[s[0]]={id:s[0],file:s[1],x:s[2],y:s[3],w:s[4],h:s[5]}; });
-var imgs={}, drawCount={};
+// The campus caches the floor separately from depth-sorted equipment.
+var imgs={}, drawCount={}, stagePending=STAGE.length;
+function stageSettled(){ stagePending--; }
 function ready(file){ var im=imgs[file]; return im&&im.complete&&im.naturalWidth>0; }
-function load(file){
+function load(file,isStage){
   if(imgs[file]) return imgs[file];
-  var im=new Image(); im.src=ASSET+file; imgs[file]=im; return im;
+  var im=new Image();
+  if(isStage) im.onload=im.onerror=stageSettled;
+  im.src=ASSET+file; imgs[file]=im; return im;
 }
-STAGE.forEach(function(s){ load(s[1]); });
+STAGE.forEach(function(s){ load(s[1],true); });
 Object.keys(PROP).forEach(function(id){ load(PROP[id].file); });
 function drawStagePiece(g,id){
   var s=stageById[id]; if(!s||!ready(s.file)) return false;
@@ -34164,6 +34168,8 @@ function installFurn(){
   furnWrap=true; return true;
 }
 window.__MP_REGISTRATION={
+  stageEpoch:function(){return ready(STAGE[0][1]) ? (stagePending ? 1 : 2) : 0;},
+  paintStage:paintStage,
   room:function(){ return {x:ROOM.x,y:ROOM.y,w:ROOM.w,h:ROOM.h,label:'GARAGE'}; },
   entries:function(){
     var out=[];
@@ -50897,13 +50903,16 @@ H.connectedCruiser={body:UNIT_BODY,trafficHandling:handlingProfiles?.traffic,ins
   }
   // Cache the original precinct room geometry at native resolution. Drawing
   // may use original game floor/furniture painters, but never alters them.
+  let cachedMotorPool=0;
   function stationTexture(){
     const previous=window.ROOKIE_V131_PRECINCT_BRIDGE;
+    const motorPool=window.__MP_REGISTRATION;
+    const stageEpoch=motorPool?.stageEpoch()??0;
     const epoch=previous?.assetEpoch()??0;
     // The classic campaign loads authored room images asynchronously.
     // Rebuild the STATIC station plate when their readiness changes, or
     // the first attempted render traps generic floors for the whole game.
-    if(cacheValid&&cache&&legacyAssetEpoch===epoch)return cache;
+    if(cacheValid&&cache&&legacyAssetEpoch===epoch&&cachedMotorPool===stageEpoch)return cache;
     const off=document.createElement('canvas');off.width=ST.w;off.height=ST.h;
     const c=off.getContext('2d');c.imageSmoothingEnabled=false;
     c.fillStyle='#253953';c.fillRect(0,0,ST.w,ST.h);
@@ -50913,11 +50922,10 @@ H.connectedCruiser={body:UNIT_BODY,trafficHandling:handlingProfiles?.traffic,ins
         // Only their DRAWING is upgraded with cached classic art sources.
         stationRooms.forEach(r=>{
           if(r.label==='GARAGE'){
-            // The prior classic garage already owns the correct ramps,
-            // door arrow and bay geometry. Only port missing original
-            // cabinet/counter art as a small post-paint source crop.
-            drawRoom(r);
-            previous?.garageDetails?.(c,r);
+            // The seamless campus may be active while the legacy map is outdoors.
+            // Paint the registered stage once in station space, before wall and actor passes.
+            if(stageEpoch)motorPool.paintStage(c);
+            else drawRoom(r);
           }else if(!previous?.room(c,r))drawRoom(r);
         });
         ST.furn.forEach(f=>{
@@ -50945,7 +50953,7 @@ H.connectedCruiser={body:UNIT_BODY,trafficHandling:handlingProfiles?.traffic,ins
     // the existing real collision wall rectangles are actually solid.
     previous?.wallSkins(c,stationWalls);
     // Replaced after any original bitmap finishes decoding.
-    cache=off;cacheValid=true;legacyAssetEpoch=epoch;return off;
+    cache=off;cacheValid=true;legacyAssetEpoch=epoch;cachedMotorPool=stageEpoch;return off;
   }
   let cameraLeadX=0,cameraLeadY=0,walkCameraVX=0,walkCameraVY=0;
   let cameraSpeed=0,cameraZoomRate=0,wasDriving=false;

@@ -1,4 +1,4 @@
-# ROOKIE · Harbor City 2026.12.25 RC2
+# ROOKIE · Harbor City 2026.12.25 RC3
 
 ## Play
 
@@ -13,8 +13,14 @@ Serve `published-game-capture` over HTTP. Open `/mystery.html` for The Great Har
 
 * Precinct drawing routines can start in any order without editing frozen graphics objects.
 
+* The Motor Pool floor and bay markings now appear in campaign and free exploration, including after a slow image load.
+
+## Known limitation
+
+Occasional long frames during driving remain under investigation. Testing included desktop Chrome and emulated touch screens.
+
 ## Verification and recovery
 
 Run `python tools/package_main_game.py` and serve the resulting checkout. Check the opening, a doorway, a vehicle, the map, optional dispatch, a wrong answer, the parade and a reload after credits. Verify a phone-sized view in both orientations. The original engine and all 57 Outbreak files must match the base revision.
 
-The integration parent is `bbb36f78c0f6b56eaaade9792a4007290411e11a`. The standalone RC2 inventory is `published-game-capture/PLAYABLE-PACKAGE.json`. Its SHA-256 with LF line endings is `b4df9c958e8963ee21c3b0acc2ef73eb3f99ca0dbe69f0ee0a43fc9cc29fc28f`. Keep the published backup branch and prior releases intact.
+The integration parent is `bbb36f78c0f6b56eaaade9792a4007290411e11a`. The standalone RC3 inventory is `published-game-capture/PLAYABLE-PACKAGE.json`. Its SHA-256 with LF line endings is `7c55d8798a9685c677057b96d801f1d31851777b1ceeec89e99524168ea63d6e`. Keep the published backup branch and prior releases intact.

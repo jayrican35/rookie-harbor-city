@@ -1,0 +1,241 @@
+/* Mystery page only. */
+#myHUD,#myScene{--gold:#ffcf53;--ink:#132b3c;--cream:#fff9e6;font:700 17px/1.3 "Trebuchet MS",system-ui,sans-serif;color:var(--ink);letter-spacing:normal;text-align:left;box-sizing:border-box;touch-action:manipulation}
+#myHUD[hidden],#myScene:not([open]),body.mysteryOn #caperFridgeHint{display:none!important}
+#myHUD button,#myScene button{all:unset;display:inline-flex;box-sizing:border-box;align-items:center;justify-content:center;cursor:pointer;min-height:42px;font:inherit;text-align:center;touch-action:manipulation}
+#myHUD button:focus-visible,#myScene button:focus-visible{outline:3px solid #148ca9;outline-offset:3px}
+#myHUD{position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:2147483000;display:flex;gap:4px;border:2px solid #fdce69;background:#102b3df5;color:white;box-shadow:0 4px 15px #04162866;border-radius:17px;padding:4px;max-width:calc(100vw - 330px)}
+#myHUD [data-board]{background:var(--gold);border-radius:11px;color:var(--ink);padding:3px 10px;flex-direction:column;font-size:20px;line-height:1.05}
+#myHUD small{font-size:10px;font-weight:900;letter-spacing:.6px}
+#myHUD [data-go]{display:flex;align-items:flex-start;padding:4px 65px 4px 10px;flex-direction:column;text-align:left;position:relative}
+#myHUD [data-go] small{color:#8fe6d8;text-transform:uppercase}
+#myHUD em{position:absolute;right:5px;top:50%;transform:translateY(-50%);color:var(--gold);font-style:normal;font-size:14px}
+#myScene{position:fixed;inset:0;margin:auto;padding:0;max-height:94dvh;max-width:none;width:min(590px,94vw);background:transparent;border:0;overflow:auto;overscroll-behavior:contain;box-shadow:none;border-radius:24px}
+#myScene::backdrop{background:#061d31a8}
+#myScene .myPanel{background:var(--cream);border:4px solid #142c3c;border-radius:23px;padding:0 24px 22px;overflow:hidden;text-align:center}
+#myScene .myTop{margin:0 -24px 20px;background:var(--ink);color:var(--gold);display:flex;align-items:center;justify-content:space-between;padding:6px 16px;min-height:36px;font-size:13px;font-weight:900;letter-spacing:1.3px;text-align:left}
+#myScene .myClose{color:#fff;font-size:14px;padding:0 8px}
+#myScene h2,#myScene h3,#myScene p{color:var(--ink);line-height:1.22;font-weight:800;margin:8px 0 14px}
+#myScene h2{font-size:clamp(22px,4vw,32px);letter-spacing:-.8px}
+#myScene h3{font-size:17px;letter-spacing:1.4px;color:#06685e;text-transform:uppercase;margin-bottom:4px}
+#myScene p{font-size:clamp(18px,3vw,23px);font-weight:650}
+#myScene .myOptions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:17px}
+#myScene .myOptions button{background:var(--gold);border-radius:14px;border:2px solid var(--ink);box-shadow:0 3px var(--ink);padding:9px 18px;min-width:110px;font-weight:850}
+#myScene .myOptions button:hover,#myScene .pin:hover{background:#99e8d8}
+#myScene .myOptions button:active{box-shadow:none;transform:translateY(2px)}
+#myScene .myOptions .quiet{background:#fff}
+#myScene .myOptions .answer{flex:1 1 118px;font-size:16px;padding:10px 6px;flex-direction:column;gap:6px}
+#myScene .answer span{font-size:32px;line-height:1}
+#myScene .myTalk{display:flex;align-items:center;gap:19px;text-align:left}
+#myScene .myFace{display:grid;place-items:center;flex:0 0 clamp(74px,20vw,115px);height:clamp(74px,20vw,115px);border:3px solid var(--ink);border-radius:50%;overflow:hidden;background:#9edfd4}
+#myScene .myFace img{width:100%;height:100%;min-height:0;object-fit:contain}
+#myScene .myFace span{font-size:48px}
+#myScene .myExhibit,#myScene .myPrize{font-size:64px;line-height:1.25;animation:boingCP .7s ease-out}
+#myScene .myExhibit small,#myScene .myExhibit strong{display:block;font-size:20px;background:#11625e;color:white;border:3px solid #18334a;border-radius:6px;width:fit-content;padding:5px 10px;margin:auto}
+#myScene .myExhibit strong{background:#ffde86;color:var(--ink);transform:rotate(-6deg);margin-top:-5px}
+#myScene .myCool,#myScene .myVan{width:85px;height:64px;object-fit:contain}
+#myScene .myPickle{display:inline-grid;position:relative;place-items:center;width:48px;height:93px;border-radius:45% 55% 55% 45%;background:radial-gradient(circle at 30% 70%,#458430 3px,transparent 4px),linear-gradient(90deg,#5da437,#bbdf58);border:3px solid #293f27;transform:rotate(12deg);font-size:18px}
+#myScene .myPickle i{position:absolute;left:75%;top:43%;font-style:normal;font-size:0}
+#myScene .myPickle i:after{content:'🎀';font-size:34px}
+#myScene .myPins{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:15px;background:repeating-linear-gradient(25deg,#b67744,#b67744 3px,#bf8251 4px,#bf8251 7px);border:4px solid #6e4129;border-radius:12px}
+#myScene .pin{display:flex;flex-direction:column;position:relative;justify-content:center;align-items:center;text-align:center;background:#fffdfa;color:var(--ink);font-size:13px;padding:10px 4px;border-radius:4px;box-shadow:0 4px 4px #38130155;transform:rotate(2deg)}
+#myScene .pin:nth-child(odd){transform:rotate(-3deg)}
+#myScene .pin:before{content:'';position:absolute;top:-3px;background:#cf4338;width:10px;height:10px;border-radius:50%;box-shadow:0 2px #5e3525}
+#myScene .pin span{font-size:30px}
+#myScene .pin .myCool{height:38px;width:45px}
+#myScene .pin .myPickle{zoom:.52}
+#myScene .nextPin{border:2px dashed #fff6dc;background:#46271780;color:white}
+#myScene.film{width:min(880px,96vw);background:#112838}
+#myScene.film .myPanel{background:var(--ink);border-color:#e6bf72}
+#myScene.film p{color:white;margin:4px auto}
+#myScene.film .myTop{margin-bottom:0}
+
+@keyframes boingCP{0%{transform:scale(.3) translateY(50px)}60%{transform:scale(1.16) rotate(-8deg)}100%{transform:scale(1)}}
+@media(max-width:760px){
+#myHUD{top:calc(119px + env(safe-area-inset-top));max-width:calc(100vw - 16px);width:max-content;font-size:14px}
+#myHUD [data-go]{padding:3px 47px 3px 5px}
+#myHUD small{font-size:9px}
+#myScene .myTalk{flex-wrap:wrap;justify-content:center;text-align:center;gap:5px}
+#myScene .myTalk>div:nth-child(2){order:3;width:100%}
+#myScene .myPins{grid-template-columns:repeat(3,1fr);padding:10px;gap:8px}
+#myScene .myPanel{padding:0 15px 16px}
+#myScene .myTop{margin-bottom:12px;padding-inline:18px;font-size:11px}
+#myScene .myOptions button{padding:10px 12px}
+}
+@media(max-height:490px){#myHUD{top:4px;max-width:55vw}#myScene .myStage{height:25vh}#myScene .myTop{margin-bottom:3px}#myScene .myOptions{margin-top:7px}}
+#myScene .wiggle span{animation:shakeCP 1.3s infinite}
+@keyframes shakeCP{0%,40%,100%{transform:rotate(0)}10%,30%{transform:rotate(-12deg)}20%{transform:rotate(12deg) translateY(-6px)}}
+@media(prefers-reduced-motion:reduce){#myScene *{animation:none!important}.roll .myHead{left:62%!important}}
+
+#myScene .myPickleImg{width:48px;height:93px;object-fit:contain;image-rendering:pixelated}
+#myScene .answer img.myBowImg{height:48px;width:auto;image-rendering:pixelated}
+#myScene .pin img.myBowImg{height:38px;width:auto;image-rendering:pixelated}
+#myScene .myPrize img.myBowImg{height:84px;width:auto;image-rendering:pixelated}
+#myScene img.myMapImg{height:76px;width:auto;image-rendering:pixelated}
+#myScene .pin img.myMapImg{height:36px}
+#myScene img.myDuckImg{height:58px;width:auto;image-rendering:pixelated}
+#myScene .pin img.myDuckImg{height:36px}
+
+/* CP-003 • tactile call cards and tap-only puzzles */
+#myScene .dtPond{grid-template-rows:repeat(4,minmax(0,1fr))}
+#myScene.duckPanel .myTop{margin-bottom:12px}
+#myScene.duckPanel h2{font-size:clamp(23px,4vw,31px)}
+#myScene.duckPanel p{font-size:clamp(16px,2.4vw,20px)}
+#myScene .dtCalls{display:grid;gap:9px}
+#myScene .dtCalls button{display:flex;justify-content:space-between;gap:10px;padding:13px 14px;background:#d3f4ec;border:2px solid #12495a;border-radius:12px;text-align:left}
+#myScene .dtCalls button span{font-size:15px;text-align:right}
+#myScene .dtCalls .dtDone{background:#f2e7c7;color:#435954}
+#myScene .dtShelf{display:flex;align-items:stretch;gap:8px}
+#myScene .dtShelf .dtToy{flex:1 1 0;min-width:0;border:2px solid #14374a;background:linear-gradient(#d1f6ff 45%,#72ddde 45% 57%,#fff 57%);border-radius:18px;padding:14px 3px 10px;flex-direction:column;justify-content:flex-start;gap:4px;min-height:165px}
+#myScene .dtShelf b{margin-top:15px}
+#myScene .dtShelf small{font-weight:800;line-height:1.25;font-size:12px}
+#myScene .dtShelf .dtShake{outline:3px solid #eda32a}
+#myScene .dtShake img{animation:shakeCP 1s}
+@keyframes keyBeat{40%{transform:scale(1.12);background:#ffcc50}}
+@media(prefers-reduced-motion:no-preference){#myScene .dtShake small span{display:inline-block;animation:keyBeat .34s}}
+#myScene .dtPrize{display:flex;align-items:center;justify-content:center;color:#167061;font-size:36px}
+#myScene .dtPrize img{animation:boingCP .6s}
+#myScene .dtPond{display:grid;grid-template-columns:repeat(4,1fr);width:min(250px,58vw,38dvh);aspect-ratio:1;margin:auto auto 12px;gap:3px;background:#184960;border:4px solid #184960;border-radius:14px;overflow:hidden}
+#myScene .dtPond div{display:grid;place-items:center;height:100%;min-height:0;position:relative;font-size:21px}
+#myScene .dtWave{background:#93ece6;color:#17789c}
+#myScene .dtWave:last-child{background:#ffcd5a;color:#12253c}
+#myScene .dtRock{background:#4b6571;color:#8296a0}
+#myScene .dtPond .myDuckImg{width:90%;height:90%;object-fit:contain;position:absolute;animation:boingCP .3s}
+#myScene.dtWind .myOptions button{min-width:50px;padding:5px 13px;font-size:26px}
+#myScene .dtTower{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:127px;background:linear-gradient(#d5f3ec,#a0d6cd 90%,#a26332 90%);padding:0 0 12px;border-radius:14px;box-sizing:border-box}
+#myScene .dtTower span{margin-bottom:12px}
+#myScene .dtTower strong,#myScene .dtCrate strong{display:block;padding:5px 0;background:linear-gradient(90deg,#ebaf62 44%,#ffdf9e 44% 56%,#ebaf62 56%);border:2px solid #613f2d;border-radius:4px;color:#392b24;animation:boingCP .35s}
+#myScene .myOptions .dtCrate{min-width:0;padding:5px}
+#myScene .dtMap{display:grid;grid-template-columns:repeat(3,1fr);margin:16px 0;gap:1px;border:4px solid #a07440;border-radius:12px;overflow:hidden;background:#a07440}
+#myScene .dtMap div{display:grid;aspect-ratio:110/95;place-items:center;background:#f2dcaf;font-size:32px;color:#866234}
+#myScene .dtMap svg,#myScene .dtPart svg{display:block;width:100%;height:auto}
+#myScene .myOptions button.dtPart{width:28%;min-width:0;padding:3px;border-radius:8px}
+#myScene.dtDusk .myPanel{background:linear-gradient(#b24656,#fee9b8 66%)}
+#myScene.dtDawn .myPanel{background:linear-gradient(#92dce0,#fff2be 60%)}
+@media(max-width:460px){#myScene .dtCalls button{font-size:15px}#myScene .dtCalls button span{font-size:13px}#myScene .dtShelf .myDuckImg{height:50px;max-width:100%;object-fit:contain}}
+@media(prefers-reduced-motion:reduce){#myScene .dtShelf img,#myScene .dtTower strong,#myScene .dtPond img,#myScene .dtPrize img,#myScene .dtCrate strong{animation:none}}
+
+
+/* Keep the living world in view above the subtitles. */
+#myScene.take{inset:auto 0 max(10px,env(safe-area-inset-bottom));width:min(720px,95vw);margin:0 auto;max-height:46dvh;border-radius:16px}
+#myScene.take::backdrop{background:linear-gradient(180deg,#04162d55,transparent 20%,transparent 63%,#04162d88)}
+#myScene.take .myPanel{border-radius:16px;padding:0 15px 12px;box-sizing:border-box}
+#myScene.take .myTop{min-height:30px;margin:0 -15px 7px;padding:0 13px;font-size:11px}
+#myScene.take .myClose{min-height:34px}
+#myScene.take .myTalk{display:flex;flex-wrap:nowrap;gap:14px;text-align:left;justify-content:flex-start}
+#myScene.take .myFace{height:58px;flex:0 0 58px}
+#myScene.take h3{margin:0;font-size:14px}
+#myScene.take p{font-size:clamp(17px,2vw,21px);margin:4px 0}
+#myScene.take .myOptions{justify-content:flex-end;flex-direction:row-reverse;gap:12px;margin:7px 0 0}
+#myScene.take .myOptions button{padding:4px 14px;font-size:15px;min-width:90px;min-height:40px}
+#myScene.take .myOptions .quiet{margin-right:auto}
+#myScene.take .cue{display:none}
+body.inSignShot *{visibility:hidden!important}
+body.inSignShot #v115CampusCanvas,body.inSignShot #myScene.take,body.inSignShot #myScene.take *{visibility:visible!important}
+@media(max-height:500px){
+ #myScene.take .myPanel{padding:0 12px 6px}
+ #myScene.take .myTop{margin-bottom:2px}
+ #myScene.take .myTalk{margin-right:210px;min-height:65px}
+ #myScene.take .myOptions{position:absolute;bottom:16px;right:12px;gap:5px}
+ #myScene.take .myOptions button{font-size:14px;padding:3px 8px}
+ #myScene.take .myFace{height:44px;flex-basis:44px}
+ #myScene.take p{font-size:16px}
+ #myScene.take.slate .cue{display:block;padding:12px;text-align:left}
+}
+@media(max-width:645px) and (max-height:500px){
+ #myScene.take .myTalk{margin-right:0}
+ #myScene.take .myOptions{position:static}
+}
+
+/* Full-bleed world. The dialog only traps input and carries captions. */
+body.openingFilm #myScene.take.movie{inset:0;width:100vw;height:100dvh;max-height:none;margin:0;border:none;border-radius:0;background:linear-gradient(#020812 0 5%,#0002 5%,transparent 26% 63%,#010815dd 90%,#020812 95%);overflow:hidden;color:white;text-align:center}
+#myScene.movie::backdrop{background:transparent}
+#myScene.movie .movieControls{position:absolute;top:max(6vh,env(safe-area-inset-top));right:max(3vw,env(safe-area-inset-right));display:flex;gap:6px}
+#myScene.movie button{background:#0513239e;color:#fff;padding:0 14px;border:1px solid #fffa;border-radius:18px;font-size:14px;min-height:40px}
+#myScene.movie .movieLocation{position:absolute;text-align:left;top:10%;left:6%;font-size:clamp(18px,3vw,38px);text-shadow:0 2px 5px #000}
+#myScene.movie .movieLocation small,#myScene.movie .movieCredits small,#myScene.movie .movieWords b{display:block;color:#ffda76;font-weight:900;letter-spacing:.12em;text-transform:uppercase;font-size:clamp(13px,1.7vw,19px)}
+#myScene.movie .movieCredits{position:absolute;inset:0;display:grid;align-content:center;background:#071328ab;text-shadow:0 4px 8px #041523;pointer-events:none}
+#myScene.movie .movieCredits strong{font-size:clamp(29px,6.4vw,82px);line-height:1.04;font-weight:950;letter-spacing:-.04em}
+#myScene.movie .movieCredits small{margin-bottom:14px;letter-spacing:.42em}
+#myScene.movie .movieWords{position:absolute;bottom:10%;left:50%;transform:translateX(-50%);width:min(90vw,820px);text-shadow:0 2px 4px black,0 1px 12px black;-webkit-text-stroke:3px #07111d;paint-order:stroke fill;font-size:clamp(22px,3.15vw,36px);line-height:1.18;font-weight:850}
+#myScene.movie .movieWords b{margin-bottom:5px}
+#myScene.movie .movieWords[data-voice="2"]{color:#a7fff1}
+#myScene.movie .movieWords[data-voice="3"]{color:#ffdc78;letter-spacing:.1em}
+#myScene.movie .movieProgress{height:2px;position:absolute;bottom:3%;left:5%;width:90%;background:#fff4}
+#myScene.movie .movieProgress:after{content:"";display:block;height:100%;background:#fad064;transform-origin:left;transform:scaleX(var(--progress,0))}
+@media(max-width:600px){#myScene.movie .movieLocation{top:15%}#myScene.movie .movieWords{bottom:13%}}
+@media(max-height:450px){#myScene.movie .movieWords{bottom:7%;font-size:19px}#myScene.movie .movieControls{top:3%}#myScene.movie .movieLocation{top:6%}}
+
+/* A low caption keeps the curb, cart and actors in view. */
+#myScene.take.pipScene{width:min(625px,95vw);max-height:44dvh}
+#myScene.take.pipScene .myPanel{border:1px solid #fed97a94;background:#071e30f5;color:#fff7dc;padding:10px 15px 12px}
+#myScene.take.pipScene .myTop{margin:-8px 0 2px;padding:0;background:transparent;min-height:24px;font-size:10px;color:#bedbe1}
+#myScene .pipWords{display:flex;align-items:center;gap:12px;text-align:left}
+#myScene .pipFace{width:49px;height:49px;flex:none;border-radius:50%;overflow:hidden;background:#25445a;display:grid;place-items:center}
+#myScene .pipFace img{width:100%;height:100%;object-fit:contain}
+#myScene.take.pipScene h3{font-size:14px;color:#ffce58}
+#myScene.take.pipScene p{color:#fff9e9;margin:2px 0;font-size:clamp(17px,2vw,22px)}
+#myScene.take.pipScene .myOptions{position:static;margin-top:7px}
+#myScene.take.pipScene .myOptions button{color:#142938}
+#myScene.take.pipScene .myOptions .quiet{background:transparent;color:#c9e6f5;box-shadow:none;border:0}
+#myScene.take.pipScene.arriving .myPanel{display:flex;align-items:center;padding:1px 12px}
+#myScene.take.pipScene.arriving .myTop{flex:1;margin:0}
+#myScene.take.pipScene.arriving .myOptions{margin:0}
+@media(max-height:480px) and (min-width:646px){
+ #myScene.take.pipScene:not(.arriving) .pipWords{margin-right:170px}
+ #myScene.take.pipScene:not(.arriving) .myOptions{position:absolute;right:10px;bottom:12px}
+ #myScene.take.pipScene .myOptions button{min-width:70px}
+ #myScene.take.pipScene p{font-size:16px}
+}
+/* Interactive beats stay below the live scene. */
+#myScene.take.pipScene.playBeat .myOptions{display:flex;position:static;flex-direction:row;gap:6px;flex-wrap:wrap}
+#myScene.take.pipScene.playBeat .myOptions button{flex:1;min-width:72px;min-height:44px;padding:5px 6px;line-height:1.1}
+#myScene.take.pipScene.playBeat p{text-align:left}
+#myScene.take.pipScene.playBeat h3{letter-spacing:1px;text-align:left}
+#myScene.take.pipScene.playBeat .myPanel{border-color:#60decf}
+@media(max-height:460px){#myScene.take.pipScene.playBeat .myPanel{padding:3px 10px}#myScene.take.pipScene.playBeat h3{display:none}}
+#myScene.take.fieldPlay[open]{inset:0;width:100vw;height:100dvh;max-height:100dvh;max-width:none;overflow:hidden;margin:0;pointer-events:auto}
+#myScene.fieldPlay .myPanel{position:absolute;bottom:max(10px,env(safe-area-inset-bottom));width:min(615px,94vw);left:50%;transform:translateX(-50%);z-index:4;box-sizing:border-box}
+#myScene.fieldPlay .myOptions:empty{display:none}
+#myScene button.worldHit{position:absolute;transform:translate(-50%,-50%);padding:0;min-width:43px;min-height:43px;background:transparent;box-shadow:none;border:0;border-radius:8px;touch-action:none;color:transparent;cursor:pointer}
+#myScene button.worldHit:hover,#myScene button.worldHit:focus-visible,#myScene button.worldHit.guided{background:#ffdd4038;border:3px solid #ffda52;outline:2px solid #10273d}
+#myScene button.worldHit.dragging{background:#fff19d80;z-index:3;cursor:grabbing}
+#myScene.fieldPlay .myTop{display:flex;justify-content:space-between}
+#myScene .stepHint{font-size:13px;color:#85f3dd}
+#myScene.fieldPlay .myPanel p{margin:3px 0 6px}
+
+#myScene button.worldHit:before,#myScene button.worldHit:after{content:'';position:absolute;width:11px;height:11px;border:3px solid #fff6ba;filter:drop-shadow(0 1px 1px #142838);pointer-events:none}
+#myScene button.worldHit:before{top:0;left:0;border-width:3px 0 0 3px}
+#myScene button.worldHit:after{bottom:0;right:0;border-width:0 3px 3px 0}
+
+/* Case titles share the existing shot and stay until the player advances. */
+#myScene.take.pipScene .chapter{display:block;border-left:4px solid var(--gold);padding:2px 8px;font-size:clamp(15px,2vw,21px);line-height:1.12;letter-spacing:0;color:#fff6d9;text-transform:none}
+#myScene .chapter small{display:block;color:#95e7db;font-size:10px;letter-spacing:1px;margin-bottom:3px}
+#myScene.caseBook nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;color:#07655f;font-size:14px}
+#myScene.caseBook nav button{background:#d6eee6;color:var(--ink);border-radius:12px;min-height:44px;font-weight:850;padding:4px}
+#myScene.caseBook nav strong{padding:0 8px}
+#myScene.caseBook .myPins{display:flex;flex-wrap:wrap;justify-content:center}
+#myScene.caseBook .pin{width:30%;min-height:78px}
+#myScene.caseBook .firstLead{padding:20px 12px;border-block:2px dashed #d79d48;font-size:20px;font-weight:800;color:#18586a}
+#myScene.caseBook .nextLead{font-size:17px;margin:16px 0 0}
+#myScene.caseBook .nextLead strong{color:#07655f;font-size:13px;letter-spacing:1px}
+@media(max-width:550px){
+ #myScene.caseBook nav{font-size:12px}
+ #myScene.caseBook .pin{font-size:12px}
+ #myScene.take.pipScene.arriving .myOptions button{min-width:0;padding:6px;width:64px}
+ #myScene.take.pipScene .chapter small{font-size:9px;letter-spacing:0}
+}
+@media(max-height:490px){
+ #myScene.take.pipScene .chapter{font-size:14px}
+ #myScene.caseBook .myTop,#myScene.caseBook h2,#myScene.caseBook .nextLead{margin-block:2px}
+ #myScene.caseBook h2{font-size:19px}
+ #myScene.caseBook .pin{min-height:56px;padding:3px}
+}
+@media(max-height:490px) and (min-width:620px){
+ #myScene.caseBook{width:min(760px,96vw)}
+ #myScene.caseBook .myPanel{padding-bottom:10px}
+ #myScene.caseBook .myPins{gap:6px;padding:11px 7px}
+ #myScene.caseBook .pin{width:15.5%;font-size:12px}
+ #myScene.caseBook .myTop{margin-top:0;padding-block:1px}
+ #myScene.caseBook .nextLead{font-size:15px;margin-top:5px}
+}
+

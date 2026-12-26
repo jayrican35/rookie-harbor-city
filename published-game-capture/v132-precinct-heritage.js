@@ -159,6 +159,16 @@ function roof(g,opts){
  const x=opts.x,y=opts.y,alpha=Math.max(0,Math.min(.95,opts.alpha));
  if(alpha>.02){
    g.save();g.imageSmoothingEnabled=false;g.globalAlpha*=alpha;
+   if(alpha<.1){
+     /* POLISH2 (Taco Batch 3 QA): at the interior cutaway alpha the roof
+        canvas's garage-annex sign panel (GARAGE / FLEET - SERVICE - PATROL)
+        ghosted across the Motor Pool floor. Clip the annex footprint out
+        of the cutaway blend only; exterior and threshold alphas unchanged. */
+     g.beginPath();
+     g.rect(x,y,art.width,art.height);
+     g.rect(x+1158,y+652,754,504);
+     g.clip('evenodd');
+   }
    g.drawImage(art,x,y);g.restore();
  }
  stats.roofFrames++;
@@ -168,9 +178,10 @@ function npc(g,actor){
  // Only the original physical precinct cast, NOT pedestrians, city NPCs,
  // the player's Jay sprite or Marina/Zombie/Academy actors.
  const id=String(actor?.id||'');
- if(!id.startsWith('station-npc:')&&id!=='campus-npc:diaz'&&
+ const footPatrol=id==='ambient:midtown:precinct-patrol';
+ if(!footPatrol&&!id.startsWith('station-npc:')&&id!=='campus-npc:diaz'&&
    !id.startsWith('v133-precinct:'))return false;
- const key=H.cast?.identity?.(actor.name,false);
+ const key=footPatrol?'okafor':H.cast?.identity?.(actor.name,false);
  // MAYA is not on the 8-file officer atlas: the original classic precinct
  // drew her from the separate, measured station-cast.png visitor sheet.
  const visitor=!key&&actor.name==='MAYA'&&H.precinctVisual?.spec?.actors?.maya;
@@ -185,7 +196,9 @@ function npc(g,actor){
  }
  if(!imageReady(im)){stats.fallbacks++;return false;}
  const dir=actor.dir==='up'?1:actor.dir==='left'?2:actor.dir==='right'?3:0;
- const frame=spec.frames[dir*3];
+ const phase=footPatrol&&actor.moving?actor.distance/12:actor.walkPhase;
+ const pose=H.walkAnimation?.column(phase)??0;
+ const frame=spec.frames[dir*3+pose];
  if(!frame||!Array.isArray(frame.rect))return false;
  const [sx,sy,sw,sh]=frame.rect;
  const scale=(spec.heightInWorld||66)/(visitor?spec.sourceHeight:spec.frames[0].rect[3]);

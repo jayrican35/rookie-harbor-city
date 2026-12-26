@@ -26,20 +26,15 @@
     version:'115-phase3b-roads-1',worldId:'harbor-main',
     primary:Object.freeze({id:'harbor-avenue',name:'Harbor Avenue',centerY:1784,laneWidth:127}),
     segments:Object.freeze([
+      ...(window.ROOKIE_MAIN_CITY_ACTIVE?window.ROOKIE_STREET_EXPANSION?.roads||[]:[]),
       {id:'harbor-ave-west',x:-3100,y:1721,w:3250,h:127,kind:'arterial'},
       {id:'harbor-ave-east',x:2068,y:1721,w:733,h:127,kind:'arterial'},
       // Bypass the preserved Maple Court houses along the empty eastern edge.
       {id:'maple-to-southbay',x:8,y:1800,w:144,h:1958,kind:'collector'},
       {id:'south-connector',x:-650,y:3680,w:3450,h:128,kind:'collector'},
       // Obsolete isolated Midtown dead-end replaced by the real Bayview feeder below.
-      {id:'northgate-downtown',x:5751,y:945,w:156,h:352,kind:'collector'},
-      {id:'downtown-waterfront',x:5751,y:2230,w:156,h:990,kind:'collector'},
-      // Join both existing Midtown north stubs to Northgate's lower avenue.
-      {id:'midtown-north-collector',x:4192,y:870,w:895,h:156,kind:'collector',newRoad:true},
-      {id:'midtown-north-west',x:4192,y:1025,w:168,h:236,kind:'collector',newRoad:true},
-      {id:'midtown-north-east',x:4848,y:1025,w:168,h:236,kind:'collector',newRoad:true},
-      {id:'northgate-lower-avenue',x:5086,y:870,w:1600,h:156,kind:'collector',newRoad:true,underNative:true},
-      {id:'bayview-link',x:4388,y:3680,w:55,h:128,kind:'collector'},
+      {id:'northgate-downtown',x:5751,y:945,w:156,h:352,kind:'collector',laneCenter:5812},
+      {id:'downtown-waterfront',x:5720,y:2230,w:150,h:930,kind:'collector',laneCenter:5812},
       // Harbor Avenue: a single actual asphalt corridor west -> precinct ->
       // Midtown -> Downtown -> Industrial. Existing district road tiles win.
       {id:'harbor-precinct-link',x:149,y:1721,w:1920,h:127,kind:'arterial',newRoad:true},
@@ -52,9 +47,7 @@
       {id:'westfield-south-connector',x:-1927,y:3680,w:1278,h:128,kind:'collector',newRoad:true},
       // Southbay's horizontal road is already authored at y=3681..3807.
       // Logical graph edge only: NEVER paint duplicate asphalt on finished art.
-      {id:'southbay-loop',x:2800,y:3680,w:1589,h:128,kind:'collector',newRoad:true,underNative:true},
-      {id:'bayview-quay-access',x:3700,y:3807,w:96,h:297,kind:'collector',newRoad:true},
-      {id:'bayview-shop-frontage',x:3700,y:4028,w:540,h:76,kind:'collector',newRoad:true},
+      {id:'southbay-loop',x:2800,y:3680,w:1329,h:128,kind:'collector',newRoad:true,underNative:true},
       // Source map inspection: Midtown's REAL lower avenue is at world
       // y=2476..2604 and its east spine at world x=4848..5016.
       {id:'midtown-east-spine',x:4848,y:1847,w:168,h:758,kind:'collector',newRoad:true,underNative:true},
@@ -62,10 +55,10 @@
       // This NEW clear southbound feeder runs west of Midtown's new deli
       // block, meeting Southbay's *actual* east entrance x=3973..4129.
       {id:'midtown-south',x:3973,y:2603,w:156,h:618,kind:'collector',newRoad:true,corrected:true},
-      {id:'bayview-native-east-spine',x:3973,y:3220,w:156,h:462,kind:'collector',newRoad:true,underNative:true},
+      {id:'bayview-native-east-spine',x:3973,y:3220,w:156,h:588,kind:'collector',newRoad:true,underNative:true},
       // The Northgate and Downtown native roads already meet. Register their
       // through-line as topology; don't cover the original storefront paving.
-      {id:'northgate-through-link',x:5751,y:1296,w:156,h:935,kind:'collector',newRoad:true,underNative:true}
+      {id:'northgate-through-link',x:5751,y:1296,w:156,h:935,kind:'collector',newRoad:true,underNative:true,laneCenter:5812}
     ].map(r=>Object.freeze(r))),
     // Road boundary points are pedestrian crossings and future AI graph nodes;
     // NOT teleports, mission triggers, or server-owned gameplay logic.
@@ -78,11 +71,8 @@
       {id:'eastside-industrial',x:8156,y:1784,axis:'h',type:'district-seam'},
       {id:'maple-arterial',x:80,y:1784,axis:'h',type:'intersection'},
       {id:'maple-south-road',x:80,y:3744,axis:'h',type:'intersection'},
-      {id:'midtown-north-west-junction',x:4276,y:948,axis:'h',type:'intersection'},
-      {id:'midtown-north-east-junction',x:4932,y:948,axis:'h',type:'intersection'},
       {id:'northgate-downtown',x:5829,y:1283,axis:'v',type:'intersection'},
-      {id:'downtown-waterfront',x:5829,y:2283,axis:'v',type:'intersection'},
-      {id:'southbay-waterfront',x:4400,y:3744,axis:'v',type:'district-seam'},
+      {id:'downtown-waterfront',x:5795,y:2283,axis:'v',type:'intersection'},
       {id:'midtown-harbor-junction',x:4932,y:1784,axis:'h',type:'intersection'},
       {id:'midtown-lower-junction',x:4050,y:2540,axis:'h',type:'intersection'},
       {id:'midtown-southbay-junction',x:4050,y:3744,axis:'h',type:'intersection'},
@@ -313,11 +303,18 @@
       (MAPS[target.map]&&MAPS[target.map].spots.find(s=>s.id===target.spot)||{}).y||MAPS[target.map].h/2):null);
   }
   const originalOpenMap=openMap;
+  // IC-001: in the connected city the classic openMap already serves the
+  // geographically true full-island atlas (ROOKIE_ISLAND.worldMap) with
+  // player, cruiser and objective markers plotted by its converter. The
+  // V115 core atlas must not paint over that atlas or re-plot markers at
+  // core-only coordinates.
+  const islandCampus=()=>!!(window.ROOKIE_MAIN_CITY_ACTIVE&&window.ROOKIE_ISLAND&&H.seamlessCampusV115&&H.seamlessCampusV115.isOpen()&&!(H.outbreak&&H.outbreak.active())&&!(H.academy&&typeof H.academy.active==='function'&&H.academy.active()));
   function showMap() {
     if(!active()) return originalOpenMap.apply(this,arguments);
     originalOpenMap.apply(this,arguments);
     showingBlueprint=true;
     applyView();
+    if(islandCampus())return true;
     setMapZoom(baseZoom);
     const p=window.ROOKIE_MAIN_CITY_ACTIVE&&H.seamlessCampusV115?.isOpen()?connectedMapPos(H.seamlessCampusV115.snapshot()):mapPos(state.map,player.x+player.w/2,player.y+player.h/2);
     if(p)centerMapOn(p.x,p.y);
@@ -325,6 +322,11 @@
   }
   function applyView(){
     mapOverlay.classList.toggle('v115-atlas-view',showingBlueprint);
+    if(showingBlueprint&&islandCampus()){
+      canvas.style.display='none';mapImg.style.display='none';
+      if(mapHint)mapHint.textContent='Harbor City · the whole island: coast, roads, trails, districts and landmarks at their true positions · pinch / swipe to pan.';
+      return;
+    }
     if(mapHint)mapHint.textContent=showingBlueprint?
       (window.ROOKIE_MAIN_CITY_ACTIVE?'Harbor City · continuous streets and interiors · pinch / swipe to pan.':'Connected precinct, Harbor Avenue, all nine outdoor districts and roads · pinch / swipe to pan.'):
       'Original illustrated city concept — not yet geographically matched to the playable world.';
@@ -340,6 +342,12 @@
   toggle.addEventListener('click',()=>{
     showingBlueprint=!showingBlueprint;
     toggle.textContent=showingBlueprint?'ILLUSTRATION':'ACTUAL MAP';
+    if(islandCampus()){
+      originalOpenMap();
+      if(!showingBlueprint)window.ROOKIE_ISLAND.resetMap(mapStage);
+      applyView();
+      return;
+    }
     if (!showingBlueprint) originalOpenMap();
     applyView();
     if(showingBlueprint){setMapZoom(1);}

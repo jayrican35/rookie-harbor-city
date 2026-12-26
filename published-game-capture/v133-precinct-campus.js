@@ -189,14 +189,17 @@ function approvedParkingSpace(g,x,y,w=70,h=92,accessible=false){
  ink(g,x+7,y+4,w-14,5,'#aeb3ab');
  ink(g,x+9,y+4,w-18,2,'#e3dfce');
  if(accessible){
-   ink(g,x+5,y+13,w-10,h-20,'rgba(49,107,149,.22)');
-   g.strokeStyle='#8cc9df';g.lineWidth=3;
-   g.strokeRect(x+13,y+22,w-26,44);
+   ink(g,x+5,y+13,w-10,h-20,'rgba(48,113,169,.31)');
+   ink(g,x+5,y+12,3,h-21,'#76b2d2');
+   ink(g,x+w-8,y+12,3,h-21,'#76b2d2');
+   ink(g,x+5,y+h-9,w-10,3,'#76b2d2');
    // Use the approved Phase-5 accessible parking sprite, not font glyphs.
    if(!groundKit()?.drawRoadDecal?.(g,'accessible',x+w/2,y+61,2)&&!drawT(g,'parking_access_symbol',x+4,y+19,64,64)){
     g.fillStyle='#b1dbeb';g.textAlign='center';
     g.font='bold 31px sans-serif';g.fillText('P',x+w/2,y+60);
    }
+ }else{
+   for(const xx of [x+3,x+w-12])ink(g,xx,y+h-5,9,2,'rgba(239,237,222,.72)');
  }
 }
 function approvedNorthGround(g){
@@ -233,6 +236,19 @@ function approvedNorthGround(g){
    approvedApron.w,approvedApron.h);
  approvedAsphalt(g,approvedDrive.x,approvedDrive.y,
    approvedDrive.w,approvedDrive.h);
+ // Door-mounted fixtures illuminate the apron along the bay axes.
+ // Clip to the asphalt and paint before the lane markings.
+ g.save();g.beginPath();g.rect(approvedApron.x,approvedApron.y,approvedApron.w,approvedApron.h);g.clip();
+ for(const x of [1693,1917,2137]){
+  g.save();g.translate(x,1265);g.scale(110,154);
+  const warm=g.createRadialGradient(0,0,0,0,0,1);
+  warm.addColorStop(0,'rgba(255,218,155,.54)');
+  warm.addColorStop(.38,'rgba(252,173,78,.23)');
+  warm.addColorStop(.72,'rgba(240,132,40,.06)');
+  warm.addColorStop(1,'rgba(240,132,40,0)');
+  g.fillStyle=warm;g.fillRect(-1,0,2,1);g.restore();
+ }
+ g.restore();
  ink(g,1754,1273,333,6,'#dbb660');
  for(let xx=1764;xx<2082;xx+=34)
    ink(g,xx,1279,17,3,'rgba(230,191,94,.60)');
@@ -252,7 +268,29 @@ function approvedNorthGround(g){
  // Clear central aisle x1856..2002 reconnects to the unchanged Avenue.
  curb(g,1641,1692,213,11);
  curb(g,2006,1692,303,11);
+ for(const [x,y] of [[1641,1688],[2300,1688]]){
+  ink(g,x,y,9,12,'#b45149');ink(g,x,y+1,9,2,'#eb9680');
+ }
  hedge(g,2312,1508,20,164);
+ // Flush plaza-to-parking landing. The stripes lead to the accessible bay
+ // without extending into the garage apron or its through lane.
+ if(!fillT(g,'paver_stone_var',1629,1405,112,58))ink(g,1629,1405,112,58,'#b7ad94');
+ ink(g,1631,1405,108,2,'#decdb0');
+ if(!fillT(g,'paver_brick',1631,1463,239,18))ink(g,1631,1463,239,18,'#9e8978');
+ ink(g,1632,1480,223,2,'#dfc295');
+ for(let x=1656;x<1716;x+=13)ink(g,x,1487,5,18,'rgba(160,202,213,.82)');
+ for(const [x,y] of [[1653,1493],[1835,1659],[2042,1659],[2278,1659]]){
+  if(!drawT(g,'drain_grate',x,y,23,10))ink(g,x,y,23,6,'#46515a');
+ }
+ // Painted hazard stripes frame the fleet throat on both sides.
+ for(const x of [1759,2073])for(let y=1293;y<1454;y+=16){
+  ink(g,x,y,4,9,'#c29a55');ink(g,x+4,y+6,2,5,'rgba(234,200,125,.67)');
+ }
+ // A limestone verge ties the side landscaping into visitor parking.
+ if(!fillT(g,'paver_stone_var',2110,1372,216,92))ink(g,2110,1372,216,92,'#aaa193');
+ if(!fillT(g,'paver_brick_var',2120,1380,194,52))ink(g,2120,1380,194,52,'#a78f80');
+ ink(g,2110,1444,216,2,'#e4cfaa');
+ for(let x=2121;x<2313;x+=32)ink(g,x,1445,2,11,'#998273');
  // Decommission an older disconnected east-side parking decoration;
  // preserve the world terrain/road collision as-is.
  if(!fillT(g,'grass',2326,1280,373,378))
@@ -261,6 +299,9 @@ function approvedNorthGround(g){
  g.fillStyle='#f1e5c6';g.font='bold 20px Barlow Condensed,sans-serif';
  g.textAlign='center';g.fillText('VISITOR PARKING',2160,1671,230);
  g.fillStyle='#f5dca1';g.font='bold 17px Barlow Condensed,sans-serif';
+ ink(g,1871,1307,94,22,'rgba(28,36,46,.73)');
+ ink(g,1881,1327,74,1,'rgba(227,190,126,.58)');
+ g.fillStyle='#f5dca1';
  g.fillText('GARAGE ACCESS',1918,1324,205);
  ink(g,1857,1714,145,5,'rgba(227,205,154,.62)');
 }
@@ -459,10 +500,14 @@ function actors(t){
  // Existing world NPC registry, pathfinding, traffic, saves remain unchanged.
  // One officer is on a bounded foot patrol; two are at staffed approaches.
  const q=Number.isFinite(t)?t/1000:0;
- const patrol=Math.sin(q*.42);
+ const angle=q*.42,offset=Math.sin(angle)*75,heading=Math.cos(angle);
+ // Count distance through each reversal so the stride follows actual travel.
+ const leg=Math.floor((angle+Math.PI/2)/Math.PI);
+ const distance=leg*150+(leg%2===0?offset:-offset);
  const r=[
-   {id:'v133-precinct:lane',name:'OFCR. LANE',dir:patrol>=0?'right':'left',
-    x:1049+patrol*75,y:1372,hat:true,color:'#455977',hideName:false},
+   {id:'v133-precinct:lane',name:'OFCR. LANE',dir:heading>=0?'right':'left',
+    x:1049+offset,y:1372,hat:true,color:'#455977',hideName:false,
+    walkPhase:Math.abs(heading)>.06?distance/12:null},
    {id:'v133-precinct:okafor',name:'OFCR. OKAFOR',dir:'down',
     x:2097,y:1349,hat:true,color:'#3e566a',hideName:false},
    {id:'v133-precinct:rivera',name:'RIVERA',dir:'right',

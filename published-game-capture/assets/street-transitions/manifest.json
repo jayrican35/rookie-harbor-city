@@ -1,0 +1,473 @@
+{
+  "pack": "ROOKIE Harbor City Street Transitions",
+  "version": "review-candidate-1",
+  "source": "street-asset-zip-handoff.md supplied in harbor-city-street-asset-audit.zip",
+  "units": "native 1 pixel per world unit",
+  "pipeline": "Local matched transparent transition overlays. Canonical roadway curb pixels and Midtown tactile palette. Asphalt and pavers supplied continuously by the live renderer.",
+  "reuseExisting": [
+    "roadway/asphalt.png",
+    "roadway/curb_top.png",
+    "roadway/curb_bottom.png",
+    "roadway/curb_vertical.png",
+    "v116-marina/marina-detail-tiles.png",
+    "precinct9-ground-phase5/precinct9_ground_phase5_atlas.png"
+  ],
+  "assets": [
+    {
+      "file": "ramps/curb_ramp_straight_n.png",
+      "width": 64,
+      "height": 64,
+      "anchor": [
+        32,
+        32
+      ],
+      "facing": "n",
+      "collision": "none",
+      "sha256": "19ea89a0fbc354be81c3b5c7f0f195bc309e9947aadb203cd7d086b4632fac41",
+      "curbBreakWidth": 48,
+      "tactilePanel": [
+        32,
+        16
+      ],
+      "referenceCurbLipPx": 9,
+      "submittedSha256": "9eaed0659ebc786817bbdee28100208f5087993c1e1fb42c3653bb0b2e1be167",
+      "overlayPixels": 512
+    },
+    {
+      "file": "ramps/curb_ramp_straight_e.png",
+      "width": 64,
+      "height": 64,
+      "anchor": [
+        32,
+        32
+      ],
+      "facing": "e",
+      "collision": "none",
+      "sha256": "5ab08ec52998d2046a3811a44332d8c5b3d1b060427837a4607fa4c1d957150b",
+      "curbBreakWidth": 48,
+      "tactilePanel": [
+        32,
+        16
+      ],
+      "referenceCurbLipPx": 9,
+      "submittedSha256": "5d0b8bbb8236b60da37bbe93eabc46645fced6d81dcc8248c75a6d9a9751672c",
+      "overlayPixels": 512
+    },
+    {
+      "file": "ramps/curb_ramp_straight_s.png",
+      "width": 64,
+      "height": 64,
+      "anchor": [
+        32,
+        32
+      ],
+      "facing": "s",
+      "collision": "none",
+      "sha256": "19f4f8b32d2a9690e04b2e744856998edc6fb2b888787c0a86a875822e525244",
+      "curbBreakWidth": 48,
+      "tactilePanel": [
+        32,
+        16
+      ],
+      "referenceCurbLipPx": 9,
+      "submittedSha256": "6516be419e38d32f52c248a13e4c9c280293a1c9c27288246bb9979a0c43ae2c",
+      "overlayPixels": 512
+    },
+    {
+      "file": "ramps/curb_ramp_straight_w.png",
+      "width": 64,
+      "height": 64,
+      "anchor": [
+        32,
+        32
+      ],
+      "facing": "w",
+      "collision": "none",
+      "sha256": "7685c1a2bc4e72fe7ea46e2d6580a82c8fd8693116e2ab7d8a3ea626f6c1fb5a",
+      "curbBreakWidth": 48,
+      "tactilePanel": [
+        32,
+        16
+      ],
+      "referenceCurbLipPx": 9,
+      "submittedSha256": "d8ba94768d7e50dfac890cf9426291234b63f362a106238b47decc6a1cda96e8",
+      "overlayPixels": 512
+    },
+    {
+      "file": "ramps/curb_ramp_corner_ne.png",
+      "width": 64,
+      "height": 64,
+      "anchor": [
+        32,
+        32
+      ],
+      "facing": "ne",
+      "collision": "none",
+      "sha256": "3f49c003d5f12d189acbb101c4f381f497dea5fa2b5a3016398689d5e92c2441",
+      "curbOpeningMidpoints": [
+        [
+          32,
+          16
+        ],
+        [
+          48,
+          32
+        ]
+      ],
+      "referenceCurbLipPx": 9,
+      "submittedSha256": "8875aa7040cd6eb7d6538f01e139eb13dcc89b408c7212654f7715c4f9e60f61",
+      "overlayPixels": 284
+    },
+    {
+      "file": "ramps/curb_ramp_corner_se.png",
+      "width": 64,
+      "height": 64,
+      "anchor": [
+        32,
+        32
+      ],
+      "facing": "se",
+      "collision": "none",
+      "sha256": "de787877b3c0acdc47c3fb1e3a8d95bee850690f726dc093efaddae5f577c53c",
+      "curbOpeningMidpoints": [
+        [
+          48,
+          32
+        ],
+        [
+          32,
+          48
+        ]
+      ],
+      "referenceCurbLipPx": 9,
+      "submittedSha256": "f887be4497f1465f11641099d553df5bd08cb13dcba46de9b91a5f2f44a80223",
+      "overlayPixels": 284
+    },
+    {
+      "file": "ramps/curb_ramp_corner_sw.png",
+      "width": 64,
+      "height": 64,
+      "anchor": [
+        32,
+        32
+      ],
+      "facing": "sw",
+      "collision": "none",
+      "sha256": "1184082057473687fde1659020c7af607a9db65581665eef7acb56d381954c23",
+      "curbOpeningMidpoints": [
+        [
+          32,
+          48
+        ],
+        [
+          16,
+          32
+        ]
+      ],
+      "referenceCurbLipPx": 9,
+      "submittedSha256": "69a333d2a7b0d7adc7d28680a6f09b9a729cfc98b0864977dd9fef7bebde338e",
+      "overlayPixels": 284
+    },
+    {
+      "file": "ramps/curb_ramp_corner_nw.png",
+      "width": 64,
+      "height": 64,
+      "anchor": [
+        32,
+        32
+      ],
+      "facing": "nw",
+      "collision": "none",
+      "sha256": "32d39ca1b70efac4850c59a24684fcbc3b57d586224d782988b8ba870369c961",
+      "curbOpeningMidpoints": [
+        [
+          16,
+          32
+        ],
+        [
+          32,
+          16
+        ]
+      ],
+      "referenceCurbLipPx": 9,
+      "submittedSha256": "3b844f50b10ff7deca538f61fdb2177b57d5436ee6fc84738dcecd69afc23f91",
+      "overlayPixels": 284
+    },
+    {
+      "file": "aprons/driveway_apron_n.png",
+      "width": 96,
+      "height": 64,
+      "anchor": [
+        48,
+        32
+      ],
+      "facing": "n",
+      "collision": "none",
+      "sha256": "560b8ab0eccdad6aedbfaff4fa82c9889e9b442a3af0b7817fd536691cea992b",
+      "flushThroatWidth": 64,
+      "shoulderWidth": 16,
+      "referenceCurbLipPx": 9,
+      "submittedSha256": "a275a8a2bb9a7e6ada2479a0dee2aefcf021840f04ca70ed2130ebab34b38b8b",
+      "overlayPixels": 448
+    },
+    {
+      "file": "aprons/driveway_apron_e.png",
+      "width": 64,
+      "height": 96,
+      "anchor": [
+        32,
+        48
+      ],
+      "facing": "e",
+      "collision": "none",
+      "sha256": "e62a271cd52842c831dc1d062ca9708d9c8bb4cd7a86ba487f181177c2a03396",
+      "flushThroatWidth": 64,
+      "shoulderWidth": 16,
+      "referenceCurbLipPx": 9,
+      "submittedSha256": "5180ee830c1e5ffb0cd6dcec3a36819f3d611586d66d743adb1e765dab29ff55",
+      "overlayPixels": 448
+    },
+    {
+      "file": "aprons/driveway_apron_s.png",
+      "width": 96,
+      "height": 64,
+      "anchor": [
+        48,
+        32
+      ],
+      "facing": "s",
+      "collision": "none",
+      "sha256": "0c211119f1a46d4703a56105686116547972d4de29cf8f9162457323272e4859",
+      "flushThroatWidth": 64,
+      "shoulderWidth": 16,
+      "referenceCurbLipPx": 9,
+      "submittedSha256": "3ec0c370a98071a6248c36b47b96feffdbe9a815d71edae33b9d108b38bdd2c9",
+      "overlayPixels": 448
+    },
+    {
+      "file": "aprons/driveway_apron_w.png",
+      "width": 64,
+      "height": 96,
+      "anchor": [
+        32,
+        48
+      ],
+      "facing": "w",
+      "collision": "none",
+      "sha256": "aa2fbd119e170f59e2c39e516baa03a5f49bd727350d38d508f8929fa69704b3",
+      "flushThroatWidth": 64,
+      "shoulderWidth": 16,
+      "referenceCurbLipPx": 9,
+      "submittedSha256": "9aad21a344b5d288ea3d7a2057e1530285c70e5043070e59cad2d1a31c5c8952",
+      "overlayPixels": 448
+    },
+    {
+      "file": "curbs/roadway_curb_inside_ne.png",
+      "width": 32,
+      "height": 32,
+      "anchor": [
+        16,
+        16
+      ],
+      "facing": "ne",
+      "collision": "none",
+      "sha256": "133ebec59cbcbc3529465272aed1500d3ea88fe0ec7950b6597e4787a08a46c2",
+      "edgePorts": [
+        [
+          16,
+          0
+        ],
+        [
+          32,
+          16
+        ]
+      ],
+      "type": "inside",
+      "referenceCurbLipPx": 9,
+      "submittedSha256": "26a13361b3868ef7f4bdf4f692a5940d67a045b5946f94f8bea7e07f4a823ff1",
+      "overlayPixels": 176
+    },
+    {
+      "file": "curbs/roadway_curb_inside_se.png",
+      "width": 32,
+      "height": 32,
+      "anchor": [
+        16,
+        16
+      ],
+      "facing": "se",
+      "collision": "none",
+      "sha256": "d14fcc688853e4dcb6614940c6c98ffbd931e94eb0c49176406b7b03318e2aff",
+      "edgePorts": [
+        [
+          32,
+          16
+        ],
+        [
+          16,
+          32
+        ]
+      ],
+      "type": "inside",
+      "referenceCurbLipPx": 9,
+      "submittedSha256": "e534fd5b2d3c58c19f9a32b99857960a4ea25815e9986ccc24b12d49ebe21afa",
+      "overlayPixels": 176
+    },
+    {
+      "file": "curbs/roadway_curb_inside_sw.png",
+      "width": 32,
+      "height": 32,
+      "anchor": [
+        16,
+        16
+      ],
+      "facing": "sw",
+      "collision": "none",
+      "sha256": "c4a449a114976889bd543f6edf0f937cfa65c2931971a3ed313d9ccb0933779e",
+      "edgePorts": [
+        [
+          16,
+          32
+        ],
+        [
+          0,
+          16
+        ]
+      ],
+      "type": "inside",
+      "referenceCurbLipPx": 9,
+      "submittedSha256": "81c458c78b97ccce3706886adcf76650f4de425968889d144f5a3aa6b51aae0a",
+      "overlayPixels": 176
+    },
+    {
+      "file": "curbs/roadway_curb_inside_nw.png",
+      "width": 32,
+      "height": 32,
+      "anchor": [
+        16,
+        16
+      ],
+      "facing": "nw",
+      "collision": "none",
+      "sha256": "2d2b15a437ac717be89fa79c72969500f40e7b68ce0b08fe572f377a4cdbc939",
+      "edgePorts": [
+        [
+          0,
+          16
+        ],
+        [
+          16,
+          0
+        ]
+      ],
+      "type": "inside",
+      "referenceCurbLipPx": 9,
+      "submittedSha256": "9a9fc518f4b56879b92214f1a5fa8825272562ea02c980e38ad92bc44bc490e9",
+      "overlayPixels": 176
+    },
+    {
+      "file": "curbs/roadway_curb_outside_ne.png",
+      "width": 32,
+      "height": 32,
+      "anchor": [
+        16,
+        16
+      ],
+      "facing": "ne",
+      "collision": "none",
+      "sha256": "02924329dd8e3af81db9e12a6513b11189e405a2eabad4eb9f0576570563e395",
+      "edgePorts": [
+        [
+          16,
+          0
+        ],
+        [
+          32,
+          16
+        ]
+      ],
+      "type": "outside",
+      "referenceCurbLipPx": 9,
+      "submittedSha256": "536b23a1797f29b9d845afd203cc4026582f5e35df9bfba5cf642dae5971b49e",
+      "overlayPixels": 272
+    },
+    {
+      "file": "curbs/roadway_curb_outside_se.png",
+      "width": 32,
+      "height": 32,
+      "anchor": [
+        16,
+        16
+      ],
+      "facing": "se",
+      "collision": "none",
+      "sha256": "474a7eb46782ba0a43094ba0b7949a7b40c892d9564a01e96164ee2d1459f008",
+      "edgePorts": [
+        [
+          32,
+          16
+        ],
+        [
+          16,
+          32
+        ]
+      ],
+      "type": "outside",
+      "referenceCurbLipPx": 9,
+      "submittedSha256": "51cc07edfd02e74ac520ad04f2e7d93dcf606593bc1eaf1a9fd0628bbe14f0ae",
+      "overlayPixels": 272
+    },
+    {
+      "file": "curbs/roadway_curb_outside_sw.png",
+      "width": 32,
+      "height": 32,
+      "anchor": [
+        16,
+        16
+      ],
+      "facing": "sw",
+      "collision": "none",
+      "sha256": "52ff3304f7bf5c7a71332001be06522fa4d87e0ba79fbf25e881ce2738c12164",
+      "edgePorts": [
+        [
+          16,
+          32
+        ],
+        [
+          0,
+          16
+        ]
+      ],
+      "type": "outside",
+      "referenceCurbLipPx": 9,
+      "submittedSha256": "e4da56d8fd19cebcb2ab46cf43ddfcbaa70a6f522b468303db7ae8c744e09849",
+      "overlayPixels": 272
+    },
+    {
+      "file": "curbs/roadway_curb_outside_nw.png",
+      "width": 32,
+      "height": 32,
+      "anchor": [
+        16,
+        16
+      ],
+      "facing": "nw",
+      "collision": "none",
+      "sha256": "d66210b3de8ecf0c90899d689d2d3302b957a32193a7dd007ed189a588a31814",
+      "edgePorts": [
+        [
+          0,
+          16
+        ],
+        [
+          16,
+          0
+        ]
+      ],
+      "type": "outside",
+      "referenceCurbLipPx": 9,
+      "submittedSha256": "4471353eee056477bc21b9ddb7a1aeb914c240df4c12b64e2cd17708eee1df26",
+      "overlayPixels": 272
+    }
+  ]
+}

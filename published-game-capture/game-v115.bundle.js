@@ -1087,7 +1087,11 @@ function applySave(s){
   /* connected cruiser save extension */
   var unit=s.connectedCruiser;
   if(unit&&unit.id==='precinct-unit-9'&&Number.isFinite(unit.x)&&Number.isFinite(unit.y)&&Number.isFinite(unit.angle)&&unit.x>=-3100&&unit.x<=9656&&unit.y>=0&&unit.y<=4680)
-    f.connectedCruiser={id:unit.id,x:unit.x,y:unit.y,angle:unit.angle,lightMode:['off','red','blue','alternating'].includes(unit.lightMode)?unit.lightMode:'off'};
+    f.connectedCruiser={id:unit.id,x:unit.x,y:unit.y,angle:unit.angle,lightMode:['off','red','blue','alternating'].includes(unit.lightMode)?unit.lightMode:'off',
+      ...(unit.damage&&window.ROOKIE_MAIN_CITY_ACTIVE&&window.ROOKIE_VEHICLE_CONDITION?{damage:window.ROOKIE_VEHICLE_CONDITION.clean(unit.damage)}:{}),
+      ...(unit.cosmetics&&window.ROOKIE_MAIN_CITY_ACTIVE?{cosmetics:Object.fromEntries(
+        ['package','trim','wheels','lightPattern','siren','badge'].filter(key=>typeof unit.cosmetics[key]==='string'&&unit.cosmetics[key].length<=24)
+          .map(key=>[key,unit.cosmetics[key]]))}:{})};
   if(s.connectedEvents&&typeof s.connectedEvents==='object'&&!Array.isArray(s.connectedEvents))f.connectedEvents={...s.connectedEvents,precinctParkingEncounter:s.connectedEvents.precinctParkingEncounter===true};
   var world=s.connectedWorld;
   if(world&&world.schema===1&&world.worldId==='harbor-main'&&Number.isFinite(world.x)&&Number.isFinite(world.y)&&world.x>=-3100&&world.x<=9656&&world.y>=0&&world.y<=4680)
@@ -1296,19 +1300,19 @@ MAPS.station = {
 
     {x:28,y:52,w:76,h:22,type:"shelf",solid:true},{x:114,y:52,w:76,h:22,type:"shelf",solid:true},{x:200,y:52,w:76,h:22,type:"shelf",solid:true},
 
-    {x:60,y:170,w:100,h:38,type:"table",solid:true},{x:28,y:240,w:56,h:20,type:"crate",solid:true},
+    {x:60,y:170,w:69,h:15,type:"table",solid:true},
 
     /* Records */
 
     {x:430,y:56,w:124,h:42,type:"desk",solid:true},
 
-    {x:660,y:52,w:80,h:22,type:"cabinet",solid:true},{x:430,y:150,w:80,h:22,type:"cabinet",solid:true},
+    {x:660,y:52,w:80,h:22,type:"cabinet",solid:true},
 
-    {x:600,y:150,w:110,h:36,type:"desk",solid:true},
+    
 
     /* Interview */
 
-    {x:880,y:110,w:140,h:40,type:"table",solid:true},{x:800,y:60,w:44,h:20,type:"crate",solid:true},
+    {x:880,y:110,w:140,h:40,type:"table",solid:true},
 
     /* Briefing */
 
@@ -1318,17 +1322,17 @@ MAPS.station = {
 
     /* Operations bullpen */
 
-    {x:70,y:380,w:118,h:44,type:"desk",solid:true},{x:238,y:380,w:118,h:44,type:"desk",solid:true},
+    
 
-    {x:70,y:480,w:118,h:44,type:"desk",solid:true},{x:238,y:480,w:118,h:44,type:"desk",solid:true},
+    {x:238,y:480,w:118,h:28,type:"desk",solid:true},
 
     {x:440,y:322,w:150,h:16,type:"board",solid:false},
 
-    {x:470,y:420,w:90,h:40,type:"desk",solid:true},{x:700,y:590,w:26,h:26,type:"plant",solid:true},
+    {x:484,y:437,w:76,h:23,type:"desk",solid:true},{x:700,y:590,w:26,h:26,type:"plant",solid:true},
 
     /* Sergeant office */
 
-    {x:880,y:380,w:170,h:48,type:"desk",solid:true},{x:1090,y:330,w:44,h:20,type:"cabinet",solid:true},
+    {x:1090,y:330,w:44,h:20,type:"cabinet",solid:true},
 
     /* Locker room */
 
@@ -10389,7 +10393,7 @@ var LK_DEFS = {
 
   radio:     { name:"Police Radio", short:"Radio", slot:"Radio",
 
-    desc:"Your shoulder radio, tuned to the Precinct 9 dispatch channel. Carry it (inventory or equipped) to run plate checks and talk to Dispatch out in the city \u2014 like the HBR-2084 check at the traffic stop.",
+    desc:"Your shoulder radio, tuned to the Precinct 9 dispatch channel. Carry it (inventory or equipped) to talk to Dispatch out in the city.",
 
     pos:{l:75.8, t:23, w:17.5, h:20} },
 
@@ -10425,7 +10429,7 @@ var LK_DEFS = {
 
   fieldmanual:{ name:"Officer Field Manual", short:"Field Manual",
 
-    desc:"The Precinct 9 Officer Field Manual \u2014 seven short chapters covering exactly the rules this game implements: shift preparation, dispatch, witnesses, evidence, supported conclusions, the traffic-stop procedure, and returning equipment and completing reports. Read it here in the locker, or take it with you and read it anywhere from the locker panel's Read button while it's selected. Reading never costs mission progress.",
+    desc:"The Precinct 9 Officer Field Manual \u2014 short chapters covering exactly the rules this game implements: shift preparation, dispatch, witnesses, evidence, supported conclusions, and returning equipment and completing reports. Read it here in the locker, or take it with you and read it anywhere from the locker panel's Read button while it's selected. Reading never costs mission progress.",
 
     pos:{l:52.5, t:73, w:20, h:14} }
 
@@ -11285,7 +11289,7 @@ var MANUALS = {
 
       "Tap an item to inspect it, then <b>Take</b> it into your inventory or <b>Equip</b> it into its slot. The rig order is enforced: <b>duty belt</b> first, then the <b>holster</b> on the belt, then the <b>service pistol</b> in the holster. If a step is blocked, the locker tells you exactly what is missing \u2014 nothing is ever just refused in silence.",
 
-      "Two items gate other systems: the <b>Patrol-Car Keys</b> must be in your inventory before Unit 9 will unlock or start, and the <b>Police Radio</b> must be carried or equipped for dispatch interactions, including the plate check at the traffic stop. Equipping the <b>uniform</b> switches Jay between dress uniform and cadet working blues. Everything in the locker is saved automatically.",
+      "Two items gate other systems: the <b>Patrol-Car Keys</b> must be in your inventory before Unit 9 will unlock or start, and the <b>Police Radio</b> must be carried or equipped for dispatch interactions. Equipping the <b>uniform</b> switches Jay between dress uniform and cadet working blues. Everything in the locker is saved automatically.",
 
       "That gear-up is the <b>shift-readiness checklist</b>: uniform equipped, badge equipped, patrol-car keys carried, police radio carried or equipped. The first time in a shift the whole checklist stands complete, your <b>Performance</b> score \u2014 the number at the top of the screen; tap it for the full history \u2014 gains <b>+" + RULES.score.readiness + "</b>, once per shift. Taking gear off and putting it back on never pays twice: the score rewards being ready, not fiddling with the locker. Opening this manual is never scored either."]},
 
@@ -11321,14 +11325,6 @@ var MANUALS = {
 
       "Promotions follow case completions: <b>Patrol Officer</b> after Case 001, <b>Detective</b> after Case 004. The five cases run in order \u2014 001 The Missing Drive, 002 The Midnight Pickle Panic, 003 The Missing Resident, 004 Warehouse Trail, 005 Harbor Reckoning \u2014 and each feeds the next. Performance never changes any of that: promotions follow case completions only, and a low score blocks nothing."]},
 
-    { title:"In-game traffic-stop procedure", body:[
-
-      "The demonstration stop waits in <b>Midtown, Harbor Ave East</b>: a flagged grey sedan in the eastbound lane. Make it like a real pull-over \u2014 drive Unit 9 up behind the sedan, switch the <b>emergency lights</b> on (<kbd>L</kbd>; the siren, <kbd>K</kbd>, counts too) and stop, and the arrival cutscene begins. On foot, the gold-ringed marker on the south sidewalk starts it instead.",
-
-      "After the arrival scene and the exchange with the driver, <b>Dana Cole</b>, you choose an approach, then control returns for the investigation: <b>question the driver</b>, <b>inspect the sedan's rear and brake light</b>, and <b>run plate HBR-2084</b> through <b>Inventory → Police Radio → Run plate HBR-2084</b>. The plate check needs your <b>police radio</b> carried or equipped.",
-
-      "With all three checks done, decide at the driver's window \u2014 <b>citation</b>, <b>verbal warning</b>, or <b>tow</b> \u2014 and the matching outcome scene plays. The decision and completion are saved, and the stop is one-time: it never replays or pays out twice."]},
-
     { title:"Returning equipment and completing reports", body:[
 
       "Reports in Harbor City are completed in person: each case ends by <b>reporting your conclusion to Sgt. Brooks</b>, and the campaign's final report opens the campaign summary. There is no separate paperwork screen and no form to lose.",
@@ -11363,9 +11359,9 @@ var MANUALS = {
 
       "While driving you never need a menu for these: <kbd>L</kbd> toggles the <b>emergency lights</b>, <kbd>K</kbd> toggles the <b>siren</b>, and the phone driving panel has LIGHTS and SIREN buttons. Turning the siren on switches the lights on too; switching the lights off silences the siren. The parked <b>interior view</b> (vehicle panel \u2192 Interior, or <kbd>I</kbd> while stopped) has the same three controls plus the ignition on one screen.",
 
-      "With the siren sounding nearby, civilian traffic slows and pulls toward the shoulder where the road leaves room, and pedestrians stop to watch Unit 9 pass. The flagged sedan on Harbor Ave East can be pulled over with lights alone \u2014 see the traffic-stop chapter of the Officer Field Manual.",
+      "With the siren sounding nearby, civilian traffic slows and pulls toward the shoulder where the road leaves room, and pedestrians stop to watch Unit 9 pass.",
 
-      "The dashboard <b>Police Radio</b> button opens the same equipment screen as <b>Inventory → Police Radio</b>. Carry or equip the issued radio from Locker 7 before transmitting. Plate checks and routine calls use this one interface."]},
+      "The dashboard <b>Police Radio</b> button opens the same equipment screen as <b>Inventory → Police Radio</b>. Carry or equip the issued radio from Locker 7 before transmitting."]},
 
     { title:"Glove-compartment contents", body:[
 
@@ -13793,6 +13789,22 @@ function openMap(){
 
   setMapZoom(mapView.clientWidth && mapView.clientWidth < 560 ? 1.9 : 1);
 
+  const campaignMap=window.HARBOR?.seamlessCampusV115;
+  if(campaignMap?.isOpen()&&!window.HARBOR.outbreak.active()&&!window.HARBOR.academy.active()){
+    const place=campaignMap.islandAtlas?.(mapStage), player=campaignMap.snapshot(), unit=campaignMap.cruiserPosition?.();
+    if(place){
+      const focus=place(player.x,player.y);
+      placeMark(you,...focus);yt.textContent=player.transport==='cruiser'?'JAY · IN UNIT 9':'JAY';
+      if(unit){placeMark(carG,...place(unit.x,unit.y));carG.style.display=player.transport==='cruiser'?'none':'';}
+      if(tgtDest2){
+        const m=MAPS[tgtDest2.map],position=campaignMap.legacyLocation(tgtDest2.map,m?.spawn?.x??560,m?.spawn?.y??880);
+        if(position)placeMark(dest,...place(position.x,position.y));else dest.style.display='none';
+      }
+      centerMapOn(...focus);
+      return;
+    }
+  }
+  window.ROOKIE_ISLAND?.resetMap(mapStage);
   centerMapOn(a[0], a[1]);
 
 }
@@ -14283,7 +14295,17 @@ document.getElementById("btnMapDrive").addEventListener("click", function(){ ens
 
 var carModal = document.getElementById("carModal");
 
-document.getElementById("btnReturnCar").addEventListener("click", function(){ carModal.classList.add("show"); });
+function connectedReturnAvailable(){
+  const h=window.HARBOR;
+  return window.ROOKIE_MAIN_CITY_ACTIVE&&h?.seamlessCampusV115?.isOpen()&&!h.academy?.active()&&!h.outbreak?.active();
+}
+const classicReturnCopy=carModal.querySelector('p').textContent;
+document.getElementById("btnReturnCar").addEventListener("click", function(){
+  carModal.querySelector('p').textContent=connectedReturnAvailable()
+    ?'Unit 9 will be parked at Precinct 9 with any damage repaired. If you are driving, you will step out beside it.'
+    :classicReturnCopy;
+  carModal.classList.add("show");
+});
 
 document.getElementById("btnCarCancel").addEventListener("click", function(){ carModal.classList.remove("show"); });
 
@@ -14294,6 +14316,15 @@ document.getElementById("btnCarConfirm").addEventListener("click", function(){
   carModal.classList.remove("show");
 
   if(dlgOpen){ toast("Finish the current dialogue first, then return the car"); return; }
+
+  if(connectedReturnAvailable()){
+    if(window.HARBOR.seamlessCampusV115.returnPatrolCar()){
+      lastPromptKey="";
+      const menuClose=document.getElementById("btnMenuClose");
+      if(menuClose&&menuClose.closest(".show"))menuClose.click();
+    }
+    return;
+  }
 
   returnCarToPrecinct();
 
@@ -18527,7 +18558,8 @@ var TS_SPOTS = [
 
 var csDriver = { on:false, x:TS.driverDoor.x, y:TS.driverDoor.y, dir:"left", walkPhase:0, walking:false };
 
-function tsStage(){ return (state.cs && state.cs.traffic) ? state.cs.traffic.stage : "done"; }
+// The Harbor Ave stop is retired. Preserve legacy save data without applying an outcome.
+function tsStage(){ return "done"; }
 
 /* The flagged sedan waits in the eastbound lane of Harbor Ave East from
 
@@ -18575,11 +18607,6 @@ function tsCheckDone(id){
 
 }
 
-if(MAPS.midtown && !MAPS.midtown.spots.some(function(s){ return s.id === "trafficStop"; })){
-
-  MAPS.midtown.spots.push({ id:"trafficStop", x:1170, y:600, label:"Flagged Sedan \u2014 Traffic Stop" });
-
-}
 
 
 
@@ -19681,7 +19708,7 @@ function drawCsPlates(now){
 
 var INTRO_ACTORS = {
 
-  officer:{ on:false, x:1162, y:474, dir:"right", walkPhase:0, walking:false, color:"#44557a", hat:true,  name:"OFFICER" },
+  officer:{ on:false, x:1162, y:474, dir:"right", walkPhase:0, walking:false, color:"#44557a", hat:true,  name:"OFCR. REYES" },
 
   brooks: { on:false, x:1350, y:108, dir:"down",  walkPhase:0, walking:false, color:"#37455e", hat:true,  name:"SGT. BROOKS" }
 
@@ -19783,13 +19810,13 @@ function buildIntroSteps(replay){
 
     {t:"plate", src:"docks", from:30, to:690, dur:9.5, dissolve:0},
 
-    {t:"title", main:"HARBOR CITY", sub:"Every career starts somewhere.", dur:3.4},
+    {t:"title", main:"HARBOR CITY", sub:"Every officer starts somewhere.", dur:3.4},
 
     {t:"titleoff"},
 
     {t:"sfx", name:"siren"},
 
-    {t:"caption", text:"<i>A distant siren, somewhere across the harbor. The city, before it wakes.</i>", dur:2.6},
+    {t:"caption", text:"<i>Somewhere across the harbor, a siren. The city is still asleep \u2014 well, most of it.</i>", dur:2.6},
 
     {t:"wait", dur:3.0},
 
@@ -19809,7 +19836,7 @@ function buildIntroSteps(replay){
 
     {t:"fade", dir:"in", dur:0.7},
 
-    {t:"caption", text:"<b>LOCKER ROOM</b> &middot; 06:52 &middot; <i>Cap on. Badge checked twice. Locker closed.</i>", dur:2.4},
+    {t:"caption", text:"<b>LOCKER ROOM</b> &middot; 06:52 &middot; <i>Cap on. Badge shiny. Hair perfect. Enjoy it while it lasts.</i>", dur:2.4},
 
     {t:"cam", x:1330, y:480, zoom:1.25, dur:1.6},
 
@@ -19829,14 +19856,18 @@ function buildIntroSteps(replay){
 
     {t:"face", who:"jay", dir:"left"},
 
+    {t:"cam", x:1225, y:478, zoom:1.35, dur:0.8},
     {t:"say", lines:[
-
-      ["OFFICER", "First day?"],
-
-      ["JAY", "That obvious?"],
-
-      ["OFFICER", "Only because you still look rested."]
-
+      ["OFCR. REYES", "First day, huh?"]
+    ]},
+    {t:"cam", x:1305, y:495, zoom:1.35, dur:0.7},
+    {t:"say", lines:[
+      ["JAY", "Is it that obvious?"]
+    ]},
+    {t:"cam", x:1225, y:478, zoom:1.35, dur:0.7},
+    {t:"say", lines:[
+      ["OFCR. REYES", "You're smiling, and your boots are shiny. Don't worry \u2014 both fade by Friday."],
+      ["OFCR. REYES", "I'm Reyes. If you get lost, follow the smell of coffee. I'll be at the end of it."]
     ]},
 
     {t:"camoff"},
@@ -19851,16 +19882,18 @@ function buildIntroSteps(replay){
 
     {t:"cam", x:1350, y:175, zoom:1.25, dur:1.4},
 
+    {t:"cam", x:1350, y:118, zoom:1.4, dur:0.8},
     {t:"say", lines:[
-
-      ["SGT. BROOKS", "You don't need to prove you're the toughest person in the room. Pay attention. Ask questions. Follow the evidence."],
-
-      ["SGT. BROOKS", "And if the paperwork doesn't add up, you say so \u2014 on the record. This precinct runs on trust in its own files."],
-
-      ["DISPATCH", "Dispatch to briefing: evidence intake needs an officer. A drive isn't where it's supposed to be."],
-
-      ["SGT. BROOKS", "Start there. Tell me what happened \u2014 not what you think happened."]
-
+      ["SGT. BROOKS", "Welcome to Precinct 9. You don't have to be the toughest one here \u2014 you have to be the one who pays attention. Ask questions. Follow the clues. And never, ever skip the paperwork."],
+      ["SGT. BROOKS", "If the paperwork looks wrong, say it out loud. Paper doesn't lie \u2014 people just file it in the wrong drawer."]
+    ]},
+    {t:"cam", x:1350, y:180, zoom:1.25, dur:0.8},
+    {t:"say", lines:[
+      ["DISPATCH", "Dispatch to briefing: Evidence Intake needs an officer. A computer drive has gone missing. And no, it didn't walk away. Probably."]
+    ]},
+    {t:"cam", x:1350, y:118, zoom:1.4, dur:0.7},
+    {t:"say", lines:[
+      ["SGT. BROOKS", "There's your first case, Rookie. Find out what really happened \u2014 not what everyone guesses happened. Guesses don't solve cases. Clues do."]
     ]},
 
     {t:"camoff"},
@@ -19891,9 +19924,9 @@ function buildIntroSteps(replay){
 
     {t:"say", lines:[
 
-      ["DISPATCH", "Case 001 \u2014 The Missing Drive. Evidence intake is waiting, Cadet: start with the evidence tag in the Evidence Room."],
+      ["DISPATCH", "Case 001 \u2014 The Missing Drive. Evidence Room, Cadet. Start with the evidence tag \u2014 and try not to lose that too."],
 
-      ["DISPATCH", "Move with WASD / arrow keys or the on-screen pad. Press E \u2014 or tap INTERACT \u2014 at a gold-ringed marker to talk, search, or use something."]
+      ["DISPATCH", "Move with WASD or the arrow keys \u2014 on a phone or tablet, use the on-screen pad. Press E, or tap INTERACT, at a gold ring to talk, search, or use something."]
 
     ]}
 
@@ -22437,9 +22470,7 @@ if(window.ROOKIE) window.ROOKIE.interact = interact;
 
     {id:"mt:suds", x:584, y:704, label:"Suds Laundry"},
 
-    {id:"mt:pizza", x:952, y:704, label:"Harbor Pizza"},
-
-    {id:"trafficStop", x:1700, y:718, label:"Flagged Sedan \u2014 Traffic Stop"}
+    {id:"mt:pizza", x:952, y:704, label:"Harbor Pizza"}
 
   ];
 
@@ -25345,6 +25376,8 @@ var characterRenderers=(function(){
 
 ];
 
+  window.ROOKIE_HARBOR_VOICE?.registerChapters(CHAPTERS);
+
   function freshArc(){return {index:0,started:false,done:false,steps:[],tracked:null,choices:[],trust:0,journal:[],scene:null};}
 
   function arc(){if(!state.arc)state.arc=freshArc();return state.arc;}
@@ -25379,6 +25412,27 @@ var characterRenderers=(function(){
 
   var oldShiftId=perfShiftId,oldShiftLabel=perfShiftLabel;perfShiftId=function(){return chapter()?'arc:'+arc().index:oldShiftId();};perfShiftLabel=function(){return chapter()?chapter().title:oldShiftLabel();};
 
+  /* connected case flow */
+  function connectedCaseFlow(){
+    return window.ROOKIE_MAIN_CITY_ACTIVE&&window.HARBOR?.seamlessCampusV115?.isOpen()&&
+      !window.HARBOR.academy.active()&&!window.HARBOR.outbreak.active();
+  }
+  function presentCaseDecision(){
+    const a=arc(),c=chapter();
+    if(!c||a.steps.length!==3)return;
+    closeStory();
+    showChoices('CASE REVIEW',c.title+' · You have checked all three leads. What should happen next?',
+      c.choices.map((label,index)=>({label,fn:()=>resolveChapter(index)})));
+  }
+  function caseHandoff(){
+    const a=arc();
+    if(a.done){showJournal();return;}
+    const next=CHAPTERS[a.index];
+    showChoices('DISPATCH','Your findings are recorded. The next case is '+next.title+'.',
+      [{label:'Take the next assignment',fn:beginChapter},
+       {label:'Keep exploring',fn:hideDlgPanel}]);
+  }
+
   function beginChapter(){
 
     var a=arc();if(!campaignDone()||a.done||a.started||!CHAPTERS[a.index])return false;
@@ -25388,7 +25442,12 @@ var characterRenderers=(function(){
       closeStory();
       const lines=[['SGT. BROOKS','Medical kits are missing!'],
         ['DISPATCH',c.intro.slice('Medical kits are missing! '.length)]];
-      if(window.HARBOR.commandBeat?.('command-briefing',lines,()=>showJournal('brief')))return true;
+      if(window.HARBOR.commandBeat?.('command-briefing',lines,()=>toast('Follow the gold marker to your first lead.')))return true;
+    }
+    if(connectedCaseFlow()){
+      closeStory();
+      showLines([['DISPATCH',c.intro]],()=>toast('Follow the gold marker to your first lead.'));
+      return true;
     }
     showJournal('brief');return true;
 
@@ -25400,20 +25459,20 @@ var characterRenderers=(function(){
 
     var a=arc(),c=chapter(),h='<p class="hc-kicker">'+release+'</p>';
 
-    if(!campaignDone()){h+='<h3>Act I · The Rookie</h3><p>Follow the gold marker to your next clue. Need a reminder? Open Assignments to see what to do next.</p><p>13 chapters · choices carried into the ending.</p>';}
+    if(!campaignDone()){h+='<h3>Act I · The Rookie</h3><p>Follow the gold marker to your next clue. If the marker gets stage fright, open Assignments for directions.</p><p>13 chapters · choices carried into the ending.</p>';}
 
-    else if(a.done){var finalGood=a.choices[7]===0;h+='<h3>'+ (finalGood?'Harbor Dawn · A City Returned':'Harbor Dawn · Another Command')+'</h3><p>'+htmlEscape(CHAPTERS[7].result[a.choices[7]||0])+'</p><p>'+ (a.trust>=6?'Your neighbors remember how you kept families and witnesses safe.':'Some choices hurt people along the way. The city can rebuild, but earning trust again will take time.')+'</p><p><b>13 / 13 chapters completed</b> · Public trust '+a.trust+' · Performance '+state.perf.total+'</p><p>Free exploration remains available. Export your save to keep this ending.</p>';}
+    else if(a.done){var finalGood=a.choices[7]===0;h+='<h3>'+ (finalGood?'Harbor Dawn · A City Returned':'Harbor Dawn · Another Command')+'</h3><p>'+htmlEscape(window.ROOKIE_HARBOR_VOICE?.line("NOTEBOOK",CHAPTERS[7].result[a.choices[7]||0])??CHAPTERS[7].result[a.choices[7]||0])+'</p><p>'+ (a.trust>=6?'Your neighbors remember how you kept families and witnesses safe.':'Some choices hurt people along the way. The city can rebuild, but earning trust again will take time.')+'</p><p><b>13 / 13 chapters completed</b> · Public trust '+a.trust+' · Performance '+state.perf.total+'</p><p>Free exploration remains available. Export your save to keep this ending.</p>';}
 
     else if(window.ROOKIE_MAIN_CITY_ACTIVE&&!a.started&&a.index>0&&CHAPTERS[a.index]){var nextChapter=CHAPTERS[a.index];h+='<h3>'+htmlEscape(nextChapter.title)+'</h3>';if(a.index===1&&(a.choices[0]===0||a.choices[0]===1))h+='<p>'+htmlEscape(CHAPTERS[0].result[a.choices[0]])+'</p>';h+='<button class="dbtn gold" id="hcBegin">Begin Chapter '+nextChapter.title.split(" · ")[0]+'</button>';}
     else if(!a.started){h+='<h3>Act I complete · Command awaits</h3><p>The Voss case is closed. The next chapters follow Jay through leadership, an unlawful break with City Hall, and a resistance against a fictional occupying coalition.</p><button class="dbtn gold" id="hcBegin">Begin Act II</button>';}
 
     else{
 
-      h+='<div class="hc-scene" style="background-image:linear-gradient(0deg,rgba(8,18,31,.9),rgba(8,18,31,.2)),url(assets/interview.webp)"><p>'+c.act+'</p><h3>'+htmlEscape(c.title)+'</h3><p>'+htmlEscape(c.intro)+'</p></div><ol class="hc-steps">';
+      h+='<div class="hc-scene" style="background-image:linear-gradient(0deg,rgba(8,18,31,.9),rgba(8,18,31,.2)),url(assets/interview.webp)"><p>'+c.act+'</p><h3>'+htmlEscape(c.title)+'</h3><p>'+htmlEscape(window.ROOKIE_HARBOR_VOICE?.line("NOTEBOOK",c.intro)??c.intro)+'</p></div><ol class="hc-steps">';
 
       h+='</ol><p>'+a.steps.length+' of '+c.steps.length+' findings recorded.</p><button class="dbtn" id="hcAssignments">Open Assignments</button>';
 
-      if(a.steps.length===3){h+='<h4>Your decision</h4><p>Read both choices. What you pick changes what happens next and how much people trust you.</p>';c.choices.forEach(function(v,i){h+='<button class="choice-btn hc-decision" data-choice="'+i+'">'+htmlEscape(v)+'</button>';});}
+      if(a.steps.length===3){h+='<h4>Your decision</h4><p>Read both choices. People remember what you pick. The clipboard will, too. It’s a little nosy.</p>';c.choices.forEach(function(v,i){h+='<button class="choice-btn hc-decision" data-choice="'+i+'">'+htmlEscape(v)+'</button>';});}
 
       else{h+='<p>Follow the gold marker to your next clue. To pick a different clue, open Assignments and choose Follow this clue.</p>';}
 
@@ -25447,7 +25506,12 @@ var characterRenderers=(function(){
         ['DISPATCH',result.slice(0,result.indexOf(' Brooks says'))],
         ['SGT. BROOKS',result.slice(result.indexOf('“')+1,result.lastIndexOf('”'))]
       ];
-      if(window.HARBOR.commandBeat?.('command-consequence',lines,()=>showJournal()))return true;
+      if(window.HARBOR.commandBeat?.('command-consequence',lines,caseHandoff))return true;
+    }
+    if(connectedCaseFlow()){
+      closeStory();
+      showLines([['DISPATCH',c.result[choice]]],caseHandoff);
+      return true;
     }
     showJournal();return true;
 
@@ -25459,7 +25523,11 @@ var characterRenderers=(function(){
 
     a.steps.push(j);a.journal.push({title:c.steps[j][3],text:c.steps[j][4]});awardScore('arc:'+i+':'+j,'Finding recorded',10,c.steps[j][3]);save();refreshPanels();
 
-    showLines([[c.steps[j][3].toUpperCase(),c.steps[j][4]]],function(){if(a.steps.length===3)showJournal();});return true;
+    showLines([[c.steps[j][3].toUpperCase(),c.steps[j][4]]],function(){
+      if(a.steps.length===3){
+        if(connectedCaseFlow())presentCaseDecision();else showJournal();
+      }else if(connectedCaseFlow())toast('Finding saved. Follow the gold marker to the next lead.');
+    });return true;
 
   }
 
@@ -25468,6 +25536,18 @@ var characterRenderers=(function(){
   function renderInterview(){
 
     if(!interview)return;var c=CHAPTERS[interview.i],step=c.steps[interview.j];
+    if(connectedCaseFlow()&&interview.i>0){
+      story.classList.remove('show');
+      const choices=[
+        {label:'What happened first?',fn:()=>askInterview('timeline')},
+        {label:'What clues support your story?',fn:()=>askInterview('corroboration')},
+        {label:'Compare with my findings',fn:()=>askInterview('evidence')}
+      ];
+      if(interview.timeline&&interview.corroboration)choices.push({label:'Record this statement',fn:finishInterview});
+      choices.push({label:'Come back later',fn:()=>{interview=null;hideDlgPanel();}});
+      showChoices(step[3].toUpperCase(),interview.response||'Let’s go through what happened and check it against the other clues.',choices);
+      return;
+    }
 
     var h='<div class="hc-scene" style="background-image:linear-gradient(0deg,rgba(8,18,31,.94),rgba(8,18,31,.1)),url(assets/interview.webp)"><p>WITNESS INTERVIEW · '+htmlEscape(c.act)+'</p><h3>'+htmlEscape(step[3])+'</h3></div><p>'+htmlEscape(interview.response||'Listen carefully. Ask what happened and which clues support the story.')+'</p><div class="hc-questions"><button class="choice-btn" id="hcQTimeline">What happened first?</button><button class="choice-btn" id="hcQCorroborate">What clues support your story?</button><button class="choice-btn" id="hcQEvidence">Look at my clues</button><button class="choice-btn" id="hcQAccuse">Blame someone without proof</button></div><button class="dbtn gold" id="hcQRecord" '+(interview.timeline&&interview.corroboration?'':'disabled')+'>Save the witness story</button><p>Ask both questions before saving the story. Blaming someone does not prove they did it.</p>';
 
@@ -25495,14 +25575,15 @@ var characterRenderers=(function(){
 
     var title=k==='document'?'COMPARE THE RECORD':k==='dispatch'?'DISPATCH · SAFE HANDOFF':'COMMUNITY · PLAN THE RESPONSE';
 
-    var question=k==='document'?'Read the clue. Which answer do the facts support?':k==='dispatch'?'How can you share this clue safely?':'How can you help the people who need you?';
+    var question=k==='document'?'Which answer do the facts support? The rumor mill can take a seat.':k==='dispatch'?'How can you share this clue safely? The open radio is already nosy enough.':'How can you help? Try asking the people instead of the clipboard.';
 
     var options=k==='document'?[s[4],'Everyone involved must be guilty. We do not need to check anything else.']:k==='dispatch'?['Send the checked clue to the person who needs it. Leave out private details they do not need.','Tell everyone all the names, addresses and guesses on the open radio.']:['Listen to people. Write down what they need. Make the plan with them.','Make the plan without listening. Everyone probably needs the same thing.'];
 
-    var clue='<blockquote>'+htmlEscape(s[4])+'</blockquote>';
+    var note=window.ROOKIE_HARBOR_VOICE?.line('NOTEBOOK',s[4])??s[4];
+    var clue='<blockquote>'+htmlEscape(note)+'</blockquote>';
     if(commandLists()){
       title='COMPARE THE SUPPLY LISTS';
-      question='How many medical kits are missing?';
+      question='How many medical kits are missing? The delivery list is looking awfully confident.';
       options=['16 kits','24 kits'];
       clue='<div class="command-evidence">'+
         '<figure><img src="assets/chapter-006/ordered.png" alt=""><figcaption>Delivery list <strong>40 kits listed</strong></figcaption></figure>'+
@@ -25512,9 +25593,18 @@ var characterRenderers=(function(){
       title='MUNICIPAL RECORD';
       clue='<article class="command-order" aria-label="Municipal signed order">'+
         '<div class="command-order-header"><img src="assets/chapter-006/signed_order.png" alt=""></div>'+
-        '<blockquote>'+htmlEscape(s[4])+'</blockquote></article>';
+        '<blockquote>'+htmlEscape(note)+'</blockquote></article>';
     }
-    var right=(activity.i+activity.j)%2;activity.correct=right;var arranged=right===0?options:[options[1],options[0]];
+    var right=(activity.i+activity.j)%2;activity.correct=right;
+    if(connectedCaseFlow()&&activity.i>0){
+      story.classList.remove('show');
+      showChoices(s[3].toUpperCase(),s[4],[
+        {label:k==='document'?'Record this evidence':k==='dispatch'?'Make the checked handoff':'Record the community response',
+         fn:()=>{const v=activity;activity=null;hideDlgPanel();recordArcFinding(v.i,v.j);}},
+        {label:'Come back later',fn:()=>{activity=null;hideDlgPanel();}}
+      ]);
+      return;
+    }var arranged=right===0?options:[options[1],options[0]];
 
     document.getElementById('hcStoryTitle').textContent=title;var h='<p class="hc-kicker">'+htmlEscape(c.title)+'</p><h3>'+htmlEscape(s[3])+'</h3>'+clue+'<p>'+question+'</p>';
 
@@ -25524,7 +25614,7 @@ var characterRenderers=(function(){
 
   }
 
-  function answerActivity(n){if(!activity||(n!==0&&n!==1))return false;if(n!==activity.correct){activity.feedback=commandLists()?'Start with 40. Take away the 24 kits that arrived.':activity.kind==='document'?'That guesses too much. Read the clue and try again!':activity.kind==='dispatch'?'That would share secrets and spread guesses. Can you find a safer way?':'Start by listening to the people who need help. Try again!';renderActivity();return false;}var v=activity;activity=null;closeStory();return recordArcFinding(v.i,v.j);}
+  function answerActivity(n){if(!activity||(n!==0&&n!==1))return false;if(n!==activity.correct){activity.feedback=commandLists()?'Start with 40 and take away the 24 that arrived. The clipboard can wait.':activity.kind==='document'?'That guess got ahead of the facts. Give the clue another look.':activity.kind==='dispatch'?'That puts private details on the radio. Try a handoff with fewer loose lips.':'Start by asking what people need. The clipboard can go second.';renderActivity();return false;}var v=activity;activity=null;closeStory();return recordArcFinding(v.i,v.j);}
 
   function gatherArc(i,j){var c=chapter();if(!c||i!==arc().index||!Number.isInteger(j)||j<0||j>=c.steps.length||arc().steps.indexOf(j)>=0||activity||interview)return false;var kind=activityKind(c.steps[j][3]);if(kind==='interview'){interview={i:i,j:j,timeline:false,corroboration:false,response:''};
     if(window.ROOKIE_MAIN_CITY_ACTIVE&&i===0&&j===1&&window.HARBOR.commandBeat?.('command-ortiz',null,renderInterview))return true;
@@ -27452,7 +27542,7 @@ window.HARBOR.landscape={spec:spec,placed:placed,cache:cache};})();
 
  var oldFurn=m.furn.filter(function(f){return f.x>=780&&f.x<1140&&f.y>=648;});m.furn=m.furn.filter(function(f){return oldFurn.indexOf(f)<0;});function keep(s){return !oldFurn.some(function(f){return s.x===f.x&&s.y===f.y&&s.w===f.w&&s.h===f.h;});}m.solids=m.solids.filter(keep);m.pedSolids=m.pedSolids.filter(keep);
 
- var desk={x:800,y:678,w:110,h:36,type:'desk',solid:true};m.furn.push(desk);solid(desk.x,desk.y,desk.w,desk.h);
+ var desk={x:840.8889,y:667.2593,w:84.4444,h:11.1111,type:'desk',solid:true};m.furn.push(desk);solid(desk.x,desk.y,desk.w,desk.h);
 
  solid(812,810,6,210);solid(952,810,28,210);solid(1128,810,6,210);
 
@@ -27522,7 +27612,7 @@ window.HARBOR.landscape={spec:spec,placed:placed,cache:cache};})();
 
     "sha256": "f37024380aebf3b6c44eb86514bd7f7419093eb49f92400382f48d02e28eba10",
 
-    "heightInWorld": 66,
+    "heightInWorld": 58,
 
     "frames": [
 
@@ -27806,7 +27896,7 @@ window.HARBOR.landscape={spec:spec,placed:placed,cache:cache};})();
 
     "sha256": "8e27359c416c1c4c95a55a5f98d600e254e535a07cc5304841fa562990d4228c",
 
-    "heightInWorld": 66,
+    "heightInWorld": 56,
 
     "frames": [
 
@@ -28090,7 +28180,7 @@ window.HARBOR.landscape={spec:spec,placed:placed,cache:cache};})();
 
     "sha256": "d01d51e603c690ab780127a34d114a0c9739d74aa42e155200a9ad3baa1c46a2",
 
-    "heightInWorld": 66,
+    "heightInWorld": 55,
 
     "frames": [
 
@@ -28374,7 +28464,7 @@ window.HARBOR.landscape={spec:spec,placed:placed,cache:cache};})();
 
     "sha256": "c7692bacc5b9fc9636759d7accd01d8cecd0839d449147cba1f88ce3583685e3",
 
-    "heightInWorld": 66,
+    "heightInWorld": 56,
 
     "frames": [
 
@@ -28658,7 +28748,7 @@ window.HARBOR.landscape={spec:spec,placed:placed,cache:cache};})();
 
     "sha256": "561f7f17c772f7a479e49149b06b2be3bef3c40d3a2e1107b3daeb30831ffb50",
 
-    "heightInWorld": 68,
+    "heightInWorld": 57,
 
     "frames": [
 
@@ -28942,7 +29032,7 @@ window.HARBOR.landscape={spec:spec,placed:placed,cache:cache};})();
 
     "sha256": "f4f414aa2e04a9162f3aec19a69bb475c0fdad92fbdc897ed390ea863bcff428",
 
-    "heightInWorld": 66,
+    "heightInWorld": 55,
 
     "frames": [
 
@@ -29226,7 +29316,7 @@ window.HARBOR.landscape={spec:spec,placed:placed,cache:cache};})();
 
     "sha256": "6f3562b53774db9a207461a462f7b51e8477a4c3af4a288793123f6107765f7c",
 
-    "heightInWorld": 66,
+    "heightInWorld": 55,
 
     "frames": [
 
@@ -29510,7 +29600,7 @@ window.HARBOR.landscape={spec:spec,placed:placed,cache:cache};})();
 
     "sha256": "63fed94b2cd90a1505453f29cd0caefb48d21e997d3ffe3beafcb36a33f134e0",
 
-    "heightInWorld": 66,
+    "heightInWorld": 56,
 
     "frames": [
 
@@ -30082,7 +30172,7 @@ window.HARBOR.landscape={spec:spec,placed:placed,cache:cache};})();
 
     "sha256": "0cf9a22356af43f60fe5702f846806e7893a889be474b32b79e75fb80d109e31",
 
-    "heightInWorld": 66,
+    "heightInWorld": 44.5,
 
     "frames": [
 
@@ -30316,7 +30406,7 @@ window.HARBOR.landscape={spec:spec,placed:placed,cache:cache};})();
 
     "sha256": "f61ac514db2dfe14e61d53b98f9ce5584f23dc30740172d0f093a307162f3688",
 
-    "heightInWorld": 54,
+    "heightInWorld": 46,
 
     "frames": [
 
@@ -30550,7 +30640,7 @@ window.HARBOR.landscape={spec:spec,placed:placed,cache:cache};})();
 
     "sha256": "93177ab0999046dd24a20c788d031078aa5401d92b8e75391ff760697b377b8f",
 
-    "heightInWorld": 48,
+    "heightInWorld": 38,
 
     "frames": [
 
@@ -30784,7 +30874,7 @@ window.HARBOR.landscape={spec:spec,placed:placed,cache:cache};})();
 
     "sha256": "20969f83922a3fa18e1e825826e378cf7d8f401599f21257d7f8b5436b318eed",
 
-    "heightInWorld": 48,
+    "heightInWorld": 38,
 
     "frames": [
 
@@ -31022,9 +31112,9 @@ window.HARBOR.landscape={spec:spec,placed:placed,cache:cache};})();
 
  window.HARBOR.portraits.paint=drawPortrait;window.HARBOR.board.paintPortrait=drawPortrait;
 
- function frames(k){var s=sheets[k],m=spec[k];if(s.frames)return s.frames;var im=s.image;if(!im||!im.complete||!im.naturalWidth)return null;var sc=m.heightInWorld/m.frames[0].rect[3];s.frames=m.frames.map(function(f){var r=f.rect,c=document.createElement('canvas');c.width=Math.round(r[2]*sc);c.height=Math.round(r[3]*sc);var g=c.getContext('2d');g.imageSmoothingEnabled=true;g.drawImage(im,r[0],r[1],r[2],r[3],0,0,c.width,c.height);return c;});releaseGameAsset(im);s.image=null;return s.frames;}
+ function frames(k){var s=sheets[k],m=spec[k];if(s.frames)return s.frames;var im=s.image;if(!im||!im.complete||!im.naturalWidth)return null;var sc=m.heightInWorld/m.frames[0].rect[3];s.frames=m.frames.map(function(f){var r=f.rect,c=document.createElement('canvas');c.width=r[2];c.height=r[3];var g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,r[0],r[1],r[2],r[3],0,0,r[2],r[3]);return c;});releaseGameAsset(im);s.image=null;return s.frames;}
 
- function paint(k,x,y,dir,bob,phase){var f=frames(k);if(!f)return false;var row=dir==='up'?1:dir==='left'?2:dir==='right'?3:0,col=Number.isFinite(phase)?[0,1,0,2][((Math.floor(phase*.8)%4)+4)%4]:0,c=f[row*3+col];ctx.save();charGroundShadow(x,y);ctx.imageSmoothingEnabled=true;ctx.drawImage(c,Math.round(x-c.width/2),Math.round(y-c.height));ctx.restore();return true;}
+ function paint(k,x,y,dir,bob,phase){if(k==='jay'&&window.__HB3_JAYNPC&&window.__HB3_JAYNPC(ctx,x,y,dir,phase))return true;var f=frames(k);if(!f)return false;var row=dir==='up'?1:dir==='left'?2:dir==='right'?3:0,col=Number.isFinite(phase)?[0,1,0,2][((Math.floor(phase*.8)%4)+4)%4]:0,c=f[row*3+col];var sc=spec[k].heightInWorld/spec[k].frames[0].rect[3];ctx.save();charGroundShadow(x,y);ctx.imageSmoothingEnabled=false;ctx.drawImage(c,Math.round(x-c.width*sc/2),Math.round(y-c.height*sc),c.width*sc,c.height*sc);ctx.restore();return true;}
 
  characterRenderers.add('person','family',30,function(x,y,color,hat,name,dir,isPlayer,hide,bob,phase){var k=isPlayer?null:key(name,false);if(k&&paint(k,x,y,dir,bob,phase)){if(!isPlayer&&!hide&&name&&Math.hypot(player.x-x,player.y-y)<100)labelPill(name,x,y-spec[k].heightInWorld-6,11);return true;}return false;});
 
@@ -31243,7 +31333,7 @@ window.HARBOR.landscape={spec:spec,placed:placed,cache:cache};})();
 
  function resetInput(){for(var k in keys)keys[k]=false;driveKeys.up=driveKeys.down=driveKeys.left=driveKeys.right=false;player.moving=false;}
 
- function open(){if(!recoveryPending()&&!save()){toast('Export your progress before changing players.');return false;}H.dismissTransient();closeMap();closeDb();closeLocker();closeInterior();closeVehPanel();csStopAll();stopType();hideDlgPanel();dlgOpen=false;closeMenuPage();closeInvPage();resetInput();visible=true;panel.style.display='flex';panel.innerHTML='<div class="family-inner"><p class="family-kicker">ROOKIE · HARBOR CITY</p><h1 id="familyTitle">Who’s on duty?</h1><p>One family. Your own adventure.</p><div class="family-cards"></div><p class="family-note">The kids play an Academy simulation: practice honesty, fairness and responsibility. Each person has their own progress on this browser. Export saves from Menu to keep a backup.</p></div>';var grid=panel.querySelector('.family-cards');ids.forEach(function(id){var b=document.createElement('button'),saved=false;try{saved=!!localStorage.getItem('rookie:profile:v1:'+id);}catch(e){}b.className='family-card';b.innerHTML='<img src="assets/family-v1/'+id+'-portrait.webp" alt=""><strong>'+names[id]+'</strong><span>'+(child(id)?'Academy simulation':'Precinct adventure')+'</span><small>'+(saved?'Continue adventure':'Start adventure')+'</small>';b.onclick=function(){choose(id);};grid.appendChild(b);});if(recoveryPending()){
+ function open(){if(!recoveryPending()&&!save()){toast('Export your progress before changing players.');return false;}H.dismissTransient();closeMap();closeDb();closeLocker();closeInterior();closeVehPanel();csStopAll();stopType();hideDlgPanel();dlgOpen=false;closeMenuPage();closeInvPage();resetInput();visible=true;panel.style.display='flex';panel.innerHTML='<div class="family-inner"><p class="family-kicker">ROOKIE · HARBOR CITY</p><h1 id="familyTitle">Who’s on duty?</h1><p>One family. Your own adventure.</p><div class="family-cards"></div><p class="family-note">The kids play an Academy simulation: practice honesty, fairness and responsibility. Each person has their own progress on this browser. Export saves from Menu to keep a backup.</p></div>';var grid=panel.querySelector('.family-cards');ids.forEach(function(id){var b=document.createElement('button'),saved=false;try{saved=!!localStorage.getItem('rookie:profile:v1:'+id);}catch(e){}b.className='family-card';b.innerHTML='<img src="'+(window.ROOKIE_MAIN_CITY_ACTIVE&&id==='jay'&&!H.academy?.active()&&!H.outbreak?.active()?'assets/jay-option-c/portrait.webp':'assets/family-v1/'+id+'-portrait.webp')+'" alt=""><strong>'+names[id]+'</strong><span>'+(child(id)?'Academy simulation':'Precinct adventure')+'</span><small>'+(saved?'Continue adventure':'Start adventure')+'</small>';b.onclick=function(){choose(id);};grid.appendChild(b);});if(recoveryPending()){
 
  var note=panel.querySelector('.family-note');note.textContent='Your saved adventure needs help. It has not been erased. Download the original, restore a backup, or choose another family member.';
 
@@ -31547,6 +31637,2838 @@ window.HARBOR.landscape={spec:spec,placed:placed,cache:cache};})();
 
 
 
+/* ================================================================
+   PHASE 3-A — INTERIOR RECONSTRUCTION, DATA + TEMP PAINTERS
+   (Loko, 2026-12-10). ISOLATED COPY ONLY (precinct-std-phase3).
+   Approved designs: Locker Room = Option A layout + Option B
+   treatment; Break Room = Option C "Premium Coastal" (Taco's
+   Layout-Proposals.json / Furniture-and-Placement-Inventory.csv,
+   station coordinates).
+   Placement in the bundle is deliberate: this module runs AFTER the
+   game's own station injection modules (locker repositioning, east
+   wing, reception) and BEFORE the precinct visual module and the
+   connected campus, so every consumer of MAPS.station — the classic
+   renderer, the precinct plate, the campus collision builder and
+   the campus world-spot builder — sees the same reconstructed data.
+   Record objects are moved, never cloned, and any solids/pedSolids
+   entry mirroring a moved record's rect is moved with it.
+   Existing game art is reused for the locker banks and changing
+   benches (their own painters follow the records). Taco's taller
+   locker art is REVIEW-ONLY and is NOT integrated. Genuinely new
+   pieces get flat TEMP placeholder art below (type prefix p3),
+   each one logged in PHASE3-CHANGES.md until Taco's final exports.
+   ================================================================ */
+(function(){
+ 'use strict';
+ var m=(typeof MAPS!=='undefined')?MAPS.station:null; if(!m||!m.furn) return;
+ function syncSolids(rec,x,y,w,h){
+  [m.solids,m.pedSolids].forEach(function(list){
+   if(!list) return;
+   list.forEach(function(s){ if(s===rec||(s.x===rec.x&&s.y===rec.y&&s.w===rec.w&&s.h===rec.h)){ s.x=x; s.y=y; s.w=w; s.h=h; } });
+  });
+ }
+ function move(rec,x,y,w,h){ if(!rec) return null; syncSolids(rec,x,y,w,h); rec.x=x; rec.y=y; rec.w=w; rec.h=h; return rec; }
+ function find(pred){ for(var i=0;i<m.furn.length;i++) if(pred(m.furn[i])) return m.furn[i]; return null; }
+ function remove(rec){
+  if(!rec) return;
+  m.furn=m.furn.filter(function(f){ return f!==rec; });
+  [m.solids,m.pedSolids].forEach(function(list){
+   if(!list) return;
+   for(var i=list.length-1;i>=0;i--){ var s=list[i]; if(s===rec||(s.x===rec.x&&s.y===rec.y&&s.w===rec.w&&s.h===rec.h)) list.splice(i,1); }
+  });
+ }
+ function add(x,y,w,h,type,solid){
+  var f={x:x,y:y,w:w,h:h,type:type,solid:!!solid};
+  m.furn.push(f);
+  if(solid){ m.solids.push(f); m.pedSolids.push(f); }
+  return f;
+ }
+
+ /* ---------- LOCKER ROOM — Option A (station coords) ---------- */
+ move(find(function(f){ return f.type==='lockers'&&f.x===1180&&f.y===400; }),1206,396,132,24); /* Locker 7 bank */
+ move(find(function(f){ return f.type==='lockers'&&f.x===1400&&f.y===400; }),1447,395,132,24); /* bank 08-11 */
+ add(1707,395,132,24,'lockers',true);            /* open uniform bank 12-15 (prototype paints it with the game's closed-bank art; Taco's open-door art is review-only) */
+ remove(find(function(f){ return f.type==='lockers'&&f.x===1180&&f.y===474; }));               /* old south locker run — not in Option A */
+ remove(find(function(f){ return f.type==='locker'&&f.x===1640&&f.y===340; }));                /* east-wing locker run — not in Option A */
+ var benches=m.furn.filter(function(f){ return f.type==='hcChangingBench'; });
+ if(benches[0]) move(benches[0],1360,512,118,28);  /* slat bench / towel */
+ if(benches[1]) move(benches[1],1665,512,118,28);  /* slat bench / kit bag */
+ add(1828,418,76,28,'p3Vanity',true);              /* mirror / grooming counter */
+ add(1873,495,24,24,'p3Hamper',true);              /* laundry basket */
+ add(1169,541,76,23,'p3Cubbies',true);             /* equipment cubbies */
+ add(1605,392,72,12,'p3Rail',false);               /* hooks / jackets rail — wall-mounted, no ground solid */
+ add(1559,310,112,9,'p3Plaque',false);             /* Precinct 9 staff sign — wall-mounted, no ground solid */
+
+ /* ---------- BREAK ROOM — Option C "Premium Coastal" ---------- */
+ remove(find(function(f){ return f.type==='bench'&&f.x===1780&&f.y===420; }));  /* east-wing bench stood where Option A's vanity goes */
+ add(1565,81,286,40,'p3Counter',true);   /* kitchen run; the fridge and coffee segments keep their own records and collision on the same line */
+ add(1885,117,32,129,'p3Booth',true);    /* booth seat, east wall (yaw -90) */
+ add(1610,162,45,36,'p3Lounge',true);    /* lounge chair */
+ add(1654,164,20,20,'p3SideTable',true); /* side table */
+ add(1581,138,19,19,'p3Plant',true);     /* plant */
+ add(1861,238,19,19,'p3Bin',true);       /* bin at the relocated trash point */
+ add(1846,56,66,10,'p3Notice',false);    /* noticeboard on the east wall — wall-mounted, no ground solid */
+ /* The booth table (1817,172,67,43) and loose chair (1835,150,24,18)
+    ride the campus breakRoomTable substitution, retargeted by the
+    Phase 3 surgical edit; the classic table anchor record stays at
+    (1640,145) so the substitution predicate still fires. Taco's
+    112x55 table art does not fit the Option C booth footprint and is
+    NOT used here — see TACO-TECHNICAL-CONFLICTS.md. */
+
+ /* ---------- TEMP placeholder painters for the new pieces ------- */
+ function R(x,y,w,h,c){ ctx.fillStyle=c; ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h)); }
+ function paintP3(f){
+  var x=f.x,y=f.y,w=f.w,h=f.h,i;
+  ctx.save();
+  if(f.solid) R(x+2,y+h-3,w,4,'rgba(8,18,28,.20)');
+  switch(f.type){
+   case 'p3Counter':
+    R(x,y-30,w,h+30,'#274b5e'); R(x,y-30,w,7,'#e6ddc4'); R(x,y-23,w,3,'#17303f');
+    for(i=34;i<w-10;i+=36){ R(x+i,y-16,2,h+8,'rgba(10,24,34,.35)'); R(x+i-11,y-8,9,3,'#d9a441'); }
+    break;
+   case 'p3Booth':
+    R(x,y,w,h,'#7c4f30'); R(x+3,y+3,w-6,h-6,'#a33f31'); R(x+w-7,y,7,h,'#5d3a22');
+    break;
+   case 'p3Lounge':
+    R(x,y-16,w,h+16,'#b98d54'); R(x+4,y-10,w-8,h+2,'#d3ab72'); R(x,y-16,7,h+16,'#9a7440'); R(x+w-7,y-16,7,h+16,'#9a7440');
+    break;
+   case 'p3SideTable':
+    R(x,y-8,w,h+8,'#a97c50'); R(x,y-8,w,3,'#d9c9a3');
+    break;
+   case 'p3Plant':
+    R(x+3,y+h-11,w-6,11,'#b06a3b'); R(x+5,y+h-13,w-10,3,'#8a4f2a');
+    ctx.fillStyle='#4a7a3d'; ctx.beginPath();
+    ctx.arc(x+w/2,y+h-17,10,0,7); ctx.arc(x+w/2-7,y+h-13,7,0,7); ctx.arc(x+w/2+7,y+h-13,7,0,7); ctx.fill();
+    break;
+   case 'p3Bin':
+    R(x+1,y-14,w-2,h+14,'#496766'); R(x-1,y-16,w+2,4,'#33514f');
+    break;
+   case 'p3Vanity':
+    R(x,y-34,w,10,'#cfe0e8'); R(x,y-34,w,2,'#7d97a5'); R(x+6,y-32,2,6,'#ffffff');
+    R(x,y-24,w,h+24,'#8a6a48'); R(x,y-24,w,5,'#e6ddc4');
+    break;
+   case 'p3Hamper':
+    R(x,y-16,w,h+16,'#b59a6a'); R(x,y-16,w,3,'#8a744a'); R(x,y-8,w,2,'rgba(90,70,40,.5)'); R(x,y-1,w,2,'rgba(90,70,40,.5)');
+    break;
+   case 'p3Cubbies':
+    R(x,y-20,w,h+20,'#526b79');
+    for(i=1;i<3;i++) R(x+i*w/3-1,y-20,2,h+20,'rgba(10,24,34,.4)');
+    R(x,y-10,w,2,'rgba(10,24,34,.4)');
+    break;
+   case 'p3Rail':
+    R(x,y+1,w,4,'#9a8f7a'); R(x+8,y+5,12,16,'#294f72'); R(x+30,y+5,12,16,'#64804a'); R(x+52,y+5,12,16,'#8a5a3b');
+    break;
+   case 'p3Plaque':
+    R(x,y-6,w,16,'#284b59'); R(x+6,y-2,w-12,3,'#e6b454'); R(x+6,y+4,w-30,2,'rgba(255,255,255,.55)');
+    break;
+   case 'p3Notice':
+    R(x,y-4,w,20,'#8a5a3b'); R(x+3,y-1,w-6,14,'#c9a15f'); R(x+8,y+2,14,9,'#f2eee2'); R(x+30,y+2,12,9,'#f2eee2'); R(x+48,y+2,12,9,'#e8e2cf');
+    break;
+  }
+  ctx.restore();
+ }
+ var prevDrawFurn=drawFurn;
+ drawFurn=function(f){
+  if(f&&typeof f.type==='string'&&f.type.indexOf('p3')===0){ paintP3(f); return; }
+  return prevDrawFurn.apply(this,arguments);
+ };
+ window.__P3A_PRECINCT={version:'phase3a-layouts-1'};
+})();
+
+/* ================================================================
+   PHASE 4 — INTERIOR PRODUCTION ART (Loko, 2026-12-10).
+   ISOLATED COPY ONLY (precinct-std-phase4).
+   Integrates Taco's FINAL POLISH v1.1 production exports — the only
+   artwork version referenced by this build (no v1.0 file is used):
+   Locker Room A layout + B industrial treatment; Break Room C
+   "Premium Coastal". Every sprite is drawn at Taco's authored
+   anchor -> approved GROUND-anchor (south-edge) mapping and export density.
+   PHASE 5 CORRECTION (2026-12-10): Phase 4 fed each footprint CENTRE where
+   Taco's v1.1 manifest anchors the SOUTH EDGE; the piece tables below now
+   carry the approved ground anchors (see __P5_REGISTRATION). Paint-side
+   only — no collider, record or artwork changed.
+   (3.4132312 px/WU locker room, 3.4134831 px/WU break room);
+   anchors are honoured exactly as authored, including the
+   refrigerator's off-canvas negative anchor. Room finish layers
+   (floor / wall / contact shadows / task light pools / wall
+   fixtures) paint at the room stage; furniture stays independent
+   depth entries — no flattened room image. Ambience uses Taco's
+   18-frame room overlays at his 105 ms cadence, non-solid.
+   Locker 7 swaps LO-01 (closed) <-> LO-11 (open) at the same
+   anchor/footprint, driven by the locker panel's open state.
+   Obsolete-furniture cleanup: the classic fridge-line records
+   (desk 1780,60 and cabinet 1580,82) are removed with their
+   colliders — the production kitchen run (p3Counter record)
+   carries the run's collision. Zombie Outbreak is untouched.
+   ================================================================ */
+(function(){
+ 'use strict';
+ var DIR='assets/phase4-interiors/';
+ var DL=3.4132312, DB=3.4134831;
+ var IMG={};
+ function load(n){ var im=new Image(); im.src=DIR+n; IMG[n]=im; return im; }
+ ['LO-01-v1.1.png','LO-11-v1.1.png','LO-02-v1.1.png','LO-03-v1.1.png',
+  'LO-04-v1.1.png','LO-04-Bag-v1.1.png','LO-04-Linen-v1.1.png',
+  'LO-05-v1.1.png','LO-05-Bag-v1.1.png','LO-05-Linen-v1.1.png',
+  'LO-06-v1.1.png','LO-07-v1.1.png','LO-08-v1.1.png','LO-09-v1.1.png','LO-10-v1.1.png',
+  'LO-Floor-Finish-v1.1.png','LO-Wall-Finish-v1.1.png','LO-Contact-Shadows-v1.1.png','LO-Task-Light-Pools-v1.1.png','LO-Wall-Fixtures-v1.1.png',
+  'BR-01-Millwork-Lower-v1.1.png','BR-01-Backsplash-v1.1.png','BR-01-Cabinets-Upper-v1.1.png','BR-01-Refrigerator-v1.1.png',
+  'BR-01-Sink-v1.1.png','BR-01-Counter-Appliances-v1.1.png','BR-01-Counter-Accessories-v1.1.png',
+  'BR-02-v1.1.png','BR-03-v1.1.png','BR-04-v1.1.png','BR-05-v1.1.png','BR-06-v1.1.png','BR-07-v1.1.png','BR-08-v1.1.png','BR-09-v1.1.png',
+  'BR-Floor-Finish-v1.1.png','BR-Wall-Finish-v1.1.png','BR-Contact-Shadows-v1.1.png','BR-Task-Light-Pools-v1.1.png','BR-Wall-Fixtures-v1.1.png'
+ ].forEach(load);
+ var FXL=[],FXB=[],i;
+ for(i=0;i<18;i++){ var s=(i<10?'0':'')+i; var a=new Image(); a.src=DIR+'Locker-FX-'+s+'.png'; FXL.push(a); var b=new Image(); b.src=DIR+'Break-FX-'+s+'.png'; FXB.push(b); }
+ function rdy(im){ return !!(im&&im.complete&&im.naturalWidth>0); }
+ function piece(g,P){ var im=IMG[P.f]; if(!rdy(im)) return false; g.drawImage(im, P.cx-P.ax/P.d, P.cy-P.ay/P.d, P.w/P.d, P.h/P.d); return true; }
+ function group(g,list){ var ok=true; for(var i=0;i<list.length;i++) if(!piece(g,list[i])) ok=false; return ok; }
+ /* Piece tables: f=file, d=density, cx/cy=approved ground anchor (station
+    coords; the point the authored source anchor lands on), ax/ay=authored
+    anchor px, w/h=canvas px (Taco v1.1 spec). Collision centres live in
+    the furniture records, unchanged — see __P5_REGISTRATION. */
+ var L7C={f:'LO-01-v1.1.png',d:DL,cx:1272,cy:420.07,ax:229.603,ay:284.127,w:459,h:370};
+ var L7O={f:'LO-11-v1.1.png',d:DL,cx:1272,cy:420.07,ax:229.603,ay:284.127,w:459,h:370};
+ var L2={f:'LO-02-v1.1.png',d:DL,cx:1513.33,cy:419.33,ax:229.33,ay:283.6,w:458,h:284};
+ var L3={f:'LO-03-v1.1.png',d:DL,cx:1772.59,cy:419.33,ax:229.241,ay:283.6,w:458,h:370};
+ var B4=[{f:'LO-04-v1.1.png',d:DL,cx:1419.26,cy:539.85,ax:204.233,ay:138.878,w:408,h:129},
+         {f:'LO-04-Bag-v1.1.png',d:DL,cx:1419.26,cy:539.85,ax:-19.767,ay:132.878,w:112,h:80},
+         {f:'LO-04-Linen-v1.1.png',d:DL,cx:1419.26,cy:539.85,ax:135.233,ay:131.878,w:51,h:79}];
+ var B5=[{f:'LO-05-v1.1.png',d:DL,cx:1723.7,cy:539.85,ax:204.372,ay:138.878,w:409,h:129},
+         {f:'LO-05-Bag-v1.1.png',d:DL,cx:1723.7,cy:539.85,ax:-12.628,ay:123.878,w:104,h:71},
+         {f:'LO-05-Linen-v1.1.png',d:DL,cx:1723.7,cy:539.85,ax:73.372,ay:89.878,w:72,h:37}];
+ var VAN={f:'LO-06-v1.1.png',d:DL,cx:1865.93,cy:446.52,ax:132.81,ay:289.371,w:265,h:281};
+ var HAM={f:'LO-07-v1.1.png',d:DL,cx:1885.19,cy:519.33,ax:45.546,ay:137.857,w:91,h:138};
+ var RAIL={f:'LO-08-v1.1.png',d:DL,cx:1640.74,cy:404.44,ax:126.201,ay:119.79,w:252,h:90};
+ var PLQ={f:'LO-09-v1.1.png',d:DL,cx:1614.81,cy:319.24,ax:193.709,ay:75.039,w:388,h:85};
+ var CUB={f:'LO-10-v1.1.png',d:DL,cx:1206.67,cy:564.01,ax:132.605,ay:180.336,w:265,h:182};
+ var KIT=[{f:'BR-01-Backsplash-v1.1.png',d:DB,cx:1708,cy:121,ax:491.652,ay:269.34,w:836,h:81},
+          {f:'BR-01-Cabinets-Upper-v1.1.png',d:DB,cx:1708,cy:121,ax:489.652,ay:318.34,w:833,h:139},
+          {f:'BR-01-Millwork-Lower-v1.1.png',d:DB,cx:1708,cy:121,ax:492.652,ay:220.34,w:984,h:214},
+          {f:'BR-01-Sink-v1.1.png',d:DB,cx:1708,cy:121,ax:19.652,ay:197.34,w:91,h:104},
+          {f:'BR-01-Counter-Appliances-v1.1.png',d:DB,cx:1708,cy:121,ax:333.652,ay:201.34,w:571,h:107},
+          {f:'BR-01-Counter-Accessories-v1.1.png',d:DB,cx:1708,cy:121,ax:456.652,ay:182.34,w:565,h:78},
+          {f:'BR-01-Refrigerator-v1.1.png',d:DB,cx:1708,cy:121,ax:-338.348,ay:328.34,w:153,h:332}];
+ var BOOTH={f:'BR-02-v1.1.png',d:DB,cx:1900.86,cy:245.5,ax:57.966,ay:535.267,w:115,h:524};
+ var TABLE={f:'BR-03-v1.1.png',d:DB,cx:1850.86,cy:215.36,ax:117.292,ay:226.388,w:234,h:207};
+ var CHAIR={f:'BR-04-v1.1.png',d:DB,cx:1847.29,cy:167.86,ax:40.101,ay:139.267,w:80,h:137};
+ var LOUNGE={f:'BR-05-v1.1.png',d:DB,cx:1632.29,cy:198.29,ax:79.202,ay:218.122,w:159,h:209};
+ var SIDE={f:'BR-06-v1.1.png',d:DB,cx:1664.43,cy:183.86,ax:36.921,ay:166.876,w:74,h:161};
+ var NOTICE={f:'BR-07-v1.1.png',d:DB,cx:1879.43,cy:66,ax:115.82,ay:98.621,w:231,h:89};
+ var BIN={f:'BR-08-v1.1.png',d:DB,cx:1870.14,cy:256.93,ax:35.124,ay:121.274,w:70,h:121};
+ var PLANT={f:'BR-09-v1.1.png',d:DB,cx:1590.86,cy:156.93,ax:31.787,ay:95.967,w:66,h:88};
+ var LRECT={x:1138.52,y:270.29,w:797.78,h:385.93}, BRECT={x:1553.71,y:-36.14,w:381.43,h:327.86};
+ var LLAYERS=['LO-Floor-Finish-v1.1.png','LO-Wall-Finish-v1.1.png','LO-Contact-Shadows-v1.1.png','LO-Task-Light-Pools-v1.1.png','LO-Wall-Fixtures-v1.1.png'];
+ var BLAYERS=['BR-Floor-Finish-v1.1.png','BR-Wall-Finish-v1.1.png','BR-Contact-Shadows-v1.1.png','BR-Task-Light-Pools-v1.1.png','BR-Wall-Fixtures-v1.1.png'];
+ function layersReady(list){ for(var i=0;i<list.length;i++) if(!rdy(IMG[list[i]])) return false; return true; }
+ function paintLayers(g,which){
+   var list=which==='L'?LLAYERS:BLAYERS, R=which==='L'?LRECT:BRECT;
+   if(!layersReady(list)) return false;
+   g.save(); g.imageSmoothingEnabled=false;
+   for(var i=0;i<list.length;i++) g.drawImage(IMG[list[i]],R.x,R.y,R.w,R.h);
+   g.restore(); return true;
+ }
+ function allArtReady(){ return layersReady(LLAYERS)&&layersReady(BLAYERS)&&Object.keys(IMG).every(function(k){ return rdy(IMG[k]); }); }
+ function lockerOpen(){ var el=document.getElementById('lockerOverlay'); return !!(el&&el.classList.contains('show')); }
+ function paintL7(g,f){
+   /* Taco's production art carries Locker 7's gold nameplate itself;
+      no vector plate overlay (it would double the plate in the art). */
+   return piece(g, lockerOpen()?L7O:L7C);
+ }
+ /* ---- Cleanup: obsolete fridge-line records (artwork + colliders).
+    The production kitchen run (p3Counter, 1565,81,286x40) carries
+    the run's collision in both render paths. ---- */
+ var removed=[];
+ try{
+   var m=(typeof MAPS!=='undefined')?MAPS.station:null;
+   if(m&&m.furn){
+     var doomed=[];
+     for(var i=0;i<m.furn.length;i++){ var f=m.furn[i];
+       if((f.x===1780&&f.y===60)||(f.x===1580&&f.y===82)) doomed.push(f); }
+     doomed.forEach(function(f){
+       removed.push({type:f.type,x:f.x,y:f.y,w:f.w,h:f.h});
+       m.furn=m.furn.filter(function(q){ return q!==f; });
+       [m.solids,m.pedSolids].forEach(function(list){ if(!list) return;
+         for(var j=list.length-1;j>=0;j--){ var s=list[j];
+           if(s===f||(s.x===f.x&&s.y===f.y&&s.w===f.w&&s.h===f.h)) list.splice(j,1); } });
+     });
+   }
+ }catch(e){}
+ /* ---- Bank alignment + obsolete-piece cleanup. The real banks are
+    the heritage 'locker' records (Phase 3-A's 'lockers' moves missed
+    them: different type string). Align them to Taco's placements;
+    drop Phase 3-A's duplicate 'lockers' bank and the leftover third
+    heritage bench (Taco's layout has exactly two benches). ---- */
+ try{
+   var m2=(typeof MAPS!=='undefined')?MAPS.station:null;
+   if(m2&&m2.furn){
+     m2.furn.forEach(function(f){
+       if(f.type==='locker'&&f.y===400){
+         if(f.x===1206) f.y=396.07;
+         else if(f.x===1440){ f.x=1447.33; f.y=395.33; }
+         else if(f.x===1690){ f.x=1706.59; f.y=395.33; }
+       }
+     });
+     var doomed2=[];
+     m2.furn.forEach(function(f){
+       if(f.type==='lockers'&&f.x===1707&&f.y===395) doomed2.push(f);
+       if(f.type==='hcChangingBench'&&f.x===1710&&f.y===550) doomed2.push(f);
+     });
+     doomed2.forEach(function(f){
+       removed.push({type:f.type,x:f.x,y:f.y,w:f.w,h:f.h,reason:'phase4-obsolete'});
+       m2.furn=m2.furn.filter(function(q){ return q!==f; });
+       [m2.solids,m2.pedSolids].forEach(function(list){ if(!list) return;
+         for(var j=list.length-1;j>=0;j--){ var s=list[j];
+           if(s===f||(s.x===f.x&&s.y===f.y&&s.w===f.w&&s.h===f.h)) list.splice(j,1); } });
+     });
+   }
+ }catch(e){}
+ /* ---- Furniture painters (drawFurn chain, outside Phase 3-A).
+    Position guards keep story-interior type plates out of scope. ---- */
+ var prevDrawFurn=drawFurn;
+ drawFurn=function(f){
+   if(f&&f.type){
+     try{
+       if(f.type==='locker'){
+         if(Math.abs(f.x-1206)<2){ if(paintL7(ctx,f)) return; }
+         else if(Math.abs(f.x-1447.33)<2){ if(piece(ctx,L2)) return; }
+         else if(Math.abs(f.x-1706.59)<2){ if(piece(ctx,L3)) return; }
+       } else if(f.type==='hcChangingBench'){
+         if(f.x===1360){ if(group(ctx,B4)) return; }
+         else if(f.x===1665){ if(group(ctx,B5)) return; }
+       } else if(f.type==='p3Vanity'&&f.x===1828){ if(piece(ctx,VAN)) return; }
+       else if(f.type==='p3Hamper'&&f.x===1873){ if(piece(ctx,HAM)) return; }
+       else if(f.type==='p3Cubbies'&&f.x===1169){ if(piece(ctx,CUB)) return; }
+       else if(f.type==='p3Rail'&&f.x===1605){ if(piece(ctx,RAIL)) return; }
+       else if(f.type==='p3Plaque'&&f.x===1559){ if(piece(ctx,PLQ)) return; }
+       else if(f.type==='p3Counter'&&f.x===1565){ if(group(ctx,KIT)) return; }
+       else if(f.type==='p3Booth'&&f.x===1885){ if(piece(ctx,BOOTH)) return; }
+       else if(f.type==='p3Lounge'&&f.x===1610){ if(piece(ctx,LOUNGE)) return; }
+       else if(f.type==='p3SideTable'&&f.x===1654){ if(piece(ctx,SIDE)) return; }
+       else if(f.type==='p3Plant'&&f.x===1581){ if(piece(ctx,PLANT)) return; }
+       else if(f.type==='p3Bin'&&f.x===1861){ if(piece(ctx,BIN)) return; }
+       else if(f.type==='p3Notice'&&f.x===1846){ if(piece(ctx,NOTICE)) return; }
+     }catch(e){}
+   }
+   return prevDrawFurn.apply(this,arguments);
+ };
+ /* ---- Room-stage painting. The connected plate's furniture loop
+    does not surface sprite draws (the cinematic room canvases carry
+    the rooms), so the production furniture paints at the room stage,
+    over the baked room art — the same stage the finish layers use.
+    The campus-added BREAK ROOM room paints after the LOCKER ROOM and
+    overlaps its east side, so the break-room hook re-asserts the
+    locker room's layers + furniture on top of that overpaint. ---- */
+ function paintLockerFurn(g){
+   paintL7(g,null); piece(g,L2); piece(g,L3);
+   group(g,B4); group(g,B5);
+   piece(g,VAN); piece(g,HAM); piece(g,CUB); piece(g,RAIL); piece(g,PLQ);
+ }
+ function paintBreakFurn(g){
+   group(g,KIT); piece(g,BOOTH); piece(g,LOUNGE); piece(g,SIDE);
+   piece(g,PLANT); piece(g,BIN); piece(g,NOTICE);
+ }
+ function paintRoomSet(g,label){
+   if(label==='LOCKER ROOM'){ paintLayers(g,'L'); paintLockerFurn(g); }
+   else if(label==='BREAK ROOM'){ paintLayers(g,'B'); paintBreakFurn(g); paintLayers(g,'L'); paintLockerFurn(g); }
+ }
+ /* NOTE (diagnosed Dec 10): the visible connected interior is the
+    classic frame composited into the campus canvas — the room stage
+    and furniture stage of THAT pass are the integration surface, and
+    the plate carries the same art for exterior/overview states. The
+    opaque finish layers must only ever paint at the room stage
+    (painting them mid-entity-pass covered the player); the furniture
+    pieces are safe at both stages. */
+ /* ---- Room finish layers in the classic renderer ---- */
+ var prevDrawRoom=drawRoom;
+ drawRoom=function(r){
+   var res=prevDrawRoom.apply(this,arguments);
+   try{ if(r){
+          if(r.label==='LOCKER ROOM') paintRoomSet(ctx,'LOCKER ROOM');
+          else if(r.label==='BREAK ROOM') paintRoomSet(ctx,'BREAK ROOM');
+          else if(r.label==='BRIEFING'&&r.w>=700){ paintLayers(ctx,'B'); paintBreakFurn(ctx); }
+        } }catch(e){}
+   return res;
+ };
+ /* ---- Room finish layers in the connected plate: wrap the v131
+    bridge when it arrives (it loads after this bundle). The epoch
+    bump forces exactly one plate rebuild once the art is ready. ---- */
+ var bridgeTimer=setInterval(function(){
+   var B=window.ROOKIE_V131_PRECINCT_BRIDGE;
+   if(!B||B.__p4Wrapped) return;
+   clearInterval(bridgeTimer);
+   try{
+     var nb=Object.assign({},B);
+     nb.assetEpoch=function(){ return B.assetEpoch()+(allArtReady()?1073741824:0)+(lockerOpen()?536870912:0); };
+     nb.room=function(g,r){ var res=B.room(g,r); try{ if(r&&(r.label==='LOCKER ROOM'||r.label==='BREAK ROOM')) paintRoomSet(g,r.label); }catch(e){} return res; };
+     /* The live depth queue asks the bridge to paint claimed station
+        furniture; for the locker banks and changing benches the
+        bridge paints wall-kit modules (the old look). Decline those
+        records so the queue falls through to drawFurn, where the
+        production pieces paint at the same depth entry. */
+     nb.furniture=function(g,f){
+       try{
+         if(f&&f.type==='locker'&&(Math.abs(f.x-1206)<2||Math.abs(f.x-1447.33)<2||Math.abs(f.x-1706.59)<2)) return false;
+         if(f&&f.type==='hcChangingBench'&&(f.x===1360||f.x===1665)) return false;
+       }catch(e){}
+       return B.furniture(g,f);
+     };
+     nb.__p4Wrapped=true;
+     window.ROOKIE_V131_PRECINCT_BRIDGE=nb;
+   }catch(e){}
+ },100);
+ /* ---- Ambience: Taco's 18-frame room overlays, 105 ms cadence,
+    non-solid, drawn under the player at his depth-queue turn. ---- */
+ function fxFrame(list){ var im=list[Math.floor(performance.now()/105)%18]; return rdy(im)?im:null; }
+ function paintFX(g,ox,oy,px,py){
+   var fl=fxFrame(FXL); if(fl&&px>LRECT.x+ox-460&&px<LRECT.x+ox+LRECT.w+460&&py>LRECT.y+oy-460&&py<LRECT.y+oy+LRECT.h+460)
+     g.drawImage(fl,LRECT.x+ox,LRECT.y+oy,LRECT.w,LRECT.h);
+   var fb=fxFrame(FXB); if(fb&&px>BRECT.x+ox-460&&px<BRECT.x+ox+BRECT.w+460&&py>BRECT.y+oy-460&&py<BRECT.y+oy+BRECT.h+460)
+     g.drawImage(fb,BRECT.x+ox,BRECT.y+oy,BRECT.w,BRECT.h);
+ }
+ if(window.ROOKIE_JAY&&window.ROOKIE_JAY.draw){
+   var prevJayDraw=window.ROOKIE_JAY.draw;
+   window.ROOKIE_JAY.draw=function(g,id,input){
+     try{
+       if(input&&typeof input.x==='number'&&g){
+         var campusOpen=!!(window.HARBOR&&HARBOR.seamlessCampusV115&&HARBOR.seamlessCampusV115.isOpen&&HARBOR.seamlessCampusV115.isOpen());
+         if(campusOpen) paintFX(g,380,96,input.x,input.y);
+         else if(typeof state!=='undefined'&&state.map==='station') paintFX(g,0,0,input.x,input.y);
+       }
+     }catch(e){}
+     return prevJayDraw.apply(this,arguments);
+   };
+ }
+ window.__P4_INTERIORS={
+   version:'phase4-production-v1', assetVersion:'taco-final-polish-v1.1', removed:removed,
+   lockerOpen:lockerOpen,
+   layersReady:function(){ return layersReady(LLAYERS)&&layersReady(BLAYERS); },
+   imagesReady:function(){ return Object.keys(IMG).every(function(k){ return rdy(IMG[k]); }); },
+   paintBoothSet:function(g,stx,sty){ if(!rdy(IMG[TABLE.f])||!rdy(IMG[CHAIR.f])) return false;
+     g.save(); g.imageSmoothingEnabled=false; g.translate(stx,sty);
+     var ok=piece(g,CHAIR); ok=piece(g,TABLE)&&ok; g.restore(); return ok; },
+   paintAppliance:function(kind){ try{
+     ctx.save(); ctx.imageSmoothingEnabled=false;
+     var ok=false;
+     if(kind==='fridge') ok=piece(ctx,KIT[6]);
+     else if(kind==='coffee') ok=piece(ctx,KIT[4]);
+     ctx.restore(); return ok;
+   }catch(e){} return false; }
+ };
+})();
+/* ================================================================
+   PHASE 5 — REGISTRATION READBACK (Loko, 2026-12-10).
+   ISOLATED COPY ONLY (precinct-std-phase5). Exposes the corrected
+   30-entry registration with the five anchor concepts kept as
+   DISTINCT data per entry: collision centre (+rect, from Taco's
+   placement manifest; the live records are unchanged), render
+   origin (image top-left = ground anchor - source anchor/density),
+   ground anchor (approved south edge), depth key (the station Y
+   the game sorts the piece at), interaction approach position.
+   Also dumps the live furniture records inside the two room shells
+   so Taco's retest can cross-check centres and sort keys.
+   Base build: Phase 4 bundle 6120a17d7c53 (Taco v1.1 art).
+   ================================================================ */
+(function(){
+ 'use strict';
+ var E=[["LO-01-v1.1.png", "LOCKER ROOM", 1272.0, 408.07, 132, 24, 1272.0, 420.07, 229.603, 284.127, 459, 370, 3.4132312, 420.07, 1272, 452, "campus depth queue (bridge decline -> drawFurn) + classic drawFurn chain + plate room stage"], ["LO-11-v1.1.png", "LOCKER ROOM", 1272.0, 408.07, 132, 24, 1272.0, 420.07, 229.603, 284.127, 459, 370, 3.4132312, 420.07, null, null, "campus depth queue (bridge decline -> drawFurn) + classic drawFurn chain + plate room stage"], ["LO-02-v1.1.png", "LOCKER ROOM", 1513.33, 407.33, 132, 24, 1513.33, 419.33, 229.33, 283.6, 458, 284, 3.4132312, 419.33, null, null, "campus depth queue (bridge decline -> drawFurn) + classic drawFurn chain + plate room stage"], ["LO-03-v1.1.png", "LOCKER ROOM", 1772.59, 407.33, 132, 24, 1772.59, 419.33, 229.241, 283.6, 458, 370, 3.4132312, 419.33, null, null, "campus depth queue (bridge decline -> drawFurn) + classic drawFurn chain + plate room stage"], ["LO-04-v1.1.png", "LOCKER ROOM", 1419.26, 525.85, 118, 28, 1419.26, 539.85, 204.233, 138.878, 408, 129, 3.4132312, 539.85, null, null, "campus depth queue (bridge decline -> drawFurn) + classic drawFurn chain + plate room stage"], ["LO-04-Bag-v1.1.png", "LOCKER ROOM", 1419.26, 525.85, 118, 28, 1419.26, 539.85, -19.767, 132.878, 112, 80, 3.4132312, 539.85, null, null, "campus depth queue (bridge decline -> drawFurn) + classic drawFurn chain + plate room stage"], ["LO-04-Linen-v1.1.png", "LOCKER ROOM", 1419.26, 525.85, 118, 28, 1419.26, 539.85, 135.233, 131.878, 51, 79, 3.4132312, 539.85, null, null, "campus depth queue (bridge decline -> drawFurn) + classic drawFurn chain + plate room stage"], ["LO-05-v1.1.png", "LOCKER ROOM", 1723.7, 525.85, 118, 28, 1723.7, 539.85, 204.372, 138.878, 409, 129, 3.4132312, 539.85, null, null, "campus depth queue (bridge decline -> drawFurn) + classic drawFurn chain + plate room stage"], ["LO-05-Bag-v1.1.png", "LOCKER ROOM", 1723.7, 525.85, 118, 28, 1723.7, 539.85, -12.628, 123.878, 104, 71, 3.4132312, 539.85, null, null, "campus depth queue (bridge decline -> drawFurn) + classic drawFurn chain + plate room stage"], ["LO-05-Linen-v1.1.png", "LOCKER ROOM", 1723.7, 525.85, 118, 28, 1723.7, 539.85, 73.372, 89.878, 72, 37, 3.4132312, 539.85, null, null, "campus depth queue (bridge decline -> drawFurn) + classic drawFurn chain + plate room stage"], ["LO-06-v1.1.png", "LOCKER ROOM", 1865.93, 432.52, 76, 28, 1865.93, 446.52, 132.81, 289.371, 265, 281, 3.4132312, 446.52, null, null, "classic drawFurn chain + plate room stage"], ["LO-07-v1.1.png", "LOCKER ROOM", 1885.19, 507.33, 24, 24, 1885.19, 519.33, 45.546, 137.857, 91, 138, 3.4132312, 519.33, null, null, "classic drawFurn chain + plate room stage"], ["LO-08-v1.1.png", "LOCKER ROOM", 1640.74, 398.44, 72, 12, 1640.74, 404.44, 126.201, 119.79, 252, 90, 3.4132312, null, null, null, "classic drawFurn chain + plate room stage (wall piece, non-solid)"], ["LO-09-v1.1.png", "LOCKER ROOM", 1614.81, 314.74, 112, 9, 1614.81, 319.24, 193.709, 75.039, 388, 85, 3.4132312, null, null, null, "classic drawFurn chain + plate room stage (wall piece, non-solid)"], ["LO-10-v1.1.png", "LOCKER ROOM", 1206.67, 552.52, 76, 23, 1206.67, 564.01, 132.605, 180.336, 265, 182, 3.4132312, 564.01, null, null, "classic drawFurn chain + plate room stage"], ["BR-01-Backsplash-v1.1.png", "BREAK ROOM", 1708.0, 101.0, 286, 40, 1708.0, 121.0, 491.652, 269.34, 836, 81, 3.4134831, 121, null, null, "classic drawFurn chain (p3Counter group) + plate room stage"], ["BR-01-Cabinets-Upper-v1.1.png", "BREAK ROOM", 1708.0, 101.0, 286, 40, 1708.0, 121.0, 489.652, 318.34, 833, 139, 3.4134831, 121, null, null, "classic drawFurn chain (p3Counter group) + plate room stage"], ["BR-01-Millwork-Lower-v1.1.png", "BREAK ROOM", 1708.0, 101.0, 286, 40, 1708.0, 121.0, 492.652, 220.34, 984, 214, 3.4134831, 121, null, null, "classic drawFurn chain (p3Counter group) + plate room stage"], ["BR-01-Sink-v1.1.png", "BREAK ROOM", 1708.0, 101.0, 286, 40, 1708.0, 121.0, 19.652, 197.34, 91, 104, 3.4134831, 121, null, null, "classic drawFurn chain (p3Counter group) + plate room stage"], ["BR-01-Counter-Appliances-v1.1.png", "BREAK ROOM", 1708.0, 101.0, 286, 40, 1708.0, 121.0, 333.652, 201.34, 571, 107, 3.4134831, 121, 1642, 140, "classic drawFurn chain (p3Counter group) + plate room stage"], ["BR-01-Counter-Accessories-v1.1.png", "BREAK ROOM", 1708.0, 101.0, 286, 40, 1708.0, 121.0, 456.652, 182.34, 565, 78, 3.4134831, 121, null, null, "classic drawFurn chain (p3Counter group) + plate room stage"], ["BR-01-Refrigerator-v1.1.png", "BREAK ROOM", 1708.0, 101.0, 286, 40, 1708.0, 121.0, -338.348, 328.34, 153, 332, 3.4134831, 121, 1824, 130, "classic drawFurn chain (p3Counter group) + plate room stage"], ["BR-02-v1.1.png", "BREAK ROOM", 1901, 181.5, 32, 129, 1900.86, 245.5, 57.966, 535.267, 115, 524, 3.4134831, 246, null, null, "classic drawFurn chain (p3Booth) + plate room stage"], ["BR-03-v1.1.png", "BREAK ROOM", 1850.86, 193.86, 67, 43, 1850.86, 215.36, 117.292, 226.388, 234, 207, 3.4134831, 215, 1806, 200, "campus booth-set depth entry (sort station y 215) + plate room stage"], ["BR-04-v1.1.png", "BREAK ROOM", 1847.29, 158.86, 24, 18, 1847.29, 167.86, 40.101, 139.267, 80, 137, 3.4134831, 215, null, null, "campus booth-set depth entry (sort station y 215) + plate room stage"], ["BR-05-v1.1.png", "BREAK ROOM", 1632.29, 180.29, 45, 36, 1632.29, 198.29, 79.202, 218.122, 159, 209, 3.4134831, 198, null, null, "classic drawFurn chain + plate room stage"], ["BR-06-v1.1.png", "BREAK ROOM", 1664.43, 173.86, 20, 20, 1664.43, 183.86, 36.921, 166.876, 74, 161, 3.4134831, 184, null, null, "classic drawFurn chain + plate room stage"], ["BR-07-v1.1.png", "BREAK ROOM", 1879.43, 61.0, 66, 10, 1879.43, 66.0, 115.82, 98.621, 231, 89, 3.4134831, null, 1877, 102, "classic drawFurn chain + plate room stage (wall piece, non-solid)"], ["BR-08-v1.1.png", "BREAK ROOM", 1870.14, 247.43, 19, 19, 1870.14, 256.93, 35.124, 121.274, 70, 121, 3.4134831, 257, 1847, 257, "classic drawFurn chain + plate room stage"], ["BR-09-v1.1.png", "BREAK ROOM", 1590.86, 147.43, 19, 19, 1590.86, 156.93, 31.787, 95.967, 66, 88, 3.4134831, 157, null, null, "classic drawFurn chain + plate room stage"]];
+ function entries(){ return E.map(function(e){ return {
+   asset:e[0], room:e[1],
+   collisionCenter:{x:e[2],y:e[3]},
+   collisionRect:{x:+(e[2]-e[4]/2).toFixed(2), y:+(e[3]-e[5]/2).toFixed(2), w:e[4], h:e[5]},
+   groundAnchor:{x:e[6],y:e[7]},
+   sourceAnchor:{x:e[8],y:e[9]},
+   canvas:{w:e[10],h:e[11]}, density:e[12],
+   renderOrigin:{x:+(e[6]-e[8]/e[12]).toFixed(2), y:+(e[7]-e[9]/e[12]).toFixed(2)},
+   depthKeyStationY:e[13],
+   approach:e[14]==null?null:{x:e[14],y:e[15]},
+   layer:e[16]}; }); }
+ function records(){ try{
+   var m=(typeof MAPS!=='undefined')?MAPS.station:null; if(!m||!m.furn) return [];
+   return m.furn.filter(function(f){ var cx=f.x+f.w/2, cy=f.y+f.h/2;
+     return (cx>1156&&cx<1924&&cy>308&&cy<640)||(cx>1560&&cx<1924&&cy>12&&cy<288); })
+   .map(function(f){ return {type:f.type,x:f.x,y:f.y,w:f.w,h:f.h,south:f.y+f.h}; });
+ }catch(e){ return []; } }
+ window.__P5_REGISTRATION={
+   version:'phase5-registration-v1',
+   baseBundleSHA256:'6120a17d7c53f14d32da089d6586dae0764eb4e155b7d9671f29191268b84016',
+   entries:entries, records:records};
+})();
+/* =====================================================================
+   HARBOR OPERATIONS B v1.2 — RECEPTION & LOBBY PRODUCTION ART
+   (Loko, 2026-12-10). ISOLATED COPY ONLY (rookie-harbor-operations-1).
+   Taco's Harbor Operations B package, hash-verified chain:
+   v1.0 base zip sha256 89a1ca16451e1cff0115fe19eab5fc23ccb5465370763
+   v1.1 delta zip sha256 1207c652571dee6eaf8afd7e6983b86ad3532a75c3f48
+   v1.2 delta zip sha256 c5d3fe2f7568a6a340940990f84defb7597ed4f0d261
+   Final set: 46 manifest assets, every PNG hash-verified against
+   Taco's manifests after sequential delta application. The six
+   retired draw IDs (IN-COMPASS, LB-CROSS-STRIPS, LB-DOOR-PIERS-L/R,
+   LB-MEDALLION, LB-NW-CAP) are NOT integrated — v1.1+ carries their
+   content inside the floor-finish plates and wall spines.
+   Phase 5 standard: Taco's anchors are GROUND anchors (south edge);
+   pieces fed by manifest origin + footprint, never centres. Density
+   3.4133333 px/WU; campus offset (+380,+96) applied exactly once
+   (wall-pass readback only). Draw order per Taco: floor base ->
+   floor finish -> rugs -> ground light + contact shadows ->
+   wall skin -> edge trims -> wall art; y-sorted pieces as independent
+   records in the campus depth queue; LB-CHANDELIER on the overhead
+   layer only (B2_FRONT), never depth-sorted, no collider.
+   Legacy records replaced BY NAME: intake counter/shelf/desk;
+   hcReception, hcReceptionWing, hcWaitingPair x2, hcLobbyPlant x2,
+   hcReceptionSign (record removed + its b2WallSkin vector sign
+   clipped out, Phase 7 precedent); caperCooler decor painting
+   declined (IN-COOLER is the visual; spot/action untouched);
+   hcLobbyTable record + Caper claim untouched, re-skinned only.
+   Protected posts/spots/doors (Maya 280,784 - caper:maya 280,806 -
+   caper:cooler 304,884 - tray 150,714 - Rosa 700,850 - reception
+   646,806 - caper:family:rosa 700,870 - stationDoor 568,986 -
+   Caper table claim 430,859 48x28) are not touched. No prompts,
+   IDs, flags, rewards or progression change.
+   ===================================================================== */
+(function(){
+  var D=3.413333333333, DIR='assets/harbor-operations-b/';
+  var BASE_BUNDLE='3f0a50393d8ecfd801534e5703600944df49ecea8cf73b998e9fb2ca53ab2485';
+  /* room stage, in Taco's draw order (floor part clipped to room) */
+  var STAGE_IN_FLOOR=[
+    {id:'IN-FLOOR',file:'IN-FLOOR.png',x:12,y:648,w:1256,h:1297},
+    {id:'IN-FLOOR-FINISH',file:'IN-FLOOR-FINISH.png',x:12,y:648,w:1256,h:1297},
+    {id:'IN-RUG',file:'IN-RUG.png',x:23,y:870,w:498,h:406},
+    {id:'IN-LIGHT',file:'IN-LIGHT.png',x:12,y:648,w:1256,h:1297},
+    {id:'IN-SHADOWS',file:'IN-SHADOWS.png',x:12,y:648,w:1256,h:1297}
+  ];
+  var STAGE_LB_FLOOR=[
+    {id:'LB-FLOOR',file:'LB-FLOOR.png',x:388,y:648,w:1283,h:1297},
+    {id:'LB-FLOOR-FINISH',file:'LB-FLOOR-FINISH.png',x:388,y:648,w:1283,h:1297},
+    {id:'LB-RUG',file:'LB-RUG.png',x:392,y:857,w:505,h:338},
+    {id:'LB-LIGHT',file:'LB-LIGHT.png',x:388,y:648,w:1283,h:1297},
+    {id:'LB-SHADOWS',file:'LB-SHADOWS.png',x:388,y:648,w:1283,h:1297}
+  ];
+  var STAGE_IN_WALL=[
+    {id:'IN-NORTH-PANELS-W',file:'IN-NORTH-PANELS-W.png',x:12.056640624993463,y:649.1132812499942,w:457,h:201},
+    {id:'IN-NORTH-PANELS-E',file:'IN-NORTH-PANELS-E.png',x:198.03320312499113,y:647.769531249994,w:621,h:209},
+    {id:'IN-NW-CAP',file:'IN-NW-CAP.png',x:12,y:614.2578124999965,w:457,h:122},
+    {id:'IN-NE-CAP',file:'IN-NE-CAP.png',x:198,y:613.9648437499965,w:621,h:123}
+  ];
+  var STAGE_LB_WALL=[
+    {id:'LB-LEFT-PANELS',file:'LB-LEFT-PANELS.png',x:388.04492187499227,y:611.6914062499886,w:539,h:397},
+    {id:'LB-NE-CAP',file:'LB-NE-CAP.png',x:618.0507812499928,y:611.9453124999897,w:498,h:362}
+  ];
+  var STAGE_IN_TRIM=[
+    {id:'IN-ARCH-TRIM-1-1',file:'IN-ARCH-TRIM-1-1.png',x:9,y:648,w:20,h:1297},
+    {id:'IN-ARCH-TRIM-2-1',file:'IN-ARCH-TRIM-2-1.png',x:377,y:648,w:20,h:492},
+    {id:'IN-ARCH-TRIM-2-2',file:'IN-ARCH-TRIM-2-2.png',x:377,y:864,w:20,h:560}
+  ];
+  var STAGE_LB_TRIM=[
+    {id:'LB-ARCH-TRIM-1-1',file:'LB-ARCH-TRIM-1-1.png',x:385,y:648,w:20,h:492},
+    {id:'LB-ARCH-TRIM-1-2',file:'LB-ARCH-TRIM-1-2.png',x:385,y:864,w:20,h:560},
+    {id:'LB-ARCH-TRIM-2-1',file:'LB-ARCH-TRIM-2-1.png',x:761,y:648,w:20,h:492},
+    {id:'LB-ARCH-TRIM-2-2',file:'LB-ARCH-TRIM-2-2.png',x:761,y:864,w:20,h:560}
+  ];
+  var STAGE_IN_ART=[
+    {id:'IN-REFRESH-ART',file:'IN-REFRESH-ART.png',x:296.4804687499968,y:801.9648437499965,w:222,h:123}
+  ];
+  var CHANDELIER={id:'LB-CHANDELIER',file:'LB-CHANDELIER.png',x:442,y:593.6796874999948,w:253,h:182};
+  /* y-sorted pieces: [id, file, originX, originY, pxW, pxH, fpX, fpY, fpW, fpH, solid] */
+  var PROPS=[
+    ['IN-MAP','IN-MAP.png',56.933593749995794,628.2734374999932,294,238,57,671,86,27,1],
+    ['IN-ARCHIVE','IN-ARCHIVE.png',204.06445312499181,621.769531249994,573,209,204,657,168,26,1],
+    ['IN-WEST-FILES','IN-WEST-FILES.png',18.0175781249981,646.9492187499852,133,519,18,670,39,129,1],
+    ['IN-MAYA-GLAZED','IN-MAYA-GLAZED.png',192.06445312499181,686.6249999999918,573,288,192,741,168,30,1],
+    ['IN-COOLER','IN-COOLER.png',289.93749999999864,806.2343749999942,96,204,290,844,28,22,0],
+    ['IN-REFRESH','IN-REFRESH.png',320.0117187499975,830.8437499999966,174,120,320,838,51,28,1],
+    ['IN-WAIT-SOFA','IN-WAIT-SOFA.png',30.00390624999551,869.2578124999965,314,122,30,886,92,19,1],
+    ['IN-WAIT-LAMP','IN-WAIT-LAMP.png',130.03320312499844,872.3476562499957,109,149,130,894,32,22,1],
+    ['IN-WAIT-TABLE','IN-WAIT-TABLE.png',50.03124999999703,918.6328124999974,208,90,50,927,61,18,1],
+    ['IN-TRAY','IN-TRAY.png',124.01367187499892,684.2304687499986,75,47,124,684,22,14,0],
+    ['LB-OPERATIONS','LB-OPERATIONS.png',626.0214843749936,649.8710937499944,447,195,626,660,131,47,1],
+    ['LB-NORTH-BENCH','LB-NORTH-BENCH.png',427.9648437499965,708.7734374999968,246,110,428,722,72,19,1],
+    ['LB-RECEPTION-REAR','LB-RECEPTION-REAR.png',616.9453124999933,708.8828124999956,468,154,617,719,137,35,1],
+    ['LB-RECEPTION-FRONT','LB-RECEPTION-FRONT.png',659.0546874999957,760.2148437499947,300,187,659,783,88,32,1],
+    ['LB-ROSA-RETURN','LB-ROSA-RETURN.png',728.9628906249987,728.8046874999902,89,342,729,802,26,27,1],
+    ['LB-CHAIR','LB-CHAIR.png',396.4472656249984,852.7421874999961,113,134,399,870,28,22,1],
+    ['LB-CAPER-TABLE','LB-CAPER-TABLE.png',419.42968749999665,843.0546874999957,236,150,430,859,48,28,1],
+    ['LB-SOFA','LB-SOFA.png',405.06835937499466,884.0429687499945,375,191,410,916,100,24,1],
+    ['LB-PLANTER-W','LB-PLANTER-W.png',394.93749999999864,892.0742187499952,96,167,397,918,24,23,1],
+    ['LB-PLANTER-E','LB-PLANTER-E.png',510.4980468749986,891.1953124999951,99,170,514,918,22,23,1],
+    ['LB-NORTH-PLANTER','LB-NORTH-PLANTER.png',400.0234374999987,687.9726562499948,92,181,400,717,27,24,1]
+  ];
+  var PROP={}; PROPS.forEach(function(p){PROP[p[0]]=p;});
+  var FILES=['IN-ARCH-TRIM-1-1.png','IN-ARCH-TRIM-2-1.png','IN-ARCH-TRIM-2-2.png','IN-ARCHIVE.png','IN-COOLER.png','IN-FLOOR-FINISH.png','IN-FLOOR.png','IN-LIGHT.png','IN-MAP.png','IN-MAYA-GLAZED.png','IN-NE-CAP.png','IN-NORTH-PANELS-E.png','IN-NORTH-PANELS-W.png','IN-NW-CAP.png','IN-REFRESH-ART.png','IN-REFRESH.png','IN-RUG.png','IN-SHADOWS.png','IN-TRAY.png','IN-WAIT-LAMP.png','IN-WAIT-SOFA.png','IN-WAIT-TABLE.png','IN-WEST-FILES.png','LB-ARCH-TRIM-1-1.png','LB-ARCH-TRIM-1-2.png','LB-ARCH-TRIM-2-1.png','LB-ARCH-TRIM-2-2.png','LB-CAPER-TABLE.png','LB-CHAIR.png','LB-CHANDELIER.png','LB-FLOOR-FINISH.png','LB-FLOOR.png','LB-LEFT-PANELS.png','LB-LIGHT.png','LB-NE-CAP.png','LB-NORTH-BENCH.png','LB-NORTH-PLANTER.png','LB-OPERATIONS.png','LB-PLANTER-E.png','LB-PLANTER-W.png','LB-RECEPTION-FRONT.png','LB-RECEPTION-REAR.png','LB-ROSA-RETURN.png','LB-RUG.png','LB-SHADOWS.png','LB-SOFA.png'];
+  var IM={};
+  FILES.forEach(function(f){ var im=new Image(); im.src='./'+DIR+f; IM[f]=im; });
+  function ready(f){ var im=IM[f]; return !!(im&&im.complete&&im.naturalWidth>0); }
+  function allReady(){ for(var i=0;i<FILES.length;i++) if(!ready(FILES[i])) return false; return true; }
+  function drawA(g,e,ox,oy){ var im=IM[e.file]; if(!im||!im.complete||!im.naturalWidth) return false;
+    g.drawImage(im,ox+e.x,oy+e.y,e.w/D,e.h/D); return true; }
+  function drawProp(g,p,ox,oy){ var im=IM[p[1]]; if(!im||!im.complete||!im.naturalWidth) return false;
+    g.drawImage(im,ox+p[2],oy+p[3],p[4]/D,p[5]/D); return true; }
+
+  var ROOMS={ 'INTAKE':{rect:[12,648,368,380],floor:STAGE_IN_FLOOR,wall:STAGE_IN_WALL,trim:STAGE_IN_TRIM,art:STAGE_IN_ART},
+              'LOBBY':{rect:[388,648,376,380],floor:STAGE_LB_FLOOR,wall:STAGE_LB_WALL,trim:STAGE_LB_TRIM,art:null} };
+  function paintRoomStage(g,label,ox,oy,campus){
+    var R=ROOMS[label]; if(!R) return;
+    var r=R.rect;
+    g.save(); g.beginPath(); g.rect(ox+r[0],oy+r[1],r[2],r[3]); g.clip();
+    R.floor.forEach(function(e){ drawA(g,e,ox,oy); });
+    g.restore();
+    R.wall.forEach(function(e){ drawA(g,e,ox,oy); });
+    R.trim.forEach(function(e){ drawA(g,e,ox,oy); });
+    if(R.art) R.art.forEach(function(e){ drawA(g,e,ox,oy); });
+    if(label==='LOBBY'&&!campus){
+      /* overhead layer, CLASSIC scene: chandelier rides the post-actor
+         front queue (B2_FRONT flushes only in the classic draw; the
+         campus scene discards those pushes, so the campus path uses
+         the bridge depth-prop below instead). */
+      try{ if(ready(CHANDELIER.file)&&typeof B2_FRONT!=='undefined')
+        B2_FRONT.push({im:IM[CHANDELIER.file],x:ox+CHANDELIER.x,y:oy+CHANDELIER.y,w:CHANDELIER.w/D,h:CHANDELIER.h/D});
+      }catch(e){}
+    }
+  }
+
+  /* ---- data reconciliation: legacy records out, Taco footprints in ---- */
+  var removed=[];
+  try{
+    var m=MAPS.station;
+    function dropRec(f,why){ if(!f) return; removed.push({type:f.type,x:f.x,y:f.y,w:f.w,h:f.h,reason:why}); }
+    function findF(pred){ for(var i=0;i<m.furn.length;i++) if(pred(m.furn[i])) return m.furn[i]; return null; }
+    function findAll(pred){ return m.furn.filter(pred); }
+    var kill=[];
+    [ findF(function(f){return f.type==='counter'&&f.x===52&&f.y===730;}),
+      findF(function(f){return f.type==='shelf'&&f.x===270&&f.y===680;}),
+      findF(function(f){return f.type==='desk'&&f.x===250&&f.y===920;}),
+      findF(function(f){return f.type==='hcReception';}),
+      findF(function(f){return f.type==='hcReceptionWing';}),
+      findF(function(f){return f.type==='hcReceptionSign';})
+    ].forEach(function(f){ if(f){ kill.push(f); dropRec(f,'harbor-operations-b-replaced'); } });
+    findAll(function(f){return f.type==='hcWaitingPair'||f.type==='hcLobbyPlant';})
+      .forEach(function(f){ kill.push(f); dropRec(f,'harbor-operations-b-replaced'); });
+    if(kill.length){
+      m.furn=m.furn.filter(function(f){return kill.indexOf(f)<0;});
+      m.solids=m.solids.filter(function(s){return kill.indexOf(s)<0;});
+      m.pedSolids=m.pedSolids.filter(function(s){return kill.indexOf(s)<0;});
+    }
+    var table=findF(function(f){return f.type==='hcLobbyTable';});
+    if(table) table.__hb='LB-CAPER-TABLE';
+    function addRec(p){
+      var f={x:p[6],y:p[7],w:p[8],h:p[9],type:'hbProp',solid:!!p[10],__hb:p[0]};
+      m.furn.push(f); if(f.solid){ m.solids.push(f); m.pedSolids.push(f); } return f;
+    }
+    PROPS.forEach(function(p){ if(p[0]!=='LB-CAPER-TABLE') addRec(p); });
+  }catch(e){}
+
+  /* ---- furniture pass: production art per marked record ---- */
+  var prevFurn=drawFurn;
+  drawFurn=function(f){
+    if(state.map==='station'&&f&&f.__hb!==undefined){
+      var p=PROP[f.__hb]; if(p) drawProp(ctx,p,0,0);
+      return;
+    }
+    return prevFurn.apply(this,arguments);
+  };
+
+  /* ---- decor pass: legacy caper cooler painting declined (IN-COOLER
+         record is the visual; the decor's spot/action flow untouched) ---- */
+  var prevDecor=drawDecor;
+  drawDecor=function(d,t){
+    if(state.map==='station'&&d&&d.t==='hbCoolerOff') return;
+    return prevDecor.apply(this,arguments);
+  };
+  function renameCooler(){ try{
+    var decors=MAPS.station.decors;
+    for(var i=0;i<decors.length;i++) if(decors[i].t==='caperCooler') decors[i].t='hbCoolerOff';
+  }catch(e){} }
+  renameCooler(); setInterval(renameCooler,1000);
+
+  /* ---- post-load poll wraps (Phase 4/6/7 precedent) ---- */
+  var roomWrap=false, skinWrap=false, craftWrap=false, bridgeWrap=false, wallWrap=false;
+  var chandRedraws=0, mayaMaskRedraws=0;
+  var WALLP=[];
+  STAGE_IN_WALL.concat(STAGE_LB_WALL).concat(STAGE_IN_TRIM).concat(STAGE_LB_TRIM).concat(STAGE_IN_ART)
+    .forEach(function(e){ WALLP.push({id:e.id,file:e.file,
+      rect:{x:e.x+380,y:e.y+96,w:e.w/D,h:e.h/D},redraws:0}); });
+  function installRoomWrap(){
+    if(roomWrap) return true;
+    if(typeof drawRoom!=='function') return false;
+    var prev=drawRoom;
+    drawRoom=function(r){
+      var res=prev.apply(this,arguments);
+      try{ if(state.map==='station'&&(r.label==='INTAKE'||r.label==='LOBBY')) paintRoomStage(ctx,r.label,0,0); }catch(e){}
+      return res;
+    };
+    roomWrap=true; return true;
+  }
+  function installSkinWrap(){
+    if(skinWrap) return true;
+    if(typeof b2WallSkin!=='function') return false;
+    var prev=b2WallSkin;
+    b2WallSkin=function(map){
+      if(state.map!=='station') return prev.apply(this,arguments);
+      /* decline the legacy vector reception sign (wallDetails): clip its
+         two boxes (634,672,100,17)+(642,692,83,10) out of the pass —
+         LB-OPERATIONS covers the zone now (Phase 7 precedent, same rects). */
+      ctx.save(); ctx.beginPath();
+      ctx.rect(-4000,-4000,4632,9000); ctx.rect(736,-4000,5264,9000);
+      ctx.rect(632,-4000,104,4672); ctx.rect(632,704,104,5296);
+      ctx.clip();
+      var r=prev.apply(this,arguments);
+      ctx.restore();
+      return r;
+    };
+    skinWrap=true; return true;
+  }
+  function installCraftWrap(){
+    if(craftWrap) return true;
+    var H=window.HARBOR;
+    if(!H||!H.precinctCraft||typeof H.precinctCraft.furniture!=='function') return false;
+    var prev=H.precinctCraft.furniture;
+    H.precinctCraft.furniture=function(f){
+      if(state.map==='station'&&f&&f.__hb==='LB-CAPER-TABLE'){ drawProp(ctx,PROP['LB-CAPER-TABLE'],0,0); return true; }
+      return prev.apply(this,arguments);
+    };
+    craftWrap=true; return true;
+  }
+  /* Protected zones for the wall-pass redraw clip (corrections round,
+     2026-12-10): the wall_skin panels are LARGE opaque wall faces; when a
+     queue wall tile overlaps one, the redraw must NOT repaint the panel
+     over y-sorted props or posted staff that legitimately draw in front
+     of / on the wall. Rects are the props' visual rects (campus coords)
+     plus Rosa's reception post zone (her head/shoulders above the rear
+     counter). Diagnosed via draw trace: LB-NE-CAP (98% opaque) was being
+     repainted after LB-OPERATIONS, concealing the lit awards display;
+     same mechanism touched IN-ARCHIVE/IN-MAP (intake panels) and
+     LB-NORTH-BENCH (LB-LEFT-PANELS). */
+  var PROTECT=[];
+  ['IN-MAP','IN-ARCHIVE','IN-WEST-FILES','IN-MAYA-GLAZED','IN-TRAY',
+   'LB-OPERATIONS','LB-NORTH-BENCH','LB-NORTH-PLANTER','LB-RECEPTION-REAR']
+   .forEach(function(id){ var p=PROP[id]; if(p) PROTECT.push(
+     {x:p[2]+380,y:p[3]+96,w:p[4]/D,h:p[5]/D}); });
+  PROTECT.push({x:624+380,y:666+96,w:44,h:58}); /* Rosa reception post */
+  function installBridge(){
+    if(bridgeWrap) return true;
+    var B=window.ROOKIE_V131_PRECINCT_BRIDGE;
+    if(!B||typeof B.furniture!=='function'||typeof B.room!=='function') return false;
+    var nb={}; for(var k in B) nb[k]=B[k];
+    nb.room=function(g,r){ var res=B.room(g,r);
+      try{ if(r&&(r.label==='INTAKE'||r.label==='LOBBY')) paintRoomStage(g,r.label,0,0,true); }catch(e){}
+      return res; };
+    nb.furniture=function(g,f,ox,oy){ if(f&&f.__hb!==undefined) return false; return B.furniture(g,f,ox,oy); };
+    nb.assetEpoch=function(){ return B.assetEpoch()+((allReady()&&(roomWrap||bridgeWrap))?536870912:0); };
+    if(typeof B.interiorDepthProps==='function'){
+      nb.interiorDepthProps=function(walls,rooms,furn,view){
+        var parts=B.interiorDepthProps(walls,rooms,furn,view);
+        try{
+          if(parts&&parts.length){
+            var cx=CHANDELIER.x+380, cy=CHANDELIER.y+96, cw=CHANDELIER.w/D, chh=CHANDELIER.h/D;
+            if(!view||(cx<view.x+view.w+20&&cx+cw>view.x-20&&cy<view.y+view.h+20&&cy+chh>view.y-20)){
+              /* Overhead layer in the campus depth queue: depthY 1200
+                 sorts after every lobby actor (feet <= 1124 campus) and
+                 before the precinct shells (~1700), so characters pass
+                 UNDER the fixture while the building exterior still
+                 covers it from outside. base stays the true 647 so the
+                 foreground-fade test (base>player.y) never triggers. */
+              parts.push({id:'hb:chandelier',module:'hb_chandelier',
+                x:CHANDELIER.x,y:CHANDELIER.y,w:cw,h:chh,base:647,
+                physical:{x:CHANDELIER.x,y:CHANDELIER.y,w:cw,h:chh},depthY:1200});
+            }
+            /* MS (2026-12-11, Jay's final positioning change): the
+               hb:maya-mask foreground mask is REMOVED. Maya no longer
+               stands behind this counter — she stands on clear floor
+               beside its west end (post 143,780), full sprite visible,
+               so no countertop masking is necessary. The IN-MAYA-GLAZED
+               counter prop itself is untouched. */
+          }
+        }catch(e){}
+        return parts;
+      };
+    }
+    nb.__hbBridge=true;
+    window.ROOKIE_V131_PRECINCT_BRIDGE=nb;
+    bridgeWrap=true; return true;
+  }
+  function installWall(){
+    if(wallWrap) return true;
+    var kit=window.ROOKIE_V135_WALL_KIT;
+    if(!kit||typeof kit.drawInteriorModule!=='function') return false;
+    if(kit.__hbWall){ wallWrap=true; return true; }
+    var orig=kit.drawInteriorModule;
+    var wrapped=function(g,id,x,y,w,h){
+      if(id==='hb_chandelier'){
+        try{ if(ready(CHANDELIER.file)){ g.drawImage(IM[CHANDELIER.file],x,y,w,h); chandRedraws++; } }catch(e){}
+        return true;
+      }
+      var r=orig.apply(this,arguments);
+      try{
+        if(r&&typeof id==='string'&&id.indexOf('wall_')===0&&g&&g.canvas&&g.canvas.id==='v115CampusCanvas'){
+          var tw=(w==null?64:w), th=(h==null?48:h);
+          for(var i=0;i<WALLP.length;i++){ var p=WALLP[i],R=p.rect;
+            if(ready(p.file)&&x<R.x+R.w&&x+tw>R.x&&y<R.y+R.h&&y+th>R.y){
+              /* Clip-protected redraw: repaint the wall piece everywhere
+                 EXCEPT the protected prop/staff zones (even-odd), so the
+                 opaque panels never cover y-sorted art or posted staff
+                 again (corrections items 1-3 + Rosa's post). */
+              g.save(); g.beginPath(); g.rect(R.x,R.y,R.w,R.h);
+              for(var j=0;j<PROTECT.length;j++){ var Q=PROTECT[j];
+                if(Q.x<R.x+R.w&&Q.x+Q.w>R.x&&Q.y<R.y+R.h&&Q.y+Q.h>R.y)
+                  g.rect(Q.x,Q.y,Q.w,Q.h); }
+              g.clip('evenodd');
+              g.drawImage(IM[p.file],R.x,R.y,R.w,R.h);
+              g.restore();
+              p.redraws++;
+            }
+          }
+        }
+      }catch(e){}
+      return r;
+    };
+    var copy={}; for(var k in kit) copy[k]=kit[k];
+    copy.drawInteriorModule=wrapped; copy.__hbWall=true;
+    window.ROOKIE_V135_WALL_KIT=copy;
+    wallWrap=true; return true;
+  }
+  var ticks=0;
+  var iv=setInterval(function(){
+    installRoomWrap(); installSkinWrap(); installCraftWrap(); installBridge(); installWall();
+    if((roomWrap&&skinWrap&&craftWrap&&bridgeWrap&&wallWrap)||++ticks>600) clearInterval(iv);
+  },100);
+
+  /* ---- registration readback ---- */
+  function liveRect(id){
+    try{ var m=MAPS.station;
+      for(var i=0;i<m.furn.length;i++) if(m.furn[i].__hb===id){ var f=m.furn[i]; return {x:f.x,y:f.y,w:f.w,h:f.h}; }
+    }catch(e){}
+    return null;
+  }
+  window.__HB_REGISTRATION={
+    version:'harbor-operations-b-v1.2',
+    baseBundleSHA256:BASE_BUNDLE,
+    packageZips:{v10:'89a1ca16451e1cff0115fe19eab5fc23ccb5465370763ff974eae8ed3ac921eb',
+      v11Delta:'1207c652571dee6eaf8afd7e6983b86ad3532a75c3f483302eb5090fb453cdef',
+      v12Delta:'c5d3fe2f7568a6a340940990f84defb7597ed4f0d261ab06cd2e362410e68f06'},
+    density:D, removed:removed,
+    wraps:function(){ return {room:roomWrap,skin:skinWrap,craft:craftWrap,bridge:bridgeWrap,wall:wallWrap,artReady:allReady()}; },
+    entries:function(){
+      var out=[];
+      function stage(list,layer){ list.forEach(function(e){ out.push({id:e.id,file:e.file,layer:layer,
+        renderOriginStation:{x:e.x,y:e.y}, drawSizeWU:{w:+(e.w/D).toFixed(5),h:+(e.h/D).toFixed(5)}}); }); }
+      stage(STAGE_IN_FLOOR,'room-stage-floor'); stage(STAGE_LB_FLOOR,'room-stage-floor');
+      stage(STAGE_IN_WALL,'wall-skin'); stage(STAGE_LB_WALL,'wall-skin');
+      stage(STAGE_IN_TRIM,'edge-trim'); stage(STAGE_LB_TRIM,'edge-trim');
+      stage(STAGE_IN_ART,'wall-art');
+      out.push({id:CHANDELIER.id,file:CHANDELIER.file,layer:'overhead-wall-only',
+        renderOriginStation:{x:CHANDELIER.x,y:CHANDELIER.y},
+        drawSizeWU:{w:+(CHANDELIER.w/D).toFixed(5),h:+(CHANDELIER.h/D).toFixed(5)},collider:null});
+      PROPS.forEach(function(p){ out.push({id:p[0],file:p[1],layer:p[10]?'y-sorted':'y-non-solid',
+        renderOriginStation:{x:p[2],y:p[3]}, drawSizeWU:{w:+(p[4]/D).toFixed(5),h:+(p[5]/D).toFixed(5)},
+        footprintStation:[p[6],p[7],p[8],p[9]], depthKeyStationY:p[7]+p[9],
+        collisionRectStation:liveRect(p[0])}); });
+      return out;
+    },
+    wallRedraws:function(){ var o={}; WALLP.forEach(function(p){o[p.id]=p.redraws;}); return o; },
+    chandelierRedraws:function(){ return chandRedraws; },
+    mayaMaskRedraws:function(){ return mayaMaskRedraws; },
+    records:function(){ try{
+      var m=MAPS.station; if(!m||!m.furn) return [];
+      return m.furn.filter(function(f){ var cx=f.x+f.w/2, cy=f.y+f.h/2;
+        return (cx>12&&cx<380&&cy>648&&cy<1028)||(cx>388&&cx<764&&cy>648&&cy<1028); })
+        .map(function(f){ return {type:f.type,x:f.x,y:f.y,w:f.w,h:f.h,solid:!!f.solid,hb:f.__hb||null}; });
+    }catch(e){ return []; } }
+  };
+})();
+
+/* ================================================================
+   BRIEFING — HARBOR TACTICAL COMMAND v1.0 (Taco production package,
+   integrated 2026-12-11 by Loko under Jay's approval gate).
+   West Briefing only (station x < 1548); the legacy BRIEFING room
+   entry also covers the Break Room — nothing east of x1548 is
+   touched. Rendering follows Taco's START-HERE-LOKO.md + manifest:
+   floor/wall layers repaint in the room stage in his order
+   (floor, floor-decor, floor-light, contact-shadow, wall-under,
+   wall-mounted, wall-light-fixture); the flag, planning table,
+   Brooks workstation and six seats are y-sorted props in the
+   existing depth queue at his exact depth keys.
+   Taco's rules honoured: proposed footprints are NOT runtime
+   collisions (props are solid:false; the legacy board/table/desk
+   records keep their exact rects and solids — only their drawings
+   are retired); assignment action stays (1350,66); Brooks and the
+   family posts are not moved; no other room is modified.
+   ================================================================ */
+(function(){
+'use strict';
+var D=3.4133333333333335;
+var DIR='assets/briefing-htc/';
+var STAGE=[
+ {id:'HTC-LIMESTONE',file:'HTC-LIMESTONE-v1.0.png',x:1164,y:12,w:384,h:276},
+ {id:'HTC-TACTICAL-RUG',file:'HTC-TACTICAL-RUG-v1.0.png',x:1244,y:110,w:220,h:84},
+ {id:'HTC-AMBIENT-WASH',file:'HTC-AMBIENT-WASH-v1.0.png',x:1164,y:33.6,w:384,h:253.4},
+ {id:'HTC-CONTACT-SHADOWS',file:'HTC-CONTACT-SHADOWS-v1.0.png',x:1164,y:90.2,w:384,h:196.8},
+ {id:'HTC-NORTH-HEADER',file:'HTC-NORTH-HEADER-v1.0.png',x:1164.5981,y:-4.4898,w:383.4019,h:14.9533},
+ {id:'HTC-WALL-WEST',file:'HTC-WALL-WEST-v1.0.png',x:1164.8972,y:8.9682,w:101.0841,h:101.9813},
+ {id:'HTC-WALL-EAST',file:'HTC-WALL-EAST-v1.0.png',x:1466.9533,y:8.6691,w:80.7477,h:101.0841},
+ {id:'HTC-WALL-MAP-BAY',file:'HTC-WALL-MAP-BAY-v1.0.png',x:1265.3832,y:6.5756,w:202.4673,h:88.8224},
+ {id:'HTC-WALL-ATLAS',file:'HTC-WALL-ATLAS-v1.0.png',x:1269.271,y:22.127,w:178.5421,h:63.1028},
+ {id:'HTC-MAP-LAMP-W',file:'HTC-MAP-LAMP-W-v1.0.png',x:1292.8972,y:5.9775,w:44.2617,h:16.4486},
+ {id:'HTC-MAP-LAMP-E',file:'HTC-MAP-LAMP-E-v1.0.png',x:1371.8505,y:5.9775,w:45.4579,h:16.4486}
+];
+var PROP={
+ 'HTC-DEPARTMENT-FLAG':{file:'HTC-DEPARTMENT-FLAG-v1.0.png',x:1448.7103,y:24.2205,w:19.7383,h:86.729,depth:109,recH:84.7795},
+ 'HTC-SEAT-N1':{file:'HTC-SEAT-N1-v1.0.png',x:1289.5,y:82,w:29,h:40,depth:122},
+ 'HTC-SEAT-N2':{file:'HTC-SEAT-N2-v1.0.png',x:1339.5,y:82,w:29,h:40,depth:122},
+ 'HTC-SEAT-N3':{file:'HTC-SEAT-N3-v1.0.png',x:1389.5,y:82,w:29,h:40,depth:122},
+ 'HTC-PLANNING-TABLE':{file:'HTC-PLANNING-TABLE-v1.0.png',x:1263,y:114,w:181,h:62,depth:176},
+ 'HTC-SEAT-S1':{file:'HTC-SEAT-S1-v1.0.png',x:1289.5,y:160,w:29,h:40,depth:200},
+ 'HTC-SEAT-S2':{file:'HTC-SEAT-S2-v1.0.png',x:1339.5,y:160,w:29,h:40,depth:200},
+ 'HTC-SEAT-S3':{file:'HTC-SEAT-S3-v1.0.png',x:1389.5,y:160,w:29,h:40,depth:200},
+ 'HTC-BROOKS-WORKSTATION':{file:'HTC-BROOKS-WORKSTATION-v1.0.png',x:1451,y:212,w:83,h:64,depth:276}
+};
+var IM={}, stageDraws={}, propDraws={};
+STAGE.forEach(function(e){ stageDraws[e.id]=0; var i=new Image(); i.src=DIR+e.file; IM[e.file]=i; });
+Object.keys(PROP).forEach(function(id){ propDraws[id]=0; var p=PROP[id]; if(!IM[p.file]){ var i=new Image(); i.src=DIR+p.file; IM[p.file]=i; } });
+function ready(im){ return im&&im.complete&&im.naturalWidth>0; }
+function allReady(){ for(var k in IM) if(!ready(IM[k])) return false; return true; }
+function paintStage(g){
+  for(var n=0;n<STAGE.length;n++){ var e=STAGE[n], im=IM[e.file];
+    if(ready(im)){ g.drawImage(im,e.x,e.y,e.w,e.h); stageDraws[e.id]++; } }
+}
+function drawProp(g,f){
+  var p=PROP[f.__htc]; if(!p) return false;
+  var im=IM[p.file]; if(!ready(im)) return true; /* claimed; art still loading */
+  g.drawImage(im,p.x,p.y,p.w,p.h); propDraws[f.__htc]++;
+  return true;
+}
+/* ---- retire the legacy drawings (records + solids untouched) ---- */
+var RETIRE=[
+ {type:'board',x:1240,y:26,w:220,h:16},
+ {type:'table',x:1260,y:140,w:180,h:60},
+ {type:'desk',x:1450,y:240,w:80,h:34}
+];
+var retired=0;
+function retireLegacy(){
+  var m=(typeof MAPS!=='undefined')?MAPS.station:null; if(!m||!m.furn) return false;
+  var done=true;
+  RETIRE.forEach(function(t){
+    var f=m.furn.find(function(r){ return (r.type===t.type||r.type==='htcOff')&&r.x===t.x&&r.y===t.y&&r.w===t.w&&r.h===t.h; });
+    if(!f){ done=false; return; }
+    if(f.type!=='htcOff'){ f.type='htcOff'; retired++; }
+  });
+  return done;
+}
+/* ---- add the y-sorted props as visual-only furn records ---- */
+var pushed=false;
+function pushProps(){
+  var m=(typeof MAPS!=='undefined')?MAPS.station:null; if(!m||!m.furn) return false;
+  if(m.furn.some(function(r){ return r.__htc; })) { pushed=true; return true; }
+  var BF2SEATS={'HTC-SEAT-N1':1,'HTC-SEAT-N2':1,'HTC-SEAT-N3':1};
+  Object.keys(PROP).forEach(function(id){ var p=PROP[id];
+    var rec={type:'htcProp',__htc:id,x:p.x,y:p.y,w:p.w,h:(p.recH||p.h),solid:!!BF2SEATS[id]};
+    m.furn.push(rec);
+    /* BF2 (2026-12-11, Jay's order): the north-row Briefing chairs are
+       physical furniture (he could walk into the NW chair) - their
+       records carry solids matching the visible rects, mirrored into
+       the classic solids lists like the HB props; the campus collision
+       list carries the same rects. South-row seats already sit inside
+       the legacy table solid and stay visual-only. */
+    if(rec.solid){ if(m.solids) m.solids.push(rec); if(m.pedSolids) m.pedSolids.push(rec); }
+  });
+  pushed=true; return true;
+}
+/* ---- wraps ---- */
+var roomWrap=false, bridgeWrap=false, furnWrap=false;
+function installRoomWrap(){
+  if(roomWrap) return true;
+  if(typeof drawRoom!=='function') return false;
+  var prev=drawRoom;
+  drawRoom=function(r){
+    var res=prev.apply(this,arguments);
+    try{ if(state.map==='station'&&r.label==='BRIEFING') paintStage(ctx); }catch(e){}
+    return res;
+  };
+  roomWrap=true; return true;
+}
+function installBridge(){
+  if(bridgeWrap) return true;
+  var B=window.ROOKIE_V131_PRECINCT_BRIDGE;
+  if(!B||typeof B.furniture!=='function'||typeof B.room!=='function') return false;
+  var nb={}; for(var k in B) nb[k]=B[k];
+  nb.room=function(g,r){ var res=B.room(g,r);
+    try{ if(r&&r.label==='BRIEFING') paintStage(g); }catch(e){}
+    return res; };
+  nb.furniture=function(g,f,ox,oy){ if(f&&f.__htc!==undefined) return false; return B.furniture(g,f,ox,oy); };
+  if(typeof B.assetEpoch==='function')
+    nb.assetEpoch=function(){ return B.assetEpoch()+((allReady()&&(roomWrap||bridgeWrap))?268435456:0); };
+  nb.__htcBridge=true;
+  window.ROOKIE_V131_PRECINCT_BRIDGE=nb;
+  bridgeWrap=true; return true;
+}
+function installFurn(){
+  if(furnWrap) return true;
+  if(typeof drawFurn!=='function') return false;
+  var prev=drawFurn;
+  drawFurn=function(f){
+    if(state.map==='station'&&f&&f.__htc!==undefined){ drawProp(ctx,f); return; }
+    return prev.apply(this,arguments);
+  };
+  furnWrap=true; return true;
+}
+var tries=0;
+var iv=setInterval(function(){
+  tries++;
+  retireLegacy(); pushProps();
+  installRoomWrap(); installBridge(); installFurn();
+  if(tries>240){ clearInterval(iv); }
+},250);
+/* ---- registration readback ---- */
+window.__HTC_REGISTRATION={
+  version:'briefing-harbor-tactical-command-v1.0',
+  wraps:function(){ return {room:roomWrap,bridge:bridgeWrap,furn:furnWrap,retired:retired,pushed:pushed}; },
+  entries:function(){
+    var out=[];
+    STAGE.forEach(function(e){ out.push({id:e.id,kind:'stage',file:e.file,origin:{x:e.x,y:e.y},size:{w:e.w,h:e.h},draws:stageDraws[e.id]}); });
+    Object.keys(PROP).forEach(function(id){ var p=PROP[id];
+      out.push({id:id,kind:'prop',file:p.file,origin:{x:p.x,y:p.y},size:{w:p.w,h:p.h},depthKey:p.depth,draws:propDraws[id]}); });
+    return out;
+  },
+  records:function(){
+    var m=(typeof MAPS!=='undefined')?MAPS.station:null; if(!m) return [];
+    return m.furn.filter(function(r){ return r.__htc||r.type==='htcOff'; })
+      .map(function(r){ return {type:r.type,htc:r.__htc||null,x:r.x,y:r.y,w:r.w,h:r.h,solid:r.solid}; });
+  }
+};
+})();
+
+
+/* ================================================================
+   INCIDENT WATCH v1.0 — OPERATIONS (Taco production package,
+   integrated 2026-12-11 by Loko under Jay's approval gate:
+   Harbor Operations approved, Briefing approved by Jay
+   2026-12-11, which opened the Incident Watch gate in Taco's
+   sequence). Operations room only (station 12,308,752,332).
+   Rendering follows Taco's START-HERE-LOKO.md + IW manifest:
+   stage layers repaint in the room stage in his draw order
+   (floor, floor-light, floor-decor, shadow, wall-under,
+   wall-display, wall-light); the twelve furniture pieces are
+   y-sorted props in the existing depth queue, drawn at his
+   origins/sizes, with records on his proposed footprints
+   (footprint bottom == his depth key for every piece).
+   Registration was proven offline before integration: the
+   33 PNGs hash-match his manifest, and a layer composite at
+   his origins/sizes reproduces IW-Production-Composite.png
+   at 0.45 mean abs diff.
+   Collision (Jay's Briefing-chair lesson — visible furniture
+   must collide): every proposed footprint is solid in the
+   classic lists (record + solids/pedSolids mirror) and in
+   the campus collision extras. Legacy desk/board/plant
+   records keep their rects and solids (collision owners
+   preserved); only their drawings are retired where a new
+   visual owner replaces them. NPC posts, interaction and
+   story owners are untouched (Park's post, the supervisor
+   desk interaction owner). No other room is modified.
+   ================================================================ */
+(function(){
+'use strict';
+var DIR='assets/incident-watch/';
+var STAGE=[
+ {id:'IW-FLOOR-OAK',file:'IW-FLOOR-OAK-v1.0.png',x:12.10147,y:307.81548,w:751.06343,h:309.31515},
+ {id:'IW-LIGHT-WASH',file:'IW-LIGHT-WASH-v1.0.png',x:81.96784,y:405.53987,w:678.57708,h:210.28195},
+ {id:'IW-LIGHTHOUSE-RUG',file:'IW-LIGHTHOUSE-RUG-v1.0.png',x:186.33072,y:451.34818,w:295.18539,h:82.01869},
+ {id:'IW-CONTACT-SHADOWS',file:'IW-CONTACT-SHADOWS-v1.0.png',x:12.10147,y:409.03003,w:751.06343,h:208.1006},
+ {id:'IW-INTELLIGENCE-BEZEL',file:'IW-INTELLIGENCE-BEZEL-v1.0.png',x:222.13723,y:329.19269,w:245.40561,h:71.98448},
+ {id:'IW-SUPERVISOR-MAPBOARD',file:'IW-SUPERVISOR-MAPBOARD-v1.0.png',x:487.62942,y:336.60928,w:86.02296,h:54.96997},
+ {id:'IW-WEST-WALL-STORAGE',file:'IW-WEST-WALL-STORAGE-v1.0.png',x:12.9748,y:320.4673,w:129.25278,h:239.51201},
+ {id:'IW-NORTH-PANELING',file:'IW-NORTH-PANELING-v1.0.png',x:199.43066,y:307.37921,w:361.12178,h:105.57724},
+ {id:'IW-EAST-TRIM',file:'IW-EAST-TRIM-v1.0.png',x:612.51555,y:307.37921,w:144.97271,h:15.26944},
+ {id:'IW-MAP-AND-ALERTS',file:'IW-MAP-AND-ALERTS-v1.0.png',x:264.05705,y:335.30047,w:159.81931,h:59.76894},
+ {id:'IW-INCIDENT-READOUT',file:'IW-INCIDENT-READOUT-v1.0.png',x:225.63055,y:335.30047,w:32.31319,h:59.76894},
+ {id:'IW-HARBOR-CAMERAS',file:'IW-HARBOR-CAMERAS-v1.0.png',x:429.553,y:335.30047,w:34.05985,h:59.76894},
+ {id:'IW-NORTH-LAMP-W',file:'IW-NORTH-LAMP-W-v1.0.png',x:250.95711,y:307.81548,w:62.87973,h:21.81348},
+ {id:'IW-NORTH-LAMP-C',file:'IW-NORTH-LAMP-C-v1.0.png',x:330.86676,y:307.81548,w:60.69641,h:21.81348},
+ {id:'IW-NORTH-LAMP-E',file:'IW-NORTH-LAMP-E-v1.0.png',x:409.90309,y:307.81548,w:60.25974,h:21.81348},
+ {id:'IW-DESK-PENDANT-W',file:'IW-DESK-PENDANT-W-v1.0.png',x:237.85716,y:399.4321,w:62.87973,h:19.19586},
+ {id:'IW-DESK-PENDANT-E',file:'IW-DESK-PENDANT-E-v1.0.png',x:369.29326,y:399.4321,w:62.44306,h:19.19586},
+ {id:'IW-WEST-TASK-LAMPS',file:'IW-WEST-TASK-LAMPS-v1.0.png',x:33.49804,y:307.81548,w:85.5863,h:16.57824},
+ {id:'IW-EAST-TASK-LAMPS',file:'IW-EAST-TASK-LAMPS-v1.0.png',x:634.78545,y:308.25175,w:102.17956,h:16.14198},
+ {id:'IW-WEST-SCONCE',file:'IW-WEST-SCONCE-v1.0.png',x:204.23398,y:333.55539,w:15.28327,h:40.1368},
+ {id:'IW-EAST-SCONCE',file:'IW-EAST-SCONCE-v1.0.png',x:468.41617,y:333.55539,w:17.02993,h:40.1368},
+];
+var PROP={
+ 'IW-COMMS-CABINET':{file:'IW-COMMS-CABINET-v1.0.png',x:612.07888,y:319.15849,w:144.53604,h:101.65082,depth:419.5005,fp:[618.19219,393.32432,127.50612,26.17618]},
+ 'IW-WEST-N':{file:'IW-WEST-N-v1.0.png',x:30.00473,y:377.18235,w:112.65951,h:80.70988,depth:456.58342,fp:[32.62472,423.42693,101.74289,33.15649]},
+ 'IW-REFRESHMENT-CART':{file:'IW-REFRESHMENT-CART-v1.0.png',x:697.22852,y:398.55956,w:51.08978,h:62.38655,depth:457.45596,fp:[701.59516,440.00517,43.22981,17.45078]},
+ 'IW-SUPERVISOR':{file:'IW-SUPERVISOR-v1.0.png',x:478.89612,y:392.45179,w:103.92622,h:72.42075,depth:463.12746,fp:[483.69944,437.38755,94.31959,25.73991]},
+ 'IW-CHAIR-WEST-N':{file:'IW-CHAIR-WEST-N-v1.0.png',x:88.08114,y:417.31915,w:41.04649,h:50.171,depth:464.43627,fp:[99.87109,450.47564,19.21325,13.96063]},
+ 'IW-CHAIR-SUPERVISOR':{file:'IW-CHAIR-SUPERVISOR-v1.0.png',x:505.09601,y:430.40724,w:43.22981,h:47.55339,depth:475.34301,fp:[518.19596,462.25492,19.21325,13.08809]},
+ 'IW-COMMAND-CONSOLE':{file:'IW-COMMAND-CONSOLE-v1.0.png',x:197.24734,y:417.75542,w:278.59213,h:95.97931,depth:508.4995,fp:[205.1073,479.26944,258.50555,29.23006]},
+ 'IW-CHAIR-COMMAND-W':{file:'IW-CHAIR-COMMAND-W-v1.0.png',x:254.45043,y:469.6715,w:45.41314,h:52.35235,depth:518.5337,fp:[268.4237,504.1368,19.64992,14.3969]},
+ 'IW-CHAIR-COMMAND-E':{file:'IW-CHAIR-COMMAND-E-v1.0.png',x:373.65991,y:470.10777,w:46.28647,h:51.91608,depth:518.5337,fp:[388.06985,504.1368,20.52324,14.3969]},
+ 'IW-WEST-S':{file:'IW-WEST-S-v1.0.png',x:24.76475,y:458.76476,w:117.89949,h:125.20938,depth:549.07257,fp:[32.18805,517.66116,102.17956,31.84768]},
+ 'IW-CHAIR-WEST-S':{file:'IW-CHAIR-WEST-S-v1.0.png',x:88.08114,y:509.37204,w:42.35648,h:51.04354,depth:556.92543,fp:[99.43443,542.9648,20.08658,13.96063]},
+ 'IW-FLOOR-PLANT':{file:'IW-FLOOR-PLANT-v1.0.png',x:695.04519,y:556.92543,w:38.86317,h:57.15132,depth:611.02286,fp:[705.96181,598.80731,16.59326,12.21555]},
+};
+var IM={}, stageDraws={}, propDraws={};
+STAGE.forEach(function(e){ stageDraws[e.id]=0; var i=new Image(); i.src=DIR+e.file; IM[e.file]=i; });
+Object.keys(PROP).forEach(function(id){ propDraws[id]=0; var p=PROP[id]; if(!IM[p.file]){ var i=new Image(); i.src=DIR+p.file; IM[p.file]=i; } });
+function ready(im){ return im&&im.complete&&im.naturalWidth>0; }
+function allReady(){ for(var k in IM) if(!ready(IM[k])) return false; return true; }
+function paintStage(g){
+  for(var n=0;n<STAGE.length;n++){ var e=STAGE[n], im=IM[e.file];
+    if(ready(im)){ g.drawImage(im,e.x,e.y,e.w,e.h); stageDraws[e.id]++; } }
+}
+function drawProp(g,f){
+  var p=PROP[f.__iw]; if(!p) return false;
+  var im=IM[p.file]; if(!ready(im)) return true; /* claimed; art still loading */
+  g.drawImage(im,p.x,p.y,p.w,p.h); propDraws[f.__iw]++;
+  return true;
+}
+/* ---- retire the legacy drawings (records + solids untouched) ---- */
+var RETIRE=[
+ {type:'desk',x:238,y:480,w:118,h:28},
+ {type:'board',x:440,y:322,w:150,h:16},
+ {type:'desk',x:484,y:437,w:76,h:23},
+ {type:'plant',x:700,y:590,w:26,h:26}
+];
+var retired=0;
+function retireLegacy(){
+  var m=(typeof MAPS!=='undefined')?MAPS.station:null; if(!m||!m.furn) return false;
+  var done=true;
+  RETIRE.forEach(function(t){
+    var f=m.furn.find(function(r){ return (r.type===t.type||r.type==='iwOff')&&r.x===t.x&&r.y===t.y&&r.w===t.w&&r.h===t.h; });
+    if(!f){ done=false; return; }
+    if(f.type!=='iwOff'){ f.type='iwOff'; retired++; }
+  });
+  return done;
+}
+/* ---- add the y-sorted props as furn records on their footprints ---- */
+var pushed=false;
+function pushProps(){
+  var m=(typeof MAPS!=='undefined')?MAPS.station:null; if(!m||!m.furn) return false;
+  if(m.furn.some(function(r){ return r.__iw; })) { pushed=true; return true; }
+  Object.keys(PROP).forEach(function(id){ var p=PROP[id];
+    var rec={type:'iwProp',__iw:id,x:p.fp[0],y:p.fp[1],w:p.fp[2],h:p.fp[3],solid:true};
+    m.furn.push(rec);
+    if(m.solids) m.solids.push(rec);
+    if(m.pedSolids) m.pedSolids.push(rec);
+  });
+  pushed=true; return true;
+}
+/* ---- wraps ---- */
+var roomWrap=false, bridgeWrap=false, furnWrap=false;
+function installRoomWrap(){
+  if(roomWrap) return true;
+  if(typeof drawRoom!=='function') return false;
+  var prev=drawRoom;
+  drawRoom=function(r){
+    var res=prev.apply(this,arguments);
+    try{ if(state.map==='station'&&r.label==='OPERATIONS') paintStage(ctx); }catch(e){}
+    return res;
+  };
+  roomWrap=true; return true;
+}
+function installBridge(){
+  if(bridgeWrap) return true;
+  var B=window.ROOKIE_V131_PRECINCT_BRIDGE;
+  if(!B||typeof B.furniture!=='function'||typeof B.room!=='function') return false;
+  var nb={}; for(var k in B) nb[k]=B[k];
+  nb.room=function(g,r){ var res=B.room(g,r);
+    try{ if(r&&r.label==='OPERATIONS') paintStage(g); }catch(e){}
+    return res; };
+  nb.furniture=function(g,f,ox,oy){ if(f&&f.__iw!==undefined) return false; return B.furniture(g,f,ox,oy); };
+  if(typeof B.assetEpoch==='function')
+    nb.assetEpoch=function(){ return B.assetEpoch()+((allReady()&&(roomWrap||bridgeWrap))?536870912:0); };
+  nb.__iwBridge=true;
+  window.ROOKIE_V131_PRECINCT_BRIDGE=nb;
+  bridgeWrap=true; return true;
+}
+function installFurn(){
+  if(furnWrap) return true;
+  if(typeof drawFurn!=='function') return false;
+  var prev=drawFurn;
+  drawFurn=function(f){
+    if(state.map==='station'&&f&&f.__iw!==undefined){ drawProp(ctx,f); return; }
+    return prev.apply(this,arguments);
+  };
+  furnWrap=true; return true;
+}
+var tries=0;
+var iv=setInterval(function(){
+  tries++;
+  retireLegacy(); pushProps();
+  installRoomWrap(); installBridge(); installFurn();
+  if(tries>240){ clearInterval(iv); }
+},250);
+/* ---- registration readback ---- */
+window.__IW_REGISTRATION={
+  version:'incident-watch-v1.0',
+  wraps:function(){ return {room:roomWrap,bridge:bridgeWrap,furn:furnWrap,retired:retired,pushed:pushed}; },
+  entries:function(){
+    var out=[];
+    STAGE.forEach(function(e){ out.push({id:e.id,kind:'stage',file:e.file,origin:{x:e.x,y:e.y},size:{w:e.w,h:e.h},draws:stageDraws[e.id]}); });
+    Object.keys(PROP).forEach(function(id){ var p=PROP[id];
+      out.push({id:id,kind:'prop',file:p.file,origin:{x:p.x,y:p.y},size:{w:p.w,h:p.h},depthKey:p.depth,footprint:p.fp,draws:propDraws[id]}); });
+    return out;
+  },
+  records:function(){
+    var m=(typeof MAPS!=='undefined')?MAPS.station:null; if(!m) return [];
+    return m.furn.filter(function(r){ return r.__iw||r.type==='iwOff'; })
+      .map(function(r){ return {type:r.type,iw:r.__iw||null,x:r.x,y:r.y,w:r.w,h:r.h,solid:r.solid}; });
+  }
+};
+})();
+
+
+/* ================================================================
+   CASE ROOM v1.1 — SGT. BROOKS'S OFFICE (Taco Remaining Precinct
+   v1.1 production package, integrated 2026-12-11 by Loko under
+   Jay's Batch-1 authorization: Brooks's Office, Records, Evidence
+   in that order, each an independently reversible checkpoint).
+   Brooks's Office only (station 772,308,376,332).
+   Rendering follows Taco's START-HERE-LOKO.md (v1.0 + v1.1
+   runtime acceptance addendum) and Case-Room-Manifest.json:
+   stage layers repaint in the room stage in his layer order
+   (floor, floor-light, floor-decor, floor-shadow, wall-under,
+   wall-item, overhead); the eight furniture pieces are y-sorted
+   props in the existing depth queue, drawn at his origins/sizes
+   with depth key = his depthKeyStationY (footprint bottom).
+   Overhead pieces (chandelier, sconces, picture lamp) paint in
+   the stage pass, i.e. BEFORE actors — they can never overlay
+   Brooks or a visitor, and there is no post-actor wall replay.
+   Collision (Jay's Briefing-chair / Incident Watch standard —
+   visible furniture must collide): every proposed footprint is
+   solid in the classic lists (record + solids/pedSolids mirror)
+   and in the campus collision extras. Taco's CSV calls the
+   footprints "registration proxies"; per Jay's standing rule
+   they are solid here and the decision is flagged to Taco.
+   Legacy changes, probe-verified against the baseline:
+   - the legacy office desk record {880,380,170,48} was removed
+     from the station data statically (bundle patch): its drawing
+     is replaced by BCR-EXECUTIVE-DESK and its solid floated west
+     of the new desk on open rug; Brooks's post (965,345) and the
+     sergeant action spot (965,452) were probed clear of it.
+   - the legacy cabinet {1090,330,44,20} keeps its record + solid
+     (it sits on the north wall run under the new wall art); only
+     its drawing is retired.
+   NPC posts, interaction and story owners are untouched.
+   ================================================================ */
+(function(){
+'use strict';
+var DIR='assets/case-room/';
+var STAGE=[
+ {id:'BCR-WOOD-FLOOR-FINISH',file:'BCR-WOOD-FLOOR-FINISH-v1.0.png',x:772.00453,y:309.79603,w:375.96808,h:319.80633},
+ {id:'BCR-AMBIENT-WARMTH',file:'BCR-AMBIENT-WARMTH-v1.0.png',x:772.00453,y:372.41546,w:375.96808,h:257.18691},
+ {id:'BCR-EXECUTIVE-RUG',file:'BCR-EXECUTIVE-RUG-v1.0.png',x:985.84036,y:366.34521,w:160.53646,h:77.95479},
+ {id:'BCR-CONTACT-SHADOWS',file:'BCR-CONTACT-SHADOWS-v1.0.png',x:772.00453,y:393.1821,w:375.96808,h:236.42027},
+ {id:'BCR-NORTHWEST-ARCHIVE-CABINETRY',file:'BCR-NORTHWEST-ARCHIVE-CABINETRY-v1.0.png',x:771.68537,y:313.31039,w:166.60046,h:96.16554},
+ {id:'BCR-NORTH-WALL-W',file:'BCR-NORTH-WALL-W-v1.0.png',x:771.68537,y:308.83757,w:166.2813,h:16.61332},
+ {id:'BCR-NORTH-WALL-E',file:'BCR-NORTH-WALL-E-v1.0.png',x:985.52121,y:309.15706,w:162.4514,h:51.75687},
+ {id:'BCR-INTERVIEW-NOOK-PANEL',file:'BCR-INTERVIEW-NOOK-PANEL-v1.0.png',x:771.68537,y:533.43683,w:112.3436,h:45.04765},
+ {id:'BCR-INVESTIGATION-BOARD',file:'BCR-INVESTIGATION-BOARD-v1.0.png',x:881.15655,y:328.96525,w:50.42696,h:54.95174},
+ {id:'BCR-ANTIQUE-GLOBE',file:'BCR-ANTIQUE-GLOBE-v1.0.png',x:917.2214,y:360.27496,w:17.55369,h:24.60049},
+ {id:'BCR-HARBOR-PICTURE',file:'BCR-HARBOR-PICTURE-v1.0.png',x:1038.18227,y:326.08986,w:66.38486,h:21.40562},
+ {id:'BCR-NE-SCONCE-W',file:'BCR-NE-SCONCE-W-v1.0.png',x:1003.39405,y:318.42218,w:12.76632,h:24.281},
+ {id:'BCR-NE-SCONCE-E',file:'BCR-NE-SCONCE-E-v1.0.png',x:1122.43997,y:318.42218,w:13.40463,h:24.281},
+ {id:'BCR-BRASS-CHANDELIER',file:'BCR-BRASS-CHANDELIER-v1.0.png',x:1053.82101,y:301.16989,w:38.61811,h:26.19792},
+ {id:'BCR-REUSED-BRASS-PICTURE-LAMP',file:'BCR-REUSED-BRASS-PICTURE-LAMP-v1.0.png',x:830.09128,y:527.36658,w:26.49011,h:9.26512},
+];
+var PROP={
+ 'BCR-BROOKS-CHAIR':{file:'BCR-BROOKS-CHAIR-v1.0.png',x:1044.88459,y:345.57856,w:40.53306,h:24.60049,depth:369.54007,fp:[1055.73596,361.23342,21.06443,7.98717]},
+ 'BCR-EXECUTIVE-DESK':{file:'BCR-EXECUTIVE-DESK-v1.0.png',x:1005.62816,y:354.20471,w:125.10992,h:70.28711,depth:422.57489,fp:[1007.86226,396.37697,120.96087,26.19792]},
+ 'BCR-DESK-VISITOR-CHAIR':{file:'BCR-DESK-VISITOR-CHAIR-v1.0.png',x:1085.41765,y:398.61338,w:34.46906,h:41.53329,depth:436.9518,fp:[1092.75828,424.17233,21.06443,12.77947]},
+ 'BCR-SW-PALM':{file:'BCR-SW-PALM-v1.0.png',x:771.68537,y:520.01838,w:40.85222,h:61.02199,depth:579.44293,fp:[775.51526,570.17781,10.85137,9.58461]},
+ 'BCR-SW-SIDE-TABLE':{file:'BCR-SW-SIDE-TABLE-v1.0.png',x:822.11233,y:571.13628,w:42.12885,h:48.562,depth:617.46187,fp:[831.68707,608.51624,20.74527,9.26512]},
+ 'BCR-SW-LEATHER-W':{file:'BCR-SW-LEATHER-W-v1.0.png',x:780.94095,y:564.74654,w:44.0438,h:58.78558,depth:619.37879,fp:[785.09,604.68239,36.38401,14.69639]},
+ 'BCR-SW-LEATHER-E':{file:'BCR-SW-LEATHER-E-v1.0.png',x:861.0496,y:564.42705,w:41.80969,h:58.78558,depth:620.97622,fp:[864.56034,605.00188,33.51159,15.97434]},
+ 'BCR-SE-RADIO-CABINET':{file:'BCR-SE-RADIO-CABINET-v1.0.png',x:1080.63028,y:505.64147,w:68.93812,h:120.76603,depth:623.21263,fp:[1084.46018,603.08496,63.83159,20.44716]},
+ 'BCR-BRASS-CHANDELIER':{file:'BCR-BRASS-CHANDELIER-v1.0.png',x:1053.82101,y:301.16989,w:38.61811,h:26.19792,depth:327.36781,fp:[1053.82101,301.16989,38.61811,26.19792],solid:false},
+};
+var IM={}, stageDraws={}, propDraws={};
+STAGE.forEach(function(e){ stageDraws[e.id]=0; var i=new Image(); i.src=DIR+e.file; IM[e.file]=i; });
+Object.keys(PROP).forEach(function(id){ propDraws[id]=0; var p=PROP[id]; if(!IM[p.file]){ var i=new Image(); i.src=DIR+p.file; IM[p.file]=i; } });
+function ready(im){ return im&&im.complete&&im.naturalWidth>0; }
+function allReady(){ for(var k in IM) if(!ready(IM[k])) return false; return true; }
+function isRoom(r){ return r&&r.label&&r.label.indexOf('BROOKS')>=0; }
+function paintStage(g){
+  for(var n=0;n<STAGE.length;n++){ var e=STAGE[n], im=IM[e.file];
+    if(ready(im)){ g.drawImage(im,e.x,e.y,e.w,e.h); stageDraws[e.id]++; } }
+}
+function drawProp(g,f){
+  var p=PROP[f.__bcr]; if(!p) return false;
+  var im=IM[p.file]; if(!ready(im)) return true; /* claimed; art still loading */
+  g.drawImage(im,p.x,p.y,p.w,p.h); propDraws[f.__bcr]++;
+  return true;
+}
+/* ---- retire the legacy cabinet drawing (record + solid untouched) ---- */
+var RETIRE=[
+ {type:'cabinet',x:1090,y:330,w:44,h:20}
+];
+var retired=0;
+function retireLegacy(){
+  var m=(typeof MAPS!=='undefined')?MAPS.station:null; if(!m||!m.furn) return false;
+  var done=true;
+  RETIRE.forEach(function(t){
+    var f=m.furn.find(function(r){ return (r.type===t.type||r.type==='bcrOff')&&r.x===t.x&&r.y===t.y&&r.w===t.w&&r.h===t.h; });
+    if(!f){ done=false; return; }
+    if(f.type!=='bcrOff'){ f.type='bcrOff'; retired++; }
+  });
+  return done;
+}
+/* ---- add the y-sorted props as furn records on their footprints ---- */
+var pushed=false;
+function pushProps(){
+  var m=(typeof MAPS!=='undefined')?MAPS.station:null; if(!m||!m.furn) return false;
+  if(m.furn.some(function(r){ return r.__bcr; })) { pushed=true; return true; }
+  Object.keys(PROP).forEach(function(id){ var p=PROP[id];
+    var rec={type:'bcrProp',__bcr:id,x:p.fp[0],y:p.fp[1],w:p.fp[2],h:p.fp[3],solid:p.solid!==false};
+    m.furn.push(rec);
+    if(p.solid!==false){ if(m.solids) m.solids.push(rec); if(m.pedSolids) m.pedSolids.push(rec); }
+  });
+  pushed=true; return true;
+}
+/* ---- wraps ---- */
+var roomWrap=false, bridgeWrap=false, furnWrap=false;
+function installRoomWrap(){
+  if(roomWrap) return true;
+  if(typeof drawRoom!=='function') return false;
+  var prev=drawRoom;
+  drawRoom=function(r){
+    var res=prev.apply(this,arguments);
+    try{ if(state.map==='station'&&isRoom(r)) paintStage(ctx); }catch(e){}
+    return res;
+  };
+  roomWrap=true; return true;
+}
+function installBridge(){
+  if(bridgeWrap) return true;
+  var B=window.ROOKIE_V131_PRECINCT_BRIDGE;
+  if(!B||typeof B.furniture!=='function'||typeof B.room!=='function') return false;
+  var nb={}; for(var k in B) nb[k]=B[k];
+  nb.room=function(g,r){ var res=B.room(g,r);
+    try{ if(isRoom(r)) paintStage(g); }catch(e){}
+    return res; };
+  nb.furniture=function(g,f,ox,oy){ if(f&&f.__bcr!==undefined) return false; return B.furniture(g,f,ox,oy); };
+  if(typeof B.assetEpoch==='function')
+    nb.assetEpoch=function(){ return B.assetEpoch()+((allReady()&&(roomWrap||bridgeWrap))?134217728:0); };
+  nb.__bcrBridge=true;
+  window.ROOKIE_V131_PRECINCT_BRIDGE=nb;
+  bridgeWrap=true; return true;
+}
+function installFurn(){
+  if(furnWrap) return true;
+  if(typeof drawFurn!=='function') return false;
+  var prev=drawFurn;
+  drawFurn=function(f){
+    if(state.map==='station'&&f&&f.__bcr!==undefined){ drawProp(ctx,f); return; }
+    return prev.apply(this,arguments);
+  };
+  furnWrap=true; return true;
+}
+var tries=0;
+var iv=setInterval(function(){
+  tries++;
+  retireLegacy(); pushProps();
+  installRoomWrap(); installBridge(); installFurn();
+  if(tries>240){ clearInterval(iv); }
+},250);
+/* ---- registration readback ---- */
+window.__BCR_REGISTRATION={
+  version:'case-room-v1.1-batch1',
+  wraps:function(){ return {room:roomWrap,bridge:bridgeWrap,furn:furnWrap,retired:retired,pushed:pushed}; },
+  entries:function(){
+    var out=[];
+    STAGE.forEach(function(e){ out.push({id:e.id,kind:'stage',file:e.file,origin:{x:e.x,y:e.y},size:{w:e.w,h:e.h},draws:stageDraws[e.id]}); });
+    Object.keys(PROP).forEach(function(id){ var p=PROP[id];
+      out.push({id:id,kind:'prop',file:p.file,origin:{x:p.x,y:p.y},size:{w:p.w,h:p.h},depthKey:p.depth,footprint:p.fp,draws:propDraws[id]}); });
+    return out;
+  },
+  records:function(){
+    var m=(typeof MAPS!=='undefined')?MAPS.station:null; if(!m) return [];
+    return m.furn.filter(function(r){ return r.__bcr||r.type==='bcrOff'; })
+      .map(function(r){ return {type:r.type,bcr:r.__bcr||null,x:r.x,y:r.y,w:r.w,h:r.h,solid:r.solid}; });
+  }
+};
+})();
+
+/* ================================================================
+   HARBOR ARCHIVES v1.1 — RECORDS ROOM (Taco Remaining Precinct
+   v1.1 production package, integrated 2026-12-11 by Loko under
+   Jay's Batch-1 authorization; checkpoint 2, built on the
+   Batch-1 Brooks's Office checkpoint). Records only
+   (station 388,12,376,288).
+   Rendering follows Taco's START-HERE-LOKO.md (v1.0 + v1.1
+   runtime acceptance addendum) and the package Manifest.json /
+   Placement.csv: stage layers repaint in the room stage in his
+   order (floor, ambient wash, inlay, rugs, contact shadows, then
+   wall-mounted archive banks, header, light banks, sconces);
+   the five furniture pieces are y-sorted props in the existing
+   depth queue at his origins/sizes with depth key = footprint
+   bottom. Wall-mounted banks and fixtures paint in the stage
+   pass (before actors): task lights and trim can never cover
+   the records cabinetry faces or the officer at either computer.
+   Collision (Jay's Briefing-chair / Incident Watch standard —
+   visible furniture must collide): every proposed footprint is
+   solid in the classic lists (record + solids/pedSolids mirror)
+   and in the campus collision extras. Taco's CSV calls the
+   footprints "registration proxies"; per Jay's standing rule
+   they are solid here and the decision is flagged to Taco.
+   Legacy changes, probe-verified against the baseline:
+   - legacy Records desk {600,150,110,36} and cabinet {430,150,
+     80,22} were removed from the station data statically (bundle
+     patch): their drawings are replaced by ARC-DESK-EAST /
+     ARC-DESK-WEST and their solids floated in open floor in the
+     new design. No spot or NPC post sits inside either rect
+     (Torres post (556,208), his action (556,230), the database
+     spot (655,138) and the computer spot (490,78) all probed
+     clear and untouched).
+   - legacy desk {430,56,124,42} and cabinet {660,52,80,22} keep
+     their records + solids (they sit under the new terminal
+     desks / north cabinetry); only their drawings are retired.
+   NPC posts, interaction and story owners are untouched.
+   ================================================================ */
+(function(){
+'use strict';
+var DIR='assets/harbor-archives/';
+var STAGE=[
+ {id:'ARC-FLOOR',file:'FLOOR-v1.0.png',x:387.96153,y:11.95544,w:375.87747,h:280.36616},
+ {id:'ARC-AMBIENT-WASH',file:'AMBIENT-WASH-v1.0.png',x:387.96153,y:82.26801,w:375.87747,h:135.34552},
+ {id:'ARC-INLAY',file:'INLAY-v1.0.png',x:393.51578,y:204.72835,w:365.03619,h:82.91426},
+ {id:'ARC-RUG-WEST',file:'RUG-WEST-v1.0.png',x:436.00333,y:118.00955,w:65.63016,h:29.88339},
+ {id:'ARC-RUG-EAST',file:'RUG-EAST-v1.0.png',x:653.08522,y:118.00955,w:66.21463,h:29.88339},
+ {id:'ARC-CONTACT-SHADOWS',file:'CONTACT-SHADOWS-v1.0.png',x:387.96153,y:111.27693,w:375.87747,h:47.16541},
+ {id:'ARC-NORTH-HEADER',file:'NORTH-HEADER-v1.0.png',x:389.42291,y:11.95544,w:374.41609,h:5.26942},
+ {id:'ARC-LEFT-ARCHIVE',file:'LEFT-ARCHIVE-v1.0.png',x:389.42291,y:17.22486,w:135.05524,h:68.26045},
+ {id:'ARC-CENTRAL-MILLWORK',file:'CENTRAL-MILLWORK-v1.0.png',x:524.19345,y:17.22486,w:101.94749,h:70.02119},
+ {id:'ARC-RIGHT-ARCHIVE',file:'RIGHT-ARCHIVE-v1.0.png',x:625.85345,y:17.22486,w:137.99013,h:68.26045},
+ {id:'ARC-LIGHT-BANK-WEST',file:'LIGHT-BANK-WEST-v1.0.png',x:441.27981,y:24.55993,w:38.96325,h:12.89136},
+ {id:'ARC-LIGHT-BANK-EAST',file:'LIGHT-BANK-EAST-v1.0.png',x:672.4339,y:24.55993,w:43.94559,h:12.89136},
+ {id:'ARC-SCONCE-WEST',file:'SCONCE-WEST-v1.0.png',x:527.11655,y:50.62622,w:17.57764,h:29.88339},
+ {id:'ARC-SCONCE-EAST',file:'SCONCE-EAST-v1.0.png',x:610.32044,y:50.62622,w:15.81787,h:29.88339},
+];
+var PROP={
+ 'ARC-PROCESSING-STATION':{file:'PROCESSING-STATION-v1.0.png',x:537.66457,y:77.88426,w:74.99946,h:47.75113,depth:124.59447,fp:[539.8504,106.0732,69.62839,18.52127]},
+ 'ARC-DESK-EAST':{file:'DESK-EAST-v1.0.png',x:626.42576,y:76.41419,w:122.46039,h:55.95791,depth:130.51828,fp:[633.18532,107.56316,111.84833,22.95569]},
+ 'ARC-DESK-WEST':{file:'DESK-WEST-v1.0.png',x:403.48092,y:76.41419,w:122.46039,h:57.42188,depth:132.00478,fp:[410.22458,106.80752,112.59434,23.69005]},
+ 'ARC-CHAIR-WEST':{file:'CHAIR-WEST-v1.0.png',x:450.93759,y:106.88035,w:32.22577,h:35.15601,depth:140.15137,fp:[453.19432,128.30479,27.41366,11.84658]},
+ 'ARC-CHAIR-EAST':{file:'CHAIR-EAST-v1.0.png',x:670.07867,y:106.88035,w:32.22577,h:35.15601,depth:140.15137,fp:[673.19432,128.30479,27.41366,11.84658]},
+};
+var IM={}, stageDraws={}, propDraws={};
+STAGE.forEach(function(e){ stageDraws[e.id]=0; var i=new Image(); i.src=DIR+e.file; IM[e.file]=i; });
+Object.keys(PROP).forEach(function(id){ propDraws[id]=0; var p=PROP[id]; if(!IM[p.file]){ var i=new Image(); i.src=DIR+p.file; IM[p.file]=i; } });
+function ready(im){ return im&&im.complete&&im.naturalWidth>0; }
+function allReady(){ for(var k in IM) if(!ready(IM[k])) return false; return true; }
+function isRoom(r){ return r&&r.label&&r.label.indexOf('RECORDS')>=0; }
+function paintStage(g){
+  for(var n=0;n<STAGE.length;n++){ var e=STAGE[n], im=IM[e.file];
+    if(ready(im)){ g.drawImage(im,e.x,e.y,e.w,e.h); stageDraws[e.id]++; } }
+}
+function drawProp(g,f){
+  var p=PROP[f.__arc]; if(!p) return false;
+  var im=IM[p.file]; if(!ready(im)) return true; /* claimed; art still loading */
+  g.drawImage(im,p.x,p.y,p.w,p.h); propDraws[f.__arc]++;
+  return true;
+}
+/* ---- retire legacy drawings (records + solids untouched) ---- */
+var RETIRE=[
+ {type:'desk',x:430,y:56,w:124,h:42},
+ {type:'cabinet',x:660,y:52,w:80,h:22}
+];
+var retired=0;
+function retireLegacy(){
+  var m=(typeof MAPS!=='undefined')?MAPS.station:null; if(!m||!m.furn) return false;
+  var done=true;
+  RETIRE.forEach(function(t){
+    var f=m.furn.find(function(r){ return (r.type===t.type||r.type==='arcOff')&&r.x===t.x&&r.y===t.y&&r.w===t.w&&r.h===t.h; });
+    if(!f){ done=false; return; }
+    if(f.type!=='arcOff'){ f.type='arcOff'; retired++; }
+  });
+  return done;
+}
+/* ---- add the y-sorted props as furn records on their footprints ---- */
+var pushed=false;
+function pushProps(){
+  var m=(typeof MAPS!=='undefined')?MAPS.station:null; if(!m||!m.furn) return false;
+  if(m.furn.some(function(r){ return r.__arc; })) { pushed=true; return true; }
+  Object.keys(PROP).forEach(function(id){ var p=PROP[id];
+    var rec={type:'arcProp',__arc:id,x:p.fp[0],y:p.fp[1],w:p.fp[2],h:p.fp[3],solid:true};
+    m.furn.push(rec);
+    if(m.solids) m.solids.push(rec);
+    if(m.pedSolids) m.pedSolids.push(rec);
+  });
+  pushed=true; return true;
+}
+/* ---- wraps ---- */
+var roomWrap=false, bridgeWrap=false, furnWrap=false;
+function installRoomWrap(){
+  if(roomWrap) return true;
+  if(typeof drawRoom!=='function') return false;
+  var prev=drawRoom;
+  drawRoom=function(r){
+    var res=prev.apply(this,arguments);
+    try{ if(state.map==='station'&&isRoom(r)) paintStage(ctx); }catch(e){}
+    return res;
+  };
+  roomWrap=true; return true;
+}
+function installBridge(){
+  if(bridgeWrap) return true;
+  var B=window.ROOKIE_V131_PRECINCT_BRIDGE;
+  if(!B||typeof B.furniture!=='function'||typeof B.room!=='function') return false;
+  var nb={}; for(var k in B) nb[k]=B[k];
+  nb.room=function(g,r){ var res=B.room(g,r);
+    try{ if(isRoom(r)) paintStage(g); }catch(e){}
+    return res; };
+  nb.furniture=function(g,f,ox,oy){ if(f&&f.__arc!==undefined) return false; return B.furniture(g,f,ox,oy); };
+  if(typeof B.assetEpoch==='function')
+    nb.assetEpoch=function(){ return B.assetEpoch()+((allReady()&&(roomWrap||bridgeWrap))?67108864:0); };
+  nb.__arcBridge=true;
+  window.ROOKIE_V131_PRECINCT_BRIDGE=nb;
+  bridgeWrap=true; return true;
+}
+function installFurn(){
+  if(furnWrap) return true;
+  if(typeof drawFurn!=='function') return false;
+  var prev=drawFurn;
+  drawFurn=function(f){
+    if(state.map==='station'&&f&&f.__arc!==undefined){ drawProp(ctx,f); return; }
+    return prev.apply(this,arguments);
+  };
+  furnWrap=true; return true;
+}
+var tries=0;
+var iv=setInterval(function(){
+  tries++;
+  retireLegacy(); pushProps();
+  installRoomWrap(); installBridge(); installFurn();
+  if(tries>240){ clearInterval(iv); }
+},250);
+/* ---- registration readback ---- */
+window.__ARC_REGISTRATION={
+  version:'harbor-archives-v1.1-batch1',
+  wraps:function(){ return {room:roomWrap,bridge:bridgeWrap,furn:furnWrap,retired:retired,pushed:pushed}; },
+  entries:function(){
+    var out=[];
+    STAGE.forEach(function(e){ out.push({id:e.id,kind:'stage',file:e.file,origin:{x:e.x,y:e.y},size:{w:e.w,h:e.h},draws:stageDraws[e.id]}); });
+    Object.keys(PROP).forEach(function(id){ var p=PROP[id];
+      out.push({id:id,kind:'prop',file:p.file,origin:{x:p.x,y:p.y},size:{w:p.w,h:p.h},depthKey:p.depth,footprint:p.fp,draws:propDraws[id]}); });
+    return out;
+  },
+  records:function(){
+    var m=(typeof MAPS!=='undefined')?MAPS.station:null; if(!m) return [];
+    return m.furn.filter(function(r){ return r.__arc||r.type==='arcOff'; })
+      .map(function(r){ return {type:r.type,arc:r.__arc||null,x:r.x,y:r.y,w:r.w,h:r.h,solid:r.solid}; });
+  }
+};
+})();
+
+/* ================================================================
+   SECURE VAULT v1.1 — EVIDENCE ROOM (Taco Remaining Precinct
+   v1.1 production package, integrated 2026-12-11 by Loko under
+   Jay's Batch-1 authorization; checkpoint 3, built on the
+   Batch-1 Records checkpoint). Evidence only
+   (station 12,12,368,288).
+   Rendering follows Taco's START-HERE-LOKO.md (v1.0 + v1.1
+   runtime acceptance addendum) and the package Manifest.json
+   (authoritative) / Placement.csv: stage layers repaint in the
+   room stage in his order (floor, ambient wash, restricted lane
+   marks, contact shadows, header, glazed archive, lockers,
+   intake fascia, examination shelf, then the camera, badge
+   reader and locker lights as visual-only fixtures); the two
+   furniture pieces are y-sorted props in the existing depth
+   queue at his origins/sizes with depth key = his
+   depthKeyStationY (footprint bottom). Wall-mounted pieces and
+   fixtures paint in the stage pass (before actors): no trim or
+   locker face can erase the evidence tag or split an actor.
+   The security camera, badge reader and restricted lane marks
+   are NON-solid and create no sensor, gate or interaction,
+   exactly as specified.
+   Collision (Jay's Briefing-chair / Incident Watch standard —
+   visible furniture must collide): both proposed footprints
+   are solid in the classic lists (record + solids/pedSolids
+   mirror) and in the campus collision extras. Taco's CSV calls
+   the footprints "proposed registration proxies"; per Jay's
+   standing rule they are solid here and the decision is
+   flagged to Taco.
+   Legacy changes, probe-verified against the baseline:
+   - the legacy crate {28,240,56,20} was removed from the
+     station data statically (bundle patch): it floated in open
+     floor in the new design (the oak perch stands north of its
+     position). No spot or NPC post sits inside it.
+   - the three legacy evidence shelves {28,52},{114,52},{200,52}
+     and the table {60,170,100,38} keep their records + solids
+     (they sit under the new north lockers/archive and the
+     processing bench footprint); only their drawings are
+     retired.
+   The Evidence Tag spot (165,95) and Evidence Shelves spot
+   (245,92) are untouched and probe open, exactly as baseline.
+   ================================================================ */
+(function(){
+'use strict';
+var DIR='assets/secure-vault/';
+var STAGE=[
+ {id:'VLT-FLOOR',file:'FLOOR-v1.0.png',x:11.95515,y:11.96021,w:367.67578,h:280.37109},
+ {id:'VLT-AMBIENT-WASH',file:'AMBIENT-WASH-v1.0.png',x:11.95515,y:87.25318,w:281.25,h:133.59375},
+ {id:'VLT-RESTRICTED-LANE-MARKS',file:'RESTRICTED-LANE-MARKS-v1.0.png',x:162.83406,y:125.92506,w:101.95313,h:2.63672},
+ {id:'VLT-CONTACT-SHADOWS',file:'CONTACT-SHADOWS-v1.0.png',x:11.95515,y:105.41725,w:367.67578,h:121.28906},
+ {id:'VLT-NORTH-HEADER',file:'NORTH-HEADER-v1.0.png',x:12.83406,y:11.96021,w:366.79688,h:21.67969},
+ {id:'VLT-GLAZED-ARCHIVE',file:'GLAZED-ARCHIVE-v1.0.png',x:13.41999,y:26.02271,w:95.80078,h:88.47656},
+ {id:'VLT-LOCKERS-WEST',file:'LOCKERS-WEST-v1.0.png',x:108.92781,y:31.88209,w:70.89844,h:81.15234},
+ {id:'VLT-INTAKE-FASCIA',file:'INTAKE-FASCIA-v1.0.png',x:179.53328,y:30.41725,w:34.86328,h:83.49609},
+ {id:'VLT-LOCKERS-EAST',file:'LOCKERS-EAST-v1.0.png',x:214.10359,y:31.88209,w:71.48438,h:82.03125},
+ {id:'VLT-EXAMINATION-SHELF',file:'EXAMINATION-SHELF-v1.0.png',x:285.29499,y:26.90162,w:94.33594,h:97.85156},
+ {id:'VLT-SECURITY-CAMERA',file:'SECURITY-CAMERA-v1.0.png',x:349.16218,y:15.76881,w:17.28516,h:12.01172},
+ {id:'VLT-BADGE-READER',file:'BADGE-READER-v1.0.png',x:356.4864,y:79.34303,w:8.49609,h:12.89063},
+ {id:'VLT-LIGHT-LOCKER-WEST',file:'LIGHT-LOCKER-WEST-v1.0.png',x:74.35749,y:17.23365,w:42.48047,h:16.40625},
+ {id:'VLT-LIGHT-LOCKER-EAST',file:'LIGHT-LOCKER-EAST-v1.0.png',x:273.57624,y:17.23365,w:42.48047,h:16.40625},
+ {id:'VLT-LIGHT-INTAKE',file:'LIGHT-INTAKE-v1.0.png',x:180.99812,y:37.15553,w:25.48828,h:11.42578},
+];
+var PROP={
+ 'VLT-PROCESSING-BENCH':{file:'PROCESSING-BENCH-v1.0.png',x:17.22859,y:94.28443,w:115.13672,h:92.87109,depth:185.33333,fp:[20.88889,152.74074,108.14815,32.59259]},
+ 'VLT-OAK-PERCH':{file:'OAK-PERCH-v1.0.png',x:15.76374,y:186.86256,w:45.41016,h:27.53906,depth:213.48148,fp:[19.40741,197.18519,38.51852,16.2963]},
+};
+var IM={}, stageDraws={}, propDraws={};
+STAGE.forEach(function(e){ stageDraws[e.id]=0; var i=new Image(); i.src=DIR+e.file; IM[e.file]=i; });
+Object.keys(PROP).forEach(function(id){ propDraws[id]=0; var p=PROP[id]; if(!IM[p.file]){ var i=new Image(); i.src=DIR+p.file; IM[p.file]=i; } });
+function ready(im){ return im&&im.complete&&im.naturalWidth>0; }
+function allReady(){ for(var k in IM) if(!ready(IM[k])) return false; return true; }
+function isRoom(r){ return r&&r.label&&r.label.indexOf('EVIDENCE')>=0; }
+function paintStage(g){
+  for(var n=0;n<STAGE.length;n++){ var e=STAGE[n], im=IM[e.file];
+    if(ready(im)){ g.drawImage(im,e.x,e.y,e.w,e.h); stageDraws[e.id]++; } }
+}
+function drawProp(g,f){
+  var p=PROP[f.__vlt]; if(!p) return false;
+  var im=IM[p.file]; if(!ready(im)) return true; /* claimed; art still loading */
+  g.drawImage(im,p.x,p.y,p.w,p.h); propDraws[f.__vlt]++;
+  return true;
+}
+/* ---- retire legacy drawings (records + solids untouched) ---- */
+var RETIRE=[
+ {type:'shelf',x:28,y:52,w:76,h:22},
+ {type:'shelf',x:114,y:52,w:76,h:22},
+ {type:'shelf',x:200,y:52,w:76,h:22},
+ {type:'table',x:60,y:170,w:69,h:15}
+];
+var retired=0;
+function retireLegacy(){
+  var m=(typeof MAPS!=='undefined')?MAPS.station:null; if(!m||!m.furn) return false;
+  var done=true;
+  RETIRE.forEach(function(t){
+    var f=m.furn.find(function(r){ return (r.type===t.type||r.type==='vltOff')&&r.x===t.x&&r.y===t.y&&r.w===t.w&&r.h===t.h; });
+    if(!f){ done=false; return; }
+    if(f.type!=='vltOff'){ f.type='vltOff'; retired++; }
+  });
+  return done;
+}
+/* ---- add the y-sorted props as furn records on their footprints ---- */
+var pushed=false;
+function pushProps(){
+  var m=(typeof MAPS!=='undefined')?MAPS.station:null; if(!m||!m.furn) return false;
+  if(m.furn.some(function(r){ return r.__vlt; })) { pushed=true; return true; }
+  Object.keys(PROP).forEach(function(id){ var p=PROP[id];
+    var rec={type:'vltProp',__vlt:id,x:p.fp[0],y:p.fp[1],w:p.fp[2],h:p.fp[3],solid:true};
+    m.furn.push(rec);
+    if(m.solids) m.solids.push(rec);
+    if(m.pedSolids) m.pedSolids.push(rec);
+  });
+  pushed=true; return true;
+}
+/* ---- wraps ---- */
+var roomWrap=false, bridgeWrap=false, furnWrap=false;
+function installRoomWrap(){
+  if(roomWrap) return true;
+  if(typeof drawRoom!=='function') return false;
+  var prev=drawRoom;
+  drawRoom=function(r){
+    var res=prev.apply(this,arguments);
+    try{ if(state.map==='station'&&isRoom(r)) paintStage(ctx); }catch(e){}
+    return res;
+  };
+  roomWrap=true; return true;
+}
+function installBridge(){
+  if(bridgeWrap) return true;
+  var B=window.ROOKIE_V131_PRECINCT_BRIDGE;
+  if(!B||typeof B.furniture!=='function'||typeof B.room!=='function') return false;
+  var nb={}; for(var k in B) nb[k]=B[k];
+  nb.room=function(g,r){ var res=B.room(g,r);
+    try{ if(isRoom(r)) paintStage(g); }catch(e){}
+    return res; };
+  nb.furniture=function(g,f,ox,oy){ if(f&&f.__vlt!==undefined) return false; return B.furniture(g,f,ox,oy); };
+  if(typeof B.assetEpoch==='function')
+    nb.assetEpoch=function(){ return B.assetEpoch()+((allReady()&&(roomWrap||bridgeWrap))?33554432:0); };
+  nb.__vltBridge=true;
+  window.ROOKIE_V131_PRECINCT_BRIDGE=nb;
+  bridgeWrap=true; return true;
+}
+function installFurn(){
+  if(furnWrap) return true;
+  if(typeof drawFurn!=='function') return false;
+  var prev=drawFurn;
+  drawFurn=function(f){
+    if(state.map==='station'&&f&&f.__vlt!==undefined){ drawProp(ctx,f); return; }
+    return prev.apply(this,arguments);
+  };
+  furnWrap=true; return true;
+}
+var tries=0;
+var iv=setInterval(function(){
+  tries++;
+  retireLegacy(); pushProps();
+  installRoomWrap(); installBridge(); installFurn();
+  if(tries>240){ clearInterval(iv); }
+},250);
+/* ---- registration readback ---- */
+window.__VLT_REGISTRATION={
+  version:'secure-vault-v1.1-batch1',
+  wraps:function(){ return {room:roomWrap,bridge:bridgeWrap,furn:furnWrap,retired:retired,pushed:pushed}; },
+  entries:function(){
+    var out=[];
+    STAGE.forEach(function(e){ out.push({id:e.id,kind:'stage',file:e.file,origin:{x:e.x,y:e.y},size:{w:e.w,h:e.h},draws:stageDraws[e.id]}); });
+    Object.keys(PROP).forEach(function(id){ var p=PROP[id];
+      out.push({id:id,kind:'prop',file:p.file,origin:{x:p.x,y:p.y},size:{w:p.w,h:p.h},depthKey:p.depth,footprint:p.fp,draws:propDraws[id]}); });
+    return out;
+  },
+  records:function(){
+    var m=(typeof MAPS!=='undefined')?MAPS.station:null; if(!m) return [];
+    return m.furn.filter(function(r){ return r.__vlt||r.type==='vltOff'; })
+      .map(function(r){ return {type:r.type,vlt:r.__vlt||null,x:r.x,y:r.y,w:r.w,h:r.h,solid:r.solid}; });
+  }
+};
+})();
+
+/* ================================================================
+   INQUIRY ROOM v1.1 — INTERVIEW (Taco Remaining Precinct v1.1
+   production package "Inquiry Room", integrated 2026-12-11 by Loko
+   under Jay's Batch-2 authorization: Interview, then Holding, each
+   an independently reversible checkpoint). Interview only
+   (station 772,12,376,288).
+   Rendering follows Taco's START-HERE-LOKO.md (v1.1 runtime
+   acceptance addendum first, then the v1.0 geometry doc) and
+   Inquiry-Room-Manifest.json: stage layers repaint in the room
+   stage in his layer order (floor, architecture, insets, ground
+   shadow, ambient, overhead last in the stage); the five furniture
+   pieces are y-sorted props in the existing depth queue, drawn at
+   his origins/sizes with depth key = his ground anchor (footprint
+   bottom); the recorder, case pad and pen ride the table as
+   non-solid surface props. The suspended pendant paints in the
+   stage pass, i.e. BEFORE actors — it can never overlay the
+   interviewer or the witness, and there is no post-actor replay.
+   Collision (Jay's Briefing-chair / Incident Watch standard —
+   visible furniture must collide): the planters and both chairs
+   carry Taco's proposed footprints as solids (record + solids /
+   pedSolids mirror). The interview table's collision stays owned
+   by the legacy table record {880,110,140,40} (Taco: "Keep actual
+   collision owner" — his table footprint [879.41,110.52,148.89,
+   31.11] matches the legacy record to within a few WU); the table
+   prop itself is non-solid and only draws.
+   Legacy changes, probe-verified against the baseline:
+   - the legacy table record {880,110,140,40} keeps its record +
+     solid (it sits exactly under Taco's table); only its drawing
+     is retired.
+   - the legacy crate {800,60,44,20} was removed from the station
+     data statically (bundle patch): its drawing is replaced by
+     INQ-PLANTER-WEST and its solid floated east of the planter on
+     open floor in the new design. The witness spot (950,88) and
+     the witness NPC post (950,88) were probed clear of it.
+   NPC posts, the witness interaction and story owners are
+   untouched (the witness spot keeps its original position; the
+   north chair's footprint leaves it reachable from the north,
+   east and west, exactly as Taco's acceptance requires).
+   ================================================================ */
+(function(){
+'use strict';
+var DIR='assets/inquiry-room/';
+var STAGE=[
+ {id:'INQ-FLOOR-PLATE',file:'Inquiry-Room-floor-plate.png',x:748.30,y:71.26,w:423.70,h:252.59},
+ {id:'INQ-REGISTERED-WALL-TRIM',file:'Inquiry-Room-registered-wall-trim.png',x:760.89,y:-2.07,w:399.26,h:314.07},
+ {id:'INQ-ACOUSTIC-WALL-BACKING',file:'Inquiry-Room-acoustic-wall-backing.png',x:772.00,y:12.00,w:376.30,h:60.00},
+ {id:'INQ-OBSERVATION-GLAZING',file:'Inquiry-Room-observation-glazing.png',x:874.22,y:16.44,w:174.07,h:40.74},
+ {id:'INQ-BRASS-SCONCE-LEFT',file:'Inquiry-Room-brass-sconce-left.png',x:818.67,y:13.48,w:24.44,h:14.81},
+ {id:'INQ-BRASS-SCONCE-RIGHT',file:'Inquiry-Room-brass-sconce-right.png',x:1078.67,y:13.48,w:25.93,h:14.81},
+ {id:'INQ-DEPARTMENT-PLAQUE',file:'Inquiry-Room-department-plaque.png',x:840.15,y:30.52,w:28.15,h:33.33},
+ {id:'INQ-FRAMED-PRECINCT',file:'Inquiry-Room-framed-precinct.png',x:1062.37,y:33.48,w:36.30,h:28.89},
+ {id:'INQ-ANALOG-CLOCK',file:'Inquiry-Room-analog-clock.png',x:1049.04,y:23.85,w:14.07,h:14.07},
+ {id:'INQ-WALL-CAMERA',file:'Inquiry-Room-wall-camera.png',x:1129.04,y:14.22,w:17.78,h:15.56},
+ {id:'INQ-TABLE-CONTACT-SHADOW',file:'Inquiry-Room-table-contact-shadow.png',x:866.07,y:100.89,w:175.56,h:67.41},
+ {id:'INQ-TABLE-AMBIENT-SPOT',file:'Inquiry-Room-table-ambient-spot.png',x:889.04,y:58.67,w:128.15,h:91.85},
+ {id:'INQ-INDUSTRIAL-PENDANT',file:'Inquiry-Room-industrial-pendant.png',x:946.81,y:10.52,w:25.93,h:60.74},
+];
+var PROP={
+ 'INQ-PLANTER-WEST':{file:'Inquiry-Room-planter-west.png',x:778.67,y:32.74,w:41.48,h:59.26,depth:89.78,fp:[787.5556,79.4074,19.2593,10.3704]},
+ 'INQ-PLANTER-EAST':{file:'Inquiry-Room-planter-east.png',x:1108.30,y:33.48,w:37.04,h:57.04,depth:88.30,fp:[1117.9259,77.1852,19.2593,11.1111]},
+ 'INQ-CHAIR-NORTH':{file:'Inquiry-Room-chair-north.png',x:920.89,y:64.59,w:62.22,h:26.67,depth:90.52,fp:[928.2963,80.8889,48.1481,9.6296]},
+ 'INQ-INTERVIEW-TABLE':{file:'Inquiry-Room-interview-table.png',x:875.70,y:89.78,w:156.30,h:54.81,depth:142.37,fp:[879.4074,110.5185,148.8889,31.8519],solid:false},
+ 'INQ-CHAIR-SOUTH':{file:'Inquiry-Room-chair-south.png',x:920.89,y:140.89,w:62.96,h:34.07,depth:172.00,fp:[926.8148,155.7037,50.3704,16.2963]},
+ /* Batch 2 corrections (Taco Batch 2 QA, 2026-12-12): the three tabletop
+    items' depth anchors sit just above the table's 142.37 so they render
+    ON the tabletop instead of being concealed by it. Art coordinates
+    and collision are unchanged; actor occlusion is preserved (actors
+    south of the table key above 163; the north-side sitter keys below). */
+ 'INQ-RECORDER-DUAL-MIC':{file:'Inquiry-Room-recorder-dual-mic.png',x:925.33,y:94.96,w:45.93,h:30.37,depth:143.41,fp:[925.33,141.41,45.93,2],solid:false},
+ 'INQ-CASE-PAD':{file:'Inquiry-Room-case-pad.png',x:976.44,y:102.37,w:28.89,h:28.15,depth:144.15,fp:[976.44,142.15,28.89,2],solid:false},
+ 'INQ-CASE-PEN':{file:'Inquiry-Room-case-pen.png',x:1003.11,y:102.37,w:8.89,h:20.74,depth:144.65,fp:[1003.11,142.65,8.89,2],solid:false},
+};
+var IM={}, stageDraws={}, propDraws={};
+STAGE.forEach(function(e){ stageDraws[e.id]=0; var i=new Image(); i.src=DIR+e.file; IM[e.file]=i; });
+Object.keys(PROP).forEach(function(id){ propDraws[id]=0; var p=PROP[id]; if(!IM[p.file]){ var i=new Image(); i.src=DIR+p.file; IM[p.file]=i; } });
+function ready(im){ return im&&im.complete&&im.naturalWidth>0; }
+function allReady(){ for(var k in IM) if(!ready(IM[k])) return false; return true; }
+function isRoom(r){ return r&&r.label&&r.label.indexOf('INTERVIEW')>=0; }
+function paintStage(g){
+  for(var n=0;n<STAGE.length;n++){ var e=STAGE[n], im=IM[e.file];
+    if(ready(im)){ g.drawImage(im,e.x,e.y,e.w,e.h); stageDraws[e.id]++; } }
+}
+function drawProp(g,f){
+  var p=PROP[f.__inq]; if(!p) return false;
+  var im=IM[p.file]; if(!ready(im)) return true; /* claimed; art still loading */
+  g.drawImage(im,p.x,p.y,p.w,p.h); propDraws[f.__inq]++;
+  return true;
+}
+/* ---- retire the legacy table drawing (record + solid untouched) ---- */
+var RETIRE=[
+ {type:'table',x:880,y:110,w:140,h:40}
+];
+var retired=0;
+function retireLegacy(){
+  var m=(typeof MAPS!=='undefined')?MAPS.station:null; if(!m||!m.furn) return false;
+  var done=true;
+  RETIRE.forEach(function(t){
+    var f=m.furn.find(function(r){ return (r.type===t.type||r.type==='inqOff')&&r.x===t.x&&r.y===t.y&&r.w===t.w&&r.h===t.h; });
+    if(!f){ done=false; return; }
+    if(f.type!=='inqOff'){ f.type='inqOff'; retired++; }
+  });
+  return done;
+}
+/* ---- add the y-sorted props as furn records on their footprints ---- */
+var pushed=false;
+function pushProps(){
+  var m=(typeof MAPS!=='undefined')?MAPS.station:null; if(!m||!m.furn) return false;
+  if(m.furn.some(function(r){ return r.__inq; })) { pushed=true; return true; }
+  Object.keys(PROP).forEach(function(id){ var p=PROP[id];
+    var rec={type:'inqProp',__inq:id,x:p.fp[0],y:p.fp[1],w:p.fp[2],h:p.fp[3],solid:p.solid!==false};
+    m.furn.push(rec);
+    if(p.solid!==false){ if(m.solids) m.solids.push(rec); if(m.pedSolids) m.pedSolids.push(rec); }
+  });
+  pushed=true; return true;
+}
+/* ---- wraps ---- */
+var roomWrap=false, bridgeWrap=false, furnWrap=false;
+function installRoomWrap(){
+  if(roomWrap) return true;
+  if(typeof drawRoom!=='function') return false;
+  var prev=drawRoom;
+  drawRoom=function(r){
+    var res=prev.apply(this,arguments);
+    try{ if(state.map==='station'&&isRoom(r)) paintStage(ctx); }catch(e){}
+    return res;
+  };
+  roomWrap=true; return true;
+}
+function installBridge(){
+  if(bridgeWrap) return true;
+  var B=window.ROOKIE_V131_PRECINCT_BRIDGE;
+  if(!B||typeof B.furniture!=='function'||typeof B.room!=='function') return false;
+  var nb={}; for(var k in B) nb[k]=B[k];
+  nb.room=function(g,r){ var res=B.room(g,r);
+    try{ if(isRoom(r)) paintStage(g); }catch(e){}
+    return res; };
+  nb.furniture=function(g,f,ox,oy){ if(f&&f.__inq!==undefined) return false; return B.furniture(g,f,ox,oy); };
+  if(typeof B.assetEpoch==='function')
+    nb.assetEpoch=function(){ return B.assetEpoch()+((allReady()&&(roomWrap||bridgeWrap))?16777216:0); };
+  nb.__inqBridge=true;
+  window.ROOKIE_V131_PRECINCT_BRIDGE=nb;
+  bridgeWrap=true; return true;
+}
+function installFurn(){
+  if(furnWrap) return true;
+  if(typeof drawFurn!=='function') return false;
+  var prev=drawFurn;
+  drawFurn=function(f){
+    if(state.map==='station'&&f&&f.__inq!==undefined){ drawProp(ctx,f); return; }
+    return prev.apply(this,arguments);
+  };
+  furnWrap=true; return true;
+}
+var tries=0;
+var iv=setInterval(function(){
+  tries++;
+  retireLegacy(); pushProps();
+  installRoomWrap(); installBridge(); installFurn();
+  if(tries>240){ clearInterval(iv); }
+},250);
+/* ---- registration readback ---- */
+window.__INQ_REGISTRATION={
+  version:'inquiry-room-v1.1-batch2',
+  wraps:function(){ return {room:roomWrap,bridge:bridgeWrap,furn:furnWrap,retired:retired,pushed:pushed}; },
+  entries:function(){
+    var out=[];
+    STAGE.forEach(function(e){ out.push({id:e.id,kind:'stage',file:e.file,origin:{x:e.x,y:e.y},size:{w:e.w,h:e.h},draws:stageDraws[e.id]}); });
+    Object.keys(PROP).forEach(function(id){ var p=PROP[id];
+      out.push({id:id,kind:'prop',file:p.file,origin:{x:p.x,y:p.y},size:{w:p.w,h:p.h},depthKey:p.depth,footprint:p.fp,draws:propDraws[id]}); });
+    return out;
+  },
+  records:function(){
+    var m=(typeof MAPS!=='undefined')?MAPS.station:null; if(!m) return [];
+    return m.furn.filter(function(r){ return r.__inq||r.type==='inqOff'; })
+      .map(function(r){ return {type:r.type,inq:r.__inq||null,x:r.x,y:r.y,w:r.w,h:r.h,solid:r.solid}; });
+  }
+};
+})();
+
+
+/* ================================================================
+   DETENTION WING v1.1 — HOLDING (Taco Remaining Precinct v1.1
+   production package "Detention Wing", integrated 2026-12-11 by
+   Loko under Jay's Batch-2 authorization; checkpoint 2, built on
+   the Batch-2 Inquiry checkpoint). Holding only
+   (station 772,648,376,380).
+   GEOMETRY RECONCILIATION (flagged to Taco): the shipped build's
+   holding cells are owned by the bundle's cellblock module, whose
+   live geometry differs from the package manifest — live cells
+   are x 818..952 (centre 878) and x 980..1128 (centre 1048), the
+   gate/front line sits at station y ~795..835 with gate solids at
+   y 808, beds at (c.x+8,860,60,115). The manifest's cell group
+   (gate line 736, frames to y 1028, cots at y 800..898) matches
+   the older classic station data, not the live cellblock. Per
+   Taco's own rule — gate ownership, gate state and cell access
+   stay with the existing owner, and the package supplies no new
+   logic — Taco's artwork is registered to the LIVE cellblock
+   geometry: room-shell pieces (floor plate, wall trim, north
+   insets, drains) at his manifest origins; cell pieces (fronts,
+   frames, sills, cots, plaques, shadows) placed on the live
+   cells at native size, with source crops (never resampling) only
+   where a piece's length exceeds the live span (frame posts,
+   sills, front width, closed shadows). Every solid, spot, NPC
+   post and the occupancy panel of the cellblock module are
+   untouched; both gate states render (closed: Taco's front;
+   open: the same front with the gate span left clear), and the
+   number plaques ride the closed front, per his acceptance doc.
+   Rendering follows Taco's START-HERE-LOKO.md (v1.1 runtime
+   acceptance addendum first, then the v1.0 geometry doc) and
+   Detention-Wing-Manifest.json: stage layers repaint in the room
+   stage in his layer order; the security desk and chair are
+   y-sorted props on his proposed footprints; the cots are
+   non-solid props (the cellblock bed solids keep collision
+   ownership); the cell fronts draw in the existing cellInterior
+   decor slot (the base game's own depth treatment, sort y 1005),
+   driven by the existing gate-state owner
+   (window.HARBOR.cellblock.doors).
+   Collision (Jay's Briefing-chair / Incident Watch standard):
+   the security chair carries Taco's proposed footprint as a solid
+   (classic lists + the campus collision extras). The security
+   desk follows Taco's own instruction — "Source desk remains the
+   existing owner. Monitor art only.": the cellblock module's desk
+   record is RELOCATED by one asserted static edit of its literal
+   from {800,678,110,36} to Taco's footprint
+   {840.8889,667.2593,84.4444,11.1111}, so the existing owner keeps
+   the collision in both render paths (its solid() call and the
+   campus ST.furn snapshot both read the edited values); only its
+   drawing is retired and Taco's desk prop (non-solid) draws the
+   new desk at his origin. The booking-log spot (855,730) was
+   probed clear of the old rect, the new footprint and the chair.
+   No permanent collider is added across any gate; the protected
+   front line keeps exactly the cellblock's own solids.
+   ================================================================ */
+(function(){
+'use strict';
+var DIR='assets/detention-wing/';
+var STAGE=[
+ {id:'DET-FLOOR-PLATE',file:'Detention-Wing-floor-plate.png',x:748.30,y:624.30,w:400.00,h:403.70},
+ {id:'DET-REGISTERED-WALL-TRIM',file:'Detention-Wing-registered-wall-trim.png',x:763.11,y:634.67,w:396.30,h:407.41},
+ {id:'DET-VENT-OFFICE',file:'Detention-Wing-vent-office.png',x:777.19,y:652.44,w:25.19,h:15.56},
+ {id:'DET-ARCHIVAL-ART',file:'Detention-Wing-archival-art.png',x:1014.22,y:652.44,w:48.15,h:21.48},
+ {id:'DET-WALL-PLANTER',file:'Detention-Wing-wall-planter.png',x:1077.93,y:653.93,w:28.15,h:24.44},
+ {id:'DET-PRACTICAL-WEST',file:'Detention-Wing-practical-west.png',x:812.74,y:648.00,w:13.33,h:17.04},
+ {id:'DET-PRACTICAL-EAST',file:'Detention-Wing-practical-east.png',x:1122.37,y:648.00,w:13.33,h:17.04},
+ {id:'DET-CELL-01-FRAME-W',file:'Detention-Wing-cell-01-fixed-frame-1.png',x:812.00,y:810.00,w:6.67,h:210.00,crop:[0,0,23,717]},
+ {id:'DET-CELL-01-FRAME-E',file:'Detention-Wing-cell-01-fixed-frame-2.png',x:952.00,y:810.00,w:6.67,h:210.00,crop:[0,0,23,717]},
+ {id:'DET-CELL-01-SILL',file:'Detention-Wing-cell-01-fixed-frame-3.png',x:818.00,y:1020.00,w:134.00,h:7.41,crop:[12.8,0,457.4,26]},
+ {id:'DET-CELL-02-FRAME-W',file:'Detention-Wing-cell-02-fixed-frame-1.png',x:973.33,y:810.00,w:6.67,h:210.00,crop:[0,0,23,717]},
+ {id:'DET-CELL-02-FRAME-E',file:'Detention-Wing-cell-02-fixed-frame-2.png',x:1128.00,y:810.00,w:6.67,h:210.00,crop:[0,0,23,717]},
+ {id:'DET-CELL-02-SILL',file:'Detention-Wing-cell-02-fixed-frame-3.png',x:980.00,y:1020.00,w:148.00,h:7.41,crop:[25.6,0,505.9,26]},
+ {id:'DET-CELL-01-SCONCE',file:'Detention-Wing-cell-01-sconce.png',x:814.00,y:836.89,w:13.33,h:25.93},
+ {id:'DET-CELL-02-SCONCE',file:'Detention-Wing-cell-02-sconce.png',x:1117.00,y:836.89,w:11.85,h:25.93},
+ {id:'DET-CELL-01-COMPACT-FIXTURE',file:'Detention-Wing-cell-01-compact-fixture.png',x:796.44,y:836.15,w:11.85,h:25.19},
+ {id:'DET-CELL-02-COMPACT-FIXTURE',file:'Detention-Wing-cell-02-compact-fixture.png',x:1139.41,y:836.15,w:10.37,h:25.19},
+ {id:'DET-CELL-01-IDENTITY-PLATE',file:'Detention-Wing-cell-01-identity-plate.png',x:910.00,y:917.63,w:25.93,h:15.56},
+ {id:'DET-CELL-02-IDENTITY-PLATE',file:'Detention-Wing-cell-02-identity-plate.png',x:1086.00,y:917.63,w:25.19,h:15.56},
+ {id:'DET-CELL-01-DRAIN',file:'Detention-Wing-cell-01-drain.png',x:900.89,y:1001.33,w:28.89,h:17.04},
+ {id:'DET-CELL-02-DRAIN',file:'Detention-Wing-cell-02-drain.png',x:1089.78,y:1001.33,w:29.63,h:17.04},
+ {id:'DET-CELL-01-CLOSED-SHADOW',file:'Detention-Wing-cell-01-closed-shadow.png',x:820.00,y:837.00,w:130.00,h:31.11,crop:[14.55,0,443.9,107],gate:0},
+ {id:'DET-CELL-02-CLOSED-SHADOW',file:'Detention-Wing-cell-02-closed-shadow.png',x:982.00,y:837.00,w:144.00,h:31.11,crop:[32.4,0,492.2,107],gate:1},
+];
+var PROP={
+ 'DET-SECURITY-DESK':{file:'Detention-Wing-security-desk.png',x:836.44,y:647.26,w:91.11,h:34.07,depth:678.37,fp:[840.8889,667.2593,84.4444,11.1111],solid:false},
+ 'DET-SECURITY-CHAIR':{file:'Detention-Wing-security-chair.png',x:866.81,y:673.19,w:34.07,h:24.44,depth:695.41,fp:[869.7778,687.2593,27.4074,8.1481]},
+ 'DET-CELL-01-COT':{file:'Detention-Wing-cell-01-cot.png',x:839.33,y:862.00,w:33.33,h:98.52,depth:975.00,fp:[826,860,60,115],solid:false},
+ 'DET-CELL-02-COT':{file:'Detention-Wing-cell-02-cot.png',x:1001.33,y:862.00,w:33.33,h:98.52,depth:975.00,fp:[988,860,60,115],solid:false},
+};
+/* Live cellblock geometry (verified by probe against the baseline
+   build; cross-checked at runtime in the registration readback). */
+var CELLS=[{x:818,w:134,cx:878},{x:980,w:148,cx:1048}];
+var FRONT={
+ 0:{file:'Detention-Wing-cell-01-gate-closed.png',srcW:483,hisW:141.48,plaque:'Detention-Wing-cell-01-plaque.png',plaqueW:24.44},
+ 1:{file:'Detention-Wing-cell-02-gate-closed.png',srcW:557,hisW:162.96,plaque:'Detention-Wing-cell-02-plaque.png',plaqueW:23.70}
+};
+var FRONT_Y=795, FRONT_H=38.52;
+var IM={}, stageDraws={}, propDraws={}, frontDraws={closed:[0,0],open:[0,0]};
+STAGE.forEach(function(e){ stageDraws[e.id]=0; var i=new Image(); i.src=DIR+e.file; IM[e.file]=i; });
+Object.keys(PROP).forEach(function(id){ propDraws[id]=0; var p=PROP[id]; if(!IM[p.file]){ var i=new Image(); i.src=DIR+p.file; IM[p.file]=i; } });
+Object.keys(FRONT).forEach(function(k){ var f=FRONT[k];
+  if(!IM[f.file]){ var i=new Image(); i.src=DIR+f.file; IM[f.file]=i; }
+  if(!IM[f.plaque]){ var j=new Image(); j.src=DIR+f.plaque; IM[f.plaque]=j; } });
+function ready(im){ return im&&im.complete&&im.naturalWidth>0; }
+function allReady(){ for(var k in IM) if(!ready(IM[k])) return false; return true; }
+function isRoom(r){ return r&&r.label&&r.label.indexOf('HOLDING')>=0; }
+function gateOpen(i){
+  var CB=window.HARBOR&&window.HARBOR.cellblock;
+  if(CB&&CB.doors) return !!CB.doors[i];
+  return false;
+}
+function paintStage(g){
+  for(var n=0;n<STAGE.length;n++){ var e=STAGE[n], im=IM[e.file];
+    if(e.gate!==undefined&&gateOpen(e.gate)) continue; /* closed-shadow only while the gate is closed */
+    if(ready(im)){
+      if(e.crop) g.drawImage(im,e.crop[0],e.crop[1],e.crop[2],e.crop[3],e.x,e.y,e.w,e.h);
+      else g.drawImage(im,e.x,e.y,e.w,e.h);
+      stageDraws[e.id]++; } }
+}
+function drawProp(g,f){
+  var p=PROP[f.__det]; if(!p) return false;
+  var im=IM[p.file]; if(!ready(im)) return true; /* claimed; art still loading */
+  g.drawImage(im,p.x,p.y,p.w,p.h); propDraws[f.__det]++;
+  return true;
+}
+/* ---- cell fronts in the existing cellInterior decor slot ----
+   Closed: Taco's full front, source-cropped to the live cell
+   width. Open: the same front with the gate span (the existing
+   owner's gate, cx-24 .. cx+24) left clear. The number plaque
+   rides the closed front. Everything else the cellblock decor
+   used to draw (bunk, fixture, posts, labels) is replaced by
+   Taco's props / stage pieces above. */
+function drawCellFront(g,i){
+  var c=CELLS[i], f=FRONT[i]; if(!c||!f) return;
+  var im=IM[f.file]; if(!ready(im)) return;
+  var liveW=c.w, scale=f.srcW/f.hisW;               /* source px per WU */
+  var cropW=liveW*scale, sx=(f.srcW-cropW)/2;       /* centred width crop */
+  var open=gateOpen(i);
+  if(!open){
+    g.drawImage(im,sx,0,cropW,im.naturalHeight,c.x,FRONT_Y,liveW,FRONT_H);
+    frontDraws.closed[i]++;
+    var pq=IM[f.plaque];
+    if(ready(pq)) g.drawImage(pq,c.cx-f.plaqueW/2,FRONT_Y+FRONT_H-11.11-1.5,f.plaqueW,11.11);
+  }else{
+    var g0=c.cx-24-c.x, g1=c.cx+24-c.x;             /* gate span, dest WU offsets */
+    var gsx0=sx+g0*scale, gsx1=sx+g1*scale;
+    g.drawImage(im,sx,0,gsx0-sx,im.naturalHeight,c.x,FRONT_Y,g0,FRONT_H);
+    g.drawImage(im,gsx1,0,sx+cropW-gsx1,im.naturalHeight,c.x+g1,FRONT_Y,liveW-g1,FRONT_H);
+    frontDraws.open[i]++;
+  }
+}
+/* ---- retire the relocated source desk's drawing (record + solid
+   stay: the existing owner keeps the collision, per Taco) ---- */
+var RETIRE=[
+ {type:'desk',x:840.8889,y:667.2593,w:84.4444,h:11.1111}
+];
+var retired=0;
+function retireLegacy(){
+  var m=(typeof MAPS!=='undefined')?MAPS.station:null; if(!m||!m.furn) return false;
+  var done=true;
+  RETIRE.forEach(function(t){
+    var f=m.furn.find(function(r){ return (r.type===t.type||r.type==='detOff')&&r.x===t.x&&r.y===t.y&&r.w===t.w&&r.h===t.h; });
+    if(!f){ done=false; return; }
+    if(f.type!=='detOff'){ f.type='detOff'; retired++; }
+  });
+  return done;
+}
+/* ---- add the y-sorted props as furn records on their footprints ---- */
+var pushed=false;
+function pushProps(){
+  var m=(typeof MAPS!=='undefined')?MAPS.station:null; if(!m||!m.furn) return false;
+  if(m.furn.some(function(r){ return r.__det; })) { pushed=true; return true; }
+  Object.keys(PROP).forEach(function(id){ var p=PROP[id];
+    var rec={type:'detProp',__det:id,x:p.fp[0],y:p.fp[1],w:p.fp[2],h:p.fp[3],solid:p.solid!==false};
+    m.furn.push(rec);
+    if(p.solid!==false){ if(m.solids) m.solids.push(rec); if(m.pedSolids) m.pedSolids.push(rec); }
+  });
+  pushed=true; return true;
+}
+/* ---- wraps ---- */
+var roomWrap=false, bridgeWrap=false, furnWrap=false, decorWrap=false;
+function installRoomWrap(){
+  if(roomWrap) return true;
+  if(typeof drawRoom!=='function') return false;
+  var prev=drawRoom;
+  drawRoom=function(r){
+    var res=prev.apply(this,arguments);
+    try{ if(state.map==='station'&&isRoom(r)) paintStage(ctx); }catch(e){}
+    return res;
+  };
+  roomWrap=true; return true;
+}
+function installBridge(){
+  if(bridgeWrap) return true;
+  var B=window.ROOKIE_V131_PRECINCT_BRIDGE;
+  if(!B||typeof B.furniture!=='function'||typeof B.room!=='function') return false;
+  var nb={}; for(var k in B) nb[k]=B[k];
+  nb.room=function(g,r){ var res=B.room(g,r);
+    try{ if(isRoom(r)) paintStage(g); }catch(e){}
+    return res; };
+  nb.furniture=function(g,f,ox,oy){ if(f&&f.__det!==undefined) return false; return B.furniture(g,f,ox,oy); };
+  if(typeof B.assetEpoch==='function')
+    nb.assetEpoch=function(){ return B.assetEpoch()+((allReady()&&(roomWrap||bridgeWrap))?8388608:0); };
+  nb.__detBridge=true;
+  window.ROOKIE_V131_PRECINCT_BRIDGE=nb;
+  bridgeWrap=true; return true;
+}
+function installFurn(){
+  if(furnWrap) return true;
+  if(typeof drawFurn!=='function') return false;
+  var prev=drawFurn;
+  drawFurn=function(f){
+    if(state.map==='station'&&f&&f.__det!==undefined){ drawProp(ctx,f); return; }
+    return prev.apply(this,arguments);
+  };
+  furnWrap=true; return true;
+}
+function installDecor(){
+  if(decorWrap) return true;
+  if(typeof drawDecor!=='function') return false;
+  var prev=drawDecor;
+  drawDecor=function(d,t){
+    if(state.map==='station'&&d&&d.t==='cellInterior'){ try{ drawCellFront(ctx,d.i); }catch(e){} return; }
+    return prev.apply(this,arguments);
+  };
+  decorWrap=true; return true;
+}
+/* ---- Batch 2 corrections (Taco Batch 2 QA, 2026-12-12): wall-pass
+   protection. The v135 wall kit paints the Holding north wall face
+   AFTER the stage cache and the depth queue when the player is deep
+   in the room, slicing the top of the security desk and the north-
+   wall fixtures (vent, archival art, planter, both practicals).
+   Same failure family as the Harbor Operations wall panels and the
+   Phase 6 plaque. The fix mirrors the Harbor Operations pattern:
+   after any wall_* tile lands on the campus canvas over a protected
+   rect, redraw that piece clipped to the tile's own rect, so nothing
+   outside the tile is repainted. No art, geometry, or collision
+   changes. ---- */
+var DETWALL=[
+ {file:'Detention-Wing-security-desk.png',rect:{x:836.44,y:647.26,w:91.11,h:34.07}},
+ {file:'Detention-Wing-vent-office.png',rect:{x:777.19,y:652.44,w:25.93,h:15.56}},
+ {file:'Detention-Wing-archival-art.png',rect:{x:1014.22,y:652.44,w:48.15,h:21.48}},
+ {file:'Detention-Wing-wall-planter.png',rect:{x:1077.93,y:653.93,w:28.15,h:24.44}},
+ {file:'Detention-Wing-practical-west.png',rect:{x:812.74,y:648.00,w:14.81,h:17.04}},
+ {file:'Detention-Wing-practical-east.png',rect:{x:1122.37,y:648.00,w:14.81,h:17.04}}
+];
+var detWallRedraws={}; DETWALL.forEach(function(p){ detWallRedraws[p.file]=0; });
+var detWallWrap=false;
+function installDetWall(){
+  if(detWallWrap) return true;
+  var kit=window.ROOKIE_V135_WALL_KIT;
+  if(!kit||typeof kit.drawInteriorModule!=='function') return false;
+  if(kit.__detWall){ detWallWrap=true; return true; }
+  var orig=kit.drawInteriorModule;
+  var wrapped=function(g,id,x,y,w,h){
+    var r=orig.apply(this,arguments);
+    try{
+      if(r&&typeof id==='string'&&id.indexOf('wall_')===0&&g&&g.canvas&&g.canvas.id==='v115CampusCanvas'){
+        var tw=(w==null?64:w), th=(h==null?48:h);
+        for(var i=0;i<DETWALL.length;i++){ var p=DETWALL[i],R=p.rect,im=IM[p.file];
+          if(ready(im)&&x<R.x+R.w&&x+tw>R.x&&y<R.y+R.h&&y+th>R.y){
+            g.save(); g.beginPath(); g.rect(x,y,tw,th); g.clip();
+            g.drawImage(im,R.x,R.y,R.w,R.h);
+            g.restore();
+            detWallRedraws[p.file]++;
+          }
+        }
+      }
+    }catch(e){}
+    return r;
+  };
+  var copy={}; for(var k in kit) copy[k]=kit[k];
+  copy.drawInteriorModule=wrapped; copy.__detWall=true;
+  window.ROOKIE_V135_WALL_KIT=copy;
+  detWallWrap=true; return true;
+}
+/* ---- Batch 2 corrections, part 2: campus foreground-wall pass.
+   The v115 campus renderer blits walls-atlas tiles in CAMPUS coords
+   at the end of the frame, over the queue and the static caches.
+   That pass slices the same protected pieces. This hook learns the
+   station transform from the security desk's own prop draw,
+   recognises campus-space wall tiles by their transform offset
+   (-380,-96 campus origin), and redraws any protected piece a tile
+   overlaps, clipped to the tile's own rect. Everything else passes
+   through untouched. ---- */
+var detWall2Redraws={}; DETWALL.forEach(function(p){ detWall2Redraws[p.file]=0; });
+var detStationTr=null, detWall2Wrap=false;
+function installDetWall2(){
+  if(detWall2Wrap) return true;
+  var proto=CanvasRenderingContext2D.prototype;
+  if(proto.__detWall2){ detWall2Wrap=true; return true; }
+  var orig=proto.drawImage;
+  proto.drawImage=function(img){
+    var r=orig.apply(this,arguments);
+    try{
+      var cv=this.canvas;
+      if(cv&&cv.id==='v115CampusCanvas'&&img&&img.src){
+        var src=img.src;
+        if(src.indexOf('Detention-Wing-security-desk.png')>=0){
+          var t0=this.getTransform(); detStationTr={a:t0.a,e:t0.e,f:t0.f};
+        } else if(detStationTr&&src.indexOf('walls-atlas.png')>=0){
+          var t=this.getTransform(), a=detStationTr.a;
+          if(Math.abs(t.a-a)<0.01&&Math.abs(t.e-(detStationTr.e-380*a))<2&&Math.abs(t.f-(detStationTr.f-96*a))<2){
+            var rest=Array.prototype.slice.call(arguments,1), dx,dy,dw,dh;
+            if(rest.length===4){ dx=rest[0]; dy=rest[1]; dw=rest[2]; dh=rest[3]; }
+            else if(rest.length===8){ dx=rest[4]; dy=rest[5]; dw=rest[6]; dh=rest[7]; }
+            if(dx!==undefined){
+              for(var i=0;i<DETWALL.length;i++){ var p=DETWALL[i],R=p.rect,im=IM[p.file];
+                var cx=R.x+380, cy=R.y+96;
+                if(ready(im)&&dx<cx+R.w&&dx+dw>cx&&dy<cy+R.h&&dy+dh>cy){
+                  this.save(); this.beginPath(); this.rect(dx,dy,dw,dh); this.clip();
+                  this.drawImage(im,cx,cy,R.w,R.h);
+                  this.restore();
+                  detWall2Redraws[p.file]++;
+                }
+              }
+            }
+          }
+        }
+      }
+    }catch(e){}
+    return r;
+  };
+  proto.__detWall2=true;
+  detWall2Wrap=true; return true;
+}
+/* ---- detWall3: after-frame restoration (Batch 2 corrections-2 successor,
+   for Taco's focused retest on EA781425): the campus foreground/chunk passes
+   re-cover the EAST wall pieces (archival art, wall planter, east practical)
+   through draws the detWall2 hook cannot see, because v115CampusCanvas is
+   the final presented canvas and its chunks are composited offscreen. This
+   hook learns the station-frame transform from the security desk's own draw
+   on the campus canvas, then a requestAnimationFrame callback (registered
+   after the game's own loop, so it runs after the frame renders, before
+   paint) redraws the six DETWALL pieces at their campus rects. Occlusion
+   matches the game's own foreground wall pass. Rendering only; no art,
+   position, room or collision changes. ---- */
+var detWall3Redraws={}; DETWALL.forEach(function(p){ detWall3Redraws[p.file]=0; });
+var detWall3Wrap=false, detTr3=null, detTr3At=0;
+function installDetWall3(){
+  if(detWall3Wrap) return true;
+  var proto=CanvasRenderingContext2D.prototype;
+  if(proto.__detWall3){ detWall3Wrap=true; return true; }
+  var orig=proto.drawImage;
+  proto.drawImage=function(img){
+    var r=orig.apply(this,arguments);
+    try{
+      if(img&&img.src&&img.src.indexOf('Detention-Wing-security-desk.png')>=0&&this.canvas&&this.canvas.id==='v115CampusCanvas'){
+        var A=arguments;
+        if(A.length===5&&Math.abs(A[1]-836.44)<2&&Math.abs(A[2]-647.26)<2){
+          var t=this.getTransform(); if(t&&t.a){ detTr3={a:t.a,e:t.e,f:t.f}; detTr3At=performance.now(); }
+        }
+      }
+    }catch(e){}
+    return r;
+  };
+  proto.__detWall3=true;
+  function detRaf(){
+    try{
+      if(detTr3&&(performance.now()-detTr3At)<700){
+        var cv=document.getElementById('v115CampusCanvas');
+        if(cv){
+          var g=cv.getContext('2d'); if(g){
+            var a=detTr3.a, ex=detTr3.e-380*a, fy=detTr3.f-96*a;
+            g.save(); g.setTransform(a,0,0,a,ex,fy);
+            for(var i=0;i<DETWALL.length;i++){ var p=DETWALL[i],R=p.rect,im=IM[p.file];
+              if(!ready(im)) continue;
+              var cx=R.x+380, cy=R.y+96;
+              var sx=a*cx+ex, sy=a*cy+fy;
+              if(sx+R.w*a<-24||sy+R.h*a<-24||sx>cv.width+24||sy>cv.height+24) continue;
+              g.drawImage(im,cx,cy,R.w,R.h); detWall3Redraws[p.file]++;
+            }
+            g.restore();
+          }
+        }
+      }
+    }catch(e){}
+    requestAnimationFrame(detRaf);
+  }
+  requestAnimationFrame(detRaf);
+  detWall3Wrap=true; return true;
+}
+
+var tries=0;
+var iv=setInterval(function(){
+  tries++;
+  retireLegacy(); pushProps();
+  installRoomWrap(); installBridge(); installFurn(); installDecor(); installDetWall(); installDetWall2(); installDetWall3();
+  if(tries>240){ clearInterval(iv); }
+},250);
+/* ---- registration readback ---- */
+window.__DET_REGISTRATION={
+  version:'detention-wing-v1.1-batch2',
+  wraps:function(){ return {room:roomWrap,bridge:bridgeWrap,furn:furnWrap,decor:decorWrap,retired:retired,pushed:pushed,detWall:detWallWrap,detWallRedraws:detWallRedraws,detWall2:detWall2Wrap,detWall2Redraws:detWall2Redraws,detWall3:detWall3Wrap,detWall3Redraws:detWall3Redraws}; },
+  entries:function(){
+    var out=[];
+    STAGE.forEach(function(e){ out.push({id:e.id,kind:'stage',file:e.file,origin:{x:e.x,y:e.y},size:{w:e.w,h:e.h},crop:e.crop||null,gate:(e.gate!==undefined?e.gate:null),draws:stageDraws[e.id]}); });
+    Object.keys(PROP).forEach(function(id){ var p=PROP[id];
+      out.push({id:id,kind:'prop',file:p.file,origin:{x:p.x,y:p.y},size:{w:p.w,h:p.h},depthKey:p.depth,footprint:p.fp,draws:propDraws[id]}); });
+    Object.keys(FRONT).forEach(function(k){ var f=FRONT[k];
+      out.push({id:'DET-CELL-0'+(Number(k)+1)+'-FRONT',kind:'decor-front',file:f.file,origin:{x:CELLS[k].x,y:FRONT_Y},size:{w:CELLS[k].w,h:FRONT_H},drawsClosed:frontDraws.closed[k],drawsOpen:frontDraws.open[k]}); });
+    return out;
+  },
+  records:function(){
+    var m=(typeof MAPS!=='undefined')?MAPS.station:null; if(!m) return [];
+    return m.furn.filter(function(r){ return r.__det||r.type==='detOff'; })
+      .map(function(r){ return {type:r.type,det:r.__det||null,x:r.x,y:r.y,w:r.w,h:r.h,solid:r.solid}; });
+  },
+  cells:function(){
+    var CB=window.HARBOR&&window.HARBOR.cellblock;
+    if(!CB) return null;
+    return {cells:CB.cells,doors:CB.doors.slice(),occupant:[CB.occupant(0),CB.occupant(1)]};
+  }
+};
+})();
+
+
+/* ==== ROOKIE MOTOR POOL (Garage) — Taco Harbor Motor Pool v1.1 production handoff,
+   integrated by Loko 2026-12-12 (Batch 3, checkpoint 1). Isolated module: it draws
+   Taco's production stage layers + 4 y-sorted props for the GARAGE room only, retires
+   the bridge's legacy garageDetails workbench crop (single draw owner), and registers
+   the 4 furniture footprints as solids via the Briefing pattern (furn record mirrored
+   into MAPS.station.solids/pedSolids) — flagged for Taco's QA. The existing solid
+   service-tool cabinet (1690,670,124,38) and all vehicle systems are untouched.
+   MP-BAY-STENCILS-REFERENCE is NOT integrated (preview only; the engine owns the
+   runtime stencils). North-strip pieces carry Harbor Operations-style clip-protected
+   redraws against both late wall passes. Registration: window.__MP_REGISTRATION. */
+(function(){
+'use strict';
+var ROOM={x:1156,y:648,w:768,h:512};
+function isRoom(r){ return r&&r.label&&r.label.indexOf('GARAGE')>=0; }
+var ASSET='assets/motor-pool/';
+var STAGE=[
+ ['MP-FLOOR','MP-FLOOR-v1.0.png',1156,648,768,512],
+ ['MP-FLOOR-DRAIN-W','MP-FLOOR-DRAIN-W-v1.0.png',1172.28269,743.16522,9.76961,405.70435],
+ ['MP-FLOOR-DRAIN-E','MP-FLOOR-DRAIN-E-v1.0.png',1898.49046,925.70435,9.76961,222.05217],
+ ['MP-SAFETY-PAINT','MP-SAFETY-PAINT-v1.0.png',1191.82191,714.22609,698.52721,434.64348],
+ /* JUDGMENT CALL (flagged for Taco): the engine's bay stencils/labels/arrow live
+    inside the legacy garage plate image that MP-FLOOR replaces (the base game
+    draws that plate in drawRoom). Taco's composite shows the stencils over his
+    floor, so his REFERENCE layer is drawn here at his registered geometry —
+    exactly one copy, no doubling. One-line removal if his QA disagrees. */
+ ['MP-BAY-STENCILS','MP-BAY-STENCILS-REFERENCE-v1.0.png',1316.11307,706.43478,436.37597,192.55652],
+ ['MP-WARM-POOL','MP-WARM-POOL-v1.0.png',1156,680.27826,768,391.7913],
+ ['MP-CONTACT-SHADOWS','MP-CONTACT-SHADOWS-v1.0.png',1172.28269,694.1913,741.9477,249.32174],
+ ['MP-NORTH-WALL-W','MP-NORTH-WALL-W-v1.0.png',1156,648,149.25795,63.44348],
+ ['MP-NORTH-WALL-E','MP-NORTH-WALL-E-v1.0.png',1353.02049,648,570.97951,63.44348],
+ ['MP-CONDUIT','MP-CONDUIT-v1.0.png',1158.71378,647.44348,759.85866,69.56522],
+ ['MP-ASSIGNMENT-BOARD','MP-ASSIGNMENT-BOARD-v1.0.png',1248.81131,659.13043,48.84806,50.64348],
+ ['MP-PEGBOARD','MP-PEGBOARD-v1.0.png',1692.24311,667.47826,216.01696,36.73043],
+ ['MP-PPE-HOSE','MP-PPE-HOSE-v1.0.png',1528.8735,653.0087,113.43604,53.98261],
+ ['MP-SIDE-VENT','MP-SIDE-VENT-v1.0.png',1879.49399,747.61739,30.9371,33.3913],
+ ['MP-SIGN','MP-SIGN-v1.0.png',1712.86784,651.33913,138.94558,17.8087],
+ ['MP-TIRE-RACK','MP-TIRE-RACK-v1.0.png',1872.98092,783.7913,39.6212,87.37391],
+ ['MP-CAGE-N01','MP-CAGE-N01-v1.0.png',1186.9371,635.75652,23.88127,18.92174],
+ ['MP-CAGE-N02','MP-CAGE-N02-v1.0.png',1255.32438,635.75652,23.88127,18.92174],
+ ['MP-CAGE-N03','MP-CAGE-N03-v1.0.png',1372.55972,635.75652,23.88127,18.92174],
+ ['MP-CAGE-N04','MP-CAGE-N04-v1.0.png',1440.40424,635.75652,23.88127,18.92174],
+ ['MP-CAGE-N05','MP-CAGE-N05-v1.0.png',1511.5053,635.75652,23.88127,18.92174],
+ ['MP-CAGE-N06','MP-CAGE-N06-v1.0.png',1578.80707,635.75652,23.88127,18.92174],
+ ['MP-CAGE-N07','MP-CAGE-N07-v1.0.png',1646.65159,635.75652,23.88127,18.92174],
+ ['MP-CAGE-N08','MP-CAGE-N08-v1.0.png',1713.95336,635.75652,23.88127,18.92174],
+ ['MP-CAGE-N09','MP-CAGE-N09-v1.0.png',1782.88339,635.75652,23.88127,18.92174],
+ ['MP-CAGE-N10','MP-CAGE-N10-v1.0.png',1855.06996,635.75652,23.88127,18.92174],
+ ['MP-CAGE-SIDE01','MP-CAGE-SIDE01-v1.0.png',1157.08551,766.53913,18.45371,37.28696],
+ ['MP-CAGE-SIDE02','MP-CAGE-SIDE02-v1.0.png',1157.08551,983.58261,18.45371,37.28696],
+ ['MP-CAGE-SIDE03','MP-CAGE-SIDE03-v1.0.png',1905.00353,766.53913,18.45371,37.28696],
+ ['MP-CAGE-SIDE04','MP-CAGE-SIDE04-v1.0.png',1905.00353,983.58261,18.45371,37.28696]
+];
+var PROP={
+ 'MP-LOCKERS':{file:'MP-LOCKERS-v1.0.png',x:1401.3258,y:655.23478,w:123.20565,h:62.33043,depth:715.89565,fp:[1405,700,110,15],solid:true},
+ 'MP-SUPPLY-RACK':{file:'MP-SUPPLY-RACK-v1.0.png',x:1176.62473,y:657.46087,w:72.72933,h:79.02609,depth:735.37391,fp:[1181,721,60,15],solid:true},
+ 'MP-WORKBENCH':{file:'MP-WORKBENCH-v1.0.png',x:1691.1576,y:686.4,w:219.2735,h:55.09565,depth:740.38261,fp:[1694,724,208,16],solid:true},
+ 'MP-SIDE-TOOLCHEST':{file:'MP-SIDE-TOOLCHEST-v1.0.png',x:1869.18163,y:867.82609,w:43.96325,h:58.43478,depth:923.47826,fp:[1875,907,28,16],solid:true}
+};
+/* pieces the late wall passes can slice: north strip + wall-mounted pieces */
+var PROTECT={};
+['MP-NORTH-WALL-W','MP-NORTH-WALL-E','MP-CONDUIT','MP-ASSIGNMENT-BOARD','MP-PEGBOARD','MP-PPE-HOSE','MP-SIGN','MP-SIDE-VENT','MP-TIRE-RACK',
+ 'MP-CAGE-N01','MP-CAGE-N02','MP-CAGE-N03','MP-CAGE-N04','MP-CAGE-N05','MP-CAGE-N06','MP-CAGE-N07','MP-CAGE-N08','MP-CAGE-N09','MP-CAGE-N10',
+ 'MP-CAGE-SIDE01','MP-CAGE-SIDE02','MP-CAGE-SIDE03','MP-CAGE-SIDE04','MP-LOCKERS','MP-WORKBENCH'].forEach(function(id){ PROTECT[id]=1; });
+var stageById={}, propById=PROP;
+STAGE.forEach(function(s){ stageById[s[0]]={id:s[0],file:s[1],x:s[2],y:s[3],w:s[4],h:s[5]}; });
+var imgs={}, drawCount={};
+function ready(file){ var im=imgs[file]; return im&&im.complete&&im.naturalWidth>0; }
+function load(file){
+  if(imgs[file]) return imgs[file];
+  var im=new Image(); im.src=ASSET+file; imgs[file]=im; return im;
+}
+STAGE.forEach(function(s){ load(s[1]); });
+Object.keys(PROP).forEach(function(id){ load(PROP[id].file); });
+function drawStagePiece(g,id){
+  var s=stageById[id]; if(!s||!ready(s.file)) return false;
+  g.drawImage(imgs[s.file],s.x,s.y,s.w,s.h); drawCount[id]=(drawCount[id]||0)+1; return true;
+}
+function drawPropById(g,id){
+  var p=PROP[id]; if(!p||!ready(p.file)) return false;
+  g.drawImage(imgs[p.file],p.x,p.y,p.w,p.h); drawCount[id]=(drawCount[id]||0)+1; return true;
+}
+function paintStage(g){
+  for(var i=0;i<STAGE.length;i++) drawStagePiece(g,STAGE[i][0]);
+}
+/* ---- wall-pass protection (Harbor Operations pattern, both passes) ---- */
+var mpWallRedraws={}, mpWall2Redraws={};
+function pieceRect(id){
+  if(stageById[id]) { var s=stageById[id]; return {x:s.x,y:s.y,w:s.w,h:s.h}; }
+  if(PROP[id]) { var p=PROP[id]; return {x:p.x,y:p.y,w:p.w,h:p.h}; }
+  return null;
+}
+function redrawProtected(g,trect,campusSpace){
+  Object.keys(PROTECT).forEach(function(id){
+    var r=pieceRect(id); if(!r) return;
+    var rr=campusSpace?{x:r.x+380,y:r.y+96,w:r.w,h:r.h}:r;
+    var ix=Math.max(rr.x,trect.x), iy=Math.max(rr.y,trect.y);
+    var ix2=Math.min(rr.x+rr.w,trect.x+trect.w), iy2=Math.min(rr.y+rr.h,trect.y+trect.h);
+    if(ix2<=ix||iy2<=iy) return;
+    var f=(stageById[id]?stageById[id].file:PROP[id].file);
+    if(!ready(f)) return;
+    var p=stageById[id]||PROP[id];
+    g.save(); g.beginPath(); g.rect(ix,iy,ix2-ix,iy2-iy); g.clip();
+    if(campusSpace) g.drawImage(imgs[f],p.x+380,p.y+96,p.w,p.h); else g.drawImage(imgs[f],p.x,p.y,p.w,p.h);
+    g.restore();
+    var bag=campusSpace?mpWall2Redraws:mpWallRedraws; bag[id]=(bag[id]||0)+1;
+  });
+}
+var kitWrap=false;
+function installMpWall(){
+  if(kitWrap) return true;
+  var kit=(typeof window!=='undefined')?window.ROOKIE_V135_WALL_KIT:null;
+  if(!kit||typeof kit.drawInteriorModule!=='function') return false;
+  if(kit.__mpWall) { kitWrap=true; return true; }
+  var prev=kit.drawInteriorModule;
+  kit.drawInteriorModule=function(g,room,mod){
+    var res=prev.apply(this,arguments);
+    try{
+      if(isRoom(room)&&mod&&typeof mod.id==='string'&&mod.id.indexOf('wall_')===0){
+        redrawProtected(g,{x:mod.x+380,y:mod.y+96,w:mod.w,h:mod.h},false);
+      }
+    }catch(e){}
+    return res;
+  };
+  kit.__mpWall=true; kitWrap=true; return true;
+}
+/* campus foreground pass: learns the station transform from any MP image draw */
+var mpT=null, hookWrap=false;
+function installMpWall2(){
+  if(hookWrap) return true;
+  var proto=(typeof CanvasRenderingContext2D!=='undefined')?CanvasRenderingContext2D.prototype:null;
+  if(!proto||typeof proto.drawImage!=='function') return false;
+  if(proto.__mpWall2) { hookWrap=true; return true; }
+  var orig=proto.drawImage;
+  var mpImgs=new Set(); Object.keys(imgs).forEach(function(f){ mpImgs.add(imgs[f]); });
+  proto.drawImage=function(img){
+    var res=orig.apply(this,arguments);
+    try{
+      if(!img||typeof img.width!=='number') return res;
+      var t=this.getTransform?this.getTransform():null; if(!t||!t.a) return res;
+      if(mpImgs.has(img)){
+        if(!mpT&&Math.abs(t.e)<4000&&Math.abs(t.f)<4000) mpT={a:t.a,e:t.e,f:t.f};
+        return res;
+      }
+      if(!mpT) return res;
+      if(img.width===128&&img.height===128&&arguments.length>=9){
+        var dx=arguments[5],dy=arguments[6],dw=arguments[7],dh=arguments[8];
+        if(Math.abs(dx-( -380*mpT.a))<2.5&&Math.abs(dy-(-96*mpT.a))<2.5){
+          var g=this; g.save(); g.setTransform(1,0,0,1,0,0);
+          var sx=mpT.e+dx, sy=mpT.f+dy;
+          var trect={x:(sx-mpT.e)/mpT.a+380,y:(sy-mpT.f)/mpT.a+96,w:dw/mpT.a,h:dh/mpT.a};
+          g.setTransform(mpT.a,0,0,mpT.a,mpT.e,mpT.f);
+          redrawProtected(g,trect,false);
+          g.restore();
+        }
+      }
+    }catch(e){}
+    return res;
+  };
+  proto.__mpWall2=true; hookWrap=true; return true;
+}
+/* ---- props: MAPS records (Briefing solid pattern) ---- */
+var pushed=false;
+function pushProps(){
+  var m=(typeof MAPS!=='undefined')?MAPS.station:null; if(!m||!m.furn) return false;
+  if(m.furn.some(function(r){ return r.__mp; })) { pushed=true; return true; }
+  Object.keys(PROP).forEach(function(id){ var p=PROP[id];
+    var rec={type:'mpProp',__mp:id,x:p.fp[0],y:p.depth-p.fp[3],w:p.fp[2],h:p.fp[3],solid:!!p.solid};
+    m.furn.push(rec);
+    if(rec.solid){ if(m.solids) m.solids.push(rec); if(m.pedSolids) m.pedSolids.push(rec); }
+  });
+  pushed=true; return true;
+}
+/* ---- wraps ---- */
+var roomWrap=false, bridgeWrap=false, furnWrap=false;
+function installRoomWrap(){
+  if(roomWrap) return true;
+  if(typeof drawRoom!=='function') return false;
+  var prev=drawRoom;
+  drawRoom=function(r){
+    var res=prev.apply(this,arguments);
+    try{ if(state.map==='station'&&isRoom(r)) paintStage(ctx); }catch(e){}
+    return res;
+  };
+  roomWrap=true; return true;
+}
+function installBridge(){
+  if(bridgeWrap) return true;
+  var B=(typeof window!=='undefined')?window.ROOKIE_V131_PRECINCT_BRIDGE:null;
+  if(!B) return false;
+  if(!B.__mpBridge){
+    if(typeof B.interiorDepthProps==='function'){
+      var prevProps=B.interiorDepthProps;
+      B.interiorDepthProps=function(room){
+        var list=prevProps.apply(this,arguments)||[];
+        try{
+          if(isRoom(room)){
+            Object.keys(PROP).forEach(function(id){ var p=PROP[id];
+              list.push({key:p.depth,mp:id,draw:function(g){ return drawPropById(g,id); }});
+            });
+          }
+        }catch(e){}
+        return list;
+      };
+    }
+    /* retire the bridge's legacy workbench crop: Taco's MP-WORKBENCH is the
+       single draw owner of the bench visual now */
+    if(typeof B.garageDetails==='function'){
+      B.garageDetails=function(){ return false; };
+    }
+    B.__mpBridge=true;
+  }
+  bridgeWrap=true; return true;
+}
+function installFurn(){
+  if(furnWrap) return true;
+  if(typeof drawFurn!=='function') return false;
+  var prev=drawFurn;
+  drawFurn=function(r){
+    if(r&&r.__mp){ try{ return drawPropById(ctx,r.__mp); }catch(e){ return false; } }
+    return prev.apply(this,arguments);
+  };
+  furnWrap=true; return true;
+}
+window.__MP_REGISTRATION={
+  room:function(){ return {x:ROOM.x,y:ROOM.y,w:ROOM.w,h:ROOM.h,label:'GARAGE'}; },
+  entries:function(){
+    var out=[];
+    STAGE.forEach(function(s){ out.push({id:s[0],kind:'stage',x:s[2],y:s[3],w:s[4],h:s[5],drawn:(drawCount[s[0]]||0)>0,draws:drawCount[s[0]]||0}); });
+    Object.keys(PROP).forEach(function(id){ var p=PROP[id];
+      out.push({id:id,kind:'prop',x:p.x,y:p.y,w:p.w,h:p.h,depth:p.depth,fp:p.fp,solid:p.solid,drawn:(drawCount[id]||0)>0,draws:drawCount[id]||0}); });
+    return out;
+  },
+  wraps:function(){ return {room:roomWrap,bridge:bridgeWrap,furn:furnWrap,pushed:pushed,mpWall:kitWrap,mpWall2:hookWrap,
+    mpWallRedraws:mpWallRedraws,mpWall2Redraws:mpWall2Redraws}; }
+};
+setInterval(function(){
+  pushProps(); installRoomWrap(); installBridge(); installFurn(); installMpWall(); installMpWall2();
+},250);
+pushProps(); installRoomWrap(); installBridge(); installFurn(); installMpWall(); installMpWall2();
+})();
+
+
+/* ==== ROOKIE PRECINCT THRESHOLDS — Taco Connecting Areas / Precinct Thresholds
+   v1.1 production handoff, integrated by Loko 2026-12-12 (Batch 3, checkpoint 2).
+   Art only, exactly per Taco's manifest: the two measured openings (Evidence
+   station x146-198, Records x556-608, both 52 WU) — three wall faces over the
+   matched solid wall runs, four jambs, two non-solid sills, two lamp glows with
+   their brass sconces, the EVIDENCE / RECORDS signs at Taco's registered anchors,
+   and the optional B-01 / B-02 plaques (both spots verified unoccupied in the
+   live build). NO collision, portal, floor-boundary, or interaction changes.
+   Pieces draw in drawRoom for any of the three rooms sharing the wall band
+   (Evidence / Records / Operations), guarded to one draw per piece per frame;
+   Harbor Operations-style clip-protected redraws keep the late wall passes from
+   slicing the face art. Registration: window.__TH_REGISTRATION. */
+(function(){
+'use strict';
+var ASSET='assets/thresholds/';
+/* id, file, x, y, w, h — Taco Threshold-Asset-Manifest.json placements (station WU) */
+var PIECES=[
+ ['TH-SILL-EVIDENCE','TH-SILL-EVIDENCE-v1.0.png',146,308,52,6],
+ ['TH-SILL-RECORDS','TH-SILL-RECORDS-v1.0.png',556,308,52,6],
+ ['TH-FACE-WEST','TH-FACE-WEST-v1.0.png',22,269,124,51],
+ ['TH-FACE-CENTER','TH-FACE-CENTER-v1.0.png',198,269,358,51],
+ ['TH-FACE-EAST','TH-FACE-EAST-v1.0.png',608,269,56,51],
+ ['TH-JAMB-EVIDENCE-W','TH-JAMB-LEFT-v1.0.png',132,267,14,54],
+ ['TH-JAMB-EVIDENCE-E','TH-JAMB-RIGHT-v1.0.png',198,267,14,54],
+ ['TH-JAMB-RECORDS-W','TH-JAMB-LEFT-v1.0.png',542,267,14,54],
+ ['TH-JAMB-RECORDS-E','TH-JAMB-RIGHT-v1.0.png',608,267,14,54],
+ ['TH-GLOW-WEST','TH-GLOW-v1.0.png',214,272,51,47],
+ ['TH-GLOW-EAST','TH-GLOW-v1.0.png',491,272,51,47],
+ ['TH-SCONCE-WEST','TH-SCONCE-WEST-v1.0.png',232,279,15,30],
+ ['TH-SCONCE-EAST','TH-SCONCE-EAST-v1.0.png',509,279,15,30],
+ ['TH-SIGN-EVIDENCE','TH-SIGN-EVIDENCE-v1.0.png',280,252,82,17],
+ ['TH-SIGN-RECORDS','TH-SIGN-RECORDS-v1.0.png',612,252,82,17],
+ ['TH-PLAQUE-B-01','TH-PLAQUE-B-01-v1.0.png',101,287,28,17],
+ ['TH-PLAQUE-B-02','TH-PLAQUE-B-02-v1.0.png',628,287,28,17]
+];
+var byId={}; PIECES.forEach(function(p){ byId[p[0]]={id:p[0],file:p[1],x:p[2],y:p[3],w:p[4],h:p[5]}; });
+var imgs={}, drawCount={}, lastStamp={};
+function ready(file){ var im=imgs[file]; return im&&im.complete&&im.naturalWidth>0; }
+PIECES.forEach(function(p){ if(!imgs[p[1]]){ var im=new Image(); im.src=ASSET+p[1]; imgs[p[1]]=im; } });
+function drawPiece(g,id){
+  var p=byId[id]; if(!p||!ready(p.file)) return false;
+  /* duplicate drawRoom calls within one frame land <1 ms apart; real frames
+     are >=8 ms apart even at 120 Hz — a 5 ms window separates the two */
+  var now=performance.now(); if(lastStamp[id]&&now-lastStamp[id]<5) return false; lastStamp[id]=now;
+  g.drawImage(imgs[p.file],p.x,p.y,p.w,p.h); drawCount[id]=(drawCount[id]||0)+1; return true;
+}
+function paintAll(g){ for(var i=0;i<PIECES.length;i++) drawPiece(g,PIECES[i][0]); }
+/* rooms sharing the wall band: Evidence, Records, Operations (label match —
+   rects verified live: EVIDENCE (12,12,368,288), RECORDS (388,12,376,288),
+   OPERATIONS south of the band) */
+function isBandRoom(r){
+  if(!r||!r.label) return false;
+  return r.label.indexOf('EVIDENCE')>=0||r.label.indexOf('RECORDS')>=0||r.label.indexOf('OPERATIONS')>=0;
+}
+/* ---- wall-pass protection (both late passes) ---- */
+var thWallRedraws={}, thWall2Redraws={};
+function redrawProtected(g,trect){
+  PIECES.forEach(function(p){
+    var px=p[2],py=p[3],pw=p[4],ph=p[5];
+    var ix=Math.max(px,trect.x), iy=Math.max(py,trect.y);
+    var ix2=Math.min(px+pw,trect.x+trect.w), iy2=Math.min(py+ph,trect.y+trect.h);
+    if(ix2<=ix||iy2<=iy) return;
+    if(!ready(p[1])) return;
+    g.save(); g.beginPath(); g.rect(ix,iy,ix2-ix,iy2-iy); g.clip();
+    g.drawImage(imgs[p[1]],px,py,pw,ph);
+    g.restore();
+    thWallRedraws[p[0]]=(thWallRedraws[p[0]]||0)+1;
+  });
+}
+var kitWrap=false;
+function installThWall(){
+  if(kitWrap) return true;
+  var kit=(typeof window!=='undefined')?window.ROOKIE_V135_WALL_KIT:null;
+  if(!kit||typeof kit.drawInteriorModule!=='function') return false;
+  if(kit.__thWall) { kitWrap=true; return true; }
+  var prev=kit.drawInteriorModule;
+  kit.drawInteriorModule=function(g,room,mod){
+    var res=prev.apply(this,arguments);
+    try{
+      if(isBandRoom(room)&&mod&&typeof mod.id==='string'&&mod.id.indexOf('wall_')===0){
+        redrawProtected(g,{x:mod.x+380,y:mod.y+96,w:mod.w,h:mod.h});
+      }
+    }catch(e){}
+    return res;
+  };
+  kit.__thWall=true; kitWrap=true; return true;
+}
+var thT=null, hookWrap=false;
+function installThWall2(){
+  if(hookWrap) return true;
+  var proto=(typeof CanvasRenderingContext2D!=='undefined')?CanvasRenderingContext2D.prototype:null;
+  if(!proto||typeof proto.drawImage!=='function') return false;
+  if(proto.__thWall2) { hookWrap=true; return true; }
+  var orig=proto.drawImage;
+  var thImgs=new Set(); Object.keys(imgs).forEach(function(f){ thImgs.add(imgs[f]); });
+  proto.drawImage=function(img){
+    var res=orig.apply(this,arguments);
+    try{
+      if(!img||typeof img.width!=='number') return res;
+      var t=this.getTransform?this.getTransform():null; if(!t||!t.a) return res;
+      if(thImgs.has(img)){
+        if(!thT&&Math.abs(t.e)<4000&&Math.abs(t.f)<4000) thT={a:t.a,e:t.e,f:t.f};
+        return res;
+      }
+      if(!thT) return res;
+      if(img.width===128&&img.height===128&&arguments.length>=9){
+        var dx=arguments[5],dy=arguments[6],dw=arguments[7],dh=arguments[8];
+        if(Math.abs(dx-(-380*thT.a))<2.5&&Math.abs(dy-(-96*thT.a))<2.5){
+          var g=this; g.save(); g.setTransform(1,0,0,1,0,0);
+          var sx=thT.e+dx, sy=thT.f+dy;
+          var trect={x:(sx-thT.e)/thT.a+380,y:(sy-thT.f)/thT.a+96,w:dw/thT.a,h:dh/thT.a};
+          g.setTransform(thT.a,0,0,thT.a,thT.e,thT.f);
+          /* count campus-pass redraws separately */
+          var before={}; PIECES.forEach(function(pi){ before[pi[0]]=thWallRedraws[pi[0]]||0; });
+          redrawProtected(g,trect);
+          PIECES.forEach(function(pi){ var d=(thWallRedraws[pi[0]]||0)-before[pi[0]]; if(d>0) thWall2Redraws[pi[0]]=(thWall2Redraws[pi[0]]||0)+d; });
+          g.restore();
+        }
+      }
+    }catch(e){}
+    return res;
+  };
+  proto.__thWall2=true; hookWrap=true; return true;
+}
+/* ---- bridge epoch bump: the station room cache renders ONCE at boot,
+   before these images finish loading; when allReady() flips, the epoch
+   changes and the cache re-renders with the pieces drawable (the Batch 1/2
+   modules' mechanism; TH bit = 2^25) ---- */
+function allReady(){ for(var f in imgs){ var im=imgs[f]; if(!(im&&im.complete&&im.naturalWidth>0)) return false; } return true; }
+var bridgeWrap=false;
+function installThBridge(){
+  if(bridgeWrap) return true;
+  var B=window.ROOKIE_V131_PRECINCT_BRIDGE;
+  if(!B||typeof B.assetEpoch!=='function') return false;
+  if(B.__thBridge){ bridgeWrap=true; return true; }
+  var nb={}; for(var k in B) nb[k]=B[k];
+  nb.assetEpoch=function(){ return B.assetEpoch()+(allReady()?33554432:0); };
+  nb.__thBridge=true;
+  window.ROOKIE_V131_PRECINCT_BRIDGE=nb;
+  bridgeWrap=true; return true;
+}
+/* ---- wraps ---- */
+var roomWrap=false, dbg={calls:0,labels:{},maps:{},bandHits:0,paintCalls:0};
+function installRoomWrap(){
+  if(roomWrap) return true;
+  if(typeof drawRoom!=='function') return false;
+  var prev=drawRoom;
+  drawRoom=function(r){
+    var res=prev.apply(this,arguments);
+    try{
+      dbg.calls++;
+      var lb=r?(r.label||'?'):'null'; dbg.labels[lb]=(dbg.labels[lb]||0)+1;
+      var mp=(typeof state!=='undefined')?state.map:'?'; dbg.maps[mp]=(dbg.maps[mp]||0)+1;
+      if(state.map==='station'&&isBandRoom(r)){ dbg.bandHits++; paintAll(ctx); }
+    }catch(e){ dbg.err=String(e&&e.message||e); }
+    return res;
+  };
+  roomWrap=true; return true;
+}
+window.__TH_REGISTRATION={
+  entries:function(){
+    return PIECES.map(function(p){ return {id:p[0],x:p[2],y:p[3],w:p[4],h:p[5],drawn:(drawCount[p[0]]||0)>0,draws:drawCount[p[0]]||0}; });
+  },
+  wraps:function(){ return {room:roomWrap,thWall:kitWrap,thWall2:hookWrap,thWallRedraws:thWallRedraws,thWall2Redraws:thWall2Redraws,dbg:dbg,
+    imgReady:PIECES.map(function(p){ var im=imgs[p[1]]; return {id:p[0],complete:im?im.complete:null,naturalWidth:im?im.naturalWidth:null,src:im?im.src:null}; })}; }
+};
+/* ---- bridge room() wrap: the CONNECTED campus painter paints station
+   rooms through ROOKIE_V131_PRECINCT_BRIDGE.room(g, r) — the Batch 1/2
+   modules' live hook. The classic drawRoom wrap above only covers the
+   standalone station path. Chains onto whichever bridge copy is current;
+   the interval re-wraps if another module replaces the bridge later. ---- */
+var thRoomWrap=false;
+function installThRoom(){
+  var B=window.ROOKIE_V131_PRECINCT_BRIDGE;
+  if(!B||typeof B.room!=='function') return false;
+  if(B.__thRoom){ thRoomWrap=true; return true; }
+  var nb={}; for(var k in B) nb[k]=B[k];
+  var prevRoom=B.room;
+  nb.room=function(g,r){
+    var res=prevRoom.apply(this,arguments);
+    try{ if(isBandRoom(r)) paintAll(g); }catch(e){}
+    return res;
+  };
+  if(typeof B.assetEpoch==='function'&&!nb.__thBridge){
+    nb.assetEpoch=function(){ return B.assetEpoch()+(allReady()?33554432:0); };
+    nb.__thBridge=true;
+  }
+  nb.__thRoom=true;
+  window.ROOKIE_V131_PRECINCT_BRIDGE=nb;
+  thRoomWrap=true; return true;
+}
+setInterval(function(){ installRoomWrap(); installThWall(); installThWall2(); installThBridge(); installThRoom(); },250);
+installRoomWrap(); installThWall(); installThWall2();
+})();
+
+
+/* =====================================================================
+   HARBOR OPERATIONS — FINAL NPC CORRECTIONS (Loko, 2026-12-10).
+   ISOLATED COPY ONLY (rookie-harbor-operations-2). Jay's order after
+   Taco's independent QA (overall design SATISFACTORY; three targeted
+   NPC corrections only; refreshment cabinetry ACCEPTED as delivered —
+   not touched). Presentation/posture only: no art changed, no IDs,
+   dialogue, spots or progression changed.
+
+   1. MAYA (Intake) — the corrections-round foreground mask (depth 884,
+      counter front-face band at station y 748-771) left her head and
+      shoes visible as disconnected pieces because her post (280,784)
+      put 13 WU of legs BELOW the counter's base (771). Her npc post
+      moves to (280,773): feet at the counter base, the mask occludes
+      her midsection exactly between the counter's front-face top and
+      its base, head/shoulders read above the counter — one person
+      seated at her workstation, no dangling fragments. Post is a
+      visual anchor only; caper:maya spot (280,806), her dialogue and
+      the Caper chain are untouched (verified by real input).
+
+   2. ROSA (Lobby) — her family post (700,850) stood her on the
+      visitor side of the reception workstation, south of the front
+      counter (footprint 659,783,88,32). Her npc post moves to
+      (700,782), INSIDE the staff pocket between the rear counter
+      (footprint ends y 754) and the front counter (starts y 783):
+      the front counter's image (visual top y 760, depth key 815)
+      now occludes her legs, her torso/head read above it against
+      the rear counter — naturally BEHIND the workstation. The
+      reception spot (646,806) and caper:family:rosa spot (700,870)
+      are untouched; both interactions verified from the visitor
+      side by real input. Duplicate prevention (Rosa selected as
+      player) is sync-level and unaffected.
+
+   3. OFFICER CHEN (Lobby) — in the connected campus build Chen is
+      a legacy actor sourced from HARBOR.connectedOriginalStation
+      at (555,692): the narrow gap between the two north wall panels,
+      where his sprite overlaps the architectural pillar/spine. His
+      legacy post moves to (466,1002): open lobby floor beside the
+      south wall, west of the main entrance (door axis x 532, spot
+      (568,986)), clear of every doorway (N 546,642 / W 382,792 /
+      E 766,792 / S 532,1030), clear of the medallion circulation
+      (x 521-631) and of all furniture footprints. Size (56), shadow,
+      identity, talk ('chen' -> legacy:chen -> connectedLegacyReception)
+      unchanged; the campus sync builds his actor + talk spot from
+      this entry, so both move together.
+
+   Re-applied on a light interval (house precedent: the HB module's
+   own renameCooler / signage lift polls) because the Caper/family
+   modules push these npc entries after this module first runs.
+   ===================================================================== */
+(function(){
+  var MAYA_Y=780, ROSA_Y=782, CHEN_X=466, CHEN_Y=1002;
+  function fix(){
+    try{
+      var m=MAPS.station;
+      if(m&&m.npcs){
+        for(var i=0;i<m.npcs.length;i++){ var n=m.npcs[i];
+          if(n.talk==='caperMaya'){ n.x=143; n.y=MAYA_Y; }
+          if(n.talk==='caperFamilyrosa'){ n.x=700; n.y=ROSA_Y; }
+        }
+      }
+      var orig=window.HARBOR&&window.HARBOR.connectedOriginalStation;
+      if(orig){ for(var j=0;j<orig.length;j++){ var o=orig[j];
+        if(o.talk==='chen'){ o.x=CHEN_X; o.y=CHEN_Y; } } }
+    }catch(e){}
+  }
+  fix(); setInterval(fix,1000);
+  window.__HB2_NPC={
+    version:'harbor-ops-npc-corrections-v2',
+    posts:function(){
+      var out={};
+      try{ var m=MAPS.station;
+        for(var i=0;i<m.npcs.length;i++){ var n=m.npcs[i];
+          if(n.talk==='caperMaya') out.maya={x:n.x,y:n.y};
+          if(n.talk==='caperFamilyrosa') out.rosa={x:n.x,y:n.y}; }
+        var orig=window.HARBOR&&window.HARBOR.connectedOriginalStation;
+        if(orig) for(var j=0;j<orig.length;j++){ if(orig[j].talk==='chen') out.chen={x:orig[j].x,y:orig[j].y}; }
+      }catch(e){}
+      return out;
+    }
+  };
+})();
+
+/* Phase 5 signage fix (Taco candidate-QA follow-up): the Caper module places
+   its physical BREAK ROOM wall sign at station y 43, authored for the classic
+   kitchen; the approved production upper cabinets (top edge y 27.75) cover
+   it completely. Following the redesign's own relocation precedent
+   (caperNotice -> (1879,61), caperTrash -> (1870,247)), the sign is lifted
+   to y 24 so it reads on the wall band above the cabinets, as in Taco's
+   approved v1.1 mockup. No artwork changed. (The PRECINCT 9 plaque, LO-09,
+   is a separate escalated item: the campus wall-face pass paints over its
+   plate copy — see the Phase 5 report.) */
+(function(){
+  function lift(){
+    try{
+      var m=(typeof MAPS!=='undefined')?MAPS.station:null; if(!m||!m.decors) return;
+      for(var i=0;i<m.decors.length;i++){ var d=m.decors[i];
+        if(d.t==='caperBreakSign'&&d.y!==24){ d.y=24; d.dy=24; } }
+    }catch(e){}
+  }
+  lift(); setInterval(lift,1000);
+})();
+
+
+
 /* Reception V1: retained artwork, measured sprite atlas, existing footprints and interactions. */
 
 (function(){
@@ -31795,7 +34717,7 @@ window.HARBOR.landscape={spec:spec,placed:placed,cache:cache};})();
 
     "rosa": {
 
-      "heightInWorld": 62,
+      "heightInWorld": 44.5,
 
       "sourceHeight": 172,
 
@@ -31999,7 +34921,7 @@ window.HARBOR.landscape={spec:spec,placed:placed,cache:cache};})();
 
     "kaleb": {
 
-      "heightInWorld": 56,
+      "heightInWorld": 46,
 
       "sourceHeight": 162,
 
@@ -32203,7 +35125,7 @@ window.HARBOR.landscape={spec:spec,placed:placed,cache:cache};})();
 
     "gigi": {
 
-      "heightInWorld": 48,
+      "heightInWorld": 38,
 
       "sourceHeight": 141,
 
@@ -32407,7 +35329,7 @@ window.HARBOR.landscape={spec:spec,placed:placed,cache:cache};})();
 
     "lingling": {
 
-      "heightInWorld": 48,
+      "heightInWorld": 38,
 
       "sourceHeight": 143,
 
@@ -32817,7 +35739,7 @@ window.HARBOR.landscape={spec:spec,placed:placed,cache:cache};})();
 
       "sheet": "station",
 
-      "heightInWorld": 66,
+      "heightInWorld": 58,
 
       "sourceHeight": 206,
 
@@ -33029,7 +35951,7 @@ window.HARBOR.landscape={spec:spec,placed:placed,cache:cache};})();
 
       "sheet": "station",
 
-      "heightInWorld": 66,
+      "heightInWorld": 56,
 
       "sourceHeight": 212,
 
@@ -33241,7 +36163,7 @@ window.HARBOR.landscape={spec:spec,placed:placed,cache:cache};})();
 
       "sheet": "station",
 
-      "heightInWorld": 66,
+      "heightInWorld": 55,
 
       "sourceHeight": 217,
 
@@ -33453,7 +36375,7 @@ window.HARBOR.landscape={spec:spec,placed:placed,cache:cache};})();
 
       "sheet": "station",
 
-      "heightInWorld": 62,
+      "heightInWorld": 55,
 
       "sourceHeight": 215,
 
@@ -33730,6 +36652,22 @@ window.HARBOR.landscape={spec:spec,placed:placed,cache:cache};})();
 ,sheet=new Image(),frames={},floor=null,floorBuilds=0,spriteBuilds=0,motions=new Map();
 
  assignGameAsset(sheet,'assets/precinct9-v1/'+spec.source.file);var stationSheet=new Image();assignGameAsset(stationSheet,'assets/precinct9-v1/'+spec.sources.station.file);
+/* FI2 (Dec 10, 2026): station ambient family appearances draw from Taco's delivered
+   eight-direction packages (the Family Integration 1 frame banks) instead of the
+   family-visitor atlas. Per family key: 8 facing rows x [idle, step A, step B] canvases
+   at the Taco contract scale (54 WU per 292 source px, ground line 316 of the 256x342
+   frame), pre-scaled WITH smoothing (family standard). Officers/Maya/Tessa and Jay keep
+   the atlas path untouched. Step poses are the measured max-spread contact poses. */
+var FAM_PACK={rosa:{folder:'assets/rosa-proof/',prefix:'rosa'},kaleb:{folder:'assets/family-integration/',prefix:'kaleb'},gigi:{folder:'assets/family-integration/',prefix:'gigi'},lingling:{folder:'assets/family-integration/',prefix:'saritah'}};
+var FAM_DIRS8=['south','north','west','east','southeast','southwest','northeast','northwest'];
+var FAM_ROW={down:0,up:1,left:2,right:3,'down-right':4,'down-left':5,'up-right':6,'up-left':7,south:0,north:1,west:2,east:3,southeast:4,southwest:5,northeast:6,northwest:7};
+var FAM_PICKS={rosa:{south:[3,7],north:[2,6],west:[1,5],east:[1,5],southeast:[4,5],southwest:[4,5],northeast:[1,8],northwest:[1,8]},kaleb:{south:[3,7],north:[1,5],west:[1,5],east:[1,5],southeast:[4,5],southwest:[4,5],northeast:[1,8],northwest:[1,8]},gigi:{south:[3,6],north:[1,5],west:[1,5],east:[1,5],southeast:[4,5],southwest:[4,5],northeast:[1,8],northwest:[1,8]},lingling:{south:[3,7],north:[2,5],west:[1,5],east:[1,5],southeast:[4,5],southwest:[4,5],northeast:[1,8],northwest:[1,8]}};
+var FAM_GROUND=316*54/292,famImages={},famFacing={};
+function famFace(dx,dy){var i=((Math.round(Math.atan2(dy,dx)/(Math.PI/4))%8)+8)%8;return['right','down-right','down','down-left','left','up-left','up','up-right'][i];}
+function famDir(id,fallback,moving){return moving&&famFacing[id]?famFacing[id]:fallback;}
+function famLoad(key){var P=FAM_PACK[key],bank={};FAM_DIRS8.forEach(function(d){var idle=new Image();assignGameAsset(idle,P.folder+P.prefix+'-'+d+'-idle-01.png');var pk=FAM_PICKS[key][d],walk=pk.map(function(n){var im=new Image();assignGameAsset(im,P.folder+P.prefix+'-'+d+'-walk-0'+n+'.png');return im;});bank[d]={idle:idle,walk:walk};});famImages[key]=bank;}
+Object.keys(FAM_PACK).forEach(famLoad);
+function famFrames(key){var bank=famImages[key];if(!bank)return null;for(var di=0;di<8;di++){var e=bank[FAM_DIRS8[di]];if(!ready(e.idle)||!ready(e.walk[0])||!ready(e.walk[1]))return null;}var S=54/292,out=[];FAM_DIRS8.forEach(function(d){var e=bank[d];[e.idle,e.walk[0],e.walk[1]].forEach(function(im){var c=document.createElement('canvas');c.width=256;c.height=342;var g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,0,0);out.push(c);});});frames[key]=out;spriteBuilds++;return out;}
 
  var lobbyFurn=m.furn.filter(function(f){return /^hc/.test(f.type);});
 
@@ -33853,19 +36791,19 @@ window.HARBOR.landscape={spec:spec,placed:placed,cache:cache};})();
 
  // One cache/scale convention for the newly authored family and visitor atlas.
 
- function actorFrames(key){if(frames[key])return frames[key];var a=spec.actors[key];var image=a&&a.sheet==='station'?stationSheet:sheet;if(!a||!ready(image))return null;var scale=a.heightInWorld/a.sourceHeight;
+ function actorFrames(key){if(frames[key])return frames[key];if(FAM_PACK[key])return famFrames(key);var a=spec.actors[key];var image=a&&a.sheet==='station'?stationSheet:sheet;if(!a||!ready(image))return null;var scale=a.heightInWorld/a.sourceHeight;
 
   frames[key]=a.frames.map(function(f){var r=f.rect,c=document.createElement('canvas');c.width=Math.round(r[2]*scale);c.height=Math.round(r[3]*scale);var g=c.getContext('2d');g.imageSmoothingEnabled=false;if(f.mirror){g.translate(c.width,0);g.scale(-1,1);}g.drawImage(image,r[0],r[1],r[2],r[3],0,0,c.width,c.height);return c;});spriteBuilds++;return frames[key];
 
  }
 
- function paint(key,x,y,dir,bob,phase){var f=actorFrames(key);if(!f)return false;var row=dir==='up'?1:dir==='left'?2:dir==='right'?3:0,col=H.walkAnimation.column(phase),c=f[row*3+col];if(state.map==='station'&&H.precinctCinematic)c=H.precinctCinematic.actorFrame(c,x,y);ctx.save();charGroundShadow(x,y);ctx.imageSmoothingEnabled=false;ctx.drawImage(c,Math.round(x-c.width/2),Math.round(y-c.height));ctx.restore();return true;}
+ function paint(key,x,y,dir,bob,phase){if(key==='jay'&&window.__HB3_JAYNPC&&window.__HB3_JAYNPC(ctx,x,y,dir,phase))return true;var f=actorFrames(key);if(!f)return false;var col=H.walkAnimation.column(phase),c;if(f.length===24){var r8=FAM_ROW[dir];c=f[(r8===undefined?(dir==='up'?1:dir==='left'?2:dir==='right'?3:0):r8)*3+col];}else{var row=dir==='up'?1:dir==='left'?2:dir==='right'?3:0;c=f[row*3+col];}if(state.map==='station'&&H.precinctCinematic)c=H.precinctCinematic.actorFrame(c,x,y);ctx.save();charGroundShadow(x,y);if(f.length===24){ctx.imageSmoothingEnabled=false;ctx.drawImage(c,Math.round(x-128*(54/292)),Math.round(y-FAM_GROUND),256*(54/292),342*(54/292));}else{ctx.imageSmoothingEnabled=false;ctx.drawImage(c,Math.round(x-c.width/2),Math.round(y-c.height));}ctx.restore();return true;}
 
  function warmSprites(){if(sheet&&ready(sheet)){Object.keys(spec.actors).filter(function(k){return !spec.actors[k].sheet;}).forEach(actorFrames);releaseGameAsset(sheet);sheet=null;}if(stationSheet&&ready(stationSheet)){Object.keys(spec.actors).filter(function(k){return spec.actors[k].sheet==='station';}).forEach(actorFrames);releaseGameAsset(stationSheet);stationSheet=null;}}
 
  var previousFamily=H.family.paint;H.family.paint=function(key,x,y,dir,bob,walkPhase){if(state.map!=='station'&&key==='jay'){warmSprites();if(paint(key,x,y,dir,0,phase('world-jay',x,y,Number.isFinite(walkPhase))))return true;if(districtArtBusy())return false;}else if(state.map==='station'&&paint(key,x,y,dir,bob,walkPhase))return true;return previousFamily.apply(this,arguments);};
 
- function phase(id,x,y,walking){var last=motions.get(id),next={x:x,y:y,distance:last?last.distance:0};if(last){var d=Math.hypot(x-last.x,y-last.y);if(d<64&&d>.01&&walking)next.distance+=d;else if(d>=64)next.distance=0;}motions.set(id,next);return last&&walking&&Math.hypot(x-last.x,y-last.y)>.01&&Math.hypot(x-last.x,y-last.y)<64?next.distance/22/.8:null;}
+ function phase(id,x,y,walking){var last=motions.get(id),next={x:x,y:y,distance:last?last.distance:0};if(last){var d=Math.hypot(x-last.x,y-last.y);if(d<64&&d>.01&&walking){next.distance+=d;famFacing[id]=famFace(x-last.x,y-last.y);}else if(d>=64)next.distance=0;}motions.set(id,next);return last&&walking&&Math.hypot(x-last.x,y-last.y)>.01&&Math.hypot(x-last.x,y-last.y)<64?next.distance/22/.8:null;}
 
  var previousPedMotion=characterRenderers.setPedMotion(function(x,y,app,name,ph){return state.map==='station'?phase('ped:'+name,x,y,Number.isFinite(ph)):previousPedMotion?previousPedMotion(x,y,app,name,ph):ph;});
 
@@ -33883,13 +36821,13 @@ window.HARBOR.landscape={spec:spec,placed:placed,cache:cache};})();
 
   var k=isPlayer?H.profiles.current():name==='GUIDE JAY'?'jay':H.family.key(name,false)||H.cast.identity(name,false)||(name==='MAYA'?'maya':null),motionPhase=phase('person:'+name+':'+!!isPlayer,x,y,Number.isFinite(ph));
 
-  if(k&&paint(k,x,y,dir,0,motionPhase)){if(!isPlayer&&!hide&&nearSpot&&Math.hypot(nearSpot.x-x,nearSpot.y-y)<40)labelPill(name,x,y-spec.actors[k].heightInWorld-6,10);return true;}
+  if(k&&paint(k,x,y,famDir('person:'+name+':'+!!isPlayer,dir,motionPhase!=null&&!!FAM_PACK[k]),0,motionPhase)){if(!isPlayer&&!hide&&nearSpot&&Math.hypot(nearSpot.x-x,nearSpot.y-y)<40)labelPill(name,x,y-spec.actors[k].heightInWorld-6,10);return true;}
 
   return false;
 
  });
 
- characterRenderers.add('ped','precinct9-cast',80,function(x,y,app,name,dir,bob,ph,label){if(state.map!=='station')return false;var k=name==='GUIDE JAY'?'jay':name==='TESSA VALE'?'tessa':H.family.key(name,false);if(k&&paint(k,x,y,dir,0,ph)){if(label)labelPill(name,x,y-spec.actors[k].heightInWorld-6,10);return true;}return false;});
+ characterRenderers.add('ped','precinct9-cast',80,function(x,y,app,name,dir,bob,ph,label){if(state.map!=='station')return false;var k=name==='GUIDE JAY'?'jay':name==='TESSA VALE'?'tessa':H.family.key(name,false);if(k&&paint(k,x,y,famDir('ped:'+name,dir,ph!=null&&!!FAM_PACK[k]),0,ph)){if(label)labelPill(name,x,y-spec.actors[k].heightInWorld-6,10);return true;}return false;});
 
  var previousSpot=drawSpot;drawSpot=function(s,t,target){if(state.map!=='station')return previousSpot(s,t,target);var near=nearSpot===s,done=spotIsDone(s);if(!near&&!target&&s.to)return;ctx.save();
 
@@ -35265,7 +38203,7 @@ window.HARBOR.landscape={spec:spec,placed:placed,cache:cache};})();
 
  function render(){var has=lkHasRadio(),encounter=tsStage()==='encounter',done=encounter&&state.cs.traffic.checks.plate,busy=!available();document.getElementById('radioCarryStatus').textContent=has?(lkWhere('radio')==='equipped'?'Equipped · Ready to transmit':'In your inventory · Ready to transmit'):'Not carried · Stored in Locker 7';var run=document.getElementById('radioRunPlate');run.style.display=encounter?'':'none';run.disabled=!has||!active()||busy;run.textContent=done?'Review plate return · HBR-2084':'Run plate HBR-2084';document.getElementById('radioCheck').disabled=!has||busy;
 
- document.getElementById('radioHelp').textContent=!has?'Take or equip your Police Radio from Locker 7 at Precinct 9. ':busy?'Finish the current conversation or scene before transmitting.':encounter?(!active()?'Return to the traffic stop on Harbor Ave East to run this plate.':done?'Dispatch’s return is recorded. Finish the driver and vehicle checks, then speak to Dana.':'Traffic stop · Dana Cole · HBR-2084. Select Run plate to request the return from wherever you are at the stop. No yellow radio marker.'): 'Use your radio here to contact Dispatch. Case and traffic-stop requests appear when available.';
+ document.getElementById('radioHelp').textContent=!has?'Take or equip your Police Radio from Locker 7 at Precinct 9. ':busy?'Finish the current conversation or scene before transmitting.':encounter?(!active()?'Return to the traffic stop on Harbor Ave East to run this plate.':done?'Dispatch’s return is recorded. Finish the driver and vehicle checks, then speak to Dana.':'Traffic stop · Dana Cole · HBR-2084. Select Run plate to request the return from wherever you are at the stop. No yellow radio marker.'): 'Use your radio here to contact Dispatch. Case requests appear when available.';
 
  }
 
@@ -38964,8 +41902,8 @@ window.HARBOR.comicDialogue={
   var next=document.getElementById('dlgNext')||document.getElementById('dlgContinue');if(next)next.setAttribute('aria-label',next.textContent||'Continue dialogue');
   small.style.display='none';ambient=null;flags();layout();if(panel.focus)panel.focus({preventScroll:true});
  }
- var oldDialogue=setDialogue;setDialogue=function(s,t,a){oldDialogue(s,t,a);prepare();};
- var oldChoices=showChoices;showChoices=function(s,t,c){oldChoices(s,t,c.map(function(ch){return Object.assign({},ch,{fn:function(){var before=active;if(ch.fn)ch.fn();if(/^cancel$/i.test(ch.label)&&active===before)hideDlgPanel();}});}));var full=String(t||'');typeText(full);prepare();finishType();};
+ var oldDialogue=setDialogue;setDialogue=function(s,t,a){oldDialogue(s,window.ROOKIE_HARBOR_VOICE?.line(s,t)??t,a);prepare();};
+ var oldChoices=showChoices;showChoices=function(s,t,c){t=window.ROOKIE_HARBOR_VOICE?.line(s,t)??t;oldChoices(s,t,c.map(function(ch){return Object.assign({},ch,{fn:function(){var before=active;if(ch.fn)ch.fn();if(/^cancel$/i.test(ch.label)&&active===before)hideDlgPanel();}});}));var full=String(t||'');typeText(full);prepare();finishType();};
  var oldFeedback=showFeedback;showFeedback=function(){oldFeedback.apply(null,arguments);active=null;prepare();};
  var oldHide=hideDlgPanel;hideDlgPanel=function(){window.ROOKIE_COMIC?.dismiss();oldHide();active=null;live.textContent='';panel.classList.remove('hc-speech','hc-revealing','hc-paging','hc-speech-enter');panel.removeAttribute('role');if(previousFocus&&previousFocus.isConnected&&previousFocus.focus)previousFocus.focus({preventScroll:true});previousFocus=null;};
  function area(a,b){return Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x))*Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y));}
@@ -44548,7 +47486,7 @@ var H=window.HARBOR,m=MAPS.station,ids=['jay','rosa','kaleb','gigi','lingling'],
 
 var definition={id:'sandwich-001',version:1,title:'Case 001 · The Great Sandwich Caper',stages:['Talk to Sergeant Brooks','Check the fridge','Talk to three people','Open the cooler','Tell Brooks what you found','Case complete · Review your badge'],clues:{fridge:['🧊 Empty fridge','Brooks’s lunch was not on the shelf.'],cooler:['📦 Brooks carried a cooler','Rivera saw Brooks carrying a cooler.'],intake:['📍 Cooler moved to Intake','Maya put the cooler in Intake storage.'],bag:['🥪 Misplaced lunch bag','Brooks’s named lunch bag was inside the cooler.']},witnesses:{rivera:{name:'OFFICER RIVERA',note:'Rivera saw Torres open the fridge. He did not see her take anything.'},torres:{name:'OFFICER TORRES',note:'Torres was putting her own lunch away. Brooks rushed past with a cooler.'},maya:{name:'MAYA',note:'Maya put Brooks’s delivery in Intake storage.'}},rewards:{adult:'First Case Badge',child:'Junior Detective · First Case Badge',notebook:'Detective Notebook'}};
 
-var points={brooks:{x:1210,y:242,label:'Talk to Sergeant Brooks'},fridge:{x:1825,y:123,label:'Inspect refrigerator'},rivera:{x:1560,y:245,label:'Talk to Officer Rivera'},torres:{x:556,y:230,label:'Talk to Officer Torres'},maya:{x:280,y:806,label:'Talk to Maya · Intake'},cooler:{x:304,y:884,label:'Inspect cooler'},coffee:{x:1609,y:126,label:'Coffee machine'},table:{x:1738,y:220,label:'Lunch table'},trash:{x:1880,y:245,label:'Trash can'},notice:{x:1690,y:105,label:'Staff noticeboard'}};
+var points={brooks:{x:1210,y:242,label:'Talk to Sergeant Brooks'},fridge:{x:1825,y:123,label:'Inspect refrigerator'},rivera:{x:1560,y:245,label:'Talk to Officer Rivera'},torres:{x:556,y:230,label:'Talk to Officer Torres'},maya:{x:143,y:813,label:'Talk to Maya · Intake'},cooler:{x:304,y:884,label:'Inspect cooler'},coffee:{x:1609,y:126,label:'Coffee machine'},table:{x:1738,y:220,label:'Lunch table'},trash:{x:1880,y:245,label:'Trash can'},notice:{x:1690,y:105,label:'Staff noticeboard'}};
 
 definition.saveKey='caper';definition.flags=['AccusedWithoutEvidence','AskedRespectfulQuestions','FoundPhysicalEvidence','CorrectedMistake','CompletedCase'];definition.required={witnesses:['rivera','torres','maya'],physicalClue:'bag'};definition.triggers={briefing:'caper:brooks',inspect:'caper:fridge',discovery:'caper:cooler',report:'caper:brooks'};definition.characterVariants={jay:'Rookie officer',rosa:'Community support',kaleb:'Junior Detective · timeline helper',gigi:'Junior Detective · small details',lingling:'Junior Detective · unexpected questions'};
 
@@ -44586,7 +47524,7 @@ var applyBefore=applySave;applySave=function(s){var c=migrate(s);if(!s.caper)bac
 
 try{var loaded=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(loaded){backup(loaded);state.caper=migrate(loaded);}else state.caper=fresh();}catch(e){if(!recoveryPending()){saveStatus.ok=false;saveStatus.message=e.message;}}
 
-function familyLine(id){var c=data(),call=who()==='jay'?'Papi':names[who()];if(id==='jay')return child()?'I’m right here, '+call+'. Ask what people saw. I’ll handle any grown-up police work.':'We’ll check the clues together, '+call+'.';if(id==='rosa')return who()==='jay'?'Mi amor, let’s hear everyone’s story before choosing a suspect.':'Let’s hear everyone’s story, '+call+'. Opening a fridge is not proof.';if(id==='kaleb')return(call==='Papi'?'Papi, ':'')+'We have a timeline: fridge, briefing, then Intake. What did people actually see?';if(id==='gigi')return c.clues.intake?'Maya mentioned a cooler! Could we ask to look inside?':'I’m looking for a lunch bag with a name. Sandwiches don’t carry ID.';return c.clues.bag?'So… is the sandwich under arrest?':'Maybe the right question is: what ELSE did Brooks carry?';}
+function familyLine(id){var c=data(),call=who()==='jay'?'Papi':names[who()];if(id==='jay')return child()?'I’m right here, '+call+'. Ask what people saw, and write it down. I’ll handle the grown-up police work. And the paperwork. Mostly the paperwork.':'We’ll check the clues together, '+call+'. Slow and steady — that’s real detective work.';if(id==='rosa')return who()==='jay'?'Mi amor, let’s hear everyone’s story before we pick a suspect. Even Brooks’s.':'Let’s hear everyone’s story first, '+call+'. Opening a fridge is not proof — it’s just opening a fridge.';if(id==='kaleb')return(call==='Papi'?'Papi, ':'')+'We have a timeline: fridge, briefing, then Intake. Now — what did people actually SEE? No guessing.';if(id==='gigi')return c.clues.intake?'Maya mentioned a cooler! Detectives follow the cooler. That’s just science.':'I’m hunting for a lunch bag with a name on it. Sandwiches don’t carry ID. I checked.';return c.clues.bag?'So… is the sandwich under arrest? Asking for a friend.':'Maybe the real question is: what ELSE was Brooks carrying?';}
 
 function free(x,y){if(state.map==='station')return !playerBoxHits(x-13,y-13);return x>26&&y>26&&x<m.w-26&&y<m.h-26&&!m.solids.some(function(r){return x+13>r.x&&x-13<r.x+r.w&&y+13>r.y&&y-13<r.y+r.h;});}
 
@@ -44602,9 +47540,9 @@ function cast(){var on=active(),key=on?who()+':'+stage():data().reward?'finished
 
  Object.keys(points).forEach(function(k){var p=points[k];m.spots.push({id:'caper:'+k,x:p.x,y:p.y,label:p.label,npc:['brooks','rivera','torres','maya'].indexOf(k)>=0});});
 
- [['brooks','SGT. BROOKS','sergeant'],['rivera','RIVERA','rivera'],['torres','OFFICER TORRES','caperTorres'],['maya','MAYA','caperMaya']].forEach(function(a){var p=points[a[0]],q=nearby(p.x,p.y-22);m.npcs.push({x:q.x,y:q.y,name:a[1],talk:a[2],hat:a[0]!=='maya',color:'#365369',hideName:true,caper:true});});
+ [['brooks','SGT. BROOKS','sergeant'],['rivera','RIVERA','rivera'],['torres','OFFICER TORRES','caperTorres'],['maya','MAYA','caperMaya']].forEach(function(a){var p=points[a[0]],q=a[0]==='maya'?{x:p.x,y:p.y-33}:nearby(p.x,p.y-22);m.npcs.push({x:q.x,y:q.y,name:a[1],talk:a[2],hat:a[0]!=='maya',color:'#365369',hideName:true,caper:true});});
 
- ids.filter(function(id){return id!==who();}).forEach(function(id){var seat=familySeats[id],q=nearby(seat[0],seat[1]);m.npcs.push({x:q.x,y:q.y,name:speakers[id],talk:'caperFamily'+id,hat:false,color:'#487b77',hideName:true,caper:true,familyId:id});m.spots.push({id:'caper:family:'+id,x:q.x,y:q.y+20,label:'Talk to '+(id==='jay'?'Papi':names[id]),npc:true});});
+ ids.filter(function(id){return id!==who();}).forEach(function(id){var seat=familySeats[id],q=nearby(seat[0],seat[1]);m.npcs.push({x:q.x,y:q.y-(id==='rosa'?68:0),name:speakers[id],talk:'caperFamily'+id,hat:false,color:'#487b77',hideName:true,caper:true,familyId:id});m.spots.push({id:'caper:family:'+id,x:q.x,y:q.y+20,label:'Talk to '+(id==='jay'?'Papi':names[id]),npc:true});});
 
  m.decors.push({t:'caperBreakSign',x:1770,y:43,dy:43},{t:'caperCooler',x:304,y:850,dy:872},{t:'caperNotice',x:1690,y:74,dy:74},{t:'caperTrash',x:1880,y:217,dy:238});
 
@@ -44634,23 +47572,23 @@ function playerSpeaker(){return who()==='lingling'?'LINGLING':names[who()].toUpp
 
 function familyReaction(list){return list.filter(function(l){var n=m.npcs.find(function(n){return n.familyId===l[0];});return l[0]!==who()&&n&&Math.hypot(n.x-player.x-13,n.y-player.y-13)<650;}).map(function(l){return[speakers[l[0]],l[1],null,{speakerId:l[0],emotion:l[2]}];});}
 
-function orientation(){if(window.ROOKIE_MAIN_CITY_ACTIVE)return window.HARBOR.mainOpening?.orient()||false;if(!active()||data().orientation)return;var p=who()==='jay'?nearby(1390,520):who()==='rosa'?nearby(655,850):nearby(570,850);state.map='station';state.inCar=false;player.x=p.x-13;player.y=p.y-13;state.intro={done:true,playing:false,setupApplied:true};data().orientation=true;save();csStopAll();updateCam();var t=child()?'Welcome, Junior Detective '+names[who()]+'! Papi and the team are here to help. Let’s meet Brooks in Briefing.':who()==='rosa'?'Welcome, Rosa! The community-support team needs your listening skills. Meet Brooks in Briefing.':'First assignment, Jay. Your locker is here. Brooks is waiting in Briefing.';lines([[child()?'PAPI':'DISPATCH',t]],function(){persist();});return true;}
+function orientation(){if(window.ROOKIE_MAIN_CITY_ACTIVE)return window.HARBOR.mainOpening?.orient()||false;if(!active()||data().orientation)return;var p=who()==='jay'?nearby(1390,520):who()==='rosa'?nearby(655,850):nearby(570,850);state.map='station';state.inCar=false;player.x=p.x-13;player.y=p.y-13;state.intro={done:true,playing:false,setupApplied:true};data().orientation=true;save();csStopAll();updateCam();var t=child()?'Welcome, Junior Detective '+names[who()]+'! Papi and the team have your back. Now let’s go find out why Brooks is yelling in Briefing.':who()==='rosa'?'Welcome, Rosa! The team needs your listening skills — mostly because nobody else here listens. Brooks is waiting in Briefing.':'First assignment, Jay. Your locker is here, your badge is shiny, and Brooks is already yelling in Briefing. Good luck in there.';lines([[child()?'PAPI':'DISPATCH',t]],function(){persist();});return true;}
 
-function briefing(){if(data().briefed)return conclusion();choice('SGT. BROOKS','Code Red! And by red, I mean tomato.',[{label:'Is somebody hurt?',fn:function(){opening('Everyone is safe. Except my sandwich. It’s missing!');}},{label:'What happened?',fn:function(){opening('My sandwich is missing!');}},{label:'Did the coffee machine explode again?',fn:function(){opening('The coffee machine has an alibi. My sandwich is missing!');}}]);}
+function briefing(){if(data().briefed)return conclusion();choice('SGT. BROOKS','Everybody, listen up! We have a Code Red! A CODE RED, people!',[{label:'Is somebody hurt?',fn:function(){opening('Worse. MY SANDWICH IS MISSING.');}},{label:'What happened?',fn:function(){opening('My sandwich is missing! Gone! Vanished into thin air!');}},{label:'Did the coffee machine explode again?',fn:function(){opening('Not this time! …Okay, it sparked a little. BUT MY SANDWICH IS MISSING!');}}]);}
 
-function opening(first){var jokes=familyReaction([['kaleb',"That’s not a Code Red.",'thinking'],['gigi','Maybe it ran away.','happy'],['lingling','Did anybody check under the bread?','thinking']]);var ls=[['SGT. BROOKS',first]];if(jokes[0])ls.push(jokes[0]);ls.push(['SGT. BROOKS','Extra bacon. I need everyone to understand the stakes.']);if(jokes[1])ls.push(jokes[1]);if(jokes[2])ls.push(jokes[2],['SGT. BROOKS','That’s not how sandwiches work!']);ls.push(['SGT. BROOKS','I left my lunch in the fridge. Now it’s gone.'],[playerSpeaker(),'When did you last see it?',null,{speakerId:who(),emotion:'thinking'}],['SGT. BROOKS','This morning. Then I took some stuff to Intake. Rivera saw Torres near the fridge.']);ls=ls.concat(familyReaction([['jay','Let’s find out what actually happened.','determined'],['rosa','And stop accusing people before breakfast.','worried']]));ls.push(['SGT. BROOKS',child()?'Junior Detective, you’re up. Check the fridge in the break room. And please don’t eat the clues.':who()==='rosa'?'Rosa, check the break room fridge first. Please don’t eat the clues.':'Rookie, check the break room fridge first. Please don’t eat the clues.']);lines(ls,function(){data().briefed=true;persist();});}
+function opening(first){var jokes=familyReaction([['kaleb',"Sir, with respect… that’s not a Code Red.",'thinking'],['gigi','Maybe it got hungry and walked away.','happy'],['lingling','Did anybody check under the bread? That’s where I’d hide.','thinking']]);var ls=[['SGT. BROOKS',first]];if(jokes[0])ls.push(jokes[0]);ls.push(['SGT. BROOKS','It had EXTRA BACON, Kaleb. EXTRA. BACON.']);if(jokes[1])ls.push(jokes[1]);if(jokes[2])ls.push(jokes[2],['SGT. BROOKS','Sandwiches don’t have legs OR hiding spots! It was TAKEN!']);ls.push(['SGT. BROOKS','I left it in the fridge this morning, safe and sound. Now — POOF. Gone.'],[playerSpeaker(),'When did you last see it?',null,{speakerId:who(),emotion:'thinking'}],['SGT. BROOKS','Early. Before I hauled some things to Intake. And Rivera says Torres was lurking near the fridge…']);ls=ls.concat(familyReaction([['jay','Let’s find out what actually happened before we organize a search party.','determined'],['rosa','And let’s stop accusing people before breakfast. Nobody thinks straight before breakfast.','worried']]));ls.push(['SGT. BROOKS',child()?'Junior Detective, Papi and the team are supervising. Start at the fridge. And please don’t eat the clues.':who()==='rosa'?'Rosa, start at the fridge. And whatever you find… don’t eat the clues.':'Find my sandwich, Rookie. And please — PLEASE — don’t eat the evidence.']);lines(ls,function(){data().briefed=true;persist();});}
 
-function inspect(k){var c=data();if(!c.briefed)return lines([['CASE NOTE','Talk to Brooks in Briefing first.']],null);if(k==='fridge'){return lines([[playerSpeaker(),'The shelf is empty. Next up: ask Rivera what he saw.'],['CLUE FOUND','🧊 Empty fridge shelf · Added to your notebook.']],function(){c.clues.fridge=true;persist();});}if(k==='cooler'){if(!c.clues.fridge||!['rivera','torres','maya'].every(function(w){return c.witnesses[w];}))return lines([['MAYA','That cooler is for the morning transfer. Check the fridge and hear all three stories first; then we’ll open it together.']],null);coolerOpen=true;return lines([['MAYA','Let’s open the cooler. If his sandwich is in here, it better be paying rent.'],['INSIDE THE COOLER','A lunch bag, a napkin, and a sandwich container. The note says: BROOKS — DO NOT TOUCH.'],[playerSpeaker(),'The lunch bag has Brooks’s name on it. Let’s tell him what we found.']].concat(familyReaction([['gigi','The sandwich was hiding!'],['kaleb','Technically, it was misplaced.'],['lingling','So… is the sandwich under arrest?'],['jay','I think the sandwich has suffered enough.'],['rosa','Let’s return it before Brooks calls the mayor.']])),function(){c.clues.bag=true;c.flags.FoundPhysicalEvidence=true;persist();});}var jokes={coffee:'The machine sounds like a dying lawnmower.',table:'A crumb, a spoon, and somebody’s crossword. No sandwich.',trash:'Three coffee cups, a banana peel, and a note: PLEASE STOP PUTTING BANANAS IN HERE.',notice:'Label your lunches. Last week’s yogurt incident is still under investigation.'};return lines([[k==='coffee'?'COFFEE MACHINE':'BREAK ROOM',jokes[k]]],null);}
+function inspect(k){var c=data();if(!c.briefed)return lines([['CASE NOTE','Talk to Brooks in Briefing first.']],null);if(k==='fridge'){return lines([[playerSpeaker(),'An empty shelf. Not even a crumb. This sandwich didn’t just leave — it moved out.'],['CLUE FOUND','🧊 Empty fridge shelf · Added to your notebook.']],function(){c.clues.fridge=true;persist();});}if(k==='cooler'){if(!c.clues.fridge||!['rivera','torres','maya'].every(function(w){return c.witnesses[w];}))return lines([['MAYA','Hold on, detective. That cooler is for the morning transfer. Fridge first, all three stories second, cooler third. In that order. I’ve seen movies.']],null);coolerOpen=true;return lines([['MAYA','Okay. Drumroll, please… I’ll open the transport cooler. Fair warning: it’s sealed office supplies. Super boring. Allegedly.'],['INSIDE THE COOLER','A lunch bag, a napkin, and a sandwich container. The note on the bag says: BROOKS — DO NOT TOUCH.'],[playerSpeaker(),'Well. That explains… everything, actually.']].concat(familyReaction([['gigi','THE SANDWICH WAS HIDING!'],['kaleb','Technically, it was never stolen. It was… relocated.'],['lingling','So… is the sandwich under arrest? Can I read it its rights?'],['jay','I think the sandwich has suffered enough.'],['rosa','Let’s return it before Brooks calls the mayor. Again.']])),function(){c.clues.bag=true;c.flags.FoundPhysicalEvidence=true;persist();});}var jokes={coffee:'The machine gurgles like a dying lawnmower with a sore throat.',table:'A crumb, a spoon, and somebody’s half-finished crossword. The crumb knows something. It’s not talking.',trash:'Three coffee cups, a banana peel, and a note: PLEASE STOP PUTTING BANANAS IN HERE.',notice:'Label your lunches. Last week’s yogurt incident is still under investigation.'};return lines([[k==='coffee'?'COFFEE MACHINE':'BREAK ROOM',jokes[k]]],null);}
 
-function witness(k){var c=data();if(!c.clues.fridge)return lines([[definition.witnesses[k].name,'Start at the fridge. We should check what’s missing first.']],null);if(k==='maya')return lines([['MAYA','Morning! Please tell me you’re not here about the sandwich.'],[playerSpeaker(),'How did you know?'],['MAYA','Brooks asked FOUR times. I put the cooler he brought in Intake storage. It’s right here.'],['CLUE FOUND','📍 Cooler moved to Intake · Added to your notebook.']],function(){c.witnesses.maya=true;c.clues.intake=true;persist();});var opts=k==='rivera'?['So Torres stole it?','Did you see Torres take the sandwich?','What else happened this morning?']:['Rivera thinks you did.','What were you doing near the fridge?','Can you help me understand?'];choice(definition.witnesses[k].name,k==='rivera'?'I saw Torres open the fridge. Then Brooks gave a whole speech about bacon.':'I didn’t take anybody’s sandwich.',opts.map(function(t,i){return{label:t,fn:function(){answerWitness(k,i);}};}));}
+function witness(k){var c=data();if(!c.clues.fridge)return lines([[definition.witnesses[k].name,'Start at the fridge. We should check what’s missing first.']],null);if(k==='maya')return lines([['MAYA','Morning! Please tell me you’re not here about the sandwich.'],[playerSpeaker(),'How did you know?'],['MAYA','Brooks has asked me four times. FOUR. He described it like a missing person. Anyway — he brought a cooler for a transfer, and I put it in Intake storage.'],['CLUE FOUND','📍 Cooler moved to Intake · Added to your notebook.']],function(){c.witnesses.maya=true;c.clues.intake=true;persist();});var opts=k==='rivera'?['So Torres stole it?','Did you see Torres take the sandwich?','What else happened this morning?']:['Rivera thinks you did.','What were you doing near the fridge?','Can you help me understand?'];choice(definition.witnesses[k].name,k==='rivera'?'I saw Torres open the fridge. Two seconds later, Brooks started yelling like somebody stole his car.':'Let me save you some time: I did NOT take anybody’s sandwich.',opts.map(function(t,i){return{label:t,fn:function(){answerWitness(k,i);}};}));}
 
-function answerWitness(k,i){var c=data();c.questions[k]=['a','b','c'][i];if(i===0)c.flags.AccusedWithoutEvidence=true;else c.flags.AskedRespectfulQuestions=true;save();var response=k==='rivera'?['Well… no. I only saw her open the fridge.','No. I saw her put something inside.','Okay, here’s the tea. Brooks carried a cooler and almost dropped it on my foot.'][i]:['Rivera also thinks the vending machine is haunted. It just owes him a dollar.','Putting my own lunch away.','I was putting my lunch away. Brooks rushed past with a cooler and nearly knocked over my coffee.'][i];var ls=[[definition.witnesses[k].name,response]];if(k==='rivera'&&i!==2)ls.push(['RIVERA','One more thing: Brooks carried a cooler earlier. Nearly dropped it on my foot.']);if(k==='torres'&&i!==2)ls.push(['OFFICER TORRES','Brooks hurried past with a cooler. That’s what I actually saw.']);lines(ls,function(){c.witnesses[k]=true;if(k==='rivera')c.clues.cooler=true;persist();});}
+function answerWitness(k,i){var c=data();c.questions[k]=['a','b','c'][i];if(i===0)c.flags.AccusedWithoutEvidence=true;else c.flags.AskedRespectfulQuestions=true;save();var response=k==='rivera'?['Whoa, whoa — I said she OPENED the fridge. I did NOT see her take anything. Big difference.','Nope. I saw her put something IN. Detectives call that ‘the opposite of stealing.’','Brooks carried a cooler past me. Nearly dropped it on my foot. My foot still has trust issues.'][i]:['Rivera also thinks the vending machine is haunted. Rivera is not a reliable scientist.','Putting my own lunch away. Wild concept, I know.','Happily. I was putting my lunch away when Brooks zoomed past with a cooler and nearly took my coffee with him. I protect that coffee with my life.'][i];var ls=[[definition.witnesses[k].name,response]];if(k==='rivera'&&i!==2)ls.push(['RIVERA','Oh — one more thing. Brooks carried a cooler through here earlier. Nearly dropped it on my foot.']);if(k==='torres'&&i!==2)ls.push(['OFFICER TORRES','What I actually saw: Brooks hurrying past with a cooler. Write that down — that’s the good stuff.']);lines(ls,function(){c.witnesses[k]=true;if(k==='rivera')c.clues.cooler=true;persist();});}
 
-function conclusion(){choice('SGT. BROOKS','Okay, spill the tea. What did you find?',[{label:'Officer Torres took it.',fn:function(){data().flags.AccusedWithoutEvidence=true;persist();lines([['SGT. BROOKS','What proof do you have? Let’s check before blaming someone.'],['OFFICER TORRES','Can I finish my coffee before being accused?']],function(){choice(playerSpeaker(),'What will you say?',[{label:'You’re right. I’m sorry.',fn:function(){data().flags.CorrectedMistake=true;persist();lines([['OFFICER TORRES','Apology accepted. Now help me find my coffee.']],conclusion);}},{label:'Let me check my clues.',fn:function(){close();}}]);});}},{label:'I don’t know yet. I need more clues.',fn:function(){lines([['SGT. BROOKS','Fair enough. Better to be certain than blame the wrong person.']],function(){if(data().clues.bag)choice(playerSpeaker(),'Your notebook has the lunch bag clue.',[{label:'Actually, I found something.',fn:function(){explain();}},{label:'Review my notebook.',fn:openNotebook}]);else close();});}},{label:'Nobody stole it. You accidentally moved it.',fn:function(){explain();}}]);}
+function conclusion(){choice('SGT. BROOKS','Well? Who took it? Give me a name!',[{label:'Officer Torres took it.',fn:function(){data().flags.AccusedWithoutEvidence=true;persist();lines([['SGT. BROOKS','Proof, detective. Do you have any, or is this vibes-based policing?'],['OFFICER TORRES','Cool. Can I at least finish my coffee before my trial?']],function(){choice(playerSpeaker(),'What will you say?',[{label:'You’re right. I’m sorry.',fn:function(){data().flags.CorrectedMistake=true;persist();lines([['OFFICER TORRES','Apology accepted. Now help me find my coffee. It also went missing. Suspicious.']],conclusion);}},{label:'Let me check my clues.',fn:function(){close();}}]);});}},{label:'I don’t know yet. I need more clues.',fn:function(){lines([['SGT. BROOKS','Fair. Certain beats sorry. Hurry back — I’m fading away here.']],function(){if(data().clues.bag)choice(playerSpeaker(),'Your notebook has the lunch bag clue.',[{label:'Actually, I found something.',fn:function(){explain();}},{label:'Review my notebook.',fn:openNotebook}]);else close();});}},{label:'Nobody stole it. You accidentally moved it.',fn:function(){explain();}}]);}
 
-function explain(){if(!data().clues.bag)return lines([['SGT. BROOKS','Could be! Check the cooler in Intake for something that proves it.']],function(){close();});lines([[playerSpeaker(),'You took your own lunch to Intake. It was inside the cooler.'],['SGT. BROOKS','Impossible.'],[playerSpeaker(),'Your name is on the bag.'],['SGT. BROOKS','Plot twist. I was my own suspect.']].concat(familyReaction([['gigi','CASE CLOSED!'],['lingling','Do we arrest the sandwich?']])),function(){resolve();});}
+function explain(){if(!data().clues.bag)return lines([['SGT. BROOKS','Me? ME? …That does sound like something I’d do. But I need proof, detective.']],function(){close();});lines([[playerSpeaker(),'You carried your own lunch bag to Intake. In the transfer cooler.'],['SGT. BROOKS','Impossible.'],[playerSpeaker(),'Your name is written on the bag.'],['SGT. BROOKS','…Okay, that does sound like me. So the sandwich thief was ME this whole time?!']].concat(familyReaction([['gigi','CASE CLOSED!'],['lingling','Do we arrest the sandwich? Asking for a friend.']])),function(){resolve();});}
 
-function resolve(){var c=data();if(c.complete)return;var ls=[['SGT. BROOKS','Absolutely not. It has suffered enough. Excellent work, '+(child()?'Junior Detective':names[who()])+'.'],['SGT. BROOKS','And for the record, nobody mentions this to the captain.'],['CAPTAIN · FROM THE HALL','Too late.'],['SGT. BROOKS','I need a vacation. And a second sandwich.']];if(c.flags.AccusedWithoutEvidence&&!c.flags.CorrectedMistake)ls.push(['OFFICER TORRES','Next time, ask before accusing me.'],[playerSpeaker(),'You’re right. I’m sorry.'],['OFFICER TORRES','Apology accepted. Now, where’s my coffee?']);lines(ls,function(){c.complete=true;c.flags.CompletedCase=true;if(c.flags.AccusedWithoutEvidence)c.flags.CorrectedMistake=true;c.reward={badge:child()?definition.rewards.child:definition.rewards.adult,notebook:definition.rewards.notebook};state.closed=true;state.rank=c.legacy&&c.legacy.closed?c.legacy.resumeRank||c.legacy.rank:child()?'Junior Detective':who()==='rosa'?'Community Investigator':'Rookie Officer';if(state.gear.where.notebook==='locker')state.gear.where.notebook='inv';persist();choice('CASE 001 COMPLETE',c.reward.badge+' · You earned a Detective Notebook! Talk to Brooks again to start Case 002.',[{label:'Review case journal',fn:openNotebook},{label:'Keep exploring',fn:close}]);});}
+function resolve(){var c=data();if(c.complete)return;var ls=[['SGT. BROOKS','Absolutely not. It has suffered enough. Excellent work, '+(child()?'Junior Detective':names[who()])+'.'],['SGT. BROOKS','And for the record — nobody mentions this to the captain. Nobody.'],['CAPTAIN · FROM THE HALL','Too late. I heard ‘extra bacon’ from my office.'],['SGT. BROOKS','I need a vacation. And a sandwich. In that order.']];if(c.flags.AccusedWithoutEvidence&&!c.flags.CorrectedMistake)ls.push(['OFFICER TORRES','Next time, ask before accusing me.'],[playerSpeaker(),'You’re right. I’m sorry.'],['OFFICER TORRES','Apology accepted. Now, where’s my coffee?']);lines(ls,function(){c.complete=true;c.flags.CompletedCase=true;if(c.flags.AccusedWithoutEvidence)c.flags.CorrectedMistake=true;c.reward={badge:child()?definition.rewards.child:definition.rewards.adult,notebook:definition.rewards.notebook};state.closed=true;state.rank=c.legacy&&c.legacy.closed?c.legacy.resumeRank||c.legacy.rank:child()?'Junior Detective':who()==='rosa'?'Community Investigator':'Rookie Officer';if(state.gear.where.notebook==='locker')state.gear.where.notebook='inv';persist();choice('CASE 001 COMPLETE',c.reward.badge+' · You earned a Detective Notebook! Talk to Brooks again to start Case 002.',[{label:'Review case journal',fn:openNotebook},{label:'Keep exploring',fn:close}]);});}
 
 function family(id){data().family[id]=true;persist();lines([[speakers[id],familyLine(id),null,{speakerId:id}]],null);}
 
@@ -44720,7 +47658,7 @@ var css=document.createElement('style');css.textContent='#caperNotebook{position
 
 document.addEventListener('keydown',function(e){if(e.code==='Escape'&&journal.style.display!=='none')journal.style.display='none';});
 
-H.caper={openingWelcome:function(){return [child()?'PAPI':'DISPATCH',child()?'Welcome, Junior Detective '+names[who()]+'! Papi and the team are here to help. Let’s meet Brooks in Briefing.':who()==='rosa'?'Welcome, Rosa! The community-support team needs your listening skills. Meet Brooks in Briefing.':'First assignment, Jay. Your locker is here. Brooks is waiting in Briefing.'];},openingSpawn:function(){return who()==='jay'?{x:1390,y:520}:who()==='rosa'?{x:655,y:850}:{x:570,y:850};},openingSetup:function(){data().orientation=true;save();},connectedFamilyTalk:function(id){if(ids.indexOf(id)>=0&&id!==who())return lines([[speakers[id],familyLine(id),null,{speakerId:id}]],null);},usesNewCase:function(){var c=data();return !(c.legacy&&c.legacy.closed&&c.complete&&!c.reward);},onProfileChosen:profileChosen,definition:definition,presenting:false,active:active,status:function(){return clone(data());},stage:stage,objective:obj,points:points,cast:function(){return m.npcs.filter(function(n){return n.familyId;}).map(function(n){return{familyId:n.familyId,x:n.x,y:n.y};});},notebook:openNotebook,use:use,ui:function(){return{shown:shown,scene:scene,lines:clone(pageLines),choices:uiChoices.map(function(c){return c.label;})};}};
+H.caper={openingWelcome:function(){return [child()?'PAPI':'DISPATCH',child()?'Welcome, Junior Detective '+names[who()]+'! Papi and the team have your back. Now let’s go find out why Brooks is yelling in Briefing.':who()==='rosa'?'Welcome, Rosa! The team needs your listening skills — mostly because nobody else here listens. Brooks is waiting in Briefing.':'First assignment, Jay. Your locker is here, your badge is shiny, and Brooks is already yelling in Briefing. Good luck in there.'];},openingSpawn:function(){return who()==='jay'?{x:1390,y:520}:who()==='rosa'?{x:655,y:850}:{x:570,y:850};},openingSetup:function(){data().orientation=true;save();},connectedFamilyTalk:function(id){if(ids.indexOf(id)>=0&&id!==who())return lines([[speakers[id],familyLine(id),null,{speakerId:id}]],null);},usesNewCase:function(){var c=data();return !(c.legacy&&c.legacy.closed&&c.complete&&!c.reward);},onProfileChosen:profileChosen,definition:definition,presenting:false,active:active,status:function(){return clone(data());},stage:stage,objective:obj,points:points,cast:function(){return m.npcs.filter(function(n){return n.familyId;}).map(function(n){return{familyId:n.familyId,x:n.x,y:n.y};});},notebook:openNotebook,use:use,ui:function(){return{shown:shown,scene:scene,lines:clone(pageLines),choices:uiChoices.map(function(c){return c.label;})};}};
 
 // Keep legacy entry points routed to the single active case, including integrations.
 
@@ -44760,7 +47698,9 @@ cast();refreshPanels();
 
  function academy(){return state.map==='training'||H.academy&&H.academy.active();}
 
- function allowed(){return enabled&&unlocked&&!blurred&&!document.hidden&&!academy()&&!musicMode&&!H.profiles.isOpen()&&avMusicGain()>0;}
+ function introMusicMix(){return H.campaignScenes?.opening()?.musicMix?.();}
+ function allowed(){return introMusicMix()!==0&&enabled&&unlocked&&!blurred&&!document.hidden&&!academy()&&!musicMode&&!H.profiles.isOpen()&&avMusicGain()>0;}
+ function loadTrack(){if(!loaded){track.src='assets/audio/campaign/thank-you-bgm.mp3';loaded=true;}}
 
  function pause(){serial++;if(typeof track.pause==='function'&&track.paused!==true)track.pause();}
 
@@ -44768,7 +47708,7 @@ cast();refreshPanels();
 
   if(pending||needsGesture||failed||!allowed()||track.paused===false||typeof track.play!=='function')return;
 
-  if(!loaded){track.src='assets/audio/campaign/main-theme.mp3';loaded=true;}
+  loadTrack();
 
   pending=true;var epoch=serial;
 
@@ -44780,7 +47720,7 @@ cast();refreshPanels();
 
  function sync(){
 
-  var volume=Math.max(0,Math.min(1,avMusicGain()*.30*(dlgOpen?.55:1)));
+  var volume=Math.max(0,Math.min(1,avMusicGain()*.30*(dlgOpen?.55:1)*(introMusicMix()??1)));
 
   if(track.volume!==volume)track.volume=volume;
 
@@ -44806,7 +47746,11 @@ cast();refreshPanels();
 
  var sceneStart=musicStart,sceneStop=musicStop;musicStart=function(){var result=sceneStart.apply(this,arguments);sync();return result;};musicStop=function(){var result=sceneStop.apply(this,arguments);sync();return result;};
 
- H.campaignMusic={sync:sync,status:function(){return{enabled:enabled,unlocked:unlocked,loaded:loaded,pending:pending,needsGesture:needsGesture,failed:failed,playing:track.paused===false,loop:track.loop,volume:track.volume,suspendedForAcademy:!!academy()};}};
+ H.campaignMusic={sync:sync,position:function(){return track.paused?null:track.currentTime;},startIntro:function(){
+  if(introMusicMix()===0){pause();track.preload='auto';loadTrack();}
+  if(loaded)track.currentTime=0;
+  sync();
+ },status:function(){return{enabled:enabled,unlocked:unlocked,loaded:loaded,pending:pending,needsGesture:needsGesture,failed:failed,playing:track.paused===false,loop:track.loop,volume:track.volume,suspendedForAcademy:!!academy()};}};
 
  sync();
 
@@ -44928,14 +47872,14 @@ cast();refreshPanels();
     version:'115-phase3b-roads-1',worldId:'harbor-main',
     primary:Object.freeze({id:'harbor-avenue',name:'Harbor Avenue',centerY:1784,laneWidth:127}),
     segments:Object.freeze([
+      ...(window.ROOKIE_MAIN_CITY_ACTIVE?window.ROOKIE_STREET_EXPANSION?.roads||[]:[]),
       {id:'harbor-ave-west',x:-3100,y:1721,w:3250,h:127,kind:'arterial'},
       {id:'harbor-ave-east',x:2068,y:1721,w:733,h:127,kind:'arterial'},
       {id:'maple-to-southbay',x:-650,y:1800,w:144,h:1958,kind:'collector'},
       {id:'south-connector',x:-650,y:3680,w:3450,h:128,kind:'collector'},
       // Obsolete isolated Midtown dead-end replaced by the real Bayview feeder below.
-      {id:'northgate-downtown',x:5800,y:945,w:110,h:352,kind:'collector'},
-      {id:'downtown-waterfront',x:5720,y:2230,w:150,h:1640,kind:'collector'},
-      {id:'bayview-link',x:4388,y:3680,w:55,h:128,kind:'collector'},
+      {id:'northgate-downtown',x:5751,y:945,w:156,h:352,kind:'collector',laneCenter:5812},
+      {id:'downtown-waterfront',x:5720,y:2230,w:150,h:930,kind:'collector',laneCenter:5812},
       // Harbor Avenue: a single actual asphalt corridor west -> precinct ->
       // Midtown -> Downtown -> Industrial. Existing district road tiles win.
       {id:'harbor-precinct-link',x:149,y:1721,w:1920,h:127,kind:'arterial',newRoad:true},
@@ -44948,7 +47892,7 @@ cast();refreshPanels();
       {id:'westfield-south-connector',x:-1927,y:3680,w:1278,h:128,kind:'collector',newRoad:true},
       // Southbay's horizontal road is already authored at y=3681..3807.
       // Logical graph edge only: NEVER paint duplicate asphalt on finished art.
-      {id:'southbay-loop',x:2800,y:3680,w:1589,h:128,kind:'collector',newRoad:true,underNative:true},
+      {id:'southbay-loop',x:2800,y:3680,w:1329,h:128,kind:'collector',newRoad:true,underNative:true},
       // Source map inspection: Midtown's REAL lower avenue is at world
       // y=2476..2604 and its east spine at world x=4848..5016.
       {id:'midtown-east-spine',x:4848,y:1847,w:168,h:758,kind:'collector',newRoad:true,underNative:true},
@@ -44956,10 +47900,10 @@ cast();refreshPanels();
       // This NEW clear southbound feeder runs west of Midtown's new deli
       // block, meeting Southbay's *actual* east entrance x=3973..4129.
       {id:'midtown-south',x:3973,y:2603,w:156,h:618,kind:'collector',newRoad:true,corrected:true},
-      {id:'bayview-native-east-spine',x:3973,y:3220,w:156,h:462,kind:'collector',newRoad:true,underNative:true},
+      {id:'bayview-native-east-spine',x:3973,y:3220,w:156,h:588,kind:'collector',newRoad:true,underNative:true},
       // The Northgate and Downtown native roads already meet. Register their
       // through-line as topology; don't cover the original storefront paving.
-      {id:'northgate-through-link',x:5800,y:1296,w:110,h:935,kind:'collector',newRoad:true,underNative:true}
+      {id:'northgate-through-link',x:5751,y:1296,w:156,h:935,kind:'collector',newRoad:true,underNative:true,laneCenter:5812}
     ].map(r=>Object.freeze(r))),
     // Road boundary points are pedestrian crossings and future AI graph nodes;
     // NOT teleports, mission triggers, or server-owned gameplay logic.
@@ -44972,14 +47916,13 @@ cast();refreshPanels();
       {id:'eastside-industrial',x:8156,y:1784,axis:'h',type:'district-seam'},
       {id:'maple-arterial',x:-578,y:1784,axis:'h',type:'intersection'},
       {id:'maple-south-road',x:-578,y:3744,axis:'h',type:'intersection'},
-      {id:'northgate-downtown',x:5855,y:1283,axis:'v',type:'intersection'},
+      {id:'northgate-downtown',x:5829,y:1283,axis:'v',type:'intersection'},
       {id:'downtown-waterfront',x:5795,y:2283,axis:'v',type:'intersection'},
-      {id:'southbay-waterfront',x:4400,y:3744,axis:'v',type:'district-seam'},
       {id:'midtown-harbor-junction',x:4932,y:1784,axis:'h',type:'intersection'},
       {id:'midtown-lower-junction',x:4050,y:2540,axis:'h',type:'intersection'},
       {id:'midtown-southbay-junction',x:4050,y:3744,axis:'h',type:'intersection'},
       {id:'westfield-south-junction',x:-1850,y:3744,axis:'h',type:'intersection'},
-      {id:'northgate-harbor-junction',x:5855,y:1784,axis:'h',type:'intersection'}
+      {id:'northgate-harbor-junction',x:5829,y:1784,axis:'h',type:'intersection'}
     ].map(r=>Object.freeze(r))),
     landmarks:Object.freeze([
       {id:'precinct',label:'PRECINCT 9',x:948,y:1160},
@@ -45198,11 +48141,18 @@ cast();refreshPanels();
       (MAPS[target.map]&&MAPS[target.map].spots.find(s=>s.id===target.spot)||{}).y||MAPS[target.map].h/2):null);
   }
   const originalOpenMap=openMap;
+  // IC-001: in the connected city the classic openMap already serves the
+  // geographically true full-island atlas (ROOKIE_ISLAND.worldMap) with
+  // player, cruiser and objective markers plotted by its converter. The
+  // V115 core atlas must not paint over that atlas or re-plot markers at
+  // core-only coordinates.
+  const islandCampus=()=>!!(window.ROOKIE_MAIN_CITY_ACTIVE&&window.ROOKIE_ISLAND&&H.seamlessCampusV115&&H.seamlessCampusV115.isOpen()&&!(H.outbreak&&H.outbreak.active())&&!(H.academy&&typeof H.academy.active==='function'&&H.academy.active()));
   function showMap() {
     if(!active()) return originalOpenMap.apply(this,arguments);
     originalOpenMap.apply(this,arguments);
     showingBlueprint=true;
     applyView();
+    if(islandCampus())return true;
     setMapZoom(baseZoom);
     const p=mapPos(state.map,player.x+player.w/2,player.y+player.h/2);
     if(p)centerMapOn(p.x,p.y);
@@ -45210,6 +48160,11 @@ cast();refreshPanels();
   }
   function applyView(){
     mapOverlay.classList.toggle('v115-atlas-view',showingBlueprint);
+    if(showingBlueprint&&islandCampus()){
+      canvas.style.display='none';mapImg.style.display='none';
+      if(mapHint)mapHint.textContent='Harbor City · the whole island: coast, roads, trails, districts and landmarks at their true positions · pinch / swipe to pan.';
+      return;
+    }
     if(mapHint)mapHint.textContent=showingBlueprint?
       'Connected precinct, Harbor Avenue, all nine outdoor districts and roads. Other buildings still need interior reconstruction · pinch / swipe to pan.':
       'Original illustrated city concept — not yet geographically matched to the playable world.';
@@ -45225,6 +48180,12 @@ cast();refreshPanels();
   toggle.addEventListener('click',()=>{
     showingBlueprint=!showingBlueprint;
     toggle.textContent=showingBlueprint?'ILLUSTRATION':'ACTUAL MAP';
+    if(islandCampus()){
+      originalOpenMap();
+      if(!showingBlueprint)window.ROOKIE_ISLAND.resetMap(mapStage);
+      applyView();
+      return;
+    }
     if (!showingBlueprint) originalOpenMap();
     applyView();
     if(showingBlueprint){setMapZoom(1);}
@@ -45254,252 +48215,1041 @@ cast();refreshPanels();
     ])
   });
 })();
-/* Connected-world adapter. The builder inserts the ORIGINAL updateCar controller.
- * No campaign-car mutation, legacy map transitions, second clock or Zombie hooks.
+/* Main-campaign Unit 9 handling and its connected-world adapter.
+ * The package builder embeds the vehicle-specific tuning at the marked default.
  */
 (function(){
 'use strict';
 const H=window.HARBOR,SPAWN=Object.freeze({x:1760,y:1568,angle:Math.PI/2});
-const controllerFactory=function(car,keys,window,carCollidesAt,saveThrottled,feedback){
-const driveKeys={},document={getElementById:()=>null},AC=null,traffic=[];
-const syncPlayerToCar=()=>{},checkCarExits=()=>{},perfCollision=feedback,tone=()=>{},toast=()=>{};
-const HANDLING=Object.freeze({"maxSpeed":265,"performanceSpeedMultiplier":1.62,"performanceTorque":1.85,"performanceReleaseDrag":72,"handbrakeDeceleration":58,"handbrakeYawRate":2.65,"handbrakeFullSpeed":135,"handbrakeLateralGrip":0.85,"handbrakeRecoveryRate":4,"burnoutMaxSpeed":16,"rearSpinResponse":11,"rearSpinRecovery":5,"rearLaunchSpinSpeed":85,"rearSpinSpeed":160,"rearPowerOversteer":0.42,"rearPowerGripLoss":0.85,"reverseSpeed":92,"acceleration":165,"accelerationRolloff":0.35,"serviceBrake":128,"emergencyBrake":140,"reverseAcceleration":115,"reverseToForwardBrake":140,"coastDeceleration":30,"steeringResponseSeconds":0.07,"steeringLength":37,"steeringSpeedKnee":105,"steeringSpeedExponent":2,"maxYawRate":1.32,"steeringMinSpeed":0.5,"normalLateralGrip":18,"slidingLateralGrip":3.5,"driftSpeedThreshold":145,"driftSpeedFade":45,"driftDemandStart":115,"driftDemandFull":205,"gripLossResponse":4,"gripRecoveryResponse":8,"countersteerGrip":22,"countersteerMinLateralSpeed":3,"countersteerRecoverySeconds":0.35,"handbrakeGripLoss":0.75,"maxSlipAngle":0.5,"driftDeceleration":50,"driftingSlipAngle":0.1});
-const CAR_MAX=HANDLING.maxSpeed,CAR_REV=-HANDLING.reverseSpeed;
-var connectedSteer=0;
-var carReboundTime=0;
-function updateCar(dt, tNow){
-  carReboundTime=Math.max(0,carReboundTime-dt);
-  var previousAngle=car.angle;
-  // World velocity survives heading changes. A scalar speed adjustment by
-  // the existing impact bridge changes only its longitudinal component.
-  var oldCos=Math.cos(previousAngle),oldSin=Math.sin(previousAngle);
-  var driveVX=Number.isFinite(car.driveVelocityX)?car.driveVelocityX:oldCos*car.speed;
-  var driveVY=Number.isFinite(car.driveVelocityY)?car.driveVelocityY:oldSin*car.speed;
-  var longitudinalCorrection=car.speed-(driveVX*oldCos+driveVY*oldSin);
-  driveVX+=oldCos*longitudinalCorrection;driveVY+=oldSin*longitudinalCorrection;
-
-  /* Stage A: the car cannot drive with its engine off. With the engine off
-     the accelerator is dead and the car only rolls to a stop; steering,
-     braking and the exit keys keep working. */
-  var gas = (keys.up || driveKeys.up) && car.engine, brk = keys.down || driveKeys.down;
-  var left = keys.left || driveKeys.left, right = keys.right || driveKeys.right;
-  if(driveKeys.brake || window.__carSpace){ brk = true; }
-  // Connected Sporty Arcade steering: continuous signed speed, reduced
-  // high-speed yaw and a short input response. No stationary rotation.
-  var steer = (right ? 1 : 0) - (left ? 1 : 0);
-  var boost=!!keys.performance&&car.engine&&!brk&&carReboundTime<=0;
-  var handbrake=!!keys.handbrake&&!car.impactState;
-  var groundSpeed=Math.hypot(driveVX,driveVY);
-  car.handbrakeDirection=handbrake?(car.handbrakeDirection||(car.speed<-4?-1:1)):0;
-  car.burnout=boost&&handbrake&&groundSpeed<HANDLING.burnoutMaxSpeed;
-  gas=gas||boost;
-  connectedSteer += (steer-connectedSteer)*(1-Math.exp(-dt/HANDLING.steeringResponseSeconds));
-  // Rear tire speed can exceed road speed while the front axle still steers.
-  var powerSlide=boost&&!handbrake&&!car.impactState?Math.abs(connectedSteer)*Math.min(1,groundSpeed/120):0;
-  var launchSlip=boost&&!handbrake&&!car.impactState?Math.max(0,1-groundSpeed/HANDLING.rearLaunchSpinSpeed)*.65:0;
-  var spinTarget=car.burnout?1:Math.max(launchSlip,powerSlide*.8);
-  var rearSpin=car.rearWheelSlip||0;
-  rearSpin+=(spinTarget-rearSpin)*(1-Math.exp(-dt*(spinTarget>rearSpin?HANDLING.rearSpinResponse:HANDLING.rearSpinRecovery)));
-  car.rearWheelSlip=rearSpin;
-  car.rearWheelSpeed=groundSpeed+rearSpin*HANDLING.rearSpinSpeed;
-  if(!car.impactState&&groundSpeed>HANDLING.steeringMinSpeed&&!car.burnout){
-    var yaw=car.speed/HANDLING.steeringLength/(1+Math.pow(Math.abs(car.speed)/HANDLING.steeringSpeedKnee,HANDLING.steeringSpeedExponent));
-    var turn=Math.max(-HANDLING.maxYawRate,Math.min(HANDLING.maxYawRate,yaw));
-    if(steer*(-driveVX*oldSin+driveVY*oldCos)<=HANDLING.countersteerMinLateralSpeed)turn+=powerSlide*rearSpin*HANDLING.rearPowerOversteer;
-    if(handbrake)turn=HANDLING.handbrakeYawRate*Math.min(1,groundSpeed/HANDLING.handbrakeFullSpeed)*car.handbrakeDirection;
-    car.angle += connectedSteer*turn*dt;
-  }
-  if(carReboundTime>0){gas=false;brk=false;}
-  if(carCollidesAt(car.x,car.y,car.angle,car.map)&&!carCollidesAt(car.x,car.y,previousAngle,car.map))car.angle=previousAngle;
-  // The existing impact solver owns velocity/translation during contact.
-  var impactOwned=!!car.impactState,driveCos=Math.cos(car.angle),driveSin=Math.sin(car.angle);
-  if(!impactOwned)car.speed=driveVX*driveCos+driveVY*driveSin;
-  // One mutually exclusive longitudinal integration per substep.
-  var stop=!!(driveKeys.brake || window.__carSpace);
-  var top=CAR_MAX*HANDLING.performanceSpeedMultiplier,target=boost?top:CAR_MAX;
-  if(carReboundTime>0){gas=false;brk=false;}
-  if(car.burnout){
-    car.speed*=Math.exp(-12*dt);
-  }else if(stop){
-    car.speed=Math.sign(car.speed)*Math.max(0,Math.abs(car.speed)-HANDLING.emergencyBrake*dt) || 0;
-  }else if(handbrake){
-    car.speed*=Math.max(0,1-HANDLING.handbrakeDeceleration*dt/Math.max(groundSpeed,1));
-  }else if(brk){
-    car.speed=car.speed>0?Math.max(0,car.speed-HANDLING.serviceBrake*dt):Math.max(CAR_REV,car.speed-HANDLING.reverseAcceleration*dt);
-  }else if(gas){
-    if(car.speed<0)car.speed=Math.min(0,car.speed+HANDLING.reverseToForwardBrake*dt);
-    else if(car.speed<target){
-      var torque=HANDLING.acceleration*(boost?HANDLING.performanceTorque*(1-.15*rearSpin):1);
-      car.speed=Math.min(target,car.speed+torque*(1-HANDLING.accelerationRolloff*car.speed/target)*dt);
-    }
-  }else{
-    car.speed=Math.sign(car.speed)*Math.max(0,Math.abs(car.speed)-HANDLING.coastDeceleration*dt) || 0;
-  }
-  if(!boost&&car.speed>CAR_MAX)car.speed=Math.max(CAR_MAX,car.speed-HANDLING.performanceReleaseDrag*dt);
-  // Preserve the longitudinal component through a rotating handbrake slide.
-  if(!handbrake)car.speed=Math.max(CAR_REV,Math.min(top,car.speed));
-  if(!impactOwned){
-    var lateral=-driveVX*driveSin+driveVY*driveCos,absSpeed=Math.abs(car.speed);
-    var yawRate=dt?(car.angle-previousAngle)/dt:0;
-    var countersteer=steer*lateral>HANDLING.countersteerMinLateralSpeed;
-    car.tractionRecovery=countersteer?HANDLING.countersteerRecoverySeconds:Math.max(0,(car.tractionRecovery||0)-dt);
-    var speedLoad=Math.max(0,Math.min(1,(absSpeed-HANDLING.driftSpeedThreshold)/HANDLING.driftSpeedFade));
-    var cornerLoad=Math.max(0,Math.min(1,(Math.abs(yawRate)*absSpeed-HANDLING.driftDemandStart)/(HANDLING.driftDemandFull-HANDLING.driftDemandStart)));
-    var targetLoss=Math.max(speedLoad*cornerLoad,powerSlide*rearSpin*HANDLING.rearPowerGripLoss);
-    if(handbrake)targetLoss=Math.max(targetLoss,HANDLING.handbrakeGripLoss*Math.min(1,groundSpeed/45));
-    if(car.tractionRecovery>0&&!handbrake)targetLoss=0;
-    var loss=car.tractionLoss||0,response=targetLoss>loss?HANDLING.gripLossResponse:HANDLING.gripRecoveryResponse;
-    loss+=(targetLoss-loss)*(1-Math.exp(-response*dt));
-    var grip=HANDLING.normalLateralGrip+(HANDLING.slidingLateralGrip-HANDLING.normalLateralGrip)*loss;
-    if(handbrake)grip=HANDLING.normalLateralGrip+(HANDLING.handbrakeLateralGrip-HANDLING.normalLateralGrip)*Math.min(1,loss/HANDLING.handbrakeGripLoss);
-    else if(car.tractionRecovery>0)grip=Math.max(grip,HANDLING.countersteerGrip);
-    if(car.burnout)grip=18;
-    lateral*=Math.exp(-grip*dt);
-    // A pivot can pass through 90 degrees of slip. Clipping the lateral
-    // component each substep there would erase the slide's momentum.
-    var limit=handbrake?top:Math.max(absSpeed,HANDLING.driftSpeedFade)*Math.tan(HANDLING.maxSlipAngle);
-    if(!handbrake&&car.wasHandbraking)car.slideRecovery=1;
-    car.wasHandbraking=handbrake;
-    car.slideRecovery=Math.max(0,(car.slideRecovery||0)-dt*HANDLING.handbrakeRecoveryRate);
-    if(car.slideRecovery>0)limit=Math.max(limit,Math.abs(lateral)*car.slideRecovery);
-    lateral=Math.max(-limit,Math.min(limit,lateral));
-    car.speed=Math.sign(car.speed)*Math.max(0,absSpeed-HANDLING.driftDeceleration*loss*Math.min(1,Math.abs(lateral)/Math.max(absSpeed,1))*dt);
-    var total=Math.hypot(car.speed,lateral),cap=car.speed<0&&!handbrake&&loss<.2?-CAR_REV:top;
-    if(total>cap){car.speed*=cap/total;lateral*=cap/total;}
-    car.driveVelocityX=car.speed*driveCos-lateral*driveSin;
-    car.driveVelocityY=car.speed*driveSin+lateral*driveCos;
-    car.lateralSpeed=lateral;car.slipAngle=Math.atan2(lateral,Math.max(Math.abs(car.speed),1));
-    car.tractionLoss=loss;car.lateralGrip=grip;
-    car.drifting=Math.abs(car.slipAngle)>HANDLING.driftingSlipAngle&&total>HANDLING.driftSpeedThreshold&&loss>.1;
-  }
-  car.wheelPhase = (car.wheelPhase || 0) + car.speed * dt * 0.085;
-  if(Math.abs(car.speed) < 0.6 && !gas && !brk) car.speed = 0;
-  if(car.speed !== 0 || Math.abs(car.lateralSpeed||0)>.01){
-    var nx = car.x + (impactOwned?Math.cos(car.angle)*car.speed:car.driveVelocityX)*dt;
-    var ny = car.y + (impactOwned?Math.sin(car.angle)*car.speed:car.driveVelocityY)*dt;
-    if(!carCollidesAt(nx, ny, car.angle, car.map)){ car.x = nx; car.y = ny; }
-    else {
-      /* Stage C: a genuine at-speed impact is an avoidable collision and
-         is scored (cooldown + minimum-speed guards live in perfCollision,
-         so one bump can never drain the score and parking nudges are
-         free). The bump itself still does no damage, ever. */
-      perfCollision(Math.abs(car.speed));
-      /* clear, gentle feedback when the blocker is a civilian car:
-         a soft thud + toast, speed scrubbed — no damage, ever */
-      var hitTraffic = false, myPts2 = carCorners(nx, ny, car.angle);
-      for(var tbi=0; tbi<traffic.length; tbi++){
-        var tbo = traffic[tbi];
-        if(tbo.map !== car.map || !tbo.active) continue;
-        if(obbHitsObb(myPts2, trafficCorners(tbo))){ hitTraffic = true; break; }
-      }
-      // Move a short, collision-tested distance away from impact. Reversing
-      // the signed speed works for both front and rear bumps; a brief coast
-      // prevents a held accelerator immediately cancelling the rebound.
-      var impactSpeed=car.speed,away=impactSpeed>=0?-1:1;
-      var clearStart=!carCollidesAt(car.x,car.y,car.angle,car.map);
-      if(clearStart){
-        for(var back=0;back<12;back+=2){
-          var bx=car.x+Math.cos(car.angle)*away*2,by=car.y+Math.sin(car.angle)*away*2;
-          if(carCollidesAt(bx,by,car.angle,car.map))break;
-          car.x=bx;car.y=by;
-        }
-      } else {
-        // A moving traffic car may have overlapped us. Only accept a nearby
-        // fully clear position, never a distant spawn or an obstacle interior.
-        var escaped=false;
-        for(var radius=2;radius<=24&&!escaped;radius+=2){
-          for(var ai=0;ai<16;ai++){
-            var ra=car.angle+Math.PI+ai*Math.PI/8,rx=car.x+Math.cos(ra)*radius,ry=car.y+Math.sin(ra)*radius;
-            if(!carCollidesAt(rx,ry,car.angle,car.map)){car.x=rx;car.y=ry;escaped=true;break;}
-          }
-        }
-      }
-      car.speed=away*Math.min(65,Math.max(28,Math.abs(impactSpeed)*.28));
-      carReboundTime=.22;
-      car.driveVelocityX=Math.cos(car.angle)*car.speed;car.driveVelocityY=Math.sin(car.angle)*car.speed;
-      car.lateralSpeed=car.slipAngle=car.tractionLoss=car.tractionRecovery=0;car.drifting=false;
-
-      tone(110,0.08,0,"square");
-      if(hitTraffic && Date.now() - (window.__lastTrafficBump || 0) > 3200){
-        window.__lastTrafficBump = Date.now();
-        toast("Bump — no harm done. Steer around the other car.");
-      }
-    }
-  }
-  syncPlayerToCar();
-  /* siren sound: alternating two-tone while on */
-  if(car.siren && AC){
-    sirenTimer -= dt;
-    if(sirenTimer <= 0){ sirenTimer = 0.38; sirenHigh = !sirenHigh; tone(sirenHigh ? 950 : 700, 0.34, 0, "triangle"); }
-  }
-  var sv = document.getElementById("speedVal");
-  if(sv) sv.textContent = Math.round(Math.abs(car.speed) * 0.22);
-  var sg = document.getElementById("speedGear");
-  if(sg) sg.textContent = !car.engine ? "ENGINE OFF \u00B7 UNIT 9" : (car.speed > 6 ? "DRIVE \u00B7 UNIT 9" : (car.speed < -6 ? "REVERSE \u00B7 UNIT 9" : "STOPPED \u00B7 UNIT 9"));
-  if(car.speed !== 0) saveThrottled();
-  checkCarExits();
+// Ground footprint calibrated to the approved cruiser. Sprite frames and art options
+// never affect collision. The projection aligns physical corners with street space.
+const UNIT_BODY=Object.freeze({kind:'patrol',length:84,width:38,collisionScaleY:.6560590289905073});
+const HOME_BAYS=[SPAWN,{x:1918,y:1400,angle:-Math.PI/2},{x:1810,y:1390,angle:-Math.PI/2},{x:2018,y:1400,angle:-Math.PI/2}];
+const damageSystem=window.ROOKIE_VEHICLE_CONDITION,drivetrain=window.ROOKIE_DRIVETRAIN;
+const handlingProfiles=Object.freeze({"precinct-unit-9":{"stepHz":120,"maxFrameSeconds":0.1,"forwardLimit":265,"boostMultiplier":1.62,"reverseLimit":92,"acceleration":183,"torqueRolloff":0.47,"boostTorque":1.65,"reverseAcceleration":108,"serviceBrake":178,"stopBrake":225,"handbrakeBrake":48,"coastDrag":19,"speedDrag":0.12,"boostReleaseDrag":62,"wheelbase":39,"maxSteeringAngle":0.65,"steerKnee":108,"highSpeedSteer":0.29,"steerResponse":14,"steerCentering":11,"maxYawRate":1.55,"yawResponse":11,"slideYawResponse":7.5,"handbrakeYaw":2.05,"grip":15.5,"breakawayGrip":4.0,"handbrakeGrip":1.55,"countersteerGrip":23,"breakawaySpeed":128,"fullSlipSpeed":240,"cornerLoadStart":105,"cornerLoadFull":245,"gripBreakRate":6.3,"gripRecoverRate":4.1,"handbrakeMinSpeed":32,"maximumPivotSpeed":118,"countersteerThreshold":6,"rearSpinRise":11,"rearSpinFall":5,"launchSpinSpeed":85,"burnoutLimit":16,"burnoutExitSpeed":30,"burnoutCreep":21,"burnoutYaw":0.68,"minimumSpeed":0.45,"wallRestitution":0.18,"wallReboundLimit":53,"wallLockout":0.15,"highSpeedYawReduction":0.3,"wallFeedbackMinimum":18,"wallFeedbackGap":0.6,"engineProfile":"interceptor"},"precinct-cruiser-standard":{"engineProfile":"cruiser","forwardLimit":229,"acceleration":155,"boostMultiplier":1.43,"boostTorque":1.44,"reverseLimit":78,"serviceBrake":166,"stopBrake":215,"wheelbase":41,"steerResponse":12,"maxYawRate":1.43,"grip":16.6,"handbrakeYaw":1.76,"handbrakeGrip":1.88},"traffic":{"compact":{"pace":1.03,"accel":1.06,"brake":1.03,"corner":1.04,"engine":"sedan","mass":0.8},"sedan":{"pace":1,"accel":1,"brake":1,"corner":1,"engine":"sedan","mass":1},"suv":{"pace":0.98,"accel":0.89,"brake":0.94,"corner":0.91,"engine":"suv","mass":1.5},"pickup":{"pace":0.97,"accel":0.91,"brake":0.93,"corner":0.89,"engine":"pickup","mass":1.65},"van":{"pace":0.93,"accel":0.86,"brake":0.9,"corner":0.84,"engine":"van","mass":1.85},"cruiser":{"pace":1.05,"accel":1.1,"brake":1.06,"corner":1.02,"engine":"cruiser","mass":1.25},"interceptor":{"pace":1.09,"accel":1.14,"brake":1.1,"corner":1.04,"engine":"interceptor","mass":1.25},"sport":{"pace":1.1,"accel":1.15,"brake":1.08,"corner":1.06,"engine":"sport","mass":1.12}}});
+const garageOptions={
+ package:[['interceptor','Interceptor'],['standard','Standard cruiser']],
+ trim:[['factory','Factory gold'],['silver','Satin silver']],
+ wheels:[['factory','Factory wheels'],['machined','Machined rims']],
+ lightPattern:[['alternating','Alternating'],['paired','Paired pulse']],
+ siren:[['wail','Wail first'],['yelp','Yelp first']],
+ badge:[['factory','Factory markings'],['traffic','Traffic unit']]
+};
+function cosmetics(saved){
+ return Object.fromEntries(Object.entries(garageOptions).map(([key,choices])=>
+  [key,choices.some(([value])=>value===saved?.[key])?saved[key]:choices[0][0]]));
 }
+const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
+const fade=(value,low,high)=>{
+ const t=clamp((value-low)/(high-low),0,1);
+ return t*t*(3-2*t);
+};
+const approach=(value,target,rate,dt)=>value+(target-value)*(1-Math.exp(-rate*dt));
+const scrub=(value,amount)=>Math.sign(value)*Math.max(0,Math.abs(value)-amount)||0;
+const wrapped=angle=>Math.atan2(Math.sin(angle),Math.cos(angle));
+function controllerFactory(car,keys,controls,collides,persist,feedback,tune=handlingProfiles[car.id],readSurface=()=> 'asphalt'){
+ const h=1/tune.stepHz,boostLimit=tune.forwardLimit*tune.boostMultiplier;
+ const powertrain=drivetrain?.create(tune.engineProfile||'interceptor');
+ if(powertrain)car.powertrain=powertrain;
+ let remainder=0,rebound=0,feedbackCooldown=0,surfaceClock=0;
+ const tire={traction:1,grip:1,braking:1,drag:1};
+ let targetSurface=tire;
+ function sampleSurface(dt){
+  if(!damageSystem)return;
+  surfaceClock-=dt;
+  if(surfaceClock<=0){
+   surfaceClock=.08;
+   const c=Math.cos(car.angle),s=Math.sin(car.angle);
+   const a=readSurface(car.x+c*30,car.y+s*30),b=readSurface(car.x-c*30,car.y-s*30);
+   car.tireSurface=a===b?a:readSurface(car.x,car.y);
+   const first=damageSystem.surfaces[a]||damageSystem.surfaces.asphalt;
+   const second=damageSystem.surfaces[b]||damageSystem.surfaces.asphalt;
+   targetSurface={traction:(first.traction+second.traction)/2,grip:(first.grip+second.grip)/2,
+    braking:(first.braking+second.braking)/2,drag:(first.drag+second.drag)/2};
+  }
+  for(const k of ['traction','grip','braking','drag'])tire[k]=approach(tire[k],targetSurface[k],6,dt);
+  car.tireGrip=tire.grip;
+ }
+ function velocity(longitudinal,lateral){
+  const c=Math.cos(car.angle),s=Math.sin(car.angle);
+  car.speed=car.longitudinalSpeed=longitudinal;
+  car.lateralSpeed=lateral;
+  car.driveVelocityX=c*longitudinal-s*lateral;
+  car.driveVelocityY=s*longitudinal+c*lateral;
+  car.slipAngle=Math.atan2(lateral,Math.max(Math.abs(longitudinal),1));
+ }
+ function reset(){
+  remainder=rebound=feedbackCooldown=surfaceClock=0;
+  velocity(car.speed||0,0);
+  car.steeringAngle=car.yawRate=car.tractionLoss=car.rearWheelSlip=0;
+  car.rearWheelSpeed=Math.abs(car.speed);
+  car.lateralGrip=tune.grip;
+  car.drifting=car.burnout=false;
+  if(powertrain)drivetrain.reset(powertrain,car.engine);
+ }
+ function recoverImpact(dt){
+  if(!car.impactState)return false;
+  const force=controls.__carSpace?tune.stopBrake:
+   keys.down&&car.speed>0?tune.serviceBrake:keys.handbrake?tune.handbrakeBrake:0;
+  car.speed=scrub(car.speed,force*dt);
+  // The two-way impact solver owns position, rotation and world velocity.
+  car.steeringAngle=approach(car.steeringAngle,0,tune.steerCentering,dt);
+  car.drifting=car.burnout=false;
+  car.rearWheelSlip=approach(car.rearWheelSlip,0,tune.rearSpinFall,dt);
+  return true;
+ }
+ function substep(dt){
+  rebound=Math.max(0,rebound-dt);
+  feedbackCooldown=Math.max(0,feedbackCooldown-dt);
+  if(recoverImpact(dt)){
+   if(powertrain)drivetrain.step(powertrain,dt,{running:car.engine,speed:car.speed,throttle:0});
+   return;
+  }
+  sampleSurface(dt);
+  const mechanical=car.condition;
+  if(mechanical?.disabled)car.engine=false;
+  const brakeForce=tire.braking*(mechanical?.braking??1);
+  const oldAngle=car.angle,c=Math.cos(oldAngle),s=Math.sin(oldAngle);
+  const oldLateral=-s*car.driveVelocityX+c*car.driveVelocityY;
+  // Scene fixtures may set signed speed directly. Retain lateral momentum.
+  const vx=car.speed*c-oldLateral*s,vy=car.speed*s+oldLateral*c;
+  const pace=Math.hypot(vx,vy),steer=Number(keys.right)-Number(keys.left);
+  const stop=controls.__carSpace,brake=keys.down;
+  const boost=keys.performance&&car.engine&&!brake&&!stop&&rebound===0;
+  const gas=(keys.up||boost)&&car.engine&&rebound===0;
+  const hand=keys.handbrake&&!stop&&rebound===0;
+  const slideGate=fade(pace,tune.handbrakeMinSpeed,tune.maximumPivotSpeed);
+  const burnoutSpeedLimit=car.burnout?tune.burnoutExitSpeed:tune.burnoutLimit;
+  car.burnout=!!((boost||keys.burnoutRequest)&&car.engine&&!brake&&hand&&pace<burnoutSpeedLimit);
 
-return updateCar;};
+  const powerSlide=boost&&!hand?Math.abs(steer)*fade(pace,85,220):0;
+  const spin=car.burnout?1:Math.max(powerSlide*.65,
+   boost&&!hand?Math.max(0,1-pace/tune.launchSpinSpeed)*.54:0);
+  car.rearWheelSlip=approach(car.rearWheelSlip,spin,
+   spin>car.rearWheelSlip?tune.rearSpinRise:tune.rearSpinFall,dt);
+  car.rearWheelSpeed=pace+car.rearWheelSlip*145;
+  const reverse=brake&&!stop&&!hand&&car.speed<=.05;
+  if(powertrain)drivetrain.step(powertrain,dt,{
+   running:car.engine,speed:car.speed,direction:reverse?-1:gas&&!brake&&!stop&&!hand?1:0,
+   throttle:car.burnout||reverse||gas&&!brake&&!stop&&!hand?1:0,
+   boost,burnout:car.burnout,spin:car.rearWheelSlip,transmission:mechanical?.components.transmission
+  });
+  const transmissionTorque=powertrain?.torque??1;
+
+  const ratio=pace/tune.steerKnee;
+  const steerLimit=tune.highSpeedSteer+(1-tune.highSpeedSteer)/(1+ratio*ratio);
+  const pull=(mechanical?.pull||0)*fade(pace,24,160);
+  const demand=(steer*tune.maxSteeringAngle*steerLimit+pull)*(mechanical?.steering??1);
+  car.steeringAngle=approach(car.steeringAngle,demand,
+   (steer?tune.steerResponse:tune.steerCentering)*(mechanical?.steering??1),dt);
+  const yawLimit=tune.maxYawRate*(1-tune.highSpeedYawReduction*fade(pace,145,275));
+  const rollingYaw=clamp(car.speed*Math.tan(car.steeringAngle)/tune.wheelbase,-yawLimit,yawLimit);
+  const handYaw=steer*Math.sign(car.speed)*tune.handbrakeYaw;
+  if(car.burnout){
+   const burnoutYaw=tune.burnoutYaw*car.steeringAngle/tune.maxSteeringAngle
+    *fade(pace,0,tune.burnoutCreep)*car.rearWheelSlip;
+   car.yawRate=approach(car.yawRate,burnoutYaw,tune.slideYawResponse,dt);
+  }else{
+   const yawTarget=(rollingYaw+(hand?slideGate*(handYaw-rollingYaw):0))*(1-.22*car.tractionLoss);
+   car.yawRate=pace<tune.minimumSpeed?0:approach(car.yawRate,yawTarget,hand?tune.slideYawResponse:tune.yawResponse,dt);
+  }
+  const turn=wrapped(oldAngle+car.yawRate*dt);
+  if(Math.abs(car.yawRate)>1e-5&&collides(car.x,car.y,turn)&&!collides(car.x,car.y,oldAngle))car.yawRate=0;
+  else car.angle=turn;
+
+  const nextCos=Math.cos(car.angle),nextSin=Math.sin(car.angle);
+  let longitudinal=vx*nextCos+vy*nextSin,lateral=-vx*nextSin+vy*nextCos;
+  if(car.burnout){
+   const creep=tune.burnoutCreep*Math.min(1,tire.traction*(mechanical?.torque??1));
+   longitudinal=approach(longitudinal,creep,tune.yawResponse*.5,dt);
+  }else if(stop||hand){
+   const force=stop?tune.stopBrake:tune.handbrakeBrake;
+   const remaining=pace>0?Math.max(0,1-force*brakeForce*dt/pace):0;
+   longitudinal*=remaining;lateral*=remaining;
+  }else if(brake){
+   longitudinal=longitudinal>0?scrub(longitudinal,tune.serviceBrake*brakeForce*dt):
+    car.engine&&rebound===0?Math.max(-tune.reverseLimit,longitudinal-tune.reverseAcceleration*tire.traction*(mechanical?.torque??1)*transmissionTorque*dt):scrub(longitudinal,tune.coastDrag*dt);
+  }else if(gas){
+   const limit=boost?boostLimit:tune.forwardLimit;
+   if(longitudinal<0)longitudinal=scrub(longitudinal,tune.serviceBrake*brakeForce*dt);
+   else if(longitudinal<limit){
+    const sputter=mechanical?.sputter ? .86+.14*Math.cos((car.wheelPhase||0)*.9) : 1;
+    const torque=tune.acceleration*tire.traction*(mechanical?.torque??1)*transmissionTorque*sputter*(boost?tune.boostTorque*(1-.14*car.rearWheelSlip):1);
+    longitudinal=Math.min(limit,longitudinal+torque*(1-tune.torqueRolloff*longitudinal/limit)*dt);
+   }
+  }else longitudinal=scrub(longitudinal,(tune.coastDrag+Math.abs(longitudinal)*tune.speedDrag)*(1+(powertrain?.engineBrake||0))*tire.drag*dt);
+  if(!boost&&longitudinal>tune.forwardLimit)
+   longitudinal=Math.max(tune.forwardLimit,longitudinal-tune.boostReleaseDrag*dt);
+
+  const countersteer=steer*lateral>tune.countersteerThreshold;
+  const corner=fade(pace,tune.breakawaySpeed,tune.fullSlipSpeed)
+   *fade(Math.abs(rollingYaw)*pace,tune.cornerLoadStart,tune.cornerLoadFull);
+  const loss=stop||car.burnout?0:hand?slideGate:
+   countersteer?0:Math.max(corner,.72*powerSlide*car.rearWheelSlip);
+  car.tractionLoss=approach(car.tractionLoss,loss,
+   loss>car.tractionLoss?tune.gripBreakRate:tune.gripRecoverRate,dt);
+  const traction=hand?tune.handbrakeGrip:tune.breakawayGrip;
+  const grip=tune.grip+(traction-tune.grip)*car.tractionLoss;
+  car.lateralGrip=(car.burnout?tune.slideYawResponse:countersteer&&!hand||stop?tune.countersteerGrip:grip)
+   *tire.grip*(mechanical?.grip??1);
+  // Let the rear step out while the front wheels lead the turn.
+  const sideSpeed=car.burnout?-car.yawRate*tune.wheelbase*.5:0;
+  lateral=approach(lateral,sideSpeed,car.lateralGrip,dt);
+  if(!gas&&!brake&&Math.hypot(longitudinal,lateral)<tune.minimumSpeed)longitudinal=lateral=0;
+  velocity(longitudinal,lateral);
+  car.drifting=pace>45&&Math.abs(car.slipAngle)>.12&&car.tractionLoss>.16;
+
+  car.wheelPhase=(car.wheelPhase||0)+Math.abs(longitudinal)*dt*.085;
+  const dx=car.driveVelocityX*dt,dy=car.driveVelocityY*dt;
+  if(!dx&&!dy)return;
+  const collision=collides(car.x+dx,car.y+dy,car.angle,true);
+  if(!collision){car.x+=dx;car.y+=dy;return;}
+  // Use the physical heading for both candidate poses. A glancing blow
+  // retains its clear tangent instead of rebounding into another solid.
+  const clearX=dx!==0&&!collides(car.x+dx,car.y,car.angle);
+  const clearY=dy!==0&&!collides(car.x,car.y+dy,car.angle);
+  const slideX=clearX&&(!clearY||Math.abs(dx)>=Math.abs(dy));
+  const slideY=clearY&&!slideX;
+  if(slideX)car.x+=dx;
+  if(slideY)car.y+=dy;
+  const impact=Math.hypot(slideX?0:dx,slideY?0:dy)/dt;
+  const bounce=v=>clamp(-v*tune.wallRestitution,-tune.wallReboundLimit,tune.wallReboundLimit);
+  const outX=slideX?car.driveVelocityX*.79:bounce(car.driveVelocityX);
+  const outY=slideY?car.driveVelocityY*.79:bounce(car.driveVelocityY);
+  velocity(outX*nextCos+outY*nextSin,-outX*nextSin+outY*nextCos);
+  car.yawRate*=.25;
+  if(impact>3&&rebound===0)rebound=tune.wallLockout;
+  if(impact>=tune.wallFeedbackMinimum&&feedbackCooldown===0){
+   const mass=1.25;
+   feedback(impact,{x:collision.point?.x??car.x+dx,y:collision.point?.y??car.y+dy,
+    closing:impact,impulse:impact*mass*(1+tune.wallRestitution),relative:{x:dx/dt,y:dy/dt},
+    normal:collision.normal||{x:slideX?0:-Math.sign(dx),y:slideY?0:-Math.sign(dy)},
+    a:car.id,b:collision.id||'static-world',static:true});
+   feedbackCooldown=tune.wallFeedbackGap;
+  }
+ }
+ function step(dt){
+  if(!Number.isFinite(dt)||dt<=0)return;
+  remainder+=Math.min(dt,tune.maxFrameSeconds);
+  const count=Math.floor((remainder+1e-10)/h);
+  remainder=Math.max(0,remainder-count*h);
+  const x=car.x,y=car.y;
+  for(let i=0;i<count;i++)substep(h);
+  if(car.x!==x||car.y!==y)persist();
+ }
+ reset();
+ return {step,reset};
+}
 function valid(v){return !!v&&v.id==='precinct-unit-9'&&Number.isFinite(v.x)&&Number.isFinite(v.y)&&Number.isFinite(v.angle)&&v.x>=-3100&&v.x<=9656&&v.y>=0&&v.y<=4680;}
-function restored(v){return {...(valid(v)?{x:v.x,y:v.y,angle:v.angle}:SPAWN),id:'precinct-unit-9',map:'harbor-main',speed:0,engine:false,lightMode:['off','red','blue','alternating'].includes(v?.lightMode)?v.lightMode:'off'};}
-H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}){
+function restored(v){return {...(valid(v)?{x:v.x,y:v.y,angle:v.angle}:SPAWN),id:'precinct-unit-9',map:'harbor-main',...UNIT_BODY,cosmetics:cosmetics(v?.cosmetics),speed:0,engine:false,lightMode:['off','red','blue','alternating'].includes(v?.lightMode)?v.lightMode:'off'};}
+H.connectedCruiser={body:UNIT_BODY,trafficHandling:handlingProfiles?.traffic,install({campus,modal,blocked,actors,clearInput,roadContact,trackCollision,recordDriveContact,surfaceAt,tireSurfaceAt,districtName}){
  let owner=null,car=null,update=null,driving=false,lastSave=0,collisions=0,saveError=false,lastContact=null;
+ let staticContact=null,service=null,confirmService=null,lastImpact=null;
+ const serviceBay={x:1778,y:1324,w:285,h:136};
  const V=window.ROOKIE_CRUISER_VISUAL;let visual=V?.create(),lightHeld=false;
- const artOptions={candidate:new URLSearchParams(location.search).get('cruiserCandidate')==='1',legacy:new URLSearchParams(location.search).get('cruiserLegacy')==='1'};
- const input={up:false,down:false,left:false,right:false,performance:false,handbrake:false},proxy={__carSpace:false};
+ const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+ const artOptions={worldGround:true,candidate:new URLSearchParams(location.search).get('cruiserCandidate')==='1',legacy:new URLSearchParams(location.search).get('cruiserLegacy')==='1'};
+ const input={up:false,down:false,left:false,right:false,performance:false,handbrake:false,burnoutRequest:false},proxy={__carSpace:false};
  const heldKeys=new Map(),heldPointers=new Map();
  function syncControl(action){
   const held=[...heldKeys.values(),...heldPointers.values()].includes(action);
+  if(action==='performance'&&held&&!input.performance&&input.handbrake&&car?.engine&&
+     !input.down&&!proxy.__carSpace&&Math.hypot(car.driveVelocityX||0,car.driveVelocityY||0)<handlingProfiles[car.id].burnoutLimit)
+   input.burnoutRequest=true;
   if(action==='brake')proxy.__carSpace=held;else input[action]=held;
+  if(!input.handbrake||input.down||proxy.__carSpace)input.burnoutRequest=false;
   controls.querySelector('[data-car="'+action+'"]')?.classList.toggle('held',held);
  }
  const image=new Image();let loading=false;
  const controls=document.createElement('div');controls.id='connectedDriveControls';controls.hidden=true;
- controls.innerHTML='<div class="drive-meta"><output aria-live="off"></output><button id="connectedCruiserLight" type="button">LIGHTS: OFF</button></div><div><button data-car="left" aria-label="Hold to steer left">◀</button><button data-car="right" aria-label="Hold to steer right">▶</button><button data-car="brake" aria-label="Hold to stop">STOP</button><button data-car="down" aria-label="Hold to brake then reverse">BRAKE / R</button><button data-car="up" aria-label="Hold to cruise">GAS</button></div><div class="drive-performance"><button data-car="performance" type="button">ACCELERATOR</button><button data-car="handbrake" type="button">HANDBRAKE</button></div>';
+ controls.setAttribute('role','group');
+ controls.setAttribute('aria-label','Driving controls');
+ controls.innerHTML=`
+  <div class="drive-wordmark" aria-label="ROOKIE Harbor City"><strong>ROOKIE</strong><span>HARBOR CITY</span></div>
+  <div class="drive-shell" aria-hidden="true"><span></span></div>
+  <button class="drive-siren" type="button" aria-label="Siren off. Activate wail" aria-pressed="false">Siren</button>
+  <div class="drive-condition" hidden></div>
+  <button class="drive-service" type="button" hidden></button>
+  <button class="drive-garage" type="button" hidden>Garage</button>
+  <output aria-live="off">
+   <span class="drive-keyboard"></span>
+   <span class="drive-speed"><span><strong>0</strong> <small>MPH</small></span><small class="drive-gear" aria-label="Gear">N</small><small class="drive-rpm" aria-label="Engine RPM">0 RPM</small></span>
+  </output>
+  <div class="drive-secondary">
+   <div class="drive-utility" role="group" aria-label="Vehicle functions">
+    <button id="connectedCruiserLight" type="button">
+     <span>Lights</span><small>Off</small>
+    </button>
+    <button type="button" class="drive-flash" aria-label="Flash" aria-pressed="false">Flash</button>
+    <button type="button" data-car="brake" aria-label="Hold to stop">Stop</button>
+    <button type="button" class="drive-exit" aria-label="Exit">Exit</button>
+   </div>
+   <div class="drive-performance" role="group" aria-label="Performance controls">
+    <button type="button" data-car="handbrake" aria-label="Hold the handbrake">Handbrake</button>
+    <button type="button" data-car="performance" aria-label="Hold for full acceleration"><span class="drive-touch-label">Boost</span><span class="drive-keyboard-label">Accelerator</span></button>
+   </div>
+  </div>
+  <div class="drive-primary">
+   <div class="drive-steering" role="group" aria-label="Steering">
+    <button type="button" data-car="left" aria-label="Hold to steer left">‹</button>
+    <button type="button" data-car="right" aria-label="Hold to steer right">›</button>
+   </div>
+   <div class="drive-pedals" role="group" aria-label="Pedals">
+    <button type="button" data-car="down" aria-label="Hold to brake, then reverse"><span>Brake<small>Reverse</small></span></button>
+    <button type="button" data-car="up" aria-label="Hold to accelerate">Gas</button>
+   </div>
+  </div>`;
+ const serviceButton=controls.querySelector('.drive-service'),conditionBadge=controls.querySelector('.drive-condition');
+ const garageButton=controls.querySelector('.drive-garage');
+ const garage=document.createElement('dialog');garage.id='unit9Garage';
+ garage.setAttribute('aria-labelledby','unit9GarageTitle');
+ const fields={package:'Vehicle package',trim:'Livery trim',wheels:'Wheels',lightPattern:'Light pattern',siren:'Preferred siren',badge:'Hood markings'};
+ garage.innerHTML=`<form><header><h2 id="unit9GarageTitle">Precinct 9 Garage</h2><p>Unit 9</p></header>
+  <output class="garage-condition"></output><div class="garage-options">
+  ${Object.entries(garageOptions).map(([name,choices])=>`<label>${fields[name]}<select name="${name}">${choices.map(([value,label])=>`<option value="${value}">${label}</option>`).join('')}</select></label>`).join('')}
+  </div><div class="garage-actions"><button type="button" data-garage-close>Cancel</button><button type="submit">Apply setup</button></div></form>`;
+ modal.appendChild(garage);
+ const garageForm=garage.querySelector('form');
+ const lightButton=controls.querySelector('#connectedCruiserLight');
+ const lightLabel=lightButton.querySelector('small');
+ const keyboardLabel=controls.querySelector('.drive-keyboard');
+ const speedLabel=controls.querySelector('.drive-speed strong');
+ const gearLabel=controls.querySelector('.drive-gear');
+ const rpmLabel=controls.querySelector('.drive-rpm'),sirenButton=controls.querySelector('.drive-siren');
+ const sirenModes=['off','wail','yelp'];let siren='off',sirenHeld=false;
+ function setSiren(mode){
+  siren=mode;
+  sirenButton.dataset.mode=mode;
+  sirenButton.textContent=mode==='off'?'Siren':mode==='wail'?'Wail':'Yelp';
+  const next=nextSiren(mode);
+  sirenButton.setAttribute('aria-label','Siren '+mode+'. Switch to '+next);
+  sirenButton.setAttribute('aria-pressed',String(mode!=='off'));
+ }
+ function nextSiren(mode){
+  const order=car?.cosmetics?.siren==='yelp'?['off','yelp','wail']:sirenModes;
+  return order[(order.indexOf(mode)+1)%order.length];
+ }
+ function cycleSiren(){setSiren(nextSiren(siren));}
+ const flashButton=controls.querySelector('.drive-flash');
+ const cockpitLayout=matchMedia('(max-width: 760px), (pointer: coarse) and (max-height: 550px), (min-width: 761px) and (pointer: fine)');
+ function showLightMode(){
+  const mode=car?.lightMode||'off';
+  lightLabel.textContent=mode==='alternating'?'Flash':mode;
+  lightButton.dataset.mode=mode;
+  lightButton.setAttribute('aria-label','Lights. Current mode: '+mode);
+  lightButton.setAttribute('aria-pressed',String(mode==='red'||mode==='blue'));
+  flashButton.setAttribute('aria-pressed',String(mode==='alternating'));
+ }
+ function updateReadout(){
+  const speed=String(Math.round(Math.hypot(car.driveVelocityX||0,car.driveVelocityY||0)*.22));
+  const p=car.powertrain;
+  const gear=p?.gear===-1?'R':p?.gear>0?String(p.gear):'N';
+  const rpm=p?.rpm||0;
+  const rpmText=(rpm>=1000?(rpm/1000).toFixed(1)+'k':String(Math.round(rpm/50)*50))+' RPM';
+  if(speedLabel.textContent!==speed)speedLabel.textContent=speed;
+  if(gearLabel.textContent!==gear)gearLabel.textContent=gear;
+  if(rpmLabel.textContent!==rpmText)rpmLabel.textContent=rpmText;
+  const boost=car.burnout||(input.performance&&!input.down&&!proxy.__carSpace&&car.engine);
+  if((controls.dataset.boost==='on')!==boost)controls.dataset.boost=boost?'on':'off';
+  const hint=speed+' mph · '+gear+' · '+rpmText+' · J: siren · E: exit'+(saveError?' · Save unavailable':'');
+  if(keyboardLabel.textContent!==hint)keyboardLabel.textContent=hint;
+ }
  modal.appendChild(controls);
  const style=document.createElement('style');style.textContent=`
- #connectedDriveControls{position:absolute;bottom:22px;left:20px;right:20px;pointer-events:none;z-index:18;color:#fff0c5;font:700 13px system-ui}
- #connectedDriveControls[hidden]{display:none}#connectedDriveControls output{display:block;text-align:center;text-shadow:1px 2px #102238;margin-bottom:12px}
- #connectedDriveControls>div{display:flex;gap:6px;justify-content:space-between}#connectedDriveControls button{pointer-events:auto;touch-action:none;flex:1;min-width:40px;min-height:66px;background:#193c50ed;color:#fff0c5;border:3px solid #d9bc77;border-radius:18px;font:800 12px system-ui;box-shadow:0 4px #0b2332}
- #connectedDriveControls .drive-meta{align-items:center;margin-bottom:10px}#connectedDriveControls .drive-meta output{flex:1;margin:0;font-size:11px}#connectedDriveControls #connectedCruiserLight{flex:0 0 96px;min-height:32px;border-width:2px;border-radius:10px;font-size:10px}
- #connectedDriveControls .drive-performance{margin-top:6px}#connectedDriveControls .drive-performance button{min-height:48px;font-size:clamp(11px,3.4vw,14px)}
- #connectedDriveControls button.held{background:#b58b35;color:#102238}body.v116-play-mode #v115Campus.connected-cruiser-driving #v115CampusPad,body.v116-play-mode #v115Campus.connected-cruiser-driving #v125CampusSprint{display:none!important}
- body.v116-play-mode #v115Campus.connected-cruiser-driving #v115CampusInteract{top:auto!important;bottom:211px!important;right:16px!important;transform:none!important;z-index:30!important}
- @media(min-width:900px){#connectedDriveControls{left:calc(50% - 270px);right:calc(50% - 270px)}}
- `;document.head.appendChild(style);
+ #connectedDriveControls {
+  position:absolute;
+  bottom:22px;
+  left:max(20px,calc(50% - 270px));
+  right:max(20px,calc(50% - 270px));
+  z-index:18;
+  display:grid;
+  grid-template-columns:repeat(10,minmax(0,1fr));
+  gap:6px;
+  color:#fff0c5;
+  font:700 13px system-ui;
+  pointer-events:none;
+ }
+ #connectedDriveControls[hidden]{display:none}
+ #connectedDriveControls :is(.drive-secondary,.drive-primary,.drive-utility,.drive-steering,.drive-pedals,.drive-performance){display:contents}
+ #connectedDriveControls button {
+  min-width:44px;
+  min-height:44px;
+  padding:4px;
+  border:2px solid #d9bc77;
+  border-radius:14px;
+  background:#193c50ed;
+  color:inherit;
+  font:inherit;
+  text-align:center;
+  touch-action:none;
+  pointer-events:auto;
+  user-select:none;
+  -webkit-tap-highlight-color:transparent;
+ }
+ #connectedDriveControls button.held {background:#b58b35;color:#102238}
+ #connectedDriveControls button:focus-visible {outline:2px solid #e6f3ff;outline-offset:-4px}
+ #connectedDriveControls output {grid-area:1/1/2/9;align-self:center;text-align:center;text-shadow:0 1px 3px #051220}
+ #connectedDriveControls :is(.drive-speed,.drive-touch-label,.drive-flash,.drive-exit) {display:none}
+ #connectedCruiserLight {grid-area:1/9/2/11}
+ #connectedCruiserLight small {font:inherit;text-transform:uppercase}
+ #connectedCruiserLight small::before {content:": "}
+ #connectedDriveControls [data-car="left"] {grid-area:2/1/3/3}
+ #connectedDriveControls [data-car="right"] {grid-area:2/3/3/5}
+ #connectedDriveControls [data-car="brake"] {grid-area:2/5/3/7}
+ #connectedDriveControls [data-car="down"] {grid-area:2/7/3/9}
+ #connectedDriveControls [data-car="up"] {grid-area:2/9/3/11}
+ #connectedDriveControls [data-car="performance"] {grid-area:3/1/4/6}
+ #connectedDriveControls [data-car="handbrake"] {grid-area:3/6/4/11}
+ #connectedDriveControls .drive-primary button {min-height:66px}
+ #connectedDriveControls .drive-steering button {font-size:24px}
+ #connectedDriveControls [data-car="down"] small {display:block;margin-top:3px}
+ body.v116-play-mode #v115Campus.connected-cruiser-driving :is(#v115CampusPad,#v125CampusSprint) {display:none!important}
+ body.v116-play-mode #v115Campus.connected-cruiser-driving #v115CampusInteract {top:auto!important;bottom:211px!important;right:16px!important;transform:none!important;z-index:30!important}
+ @media (max-width:760px), (pointer:coarse) and (max-height:550px), (min-width:761px) and (pointer:fine) {
+  #v115Campus.connected-cruiser-driving {
+   --drive-edge-left:max(10px,env(safe-area-inset-left,0px));
+   --drive-edge-right:max(10px,env(safe-area-inset-right,0px));
+   --drive-bottom:calc(10px + env(safe-area-inset-bottom,0px));
+   --drive-pedal-height:clamp(64px,10vh,88px);
+   --drive-gold:#d3b572;
+   --drive-glass:#152333f2;
+   --drive-stroke:#9fb7ce62;
+  }
+  body.v116-play-mode #v115Campus.connected-cruiser-driving #v115CampusInteract:not(.connected-pursuit-action) {display:none!important}
+  body.v116-play-mode #v115Campus.connected-cruiser-driving #v115CampusInteract.connected-pursuit-action {
+   left:var(--drive-edge-left)!important;right:auto!important;
+   bottom:calc(var(--drive-bottom) + var(--cockpit-height,var(--drive-pedal-height)) + 20px)!important;
+   width:auto;min-width:78px;height:48px;min-height:48px!important;border-radius:13px;
+  }
+  #connectedDriveControls {
+   left:var(--drive-edge-left);
+   right:var(--drive-edge-right);
+   bottom:var(--drive-bottom);
+   isolation:isolate;
+   display:flex;
+   flex-direction:column;
+   gap:8px;
+   color:#f5f8ff;
+  }
+  #connectedDriveControls::before {
+   content:"";
+   position:absolute;
+   inset:-26px calc(-1 * var(--drive-edge-right)) calc(-1 * var(--drive-bottom)) calc(-1 * var(--drive-edge-left));
+   z-index:-1;
+   background:linear-gradient(180deg,transparent,#0a131dcf 32%,#0a131dec 100%);
+  }
+  #connectedDriveControls button {
+   border:1px solid var(--drive-stroke);
+   border-radius:14px;
+   background:linear-gradient(145deg,#243648f2,var(--drive-glass));
+   box-shadow:inset 0 1px #ffffff1a,0 2px 8px #040d1a50;
+   font-size:12px;
+   font-weight:750;
+  }
+  #connectedDriveControls :is(.drive-keyboard,.drive-keyboard-label,#connectedCruiserLight small) {display:none}
+  #connectedDriveControls :is(.drive-touch-label,.drive-flash,.drive-exit) {display:inline-block}
+  #connectedDriveControls output {display:flex;width:100%;align-items:center;gap:8px;text-shadow:none}
+  #connectedDriveControls output::before,
+  #connectedDriveControls output::after {content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,var(--drive-gold))}
+  #connectedDriveControls output::after {transform:scaleX(-1)}
+  #connectedDriveControls .drive-speed {display:flex;align-items:center;gap:4px}
+  #connectedDriveControls .drive-speed > span,
+  #connectedDriveControls .drive-gear {box-sizing:border-box;border:1px solid var(--drive-gold);border-radius:999px;background:#132131;color:#f6f9ff}
+  #connectedDriveControls .drive-speed > span {min-width:78px;padding:3px 10px;font-variant-numeric:tabular-nums}
+  #connectedDriveControls .drive-speed strong {font-size:23px;line-height:1}
+  #connectedDriveControls .drive-speed small {font-size:10px}
+  #connectedDriveControls .drive-gear {min-width:26px;padding:5px 6px;font-size:11px;font-weight:800}
+  #connectedDriveControls .drive-secondary {display:flex;gap:6px;justify-content:space-between}
+  #connectedDriveControls .drive-utility {
+   display:grid;
+   grid-template-columns:repeat(4,minmax(44px,1fr));
+   flex:1;
+   border-radius:13px;
+   background:var(--drive-glass);
+   box-shadow:inset 0 0 0 1px var(--drive-stroke);
+  }
+  #connectedDriveControls .drive-utility button {
+   grid-area:auto;
+   border:0;
+   border-radius:0;
+   box-shadow:none;
+   background:transparent;
+   text-align:center;
+   min-height:47px;
+   font-size:11px;
+  }
+  #connectedDriveControls .drive-utility button + button {border-inline-start:1px solid #9fb7ce44}
+  #connectedDriveControls .drive-utility button:first-child {border-radius:13px 0 0 13px}
+  #connectedDriveControls .drive-utility button:last-child {border-radius:0 13px 13px 0}
+  #connectedDriveControls .drive-utility button::before {
+   display:block;
+   font-size:16px;
+   font-weight:500;
+   line-height:1;
+   margin-bottom:3px;
+  }
+  #connectedCruiserLight::before {content:"☼"}
+  #connectedDriveControls .drive-flash::before {content:"✦"}
+  #connectedDriveControls [data-car="brake"]::before {content:"□"}
+  #connectedDriveControls .drive-exit::before {content:"↪"}
+  #connectedDriveControls [aria-pressed="true"] {color:#b8dfff;background:#285078}
+  #connectedDriveControls .drive-performance {display:flex;gap:4px}
+  #connectedDriveControls .drive-performance button {min-height:47px;padding-inline:5px;font-size:11px}
+  #connectedDriveControls [data-car="handbrake"] {min-width:66px;order:0}
+  #connectedDriveControls [data-car="performance"] {order:1}
+  #connectedDriveControls .drive-primary {display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  #connectedDriveControls :is(.drive-steering,.drive-pedals) {display:grid;grid-template-columns:1fr 1fr;gap:5px}
+  #connectedDriveControls .drive-primary button {grid-area:auto;min-height:var(--drive-pedal-height);border-radius:18px}
+  #connectedDriveControls .drive-steering {
+   border-radius:19px;
+   background:#172737aa;
+   box-shadow:0 2px 7px #040c1644;
+  }
+  #connectedDriveControls .drive-steering button {font-size:43px;font-weight:350;line-height:1}
+  #connectedDriveControls [data-car="down"] {
+   background:linear-gradient(145deg,#593c54,#341f34);
+   border-color:#c88daeb3;
+   color:#fff2fa;
+   font-size:clamp(13px,4vw,17px);
+   text-transform:uppercase;
+  }
+  #connectedDriveControls [data-car="down"] small {color:#f4bbdf;font-size:9px;letter-spacing:.025em}
+  #connectedDriveControls [data-car="up"] {
+   background:linear-gradient(145deg,#b6ffda,#71e7b7);
+   border-color:#d7ffec;
+   color:#102d24;
+   font-size:clamp(17px,5vw,23px);
+   font-weight:850;
+   text-transform:uppercase;
+  }
+  #connectedDriveControls button.held,
+  #connectedDriveControls .drive-exit:active {background:#cde4fc;color:#142536;box-shadow:inset 0 0 0 2px #162f4840}
+  #connectedDriveControls [data-car="down"].held small {color:#402339}
+  #v115Campus.connected-cruiser-driving #v116Dialogue {bottom:calc(var(--drive-bottom) + var(--drive-pedal-height) + 102px);z-index:19}
+  body.v116-play-mode #v115Campus.connected-cruiser-driving #v116MarinaHUD.v125-ready :is(.v116-identity,.v116-minimap) {
+   border-color:#d3b572b5;
+   background:#142436ee;
+   box-shadow:inset 0 1px #fff2bf22,0 4px 12px #03142355;
+  }
+ }
+ @media (orientation:landscape) and (max-height:550px) and (pointer:coarse) {
+  #connectedDriveControls .drive-secondary {align-self:center;width:min(100%,410px)}
+  #connectedDriveControls .drive-primary {grid-template-columns:repeat(2,minmax(0,170px));justify-content:space-between}
+ }
+ #connectedDriveControls .drive-wordmark {display:none}
+ @media (orientation:portrait) and (max-width:760px), (min-width:761px) and (pointer:fine) {
+  #v115Campus.connected-cruiser-driving {
+   --cockpit-top:env(safe-area-inset-top,0px);
+   --cockpit-header-x:max(8px,env(safe-area-inset-left,0px));
+   --cockpit-width:clamp(176px,49vw,225px);
+   --cockpit-height:clamp(214px,54vw,270px);
+   --cockpit-silver:#a4c3dd;
+  }
+  #connectedDriveControls {display:block;top:0}
+  #connectedDriveControls::before {content:none}
+  #connectedDriveControls .drive-wordmark {
+   position:absolute;top:calc(var(--cockpit-top) + 6px);left:0;display:grid;justify-items:center;
+   color:#fff;font:950 clamp(24px,8vw,44px)/.83 system-ui,sans-serif;letter-spacing:-.065em;
+   transform:rotate(-3deg);filter:drop-shadow(0 2px 2px #000);
+  }
+  #connectedDriveControls .drive-wordmark strong {-webkit-text-stroke:1px #121923;paint-order:stroke fill;text-shadow:0 2px #121923,2px 2px #121923,-2px 2px #121923}
+  #connectedDriveControls .drive-wordmark span {
+   padding:2px 12px 3px;background:linear-gradient(#fff296,#e6a42e 55%,#a65a16);color:#17151f;
+   font:900 clamp(8px,2.4vw,13px)/1 system-ui,sans-serif;letter-spacing:.07em;
+   clip-path:polygon(0 0,100% 0,95% 52%,100% 100%,0 100%,5% 52%);
+  }
+  #connectedDriveControls .drive-secondary,
+  #connectedDriveControls .drive-primary {display:contents}
+  #connectedDriveControls .drive-utility {
+   position:absolute;top:calc(var(--cockpit-top) + 112px);left:0;width:var(--cockpit-width);
+   grid-template-columns:repeat(4,minmax(44px,1fr));border-radius:13px;
+   background:linear-gradient(170deg,#314f70,#091526 53%,#102941);
+   border:1px solid #cad7dc;box-sizing:content-box;
+   box-shadow:0 2px 0 #211816,0 3px 9px #020b18bd,inset 0 0 0 2px #60799550;
+  }
+  #connectedDriveControls .drive-utility button {min-height:44px;font-size:10px;text-shadow:0 1px 2px #000}
+  #connectedDriveControls .drive-utility button::before {
+   display:grid;place-items:center;box-sizing:border-box;width:19px;height:19px;margin:0 auto 2px;
+   border:1px solid var(--utility-edge);border-radius:6px;background:var(--utility-fill);
+   color:#fff9ed;text-shadow:0 0 5px #fff9;box-shadow:inset 0 1px #fff8,0 0 7px var(--utility-fill);
+   font-size:13px;font-weight:900;
+  }
+  #connectedCruiserLight {--utility-fill:#ce4a1d;--utility-edge:#ffbd59}
+  #connectedDriveControls .drive-flash {--utility-fill:#3a4ed3;--utility-edge:#9caaff}
+  #connectedDriveControls [data-car="brake"] {--utility-fill:#b31832;--utility-edge:#f68484}
+  #connectedDriveControls .drive-exit {--utility-fill:#1d628c;--utility-edge:#80dfff}
+  #connectedDriveControls [aria-pressed="true"] {box-shadow:inset 0 -2px #bdeaff;background:#28608c}
+  #connectedDriveControls .drive-shell {
+   --shell-shape:polygon(0% 88%,1% 76%,3% 69%,6% 65%,34% 65%,36% 62%,38% 54%,41% 48%,46% 43%,50% 42%,55% 43%,59% 48%,62% 54%,64% 57%,66% 53%,73% 12%,75% 5%,79% 1%,95% 1%,98% 5%,100% 12%,100% 84%,99% 92%,96% 98%,92% 100%,7% 100%,3% 97%);
+   position:absolute;inset:auto 0 0;height:var(--cockpit-height);z-index:-1;
+   filter:drop-shadow(0 5px 6px #020918ef);
+  }
+  #connectedDriveControls .drive-shell::before,
+  #connectedDriveControls .drive-shell::after {
+   content:"";position:absolute;inset:0;clip-path:var(--shell-shape);
+   background:linear-gradient(173deg,#d2e5f6 0%,#7789a3 28%,#2d4763 46%,#c8daee 68%,#637389 83%,#16192a 95%,#ba8951);
+  }
+  #connectedDriveControls .drive-shell::after {
+   inset:3px;
+   background:radial-gradient(ellipse at 50% 65%,#0d2749,transparent 48%),
+              linear-gradient(175deg,#354a64,#101c2b 45%,#101e30 78%,#253f59 93%,#0a1427);
+  }
+  #connectedDriveControls .drive-shell span {
+   position:absolute;z-index:1;left:12%;right:9%;bottom:0;height:3px;
+   background:linear-gradient(90deg,transparent,#ffb43d 14%,transparent 35%,#91cfff 47%,transparent 58%,#ffb43d 82%,transparent);
+   filter:drop-shadow(0 0 4px #ffd88b);
+  }
+  #connectedDriveControls output {
+   position:absolute;left:48%;bottom:calc(var(--cockpit-height) * .07);translate:-50% 0;
+   display:block;width:20%;height:calc(var(--cockpit-height) * .52);max-width:126px;aspect-ratio:auto;
+   border-radius:50% 50% 28% 28%;box-shadow:inset 0 1px 5px #8bcfff6e,inset 0 -2px 5px #000c;
+   background:radial-gradient(ellipse at 50% 60%,#071426,#102a4b 68%,#122036 82%);
+  }
+  #connectedDriveControls output::before {
+   position:absolute;inset:7% 7% 18%;height:auto;border-radius:50%;
+   background:conic-gradient(from 225deg,#13aef7 0deg,#41c8ff 215deg,#ff4449 222deg 270deg,transparent 271deg);
+   mask:radial-gradient(ellipse,transparent 62%,#000 64%,#000 71%,transparent 73%);
+   filter:drop-shadow(0 0 3px #2bc2ff);
+  }
+  #connectedDriveControls output::after {
+   position:absolute;inset:13% 13% 22%;height:auto;border-radius:50%;transform:none;
+   background:repeating-conic-gradient(from 225deg,#9bcfec 0deg 1.5deg,transparent 1.5deg 22.5deg);
+   mask:radial-gradient(ellipse,transparent 62%,#000 65% 69%,transparent 72%);
+   clip-path:polygon(0 0,100% 0,100% 78%,76% 75%,50% 47%,24% 75%,0 78%);
+  }
+  #connectedDriveControls .drive-speed {
+   position:absolute;z-index:1;inset:23% 5% 4%;display:flex;flex-direction:column;gap:1px;
+   justify-content:center;font-family:system-ui,sans-serif;
+  }
+  #connectedDriveControls .drive-speed > span {display:grid;justify-content:center;min-width:0;padding:0;border:0;background:none}
+  #connectedDriveControls .drive-speed strong {font-size:clamp(22px,7.3vw,39px);line-height:.9;font-weight:900;text-shadow:0 2px 8px #83cfff30}
+  #connectedDriveControls .drive-speed small {font-size:clamp(8px,2.5vw,13px);line-height:1.1;font-weight:850}
+  #connectedDriveControls .drive-gear {
+   min-width:57%;padding:2px 5px;margin-top:4px;border-color:#95c9f5;
+   background:linear-gradient(#315985,#132943 48%,#080f22);box-shadow:inset 0 0 3px #9bdfff7d;
+  }
+  #connectedDriveControls .drive-steering {
+   position:absolute;left:2%;bottom:10px;width:36%;height:calc(var(--cockpit-height) * .30);display:flex;gap:5px;
+   border-radius:19px;background:none;box-shadow:none;
+  }
+  #connectedDriveControls .drive-steering button {
+   flex:1;min-height:44px;font-size:clamp(40px,14vw,70px);font-weight:850;line-height:.65;padding:0 0 6px;
+   background:linear-gradient(162deg,#42698d 0%,#1d3d63 30%,#08172d 55%,#173250);
+   border:1px solid #c4e1fa;box-shadow:inset 0 0 6px #8dd9ff99,0 0 7px #1a80ba5e;
+   text-shadow:0 0 7px #a2dcff88;
+  }
+  #connectedDriveControls [data-car="left"] {border-radius:23px 7px 7px 20px}
+  #connectedDriveControls [data-car="right"] {border-radius:7px 20px 20px 7px}
+  #connectedDriveControls :is(.drive-performance,.drive-pedals) {display:contents}
+  #connectedDriveControls :is(.drive-performance,.drive-pedals) button {
+   --bevel-angle:-12deg;
+   position:absolute;right:4%;display:flex;align-items:center;justify-content:center;gap:7px;
+   min-width:0;min-height:44px;padding:0 5px;border-radius:12px;transform:skewX(var(--bevel-angle));
+   border:1px solid var(--pedal-edge);background:var(--pedal-fill);box-shadow:inset 0 0 6px var(--pedal-glow),0 0 6px var(--pedal-glow);
+   color:#fff;font-size:clamp(9px,2.7vw,16px);font-weight:900;font-style:italic;text-transform:uppercase;
+   text-shadow:0 1px 3px #071123;
+  }
+  #connectedDriveControls :is(.drive-performance,.drive-pedals) button::before {
+   content:var(--pedal-symbol);font-size:1.35em;font-weight:950;font-style:normal;color:var(--pedal-edge);
+  }
+  #connectedDriveControls [data-car="performance"] {
+   --pedal-edge:#94e6ff;--pedal-fill:linear-gradient(#146da6,#0b2850 46%,#112e56);--pedal-glow:#2e9cf495;--pedal-symbol:"ϟ";
+   top:auto;bottom:calc(var(--cockpit-height) - 49px);width:24%;height:44px;
+  }
+  #connectedDriveControls [data-car="handbrake"] {
+   --pedal-edge:#ffe5a2;--pedal-fill:linear-gradient(#5b412a,#201923 47%,#382414);--pedal-glow:#f1a83085;--pedal-symbol:"Ⓟ";
+   bottom:calc(var(--cockpit-height) - 97px);width:28%;height:44px;
+  }
+  #connectedDriveControls [data-car="down"] {
+   --pedal-edge:#ff9fb4;--pedal-fill:linear-gradient(#8f1a43,#420e26 52%,#6b1735);--pedal-glow:#f4497180;--pedal-symbol:"⊡";
+   bottom:calc(var(--cockpit-height) - 145px);width:31%;height:44px;line-height:1;
+  }
+  #connectedDriveControls [data-car="down"] small {margin:0;color:#ffd8e4;font-size:8px}
+  #connectedDriveControls [data-car="up"] {
+   --pedal-edge:#c8ffe0;--pedal-fill:linear-gradient(#47d880,#087539 45%,#0d8e42);--pedal-glow:#7eff9cb0;--pedal-symbol:"▦";
+   bottom:10px;width:36%;height:calc(var(--cockpit-height) - 159px);
+   border-radius:18px;font-size:clamp(20px,6vw,31px);
+  }
+  #connectedDriveControls :is(.drive-steering,.drive-performance,.drive-pedals) button.held {
+   background:linear-gradient(#dcf0ff,#81bada);color:#0a1b29;text-shadow:none;box-shadow:inset 0 0 12px #051f3e70;
+  }
+  #connectedDriveControls [data-car="down"].held small {color:#381e31}
+  #v115Campus.connected-cruiser-driving #v116Dialogue {bottom:calc(var(--drive-bottom) + var(--cockpit-height) + 16px)}
+  body.v116-play-mode #v115Campus.connected-cruiser-driving #v116MarinaHUD.v125-ready .v116-identity {
+   top:calc(var(--cockpit-top) + 51px)!important;left:var(--cockpit-header-x)!important;
+   width:calc(var(--cockpit-width) - 14px);height:55px;gap:6px;padding:4px 5px;
+   border-radius:14px;background:linear-gradient(160deg,#1e3f62,#071526 57%,#132b44);
+   border:1px solid #c4d4e1;box-shadow:inset 0 0 6px #96c6f269,0 3px 7px #051325c0;
+  }
+  body.v116-play-mode #v115Campus.connected-cruiser-driving #v116MarinaHUD.v125-ready .v116-identity img {width:42px;height:42px}
+  body.v116-play-mode #v115Campus.connected-cruiser-driving #v116MarinaHUD.v125-ready .v116-identity small {
+   align-self:start;padding:2px 5px;margin:2px 0 0;border-radius:4px;font-size:9px;font-weight:900;
+   color:#1c1620;background:linear-gradient(#ffeb89,#e9b841);
+  }
+  body.v116-play-mode #v115Campus.connected-cruiser-driving #v116MarinaHUD.v125-ready .v116-minimap {
+   top:calc(var(--cockpit-top) + 21px)!important;width:clamp(110px,30vw,162px);padding:3px;
+   border:1px solid #d1dbe5;border-radius:17px;background:#0c2037;box-shadow:0 3px 8px #06132ac9,inset 0 0 0 2px #7897b87d;
+  }
+  body.v116-play-mode #v115Campus.connected-cruiser-driving #v116MarinaHUD.v125-ready .v116-minimap canvas {height:clamp(51px,14vw,75px)}
+  body.v116-play-mode #v115Campus.connected-cruiser-driving #v116MarinaHUD.v125-ready #v125HudMenu {top:calc(var(--cockpit-top) + 107px);left:auto;right:var(--drive-edge-right)}
+  body.v116-play-mode #v115Campus.connected-cruiser-driving #v116MarinaHUD.v125-ready .v116-actions {top:calc(var(--cockpit-top) + 156px)}
+
+ #v115Campus.connected-cruiser-driving #hcPursuit {
+   top:calc(var(--cockpit-top) + 107px);left:auto;right:calc(var(--drive-edge-right) + 71px);
+ }
+ @media (max-width:365px) {
+   #v115Campus.connected-cruiser-driving #hcPursuit {top:calc(var(--cockpit-top) + 154px);right:var(--drive-edge-right)}
+ }
+   #connectedDriveControls .drive-pedals button[data-car="up"] {
+   font-size:clamp(21px,6.2vw,36px);gap:10px;letter-spacing:.025em;
+  }
+  #connectedDriveControls .drive-pedals button[data-car="up"]::before {
+   content:"⠿";display:grid;place-items:center;
+   width:.68em;height:1.04em;padding-bottom:.06em;border:2px solid currentColor;border-radius:5px;
+   font:800 1em/1 system-ui,sans-serif;
+  }
+  #connectedDriveControls .drive-steering button {font-size:0}
+  #connectedDriveControls .drive-steering button::before {
+   content:"";display:inline-block;width:19px;height:19px;border:solid #f5fbff;
+   border-width:0 6px 6px 0;border-radius:3px;transform:rotate(-45deg);
+   filter:drop-shadow(0 0 4px #72caffcc);
+  }
+  #connectedDriveControls .drive-steering [data-car="left"]::before {transform:rotate(135deg)}
+  #connectedDriveControls .drive-steering button.held::before {border-color:#132943}
+  #connectedDriveControls output::before {inset:7% 4% auto;aspect-ratio:1}
+  #connectedDriveControls output::after {inset:13% 10% auto;aspect-ratio:1}
+  #connectedDriveControls .drive-speed {inset:23% 5% 6%}
+
+ }
+ #connectedDriveControls .drive-condition,#connectedDriveControls .drive-service{
+  position:fixed;left:max(12px,env(safe-area-inset-left));z-index:8;padding:8px 12px;
+  color:#fff0cd;background:#102739e8;border:1px solid #aa8b54;border-radius:10px;font:700 13px system-ui,sans-serif;
+ }
+ body.rookie-main-city #v115Campus>#carModal{z-index:201;touch-action:auto}
+ #connectedDriveControls .drive-rpm{font:700 9px system-ui,sans-serif;white-space:nowrap;color:#a7d9fb;font-variant-numeric:tabular-nums}
+ #connectedDriveControls .drive-siren{
+  position:fixed;left:max(12px,env(safe-area-inset-left));top:34%;z-index:8;pointer-events:auto;
+  min-width:62px;min-height:44px;padding:7px 11px;border:1px solid #8cb7d1;border-radius:10px;
+  color:#e2f5ff;background:#142e45e8;font:800 12px system-ui,sans-serif;cursor:pointer;
+ }
+ #connectedDriveControls .drive-siren[aria-pressed=true]{background:#244a77;border-color:#9edaff}
+ #connectedDriveControls .drive-condition{top:43%;pointer-events:none}
+ #connectedDriveControls .drive-service{top:49%;min-height:43px;pointer-events:auto;cursor:pointer}
+ #connectedDriveControls .drive-garage{
+  position:fixed;top:49%;right:max(12px,env(safe-area-inset-right));z-index:8;min-height:44px;
+  padding:8px 13px;color:#fff1ce;background:#162f43;border:1px solid #b69355;
+  border-radius:10px;pointer-events:auto;cursor:pointer;font:800 13px system-ui;
+ }
+ #connectedDriveControls[data-boost=on] [data-car=performance]{outline:2px solid #83dafa;outline-offset:-4px}
+ #connectedDriveControls :is(.drive-condition,.drive-service,.drive-garage)[hidden]{display:none!important}
+ /* The wide cockpit shares the portrait materials and controls, with a
+    bounded dashboard at bottom center and utility controls at the edges. */
+ @media (min-width:761px) and (pointer:fine) {
+  #v115Campus.connected-cruiser-driving {
+   --drive-edge-left:max(16px,env(safe-area-inset-left,0px));
+   --drive-edge-right:max(16px,env(safe-area-inset-right,0px));
+   --drive-bottom:max(14px,env(safe-area-inset-bottom,0px));
+   --cockpit-width:216px;
+   --cockpit-height:clamp(215px,32vh,254px);
+   --cockpit-header-x:var(--drive-edge-left);
+  }
+  #connectedDriveControls {
+   --desktop-deck:min(594px,calc(100% - 24px));
+   --desktop-side:calc((100% - var(--desktop-deck)) / 2);
+  }
+  #connectedDriveControls .drive-wordmark {top:calc(var(--cockpit-top) + 13px);font-size:35px}
+  #connectedDriveControls .drive-wordmark span {font-size:10px}
+  #connectedDriveControls .drive-utility {top:calc(var(--cockpit-top) + 120px);width:216px}
+  #connectedDriveControls .drive-utility button {font-size:11px;min-height:47px}
+  #connectedDriveControls .drive-shell {left:var(--desktop-side);right:var(--desktop-side)}
+  #connectedDriveControls output {
+   left:calc(var(--desktop-side) + var(--desktop-deck) * .48);
+   width:calc(var(--desktop-deck) * .20);max-width:none;
+  }
+  #connectedDriveControls .drive-speed strong {font-size:34px}
+  #connectedDriveControls .drive-speed small {font-size:11px}
+  #connectedDriveControls .drive-rpm {font-size:9px}
+  #connectedDriveControls .drive-steering {
+   left:calc(var(--desktop-side) + var(--desktop-deck) * .02);
+   width:calc(var(--desktop-deck) * .36);gap:7px;
+  }
+  #connectedDriveControls :is(.drive-performance,.drive-pedals) button {
+   right:calc(var(--desktop-side) + var(--desktop-deck) * .04);font-size:14px;
+  }
+  #connectedDriveControls button[data-car="performance"] {width:calc(var(--desktop-deck) * .24)}
+  #connectedDriveControls button[data-car="handbrake"] {width:calc(var(--desktop-deck) * .28)}
+  #connectedDriveControls button[data-car="down"] {width:calc(var(--desktop-deck) * .31)}
+  #connectedDriveControls .drive-pedals button[data-car="up"] {width:calc(var(--desktop-deck) * .36);font-size:27px}
+  #connectedDriveControls button {cursor:pointer}
+  #connectedDriveControls button:hover:not(.held):not(:disabled) {filter:brightness(1.12)}
+  #connectedDriveControls .drive-siren {
+   position:absolute;top:calc(var(--cockpit-top) + 120px);left:228px;min-height:47px;
+   border-color:#98b2ca;border-radius:12px;
+   background:linear-gradient(165deg,#315472,#112741 54%,#0c192e);
+   box-shadow:inset 0 1px #cce5ff40,0 3px 8px #101426aa;
+  }
+  #connectedDriveControls .drive-siren[aria-pressed=true] {background:#244a77;border-color:#9edaff}
+  #connectedDriveControls .drive-condition {position:absolute;top:calc(var(--cockpit-top) + 179px);left:0}
+  #connectedDriveControls .drive-service {position:absolute;top:calc(var(--cockpit-top) + 224px);left:0}
+  #connectedDriveControls .drive-garage {position:absolute;top:calc(var(--cockpit-top) + 179px);right:0}
+  body.v116-play-mode #v115Campus.connected-cruiser-driving #v116MarinaHUD.v125-ready .v116-identity {
+   top:calc(var(--cockpit-top) + 58px)!important;width:204px;
+  }
+  body.v116-play-mode #v115Campus.connected-cruiser-driving #v116MarinaHUD.v125-ready .v116-minimap {
+   top:calc(var(--cockpit-top) + 12px)!important;right:var(--drive-edge-right)!important;width:154px;
+  }
+  body.v116-play-mode #v115Campus.connected-cruiser-driving #v116MarinaHUD.v125-ready .v116-minimap canvas {height:70px}
+  body.v116-play-mode #v115Campus.connected-cruiser-driving #v116MarinaHUD.v125-ready #v125HudMenu {
+   top:calc(var(--cockpit-top) + 111px);
+  }
+  body.v116-play-mode #v115Campus.connected-cruiser-driving #v116MarinaHUD.v125-ready .v116-actions {
+   left:auto!important;right:var(--drive-edge-right)!important;top:calc(var(--cockpit-top) + 161px);
+  }
+  body.v116-play-mode #v115Campus.connected-cruiser-driving #v116MarinaHUD.v125-ready :is(#v125HudSettings,#v125HudExit) {left:auto;right:calc(var(--drive-edge-right) + 7px)}
+  body.v116-play-mode #v115Campus.connected-cruiser-driving #v116MarinaHUD.v125-ready.v125-menu-open #v125HudSettings {top:calc(var(--cockpit-top) + 364px)}
+  body.v116-play-mode #v115Campus.connected-cruiser-driving #v116MarinaHUD.v125-ready.v125-menu-open #v125HudExit {top:calc(var(--cockpit-top) + 408px)}
+  #v115Campus.connected-cruiser-driving #hcPursuit {
+   top:calc(var(--cockpit-top) + 111px);right:calc(var(--drive-edge-right) + 84px);
+  }
+  #v115Campus.connected-cruiser-driving #hcPursuit button {
+   min-height:44px;border:1px solid #9fb8d1;border-radius:12px;
+   color:#f1f7ff;background:linear-gradient(153deg,#315775,#0a2038);box-shadow:0 3px 8px #041224b0;
+  }
+  @media (max-height:540px) {
+   body.v116-play-mode #v115Campus.connected-cruiser-driving #v116MarinaHUD.v125-ready .v116-actions {
+    width:clamp(200px,35vw,335px);flex-direction:row;flex-wrap:wrap;
+   }
+   body.v116-play-mode #v115Campus.connected-cruiser-driving #v116MarinaHUD.v125-ready .v116-actions button {width:calc(50% - 3px)!important}
+   body.v116-play-mode #v115Campus.connected-cruiser-driving #v116MarinaHUD.v125-ready.v125-menu-open #v125HudSettings {top:calc(var(--cockpit-top) + 266px)}
+   body.v116-play-mode #v115Campus.connected-cruiser-driving #v116MarinaHUD.v125-ready.v125-menu-open #v125HudExit {top:calc(var(--cockpit-top) + 266px);right:calc(var(--drive-edge-right) + 124px)}
+  }
+ }
+ #unit9Garage{
+  width:min(440px,calc(100% - 24px));max-height:calc(100% - 24px);box-sizing:border-box;overflow:auto;margin:auto;
+  background:#11283b;color:#f6ebd1;border:1px solid #ad8d58;border-radius:18px;padding:18px;
+  font:600 14px/1.35 system-ui;box-shadow:0 18px 55px #010a14bd;touch-action:pan-y;
+ }
+ #unit9Garage::backdrop{background:#031020b3}
+ #unit9Garage h2,#unit9Garage p{margin:0}
+ #unit9Garage p{font-size:12px;color:#bbd4e4}
+ #unit9Garage .garage-condition{display:block;margin:12px 0;padding:9px;border-radius:8px;background:#203d54}
+ #unit9Garage .garage-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ #unit9Garage label{min-width:0}
+ #unit9Garage select,#unit9Garage button{min-height:44px;box-sizing:border-box;border:1px solid #7391a3;border-radius:8px;background:#203f56;color:#fff4df;font:inherit}
+ #unit9Garage select{display:block;width:100%;margin-top:4px;padding:0 5px}
+ #unit9Garage .garage-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:14px}
+ #unit9Garage button{padding:5px 12px;cursor:pointer}
+ #unit9Garage button[type=submit]{background:#ebc675;color:#182c3a;border-color:#ebc675}
+`;document.head.appendChild(style);
  function eligible(){return campus.open&&!H.academy?.active()&&!H.outbreak?.active();}
- function clearMotion(){if(car){car.driveVelocityX=car.driveVelocityY=car.lateralSpeed=car.slipAngle=car.tractionLoss=car.tractionRecovery=car.handbrakeDirection=car.slideRecovery=0;car.rearWheelSlip=car.rearWheelSpeed=0;car.drifting=car.burnout=car.wasHandbraking=false;}}
- function reset(){lightHeld=false;heldKeys.clear();heldPointers.clear();Object.keys(input).forEach(k=>input[k]=false);proxy.__carSpace=false;controls.querySelectorAll('button').forEach(b=>b.classList.remove('held'));}
- function ensure(){if(eligible()&&!loading){loading=true;V?.load();image.src='./assets/police-driving/cruiser-16-source.png';}if(owner===state)return;owner=state;car=restored(state.connectedCruiser);visual=V?.create();driving=false;reset();show();update=controllerFactory(car,input,proxy,collides,()=>persist(false),impact=>{collisions++;if(lastContact&&impact>3)window.ROOKIE_BANTER?.contact(lastContact,'vehicle-contact',performance.now());});}
- function persist(force=true){if(!owner||owner!==state||!eligible())return false;if(!force&&Date.now()-lastSave<700)return true;lastSave=Date.now();state.connectedCruiser={id:car.id,x:car.x,y:car.y,angle:car.angle,lightMode:car.lightMode};saveError=H.save()===false;if(saveError)message('Your cruiser could not be saved. Keep this page open and export your save from Menu.');return !saveError;}
- function collides(x,y,angle){
-  lastContact=null;
-  const c=Math.cos(angle),s=Math.sin(angle);
-  // Cover the complete 96×48 footprint, using the SAME solid/water/traffic gate.
-  for(const lx of [-40,-20,0,20,40])for(const ly of [-16,0,16])if(blocked(x+lx*c-ly*s,y+lx*s+ly*c,9,true,true,!!H.cityCollisions))return true;
-  for(const a of actors())if(obbHitsRect(x,y,angle,{x:a.x-11,y:a.y-11,w:22,h:22})){lastContact=a;return true;}
+ function clearMotion(){update?.reset();}
+ function reset(){lightHeld=sirenHeld=false;heldKeys.clear();heldPointers.clear();Object.keys(input).forEach(k=>input[k]=false);proxy.__carSpace=false;controls.querySelectorAll('button').forEach(b=>b.classList.remove('held'));}
+ function ensure(){if(eligible()&&!loading){loading=true;V?.load();image.src='./assets/police-driving/cruiser-16-source.png';}if(owner===state)return;owner=state;car=restored(state.connectedCruiser);
+ if(damageSystem){
+  car.damage=damageSystem.clean(state.connectedCruiser?.damage);
+  car.condition=damageSystem.condition(car.damage);
+ }
+ service=confirmService=lastImpact=null;setSiren('off');visual=V?.create();driving=false;
+ if(garage.open)garage.close();
+ reset();buildController();show();}
+ function buildController(){
+  const baseline=handlingProfiles[car.id];
+  const tuning=car.cosmetics.package==='standard'?{...baseline,...handlingProfiles['precinct-cruiser-standard']}:baseline;
+  update=controllerFactory(car,input,proxy,(x,y,a,contact)=>{
+  const blockedAtPose=collides(x,y,a,contact&&trackCollision?.()?recordDriveContact:null,!!contact);
+  return blockedAtPose&&(contact?staticContact||true:true);
+ },()=>persist(false),(impact,event)=>{
+  H.pursuit?.obstacle(impact);
+  if(lastContact){window.ROOKIE_BANTER?.contact(lastContact,'vehicle-contact',performance.now());collisions++;return;}
+  const damage=damageSystem?.hit(car,event,1.25);
+  if(damage)car.condition=damageSystem.condition(car.damage);
+  acceptImpact(event,damage);
+ },tuning,tireSurfaceAt);}
+ function persist(force=true){if(!owner||owner!==state||!eligible())return false;if(!force&&Date.now()-lastSave<700)return true;lastSave=Date.now();state.connectedCruiser={id:car.id,x:car.x,y:car.y,angle:car.angle,lightMode:car.lightMode,cosmetics:{...car.cosmetics},...(car.damage?{damage:{...car.damage}}:{})};saveError=H.save()===false;if(saveError)message('Your cruiser could not be saved. Keep this page open and export your save from Menu.');return !saveError;}
+ function hitsRectangle(x,y,angle,box){
+  return !!window.ROOKIE_WILD_ARCADE?.contact({...UNIT_BODY,x,y,angle},
+   {x:box.x+box.w/2,y:box.y+box.h/2,angle:0,length:box.w,width:box.h});
+ }
+ function groundBlocked(x,y,angle,report,traceSample){
+  const c=Math.cos(angle),s=Math.sin(angle),projection=UNIT_BODY.collisionScaleY,r=8;
+  // Inset each sample from the projected edges by its radius.
+  const halfLength=UNIT_BODY.length/2-r*Math.hypot(s,c*projection)/projection;
+  const halfWidth=UNIT_BODY.width/2-r*Math.hypot(c,s*projection)/projection;
+  for(const along of [-halfLength,-halfLength/2,0,halfLength/2,halfLength]){
+   for(const across of [-halfWidth,0,halfWidth]){
+    const px=x+along*c-across*s,py=y+(along*s+across*c)*projection;
+    traceSample?.(px,py);
+    if(blocked(px,py,r,true,true,!!H.cityCollisions,report))return true;
+   }
+  }
   return false;
  }
- function show(){controls.querySelector('#connectedCruiserLight').textContent='LIGHTS: '+(car?.lightMode||'off').toUpperCase();controls.hidden=!driving;modal.classList.toggle('connected-cruiser-driving',driving);}
+ function collides(x,y,angle,trace,remember=true){
+  if(remember){lastContact=null;staticContact=null;}
+  let px,py;
+  const report=(trace||remember)?((kind,source,box)=>{
+   const dx=x-car.x,dy=y-car.y;
+   let nx=box?px-Math.max(box.x,Math.min(box.x+box.w,px)):0;
+   let ny=box?py-Math.max(box.y,Math.min(box.y+box.h,py)):0;
+   if(!nx&&!ny){nx=-dx;ny=-dy;}
+   const n=Math.hypot(nx,ny)||1;
+   if(remember)staticContact={id:box?.id||kind,normal:{x:nx/n,y:ny/n},
+    point:box?{x:Math.max(box.x,Math.min(box.x+box.w,px)),y:Math.max(box.y,Math.min(box.y+box.h,py))}:{x:px,y:py}};
+   trace?.({district:districtName?.(px,py),car:{x:car.x,y:car.y,angle:car.angle,speed:car.speed,vx:car.driveVelocityX||0,vy:car.driveVelocityY||0},
+    attempted:{x,y,angle,dx,dy},probe:{x:px,y:py},surface:surfaceAt?.(px,py),
+    collider:{kind,source,id:box?.id||kind,bounds:box||null},normal:{x:nx/n,y:ny/n},
+    response:car.impactState||'static-contact'});
+  }):undefined;
+  // Physical samples follow the real heading, independently of the sprite.
+  if(groundBlocked(x,y,angle,report,report?(x,y)=>{px=x;py=y;}:undefined))return true;
+  for(const a of actors()){
+   const box={x:a.x-11,y:a.y-11,w:22,h:22,id:a.id||a.name};
+   if(hitsRectangle(x,y,angle,box)){
+    if(remember)lastContact=a;px=a.x;py=a.y;report?.('pedestrian','connected actors',box);return true;
+   }
+  }
+  return false;
+ }
+ function acceptImpact(event,damage){
+  collisions++;
+  lastImpact={...event,damage:damage||null};
+  if(service&&event?.closing>=25){
+   service=null;
+   car.engine=driving&&!car.condition?.disabled;
+   message('Repair interrupted. Stop in the service bay to try again.');
+  }
+  if(car.condition?.disabled)car.engine=false;
+  if(event){
+   H.cityAudio?.vehicleEvent?.('impact',event.closing,event);
+   if(event.static&&visual)V?.impactEffect(visual,event);
+  }
+  if(damage)persist();
+ }
+ function stopped(){return Math.hypot(car.driveVelocityX||0,car.driveVelocityY||0)<2&&!car.impactState;}
+ function inServiceBay(){
+  return car.x>=serviceBay.x&&car.x<serviceBay.x+serviceBay.w&&car.y>=serviceBay.y&&car.y<serviceBay.y+serviceBay.h;
+ }
+ function garageAvailable(){
+  return eligible()&&driving&&stopped()&&inServiceBay()&&!service&&!H.campaignScenes?.active()&&!H.pursuit?.music();
+ }
+ garageButton.onclick=()=>{
+  if(!garageAvailable()||garage.open||window.ROOKIE_V116_HUD?.blocked())return;
+  reset();clearInput();
+  for(const name of Object.keys(garageOptions))garageForm.elements[name].value=car.cosmetics[name];
+  const c=car.condition?.components;
+  garage.querySelector('.garage-condition').textContent=c?
+   'Condition '+car.condition.overall+'% · Engine '+c.engine+'% · Brakes '+c.brakes+'%'+(c.transmission<90?' · Transmission '+c.transmission+'%':''):'Condition 100%';
+  garage.showModal();
+ };
+ garage.querySelector('[data-garage-close]').onclick=()=>garage.close();
+ garageForm.onsubmit=event=>{
+  event.preventDefault();
+  if(!garageAvailable()){garage.close();return;}
+  const selected=cosmetics(Object.fromEntries(new FormData(garageForm)));
+  const changed=selected.package!==car.cosmetics.package;
+  car.cosmetics=selected;
+  if(changed)buildController();
+  setSiren(siren);
+  garage.close();
+  if(persist())message('Unit 9 setup applied.');
+ };
+ function serviceAction(){
+  if(!driving||!car.condition||!stopped()||service||H.campaignScenes?.active())return null;
+  if(car.condition.overall>=100&&car.condition.stage===0)return null;
+  return inServiceBay()?'repair':car.condition.disabled?'recovery':null;
+ }
+ function conditionDisplay(){
+  const action=serviceAction(),condition=car.condition;
+  conditionBadge.hidden=!driving||!condition||condition.overall>=100;
+  const status=service?'Repairing…':condition?.disabled?'Engine stalled':condition?.components.engine<=26?'Engine damaged':condition?.components.transmission<=59?'Transmission damaged':'Condition '+(condition?.overall??100)+'%';
+  if(conditionBadge.textContent!==status)conditionBadge.textContent=status;
+  if(confirmService!==action)confirmService=null;
+  serviceButton.hidden=!action;
+  garageButton.hidden=!garageAvailable();
+  if(garage.open&&!garageAvailable())garage.close();
+  const label=action==='repair'?(confirmService?'Confirm repair':'Repair Unit 9'):(confirmService?'Confirm recovery':'Request recovery');
+  if(serviceButton.textContent!==label)serviceButton.textContent=label;
+ }
+ serviceButton.onclick=()=>{
+  if(!eligible()||window.ROOKIE_V116_HUD?.blocked())return;
+  const action=serviceAction();
+  if(!action)return;
+  if(confirmService!==action){confirmService=action;conditionDisplay();return;}
+  if(action==='recovery'){
+   const stops=[[1918,1400],[1810,1390],[2018,1400],[1918,1488],[1918,1550]];
+   const spot=stops.find(([x,y])=>!collides(x,y,-Math.PI/2)&&
+    (H.cityCollisions?.clearAt(car,x,y,-Math.PI/2)??true));
+   if(!spot){message('The service bays are occupied. Try recovery again in a moment.');return;}
+   H.cityCollisions?.releaseUnit(car);
+   [car.x,car.y]=spot;car.angle=-Math.PI/2;campus.x=car.x;campus.y=car.y;
+   visual=V?.create();
+  }
+  confirmService=null;car.engine=false;car.speed=0;clearMotion();reset();
+  service={elapsed:0,original:{...car.damage}};
+  H.cityAudio?.vehicleEvent?.('repair',0,car);
+  conditionDisplay();
+ };
+ function serviceStep(dt){
+  service.elapsed+=Math.min(dt,.1);
+  const amount=clamp(service.elapsed/2.4,0,1);
+  for(const zone of damageSystem.zones)car.damage[zone]=service.original[zone]*(1-amount);
+  car.condition=damageSystem.condition(car.damage);
+  if(amount===1){service=null;car.engine=driving;persist();message('Unit 9 serviced.');}
+ }
+ function show(){if(!driving)setSiren('off');showLightMode();conditionDisplay();controls.hidden=!driving;modal.classList.toggle('connected-cruiser-driving',driving);}
  function door(){const s=Math.sin(car.angle),c=Math.cos(car.angle);return {x:car.x+s*42-c*8,y:car.y-c*42-s*8};}
  function near(){ensure();return eligible()&&!driving&&Math.hypot(campus.x-car.x,campus.y-car.y)<88;}
  function message(text){const d=modal.querySelector('#v116Dialogue');if(d){d.hidden=false;d.textContent=text;}}
- function interact(){ensure();if(!eligible())return false;
+ function exitSpot({x,y,angle}){
+  const c=Math.cos(angle),s=Math.sin(angle);
+  const candidates=[
+   {x:x+s*42-c*8,y:y-c*42-s*8},{x:x-s*58,y:y+c*58},
+   {x:x+s*66,y:y-c*66},{x:x-c*76,y:y-s*76},{x:x+c*76,y:y+s*76}
+  ];
+  return candidates.find(p=>!blocked(p.x,p.y,13,true)&&
+   !hitsRectangle(x,y,angle,{x:p.x-12,y:p.y-12,w:24,h:24}));
+ }
+ function returnToPrecinct(){
+  ensure();
+  if(!eligible()||H.campaignScenes?.active())return false;
+  const wasDriving=driving;
+  let beside;
+  const bay=HOME_BAYS.find(p=>{
+   if(collides(p.x,p.y,p.angle)||!(H.cityCollisions?.clearAt(car,p.x,p.y,p.angle)??true))return false;
+   // Do not place the parked car over a player who is already on foot.
+   if(!wasDriving)return !hitsRectangle(p.x,p.y,p.angle,{x:campus.x-12,y:campus.y-12,w:24,h:24});
+   beside=exitSpot(p);return !!beside;
+  });
+  if(!bay){message('The precinct bays are full. Apparently everyone had the same idea. Try returning Unit 9 again in a moment.');return false;}
+  H.cityCollisions?.releaseUnit(car);
+  Object.assign(car,bay,{speed:0,engine:false,lightMode:'off'});
+  if(damageSystem){
+   car.damage=damageSystem.clean();
+   car.condition=damageSystem.condition(car.damage);
+  }
+  driving=false;service=confirmService=lastImpact=lastContact=null;
+  recordDriveContact?.(null);
+  clearMotion();clearInput();reset();visual=V?.create();
+  if(wasDriving){campus.x=beside.x;campus.y=beside.y;campus.follow=true;campus.moved=false;}
+  show();
+  if(persist())message('Unit 9 is back at Precinct 9 and fully restored. Even the dents have been reassigned.');
+  return true;
+ }
+ function interact(){ensure();if(!eligible()||garage.open)return false;
   if(driving){
+   if(service){message('Repairs are in progress. The wrench is having its moment.');return true;}
    if(Math.max(Math.abs(car.speed),Math.hypot(car.driveVelocityX||0,car.driveVelocityY||0),car.impactState?car.impactSpeed||0:0)>6){message('Brake to a complete stop before getting out.');return true;}
-   const c=Math.cos(car.angle),s=Math.sin(car.angle),tries=[door(),{x:car.x-s*58,y:car.y+c*58},{x:car.x+s*66,y:car.y-c*66},{x:car.x-c*76,y:car.y-s*76},{x:car.x+c*76,y:car.y+s*76}];
-   const spot=tries.find(p=>!blocked(p.x,p.y,13,true)&&!obbHitsRect(car.x,car.y,car.angle,{x:p.x-12,y:p.y-12,w:24,h:24}));
-   if(!spot){message('There is no clear place to step out. Move the cruiser slightly.');return true;}
+   const spot=exitSpot(car);
+   if(!spot){message('No room to step out. Move Unit 9 a little. The door needs elbow room.');return true;}
    driving=false;car.speed=0;car.engine=false;clearMotion();campus.x=spot.x;campus.y=spot.y;clearInput();reset();show();persist();return true;
   }
   if(!near())return false;
-  driving=true;car.engine=true;car.speed=0;clearMotion();clearInput();reset();campus.x=car.x;campus.y=car.y;campus.follow=true;show();persist();modal.querySelector('#v116Dialogue').hidden=true;return true;
+  driving=true;car.engine=!car.condition?.disabled;car.speed=0;clearMotion();clearInput();reset();campus.x=car.x;campus.y=car.y;campus.follow=true;show();persist();modal.querySelector('#v116Dialogue').hidden=true;return true;
  }
  for(const b of controls.querySelectorAll('[data-car]')){
   const action=b.dataset.car;
   b.addEventListener('pointerdown',e=>{
-   if(!driving||window.ROOKIE_V116_HUD?.blocked()||heldPointers.has(e.pointerId))return;
+   if(!driving||garage.open||window.ROOKIE_V116_HUD?.blocked()||heldPointers.has(e.pointerId))return;
    e.preventDefault();
    heldPointers.set(e.pointerId,action);
    b.setPointerCapture?.(e.pointerId);syncControl(action);
@@ -45510,19 +49260,33 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
   });
  }
  function bayMark(g){g.save();g.fillStyle='#f5db98';g.textAlign='center';g.font='bold 14px system-ui';g.fillText('UNIT 9',1760,1641);g.restore();}
- function cycleLights(){const modes=['off','alternating','red','blue'];car.lightMode=modes[(modes.indexOf(car.lightMode)+1)%modes.length];controls.querySelector('#connectedCruiserLight').textContent='LIGHTS: '+car.lightMode.toUpperCase();persist();}
- controls.querySelector('#connectedCruiserLight').onclick=()=>{if(driving)cycleLights();};
+ function cycleLights(){const modes=['off','alternating','red','blue'];car.lightMode=modes[(modes.indexOf(car.lightMode)+1)%modes.length];showLightMode();persist();}
+ function setLightMode(mode){
+  if(!driving||window.ROOKIE_V116_HUD?.blocked())return;
+  car.lightMode=mode;
+  showLightMode();
+  persist();
+ }
+ lightButton.onclick=()=>{
+  if(!driving||window.ROOKIE_V116_HUD?.blocked())return;
+  if(cockpitLayout.matches)setLightMode(car.lightMode==='red'||car.lightMode==='blue'?'off':'blue');
+  else cycleLights();
+ };
+ flashButton.onclick=()=>{if(driving)setLightMode(car.lightMode==='alternating'?'off':'alternating');};
+ controls.querySelector('.drive-exit').onclick=()=>{if(driving&&!window.ROOKIE_V116_HUD?.blocked())modal.querySelector('#v115CampusInteract').click();};
+ sirenButton.onclick=()=>{if(driving&&eligible()&&!window.ROOKIE_V116_HUD?.blocked())cycleSiren();};
  const bindings={w:'up',arrowup:'up',s:'down',arrowdown:'down',a:'left',arrowleft:'left',d:'right',arrowright:'right',shift:'performance',' ':'handbrake'};
- function key(k,down){if(!driving)return false;if(k==='l'){if(down&&!lightHeld)cycleLights();lightHeld=down;return true;}
+ function key(k,down){if(!driving||garage.open)return false;if(k==='j'){if(down&&!sirenHeld)cycleSiren();sirenHeld=down;return true;}if(k==='l'){if(down&&!lightHeld)cycleLights();lightHeld=down;return true;}
   const action=bindings[k];if(!action)return false;
   if(down)heldKeys.set(k,action);else heldKeys.delete(k);
   syncControl(action);return true;
  }
- function updateVisual(dt){if(visual)V.update(visual,car,dt,{up:input.up||input.performance,down:input.down,brake:proxy.__carSpace,roadContact});}
+ function updateVisual(dt){if(visual)V.update(visual,car,dt,{up:input.up||input.performance,down:input.down,brake:proxy.__carSpace,handbrake:input.handbrake,roadContact});}
+ let impactHeading=0;
  function step(dt){ensure();if(!eligible())return false;
   H.cityCollisions?.beforeControl(car);
-  if(driving){const n=Math.max(1,Math.ceil(dt/(1/120)));for(let i=0;i<n;i++)update(dt/n,performance.now());campus.x=car.x;campus.y=car.y;campus.moved=false;const d=modal.querySelector('#v116Dialogue');if(Math.abs(car.speed)<=6&&d.textContent==='Brake to a complete stop before getting out.')d.hidden=true;controls.querySelector('output').textContent=(car.speed<-3?'REVERSE · ':'UNIT 9 · ')+Math.round(Math.abs(car.speed)*.22)+' mph · E / Exit · Shift: accelerator · Space: handbrake'+(saveError?' · Save unavailable':'');}
-  H.cityCollisions?.afterControl(car);
+  if(driving){if(service)serviceStep(dt);else update.step(dt);campus.x=car.x;campus.y=car.y;campus.moved=false;const d=modal.querySelector('#v116Dialogue');if(Math.abs(car.speed)<=6&&d.textContent==='Brake to a complete stop before getting out.')d.hidden=true;updateReadout();conditionDisplay();}
+  H.cityCollisions?.afterControl(car);impactHeading=car.angle;
   if(!H.cityCollisions)updateVisual(dt);
   return driving;
  }
@@ -45543,13 +49307,21 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
   }
  }
  window.addEventListener('blur',reset);window.addEventListener('pagehide',()=>persist());
- return Object.freeze({step,draw,bayMark,key,near,interact,reset,
-  stageForScene:p=>{ensure();if(!p||collides(p.x,p.y,p.angle||0))return false;driving=false;Object.assign(car,{x:p.x,y:p.y,angle:p.angle||0,speed:0,engine:false,lightMode:'alternating'});clearMotion();visual=V?.create();reset();show();persist();return true;},
-  vehicleImpact:()=>{collisions++;},
-  physicsBody:()=>{ensure();Object.assign(car,{kind:'patrol',length:96,width:48,driving});return car;},
-  syncImpact:dt=>{if(driving){campus.x=car.x;campus.y=car.y;}updateVisual(dt);if(car.impactState)persist(false);},
+ return Object.freeze({step,draw,drawGround:g=>{if(visual&&eligible())V.drawGround(g,visual);},bayMark,key,near,interact,reset,returnToPrecinct,groundBlocked,
+  stageForScene:p=>{ensure();if(!p||collides(p.x,p.y,p.angle||0))return false;driving=false;service=confirmService=null;Object.assign(car,{x:p.x,y:p.y,angle:p.angle||0,speed:0,engine:false,lightMode:'alternating'});clearMotion();visual=V?.create();reset();show();persist();return true;},
+  vehicleImpact:(event,damage)=>acceptImpact(event,damage),
+  physicsBody:()=>{ensure();Object.assign(car,{driving});return car;},
+  syncImpact:dt=>{
+   if(driving){campus.x=car.x;campus.y=car.y;}
+   const turn=wrapped(car.angle-impactHeading);
+   car.longitudinalSpeed=car.speed;
+   if(car.impactState||turn!==0)car.yawRate=dt>0?turn/dt:0;
+   if(car.impactState)car.lateralGrip=0;
+   updateVisual(dt);if(car.impactState)persist(false);
+  },
   cameraVelocity:()=>{
    if(!driving)return null;
+   if(reducedMotion.matches)return {x:0,y:0};
    const c=Math.cos(car.angle),s=Math.sin(car.angle);
    const launch=input.performance&&!input.handbrake&&car.speed>0&&car.speed<85
     ?Math.min(22,Math.max(0,(visual?.acceleration||0)*.12)):0;
@@ -45557,16 +49329,55 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
   },
   audioState:()=>{ensure();return{x:car.x,y:car.y,speed:car.speed,engine:car.engine,driving,
    acceleration:visual?.acceleration||0,burnout:car.burnout,slip:visual?.slip||0,
+   surface:car.tireSurface,siren,boost:input.performance&&!input.down&&!proxy.__carSpace,profile:car.powertrain?.profile,
+   rpm:car.powertrain?.rpm||0,gear:car.powertrain?.gear||0,shift:car.powertrain?.shiftSerial||0,
+   load:car.powertrain?.load||0,engineBrake:car.powertrain?.engineBrake||0,
+   pace:Math.hypot(car.driveVelocityX||0,car.driveVelocityY||0),sputter:!!car.condition?.sputter,
    throttle:!proxy.__carSpace&&(car.speed<0?input.down&&!input.up:(input.up||input.performance)&&!input.down&&!input.handbrake)};},
-  active:()=>driving,position:()=>{ensure();return {x:car.x,y:car.y};},
-  blocksWalker:(x,y,r)=>{ensure();return !driving&&obbHitsRect(car.x,car.y,car.angle,{x:x-r,y:y-r,w:r*2,h:r*2});},
-  overlapsTraffic:tc=>{ensure();if(Math.abs(car.x-tc.x)>180||Math.abs(car.y-tc.y)>180)return false;if(Number.isFinite(tc.angle)&&window.ROOKIE_CITY_TRAFFIC)return window.ROOKIE_CITY_TRAFFIC.overlap({x:car.x,y:car.y,angle:car.angle,length:96,width:48},tc);const h=tc.dir==='left'||tc.dir==='right',w=h?(tc.kind==='delivery'?104:86):38,l=h?38:(tc.kind==='delivery'?104:86);return obbHitsRect(car.x,car.y,car.angle,{x:tc.x-w/2,y:tc.y-l/2,w,h:l});},
-  yields:tc=>{ensure();const dx=car.x-tc.x,lateral=Math.abs(Math.sin(car.angle))*48+Math.abs(Math.cos(car.angle))*24+19;return Math.abs(car.y-tc.y)<lateral&&Math.abs(dx)<165&&(tc.dir==='left'?dx<0:dx>0);},
+  sirenActive:()=>siren!=='off',active:()=>driving,speed:()=>car?.speed||0,position:()=>{ensure();return {x:car.x,y:car.y};},
+  blocksWalker:(x,y,r)=>{ensure();return !driving&&hitsRectangle(car.x,car.y,car.angle,{x:x-r,y:y-r,w:r*2,h:r*2});},
+  overlapsTraffic:tc=>{ensure();if(Math.abs(car.x-tc.x)>180||Math.abs(car.y-tc.y)>180)return false;if(Number.isFinite(tc.angle))return !!window.ROOKIE_WILD_ARCADE?.contact(car,tc);const h=tc.dir==='left'||tc.dir==='right',w=h?(tc.kind==='delivery'?104:86):38,l=h?38:(tc.kind==='delivery'?104:86);return hitsRectangle(car.x,car.y,car.angle,{x:tc.x-w/2,y:tc.y-l/2,w,h:l});},
+  yields:tc=>{ensure();const dx=car.x-tc.x,lateral=(Math.abs(Math.sin(car.angle))*UNIT_BODY.length/2+Math.abs(Math.cos(car.angle))*UNIT_BODY.width/2)*UNIT_BODY.collisionScaleY+19;return Math.abs(car.y-tc.y)<lateral&&Math.abs(dx)<165&&(tc.dir==='left'?dx<0:dx>0);},
   suspend:()=>{ensure();if(driving){car.speed=0;car.engine=false;clearMotion();interact();if(driving)return false;}reset();persist();return true;},
-  snapshot:()=>{ensure();return {...car,driving,collisions,saveError,assetReady:image.complete&&image.naturalWidth>0,count:1,visual:visual?V.inspect(visual):null,art:V?.status()};},
-  collisionAt:(x,y,a)=>{ensure();return collides(x,y,a);}
+  snapshot:()=>{ensure();return {...car,siren,powertrain:car.powertrain&&{...car.powertrain},damage:car.damage&&{...car.damage},lastImpact,service:service?.elapsed??null,driving,collisions,saveError,assetReady:image.complete&&image.naturalWidth>0,count:1,visual:visual?V.inspect(visual):null,art:V?.status()};},
+  collisionAt:(x,y,a,trace)=>{ensure();return collides(x,y,a,trace);}
  });
 }};
+})();
+
+/* ================================================================
+   PHASE 3-B — INTERACTION RELOCATION (Loko, 2026-12-10).
+   ISOLATED COPY ONLY (precinct-std-phase3).
+   Runs after the Sandwich Caper module has copied its points into
+   the station spot list, and before the connected campus builds its
+   world spots from the same list — so the classic interaction
+   system and the connected campus both see the approved approach
+   points. Only coordinates move: every interaction keeps its ID,
+   label, trigger, reward and progression logic.
+   Locker 7: (1246,439) -> Taco's approved approach (1272,452),
+   centred in front of the relocated Locker 7 bank (1206,396,132x24).
+   Break Room Option C approaches (Taco, Existing-and-Proposed-
+   Interactions.csv): fridge (1824,130), coffee (1642,140),
+   table (1806,200), trash (1847,257), notice (1877,102).
+   The Caper's visual props (noticeboard, trash) move to match.
+   ================================================================ */
+(function(){
+ 'use strict';
+ var H=window.HARBOR;
+ var m=(typeof MAPS!=='undefined')?MAPS.station:null; if(!m) return;
+ var pts={ fridge:[1824,130], coffee:[1642,140], table:[1806,200], trash:[1847,257], notice:[1877,102] };
+ if(H&&H.caper&&H.caper.points){
+  Object.keys(pts).forEach(function(k){ var p=H.caper.points[k]; if(p){ p.x=pts[k][0]; p.y=pts[k][1]; } });
+ }
+ (m.spots||[]).forEach(function(s){
+  if(s.id==='locker'){ s.x=1272; s.y=452; }
+  else if(s.id&&s.id.indexOf('caper:')===0){ var k=s.id.slice(6); if(pts[k]){ s.x=pts[k][0]; s.y=pts[k][1]; } }
+ });
+ (m.decors||[]).forEach(function(d){
+  if(d.t==='caperNotice'){ d.x=1879; d.y=61; d.dy=61; }        /* board now on the east wall, (1846,56,66x10) */
+  else if(d.t==='caperTrash'){ d.x=1870; d.y=247; d.dy=257; } /* bin now at (1861,238,19x19) */
+ });
+ window.__P3B_PRECINCT={version:'phase3b-interactions-1',points:pts};
 })();
 
 /* ROOKIE V115 — Seamless Precinct Campus, Phase 2 construction preview.
@@ -45584,6 +49395,8 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
   let cruiser=null,story=null,storyDispatch=false;
   const WORLD_ID='harbor-main', AREA_ID='precinct-campus-v115';
   const MIN_X=-3100, MIN_Y=0, W=9656,HGT=4680, TILE=32, CHUNK=512;
+  const island=window.ROOKIE_ISLAND;
+  const cameraBounds=island?.bounds||{left:MIN_X,top:MIN_Y,right:W,bottom:HGT};
   // A single authored city graph, derived from the original district MAPS.
   // East/west main-street edges share the same world y=1784. Nothing swaps
   // MAPS or game-state on crossing a neighborhood boundary.
@@ -45608,16 +49421,33 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
     const originalColliderX=1210-benchWidth/2,relocatedX=900;
     const oldBench=(original.decors||[]).filter(o=>
       o.t==='landscapeV1'&&o.role==='bench'&&o.x===1210&&o.y===1690);
-    const oldSolid=(original.pedSolids||[]).filter(b=>
-      Math.abs(b.x-originalColliderX)<.1&&b.y===1680&&
-      Math.abs(b.w-benchWidth)<.1&&b.h===12);
-    if(oldBench.length!==1||oldSolid.length!==1)
+    const isOriginalBench=b=>Math.abs(b.x-originalColliderX)<.1&&b.y===1680&&
+      Math.abs(b.w-benchWidth)<.1&&b.h===12;
+    const shiftBench=boxes=>boxes?.map(b=>isOriginalBench(b)?{...b,x:relocatedX-benchWidth/2}:b);
+    if(oldBench.length!==1||(original.pedSolids||[]).filter(isOriginalBench).length!==1||
+       (original.solids||[]).filter(isOriginalBench).length!==1)
       throw new Error('Midtown bench/road alignment changed: verify connected feeder before release');
     connectedMidtown.map={
       ...original,
       decors:original.decors.map(o=>o===oldBench[0]?{...o,x:relocatedX}:o),
-      pedSolids:original.pedSolids.map(b=>b===oldSolid[0]?{...b,x:relocatedX-benchWidth/2}:b)
+      pedSolids:shiftBench(original.pedSolids),
+      solids:shiftBench(original.solids)
     };
+  }
+  // The lower deli retains its old foundation across the completed collector.
+  // Keep only the east-side foundation beyond the road and sidewalk.
+  if(connectedMidtown){
+    const m=connectedMidtown.map;
+    const deli=m.decors.find(o=>o.t==='mtbldg'&&o.name==='NEIGHBORHOOD DELI');
+    if(deli){
+      const oldX=deli.bx+4,oldY=deli.btop+4,oldW=deli.bw-8,oldH=deli.bh-4;
+      const trim=boxes=>boxes?.flatMap(b=>{
+        if(Math.abs(b.x-oldX)>.01||Math.abs(b.y-oldY)>.01||Math.abs(b.w-oldW)>.01||Math.abs(b.h-oldH)>.01)return [b];
+        const x=Math.max(b.x,1580),right=b.x+b.w;
+        return right>x?[{...b,x,w:right-x}]:[];
+      });
+      connectedMidtown.map={...m,solids:trim(m.solids),pedSolids:trim(m.pedSolids)};
+    }
   }
   // The live Maple collector divides the lower residential block. Keep No. 13
   // east of the road and give all six homes the same visible body width.
@@ -45673,10 +49503,15 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
   function inDistrict(d,x,y){return x>=d.x&&x<d.x+d.w&&y>=d.y&&y<d.y+d.h;}
   function districtAt(x,y){
     for(const d of districtEntries)if(inDistrict(d,x,y))return d;
+    if(window.ROOKIE_INDUSTRIAL_ART?.containsYards(x,y))
+      return districtEntries.find(d=>d.id==='industrial')||null;
+    if(window.ROOKIE_MIDTOWN_ART?.containsGreenway(x,y))return connectedMidtown||null;
+    if(window.ROOKIE_MAPLE_ART?.containsNorth(x,y))return maple||null;
     return null;
   }
   // The atlas and walkable city now use the same authored road plan.
   const roadNetwork=H.worldV115.roadNetwork();
+  const expansion=window.ROOKIE_MAIN_CITY_ACTIVE?window.ROOKIE_STREET_EXPANSION:null;
   if(roadNetwork.worldId!==WORLD_ID || roadNetwork.primary.centerY!==1784)
     throw new Error('Connected-road coordinate contract mismatch');
   // The owner-approved west Midtown connection closes the empty boundary
@@ -45701,11 +49536,43 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
       {x:2048,y:588,w:168,h:512,c:'#43474e'});
   }
   const connectedNorthgate=districtEntries.find(d=>d.id==='northgate');
-  if(connectedNorthgate)connectedNorthgate.map={...connectedNorthgate.map,ground:connectedNorthgate.map.ground.map(r=>
-    r.x===695&&r.y===843&&r.w===156&&r.h===257?{...r,x:665}:r)};
+  if(connectedNorthgate){
+    const map=connectedNorthgate.map;
+    const hillcrestSign=map.decors.find(o=>o.t==='sign'&&o.text==='HILLCREST'&&o.x===770&&o.y===884);
+    const shiftSign=boxes=>boxes?.map(box=>hillcrestSign&&box.x===766&&box.y===880&&box.w===8&&box.h===8
+      ?{...box,x:856}:box);
+    connectedNorthgate.map={
+      ...map,
+      ground:map.ground.map(r=>{
+        // End both avenues at the existing ring roads. The reclaimed verges
+        // preserve the original outside sidewalk and the park beyond it.
+        if(r.x===0&&r.w===1600&&(r.y===187||r.y===687))return {...r,x:167,w:1266};
+        if(r.x===0&&r.w===1600&&r.h===34)return {...r,x:133,w:1334};
+        if(r.x===695&&r.y===843&&r.w===156&&r.h===257)return {...r,x:665};
+        if((r.x===659||r.x===851)&&r.y===877&&r.w===36&&r.h===223)return {...r,x:r.x-30};
+        return r;
+      }),
+      // Preserve the real sign/post on the east verge, clear of the turn.
+      decors:map.decors.map(o=>o===hillcrestSign?{...o,x:860}:o),
+      solids:shiftSign(map.solids),
+      pedSolids:shiftSign(map.pedSolids)
+    };
+  }
+  const connectedSouthbay=districtEntries.find(d=>d.id==='southbay');
+  if(connectedSouthbay&&expansion){
+    const m=connectedSouthbay.map;
+    // The road now bends inland. The former last block becomes continuous
+    // pedestrian paving up to the existing marina gate and railings.
+    connectedSouthbay.map={...m,ground:m.ground.flatMap(r=>
+      r.x===0&&r.y===461&&r.w===1600&&r.h===126?
+        [{...r,w:1329},{x:1329,y:r.y,w:271,h:r.h,c:'#c2b8a4'}]:[r])};
+  }
   const nativeRoadSurfaces=districtEntries.filter(d=>d.id!=='waterfront').flatMap(d=>(d.map.ground||[])
     .filter(r=>['#3d4148','#45484f'].includes(String(r.c).toLowerCase())||String(r.c).toLowerCase()==='#43474e'&&Math.min(r.w,r.h)<=168&&Math.max(r.w,r.h)>=380&&Math.max(r.w,r.h)>=Math.min(r.w,r.h)*2)
     .map((r,i)=>({id:'native:'+d.id+':'+i,x:d.x+r.x,y:d.y+r.y,w:r.w,h:r.h,native:true})));
+  for(const road of nativeRoadSurfaces){
+    if(road.x===5751&&road.w===156)road.laneCenter=5812;
+  }
   const crossings=roadNetwork.crossings;
   const streetRelocations=[];
   // Repair only identified lane intrusions, moving the visible object AND
@@ -45716,6 +49583,7 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
     {id:'midtown',box:[1653,470,34,10],match:o=>o.t==='rpgProp'&&o.role==='crates'&&o.x===1670&&o.y===480},
     {id:'midtown',box:[1222,1474,16,12],match:o=>o.t==='landscapeV1'&&o.role==='tree'&&o.x===1230&&o.y===1484},
     {id:'downtown',box:[1157,507,96,48],match:o=>o.t==='car'&&o.x===1157&&o.y===507},
+    {id:'westfield',box:[52,894,16,14],match:o=>o.t==='tree'&&o.x===60&&o.y===900},
     {id:'industrial',box:[307,731,96,48],match:o=>o.t==='car'&&o.x===307&&o.y===731}
   ]){
     const d=districtEntries.find(d=>d.id===fix.id);if(!d)continue;
@@ -45838,7 +49706,110 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
     connectedMidtown.map=m;
     // The source street stopped 136px short of the existing southern road.
     // Register only that missing asphalt so rendering and routing agree.
-    nativeRoadSurfaces.push({id:'native:midtown:parking-connection',x:connectedMidtown.x+1392,y:connectedMidtown.y+1080,w:168,h:136,native:true});
+    for(const road of nativeRoadSurfaces){
+      if(road.x===connectedMidtown.x+1392&&road.y+road.h===connectedMidtown.y+1080)road.h+=136;
+    }
+  }
+  // Bayview's shared plaza sits on the Midtown side of the Southbay seam.
+  // Only the connected city uses these placements. Legacy mission maps keep
+  // their original decorations, destinations, and collision arrays.
+  const bayviewPlaza=connectedMidtown&&window.ROOKIE_MAIN_CITY_ACTIVE?{
+    x:2800,y:1260,head:{x:485,y:1622,w:438,h:281},
+    stem:{x:615,y:1800,w:170,h:171},layby:{x:256,y:1696,w:318,h:187},
+    island:{x:652,y:1738,w:96,h:68},
+    bays:[1711,1763,1815].map(y=>({x:274,y,w:126,h:52}))
+  }:null;
+  if(bayviewPlaza){
+    const m=connectedMidtown.map, removed=[], moves=new Map(), props=[], solids=[];
+    const exactBox=(x,y,w,h)=>({x,y,w,h});
+    const matches=(a,b)=>a.x===b.x&&a.y===b.y&&a.w===b.w&&a.h===b.h;
+    const moveShop=(name,cx)=>{
+      const o=m.decors.find(d=>d.t==='mtbldg'&&d.name===name&&d.btop>1400);
+      if(!o)throw Error('Missing Bayview storefront '+name);
+      const dx=cx-o.cx;
+      moves.set(o,{...o,cx,doorX:cx,bx:o.bx+dx,dx:o.dx+dx,label:name});
+      const old=exactBox(o.bx+4,o.btop+4,o.bw-8,o.bh-4);
+      removed.push(old);solids.push({...old,x:old.x+dx});
+    };
+    moveShop('CORNER MARKET',375);
+    moveShop('GARDEN CAFÉ',930);
+    for(const [path,x,w,h,label] of [
+      ['southbay-addon/seafood_shop.webp',102,151,153,'BAYVIEW SEAFOOD'],
+      ['southbay-addon/marina_office.webp',1050,112,99,'HARBOR SUPPLY']
+    ]){
+      const bottom=1597;
+      props.push({t:'sbart',path,x,y:bottom-h,w,h,dy:bottom,label});
+      solids.push(exactBox(x+6,bottom-h+16,w-12,h-16));
+    }
+    const reworked=[
+      ['tree',490,1550,16,12],['tree',610,1488,16,12],['tree',1120,1548,16,12],
+      ['shrub',470,1640,50.84,12],['shrub',650,1600,52.48,12],['shrub',1150,1645,54.12,12],
+      ['bench',650,1690,65.6,12],['planter',530,1700,62.32,12],['planter',1090,1700,62.32,12]
+    ];
+    const replaced=new Set();
+    for(const [role,x,y,w,h] of reworked){
+      const decor=m.decors.find(o=>o.t==='landscapeV1'&&o.role===role&&o.x===x&&o.y===y);
+      if(!decor)continue;
+      replaced.add(decor);
+      const box=(m.pedSolids||[]).find(b=>Math.abs(b.x-(x-w/2))<.02&&b.y===y-10&&Math.abs(b.w-w)<.02&&b.h===h);
+      if(box)removed.push(box);
+    }
+    for(const o of m.decors){
+      if(o.t==='mtprop'&&(
+        o.img==='bench'&&o.y===1780&&[360,940].includes(o.x)||
+        o.img==='shade'&&o.y===1756&&[510,1090].includes(o.x)
+      ))replaced.add(o);
+    }
+    const curveBench=m.decors.find(o=>o.t==='landscapeV1'&&o.role==='bench'&&o.x===900&&o.y===1690);
+    if(curveBench){
+      moves.set(curveBench,{...curveBench,x:944,y:1687,dy:1687});
+      const old=exactBox(900-80*.82/2,1680,80*.82,12);
+      removed.push(old);solids.push({...old,x:old.x+44,y:old.y-3});
+    }
+    const prop=(asset,x,y,w,h,footW,footH,extra={})=>{
+      props.push({t:'midtownProp',file:asset.includes('/')?asset:'community-walk/'+asset+'.png',x,y,w,h,dy:y,...extra});
+      if(footW)solids.push(exactBox(x-footW/2,y-footH,footW,footH));
+    };
+    prop('monument',700,1557,232,110,220,24,{plaque:true});
+    for(const x of [548,852])prop('planter',x,1565,72,23,62,18);
+    for(const [x,y] of [[148,1700],[1050,1742],[1110,1854]])prop('tree_flowering',x,y,82,142,24,18);
+    for(const [x,y] of [[166,1774],[1052,1780],[976,1856]])prop('bench',x,y,78,43,66,18);
+    for(const [x,y] of [[128,1650],[216,1678],[1088,1687],[1084,1796],[1084,1880]])
+      prop('planter',x,y,70,25,60,18);
+    for(const [x,y] of [[239,1656],[485,1597],[810,1599],[1110,1668],[570,1939],[830,1939]])
+      prop('lamp',x,y,22,84,10,8,{banner:x===570||x===830});
+    // Café tables and shop displays use separate ground-level footprints.
+    prop('midtown/cafe_patio_set.webp',988,1736,85,78,67,27);
+    prop('southbay-addon/cafe_patio_two_chairs.webp',1061,1833,83,77,62,23);
+    prop('marina-integration/chalkboard.png',1143,1602,19,28,15,10);
+    for(const x of [114,244,279,458,863,1001])
+      prop('marina-integration/flowers.png',x,1598,34,24,29,11);
+    for(const x of [669,731])prop('shrub_flowering',x,1788,36,28,0,0);
+    prop('tree_round',700,1786,49,83,0,0);
+    const bed=bayviewPlaza.island,rx=bed.w/2,ry=bed.h/2;
+    // Use inscribed slices of the visible oval. The standard rectangle index
+    // then has no square corner extending into the turning lane.
+    for(let dy=-ry;dy<ry;dy+=7){
+      const end=Math.min(ry,dy+7),edge=Math.max(Math.abs(dy),Math.abs(end));
+      const width=2*rx*Math.sqrt(1-(edge/ry)**2);
+      if(width>0)solids.push(exactBox(bed.x+rx-width/2,bed.y+ry+dy,width,end-dy));
+    }
+    const keepBox=b=>!removed.some(o=>matches(b,o));
+    connectedMidtown.map={
+      ...m,
+      ground:m.ground.concat([
+        {x:56,y:1756,w:1104,h:144,c:'#c6b5a1'},
+        {x:91,y:1654,w:120,h:198,c:'#639551'},
+        {x:957,y:1671,w:170,h:194,c:'#639551'}
+      ]),
+      decors:m.decors.filter(o=>!replaced.has(o)).map(o=>moves.get(o)||o).concat(props),
+      solids:m.solids.filter(keepBox).concat(solids),
+      pedSolids:m.pedSolids.filter(keepBox).concat(solids)
+    };
+    // Extend the existing AI access line over the real asphalt seam.
+    // The parking aisle and rounded head remain open player maneuvering space.
+    const access={id:'bayview-plaza-access',x:3423,y:3075,w:154,h:145,kind:'driveway',axis:'v',newRoad:true};
+    links.push(access);
   }
   // These legacy fenceH lines have no painter in the connected presentation.
   // Retire only their exact thin colliders, leaving visible fences, walls,
@@ -45852,6 +49823,18 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
     d.map={...d.map,decors:d.map.decors.filter(o=>o.t!=='fenceH'),
       solids:d.map.solids?.filter(b=>!retired(b)),pedSolids:d.map.pedSolids?.filter(b=>!retired(b))};
   }
+  const foundryArt=window.ROOKIE_FOUNDRY_ART;
+  foundryArt?.install(districtEntries.find(d=>d.id==='eastside'),[...links,...nativeRoadSurfaces]);
+  const downtownArt=window.ROOKIE_DOWNTOWN_ART;
+  downtownArt?.install(districtEntries.find(d=>d.id==='downtown'),[...links,...nativeRoadSurfaces]);
+  const midtownArt=window.ROOKIE_MIDTOWN_ART,mapleArt=window.ROOKIE_MAPLE_ART;
+  mapleArt?.install([...links,...nativeRoadSurfaces],maple);
+  midtownArt?.install(connectedMidtown,[...links,...nativeRoadSurfaces]);
+  const cityInteriors=window.ROOKIE_CITY_INTERIORS;
+  const westfieldArt=window.ROOKIE_WESTFIELD_ART;
+  westfieldArt?.install(districtEntries.find(d=>d.id==='westfield'),[...links,...nativeRoadSurfaces]);
+  const industrialArt=window.ROOKIE_INDUSTRIAL_ART;
+  industrialArt?.install(districtEntries.find(d=>d.id==='industrial'),[...links,...nativeRoadSurfaces]);
   const linkCollision = []; // Roads are traversable, never scene exits.
   // Keep the authored parked-car footprint and art, but share its live pose
   // with the impact extension instead of leaving an invisible static copy.
@@ -45876,6 +49859,23 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
       vehicleOnlySolids.push({x:d.x+b.x,y:d.y+b.y,w:b.w,h:b.h,id:d.id});
   }
   const STX=380, STY=96, PLX=148, PLY=600;
+  let widenedPavement;
+  function roadPavement(){
+    if(widenedPavement)return widenedPavement;
+    const kit=window.ROOKIE_MAIN_CITY_ACTIVE&&window.ROOKIE_ROAD_PAVEMENT;
+    if(!kit)return {links,native:nativeRoadSurfaces,all:[...links,...nativeRoadSurfaces]};
+    const bounds={x:MIN_X,y:MIN_Y,w:W-MIN_X,h:HGT-MIN_Y};
+    const city=window.ROOKIE_V127_CITY,marina=window.ROOKIE_V116_MARINA;
+    const solids=[...districtSolids,...vehicleOnlySolids,...(city?.debugScenicSolids(bounds,districtEntries)||[]),
+      ...(marina?.debugSolids()||[])];
+    const water=(x,y)=>city?.waterBlocked(x,y)||marina?.blocksScenery(x,y,1);
+    const visibleLinks=kit.widen(links,solids,bounds,water),native=kit.widen(nativeRoadSurfaces,solids,bounds,water);
+    const all=[...visibleLinks,...native];
+    const edge=(axis,at,along,side)=>kit.edge(all,axis,at,along,side);
+    widenedPavement={links:visibleLinks,native,all,edge};
+    expansion?.fitToPavement(edge);
+    return widenedPavement;
+  }
   const FRONT={x:STX+568,y:STY+1028}, GARAGE={x:STX+1538,y:STY+1160};
   const rect=(r,ox,oy)=>({x:r.x+ox,y:r.y+oy,w:r.w,h:r.h});
   // The canonical first case puts its refrigerator and staff in this wing.
@@ -45886,11 +49886,13 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
   const roomRects=stationRooms.map(r=>rect(r,STX,STY));
   const walls=stationWalls.map(r=>rect(r,STX,STY));
   const isBreakRoomTable=f=>f.type==='table'&&f.x===1640&&f.y===145;
-  const breakRoomTable=[{x:1684,y:112,w:112,h:55},{x:1722,y:91,w:36,h:21},{x:1722,y:167,w:36,h:30}];
+  const breakRoomTable=[{x:1817,y:172,w:67,h:43},{x:1835,y:150,w:24,h:18}]; /* PHASE 3: Option C booth table + loose chair (was the 112x55 table set) */
   const furniture=ST.furn.filter(f=>f.solid)
     .flatMap(f=>isBreakRoomTable(f)?breakRoomTable:[f]).map(f=>rect(f,STX,STY));
-  const collision=walls.concat(furniture,[{x:STX+1780,y:STY+64,w:106,h:30},{x:STX+1600,y:STY+64,w:30,h:26},{x:STX+1690,y:STY+330,w:132,h:52},{x:STX+1785,y:STY+420,w:90,h:34}]);
-  function drawBreakRoomTable(g){
+  const collision=walls.concat(furniture,[{x:STX+1780,y:STY+64,w:106,h:30},{x:STX+1600,y:STY+64,w:30,h:26},{x:STX+535,y:STY+695,w:13,h:16},{x:STX+392,y:STY+695,w:12,h:16},{x:STX+625,y:STY+707,w:11,h:8},{x:STX+202,y:STY+699,w:12,h:8},{x:STX+134,y:STY+698,w:10,h:8},{x:STX+366,y:STY+699,w:12,h:8},{x:STX+1289.5,y:STY+82,w:29,h:40},{x:STX+1339.5,y:STY+82,w:29,h:40},{x:STX+1389.5,y:STY+82,w:29,h:40},{x:STX+618.19219,y:STY+393.32432,w:127.50612,h:26.17618},{x:STX+32.62472,y:STY+423.42693,w:101.74289,h:33.15649},{x:STX+701.59516,y:STY+440.00517,w:43.22981,h:17.45078},{x:STX+483.69944,y:STY+437.38755,w:94.31959,h:25.73991},{x:STX+99.87109,y:STY+450.47564,w:19.21325,h:13.96063},{x:STX+518.19596,y:STY+462.25492,w:19.21325,h:13.08809},{x:STX+205.1073,y:STY+479.26944,w:258.50555,h:29.23006},{x:STX+268.4237,y:STY+504.1368,w:19.64992,h:14.3969},{x:STX+388.06985,y:STY+504.1368,w:20.52324,h:14.3969},{x:STX+32.18805,y:STY+517.66116,w:102.17956,h:31.84768},{x:STX+99.43443,y:STY+542.9648,w:20.08658,h:13.96063},{x:STX+705.96181,y:STY+598.80731,w:16.59326,h:12.21555},{x:STX+1055.73596,y:STY+361.23342,w:21.06443,h:7.98717},{x:STX+1007.86226,y:STY+396.37697,w:120.96087,h:26.19792},{x:STX+1092.75828,y:STY+424.17233,w:21.06443,h:12.77947},{x:STX+775.51526,y:STY+570.17781,w:10.85137,h:9.58461},{x:STX+831.68707,y:STY+608.51624,w:20.74527,h:9.26512},{x:STX+785.09,y:STY+604.68239,w:36.38401,h:14.69639},{x:STX+864.56034,y:STY+605.00188,w:33.51159,h:15.97434},{x:STX+1084.46018,y:STY+603.08496,w:63.83159,h:20.44716},{x:STX+539.8504,y:STY+106.0732,w:69.62839,h:18.52127},{x:STX+633.18532,y:STY+107.56316,w:111.84833,h:22.95569},{x:STX+410.22458,y:STY+106.80752,w:112.59434,h:23.69005},{x:STX+453.19432,y:STY+128.30479,w:27.41366,h:11.84658},{x:STX+673.19432,y:STY+128.30479,w:27.41366,h:11.84658},{x:STX+20.88889,y:STY+152.74074,w:108.14815,h:32.59259},{x:STX+19.40741,y:STY+197.18519,w:38.51852,h:16.2963},{x:STX+787.5556,y:STY+79.4074,w:19.2593,h:10.3704},{x:STX+1117.9259,y:STY+77.1852,w:19.2593,h:11.1111},{x:STX+928.2963,y:STY+80.8889,w:48.1481,h:9.6296},{x:STX+926.8148,y:STY+155.7037,w:50.3704,h:16.2963},{x:STX+869.7778,y:STY+687.2593,w:27.4074,h:8.1481}, /* POLISH 3 room-edge fixes (Taco Precinct-Perimeter-QA, Dec 12 2026): garage tire-rack ground footprint + pegboard/workbench dead strip; Brooks NW cabinetry base; Incident Watch west storage base + display wall-base band (north door gaps x146-198 / x556-608 left fully open); Evidence fascia extensions + examination-shelf base; Briefing map wall-base band; Interview glass wall-base band; lobby awards-display slot seal. All fitted to measured ground bases, no art touched. */ {x:STX+1875,y:STY+786,w:35,h:83},{x:STX+1691,y:STY+648,w:219,h:76.4},{x:STX+772,y:STY+320,w:166,h:89.5},{x:STX+13,y:STY+320,w:121.4,h:240},{x:STX+205,y:STY+308,w:345,h:93.2},{x:STX+28,y:STY+74,w:76,h:28.5},{x:STX+114,y:STY+74,w:76,h:28.5},{x:STX+200,y:STY+74,w:76,h:28.5},{x:STX+285,y:STY+74,w:95,h:39.2},{x:STX+1164,y:STY+12,w:384,h:83.3},{x:STX+748,y:STY+12,w:424,h:59.3},{x:STX+614,y:STY+655,w:12,h:64}, /* POLISH 4 two-spot room-edge corrections (Taco Polish3 independent retest, Dec 12 2026): (1) lobby north doorway east doorpost footprint fitted west to station x598 (the post's brass inlay face is measured at station 601.2; x598 clears it while preserving the doorway's east crossing lane and the repro approach point), joining the P3-09 slot seal so the union covers the post's full ground projection x598-626, y655-719; doorway center route preserved. (2) garage north tool-wall band completed west from the P3-02 strip face (x1691) to the lockers' east face (x1537), same wall-base band y648-724.4; driving lane and bay geometry untouched. No art touched. */ {x:STX+598,y:STY+655,w:16,h:64},{x:STX+1537,y:STY+648,w:154,h:76.4}] /* BF2: Briefing north-row seat footprints (their visible rects; the seats shipped visual-only and Jay could walk into the NW chair) + PHASE 3 extras + HB3: HB wall-panel plinth/pillar bases in the intake+lobby face zones (drawn in Taco's panels, previously no solid) */);
+  const precinctFrontageSolids=()=>window.ROOKIE_V134_PRECINCT?.frontageSolids?.()||[];
+  function drawBreakRoomTable(g){ if(window.__P4_INTERIORS&&window.__P4_INTERIORS.paintBoothSet(g,STX,STY))return; drawBreakRoomTableP3(g); }
+  function drawBreakRoomTableP3(g){
     const [table,...chairs]=breakRoomTable;
     const paint=(color,x,y,w,h)=>{g.fillStyle=color;g.fillRect(STX+x,STY+y,w,h);};
     for(const {x,y,w,h} of chairs){
@@ -45909,18 +49911,20 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
     paint('#553c30',x+3,y+h-10,w-6,5);
   }
   const breakRoomAppliances={
-    fridge:{file:'breakroom_fridge_closed.png',x:1777,y:14},
-    coffee:{file:'breakroom_coffee_station.png',x:1580,y:45}
+    fridge:{file:'fridge-station.png',dir:'./assets/phase3-staging/',x:1778,y:31,w:110,h:64},
+    coffee:{file:'coffee-station.png',dir:'./assets/phase3-staging/',x:1579,y:58,w:63,h:46}
   };
   for(const prop of Object.values(breakRoomAppliances)){
     prop.image=new Image();
-    prop.image.src='./assets/breakroom-appliances/'+prop.file;
+    prop.image.src=(prop.dir||'./assets/breakroom-appliances/')+prop.file;
   }
-  function paintBreakRoomAppliance(kind){
+  function paintBreakRoomAppliance(kind){ if(window.__P4_INTERIORS&&window.__P4_INTERIORS.paintAppliance(kind))return true; return paintBreakRoomApplianceP3(kind); }
+  function paintBreakRoomApplianceP3(kind){
     const {image,x,y}=breakRoomAppliances[kind];
     if(!image.complete||!image.naturalWidth)return false;
     ctx.imageSmoothingEnabled=false;
-    ctx.drawImage(image,x,y);
+    const P3D=breakRoomAppliances[kind];
+    ctx.drawImage(image,x,y,P3D.w||image.naturalWidth,P3D.h||image.naturalHeight); /* PHASE 3: anchor-true scaled draw for staging art */
     return true;
   }
   const isCoffeeCabinet=f=>f.x===1580&&f.y===82;
@@ -46000,53 +50004,205 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
       }
     return cells;
   }
+  if(mapleArt)districtSolids.push(...mapleArt.solids);
+  if(westfieldArt){
+    districtSolids.push(...westfieldArt.solids);
+    vehicleOnlySolids.push(...westfieldArt.vehicleSolids);
+  }
+  // IC-002 (Dec 13, 2026): ingest the island module's fortress gate
+  // vehicle-only solids into the existing vehicle index
+  // (Jay decision: gate barrier Option A). One line; no other behaviour changes.
+  if(window.ROOKIE_ISLAND?.vehicleSolids)vehicleOnlySolids.push(...window.ROOKIE_ISLAND.vehicleSolids);
   const districtSolidIndex=buildSolidIndex(districtSolids),vehicleSolidIndex=buildSolidIndex(vehicleOnlySolids);
+  function ownedSolid(b){
+    return window.ROOKIE_V116_MARINA?.ownsSolid?.(b)||story?.ownsSolid(b);
+  }
   function indexedSolidHit(index,x,y,r){
     for(let cy=Math.floor((y-r)/192);cy<=Math.floor((y+r)/192);cy++)
       for(let cx=Math.floor((x-r)/192);cx<=Math.floor((x+r)/192);cx++){
         const boxes=index.get(cx+','+cy);if(!boxes)continue;
-        for(const b of boxes)if(circleHitsRect(x,y,r,b)&&!window.ROOKIE_V116_MARINA?.ownsSolid?.(b)&&!story?.ownsSolid(b))return true;
+        for(const b of boxes)if(circleHitsRect(x,y,r,b)&&!ownedSolid(b))return b;
       }
     return false;
   }
-  function blocked(x,y,r=12,ignoreCruiser=false,vehicle=false,ignoreTraffic=false){
-    if(H.campaignScenes?.vehicleBlocks(x,y,r))return true;
-    // Broad rejection first: ownership only matters for an intersecting box.
-    // The ownership result and precise circle collision rules are unchanged.
-    if(vehicle&&indexedSolidHit(vehicleSolidIndex,x,y,r))return true;
-    if(!ignoreCruiser&&cruiser?.blocksWalker(x,y,r))return true;
-    if(x<MIN_X+r||y<MIN_Y+r||x>W-r||y>HGT-r)return true;
-    // Outside the precinct, preserve each district's original solid geometry.
-    // Never let a hidden exterior district building block the rebuilt station.
-    if(!districtAt(x,y)){
-      for(let i=0;i<collision.length;i++)if(circleHitsRect(x,y,r,collision[i]))return true;
-    } else {
-      if(indexedSolidHit(districtSolidIndex,x,y,r))return true;
+  function blocked(x,y,r=12,ignoreCruiser=false,vehicle=false,ignoreTraffic=false,onHit){
+    if(H.campaignScenes?.vehicleBlocks(x,y,r)){
+      if(onHit){
+        const body=(H.campaignScenes.vehicles()||[]).find(v=>circleHitsRect(x,y,r,{x:v.x-v.length/2,y:v.y-v.width/2,w:v.length,h:v.width}));
+        onHit('campaign-vehicle','campaign scene',body&&{x:body.x-body.length/2,y:body.y-body.width/2,w:body.length,h:body.width,id:body.id});
+      }
+      return true;
     }
-    if(story?.collides(x,y,r))return true;
-    // V116 only adds solid coastal structures/water, never replaces legacy solids.
+    const vehicleHit=vehicle&&indexedSolidHit(vehicleSolidIndex,x,y,r);
+    if(vehicleHit){onHit?.('native-vehicle-solid','connected district vehicle solids',vehicleHit);return true;}
+    if(!ignoreCruiser&&cruiser?.blocksWalker(x,y,r)){onHit?.('parked-unit-9','precinct cruiser');return true;}
+    if(island){
+      if(island.openOcean(x,y,r)){onHit?.('water','island tide line');return true;}
+      const shoreProp=island.solidAt(x,y,r,circleHitsRect);
+      if(shoreProp){onHit?.('shore-solid','island prop footprint',shoreProp);return true;}
+    }else if(x<MIN_X+r||y<MIN_Y+r||x>W-r||y>HGT-r){
+      onHit?.('world-boundary','connected world limits',{x:MIN_X,y:MIN_Y,w:W-MIN_X,h:HGT-MIN_Y});return true;
+    }
+    const greenwayHit=midtownArt?.greenwayHit(x,y,r,circleHitsRect);
+    if(greenwayHit){onHit?.('greenway-solid','Precinct Greenway furniture',greenwayHit);return true;}
+    if(!districtAt(x,y)){
+      for(const b of collision)if(circleHitsRect(x,y,r,b)){onHit?.('precinct-solid','station walls or furniture',b);return true;}
+      for(const b of precinctFrontageSolids())if(circleHitsRect(x,y,r,b)){onHit?.('precinct-solid','Precinct 9 frontage furniture',b);return true;}
+    } else {
+      const hit=indexedSolidHit(districtSolidIndex,x,y,r);
+      if(hit){onHit?.('district-solid','connected district pedestrian solids',hit);return true;}
+    }
+    if(story?.collides(x,y,r)){onHit?.('interior-solid','connected story interiors');return true;}
     const marina=window.ROOKIE_V116_MARINA;
-    if(marina&&marina.blocksProp(x,y,r))return true;
-    // Citywide coastline uses the SAME player collider. No walking on newly
-    // extended water just outside the original marina material rectangle.
-    if(window.ROOKIE_V127_CITY?.waterBlocked(x,y))return true;
-    // World Completion: authored-feeling new groves are physical at their trunk
-    // feet, and use the SAME player radius and native collision response.
-    if(window.ROOKIE_V127_CITY?.scenicBlocked(x,y,r,districtEntries))return true;
-    if(!ignoreTraffic&&trafficBlocked(x,y,r))return true;
-    // The blank northeast corner of the irregular station footprint is not
-    // usable interior. Existing station west/east/south wall gaps stay real.
+    if(marina?.blocksProp(x,y,r,onHit))return true;
+    if(westfieldArt?.waterAt(x,y,r)){onHit?.('water','Westfield creek');return true;}
+    if(window.ROOKIE_V127_CITY?.waterBlocked(x,y)){onHit?.('water','city coastline or park pond');return true;}
+    if(window.ROOKIE_V127_CITY?.scenicBlocked(x,y,r,districtEntries,onHit))return true;
+    if(!ignoreTraffic&&trafficBlocked(x,y,r)){onHit?.('traffic','traffic footprint');return true;}
     return false;
   }
+  const drivingQuery=new URLSearchParams(location.search);
+  const drivingQA=drivingQuery.get('pilotQA')==='1';
+  const overlayAllowed=drivingQA||drivingQuery.get('collisionDebug')==='1';
+  let drivingOverlay=drivingQuery.get('collisionDebug')==='1',driveContact=null;
+  const insideRect=(x,y,b)=>x>=b.x&&y>=b.y&&x<b.x+b.w&&y<b.y+b.h;
+  function pavedType(r){
+    const color=String(r.c).toLowerCase();
+    if(['#b9bec4','#c2b8a4','#a9a49a','#9d988c','#b39b78','#a08c68'].includes(color))return 'paving';
+    return '';
+  }
+  function surfaceAt(x,y){
+    if(roadPavement().all.some(r=>insideRect(x,y,r)))return 'road';
+    const d=districtAt(x,y);
+    if(d?.map.ground.some(r=>pavedType(r)&&insideRect(x-d.x,y-d.y,r)))return 'paving';
+    if(expansion?.sidewalks.some(r=>insideRect(x,y,r))||mapleArt?.tireSurface(x,y)||westfieldArt?.tireSurface(x,y))return 'paving';
+    if(PL.ground.some(r=>pavedType(r)&&insideRect(x-PLX,y-PLY,r)))return 'paving';
+    return 'unclassified ground';
+  }
+  function tireSurfaceAt(x,y){
+    if(roadPavement().all.some(r=>insideRect(x,y,r)))return 'asphalt';
+    const shore=island?.surface(x,y);
+    if(shore)return shore;
+    const point={x,y};
+    const campusArt=window.ROOKIE_V133_PRECINCT?.geometry;
+    if(campusArt&&[campusArt.approvedApron,campusArt.approvedDrive,campusArt.approvedParking].some(r=>insideRect(x,y,r)))return 'asphalt';
+    if(expansion?.sidewalks.some(r=>insideRect(x,y,r)))return 'concrete';
+    const mt=midtownArt?.tireSurface?.(x,y)||mapleArt?.tireSurface(x,y)||westfieldArt?.tireSurface(x,y);
+    if(mt)return mt;
+    const marina=window.ROOKIE_V116_MARINA;
+    if(marina?.arrivalDecks.some(r=>insideRect(x,y,r)))return 'wood';
+    const city=window.ROOKIE_V127_CITY,park=city?.tireSurface?.(x,y);
+    if(park)return park;
+    const d=districtAt(x,y);
+    if(d){
+      let type=city?.colorKind(d.map.base||'#729763');
+      for(const r of d.map.ground||[])if(insideRect(x-d.x,y-d.y,r))type=city?.colorKind(r.c);
+      return type==='road'?'asphalt':type==='grass'?'grass':type==='sand'?'dirt':'concrete';
+    }
+    if(x>387&&x<1629&&y>=1127&&y<=1721){
+      return campusArt?.communityLawn&&insideRect(x,y,campusArt.communityLawn)?'grass':'concrete';
+    }
+    if(PL.ground.some(r=>pavedType(r)&&insideRect(point.x-PLX,point.y-PLY,r)))return 'concrete';
+    return 'grass';
+  }
+  function recordDriveContact(hit){
+    driveContact=hit;
+  }
+  function probeDriving(x,y,angle){
+    let hit=null;
+    cruiser?.collisionAt(x,y,angle,contact=>{hit=contact;});
+    return hit;
+  }
+  function drawDrivingOverlay(g,view){
+    if(!drivingOverlay)return;
+    const drawRect=(b,color,fill)=>{
+      if(!b||b.x>view.x+view.w||b.y>view.y+view.h||b.x+b.w<view.x||b.y+b.h<view.y)return;
+      if(fill){g.fillStyle=fill;g.fillRect(b.x,b.y,b.w,b.h);}
+      g.strokeStyle=color;g.strokeRect(b.x,b.y,b.w,b.h);
+    };
+    const drawBody=(body,color)=>{
+      if(!body||!nearViewport(body.x-65,body.y-65,130,130))return;
+      g.save();g.translate(body.x,body.y);g.scale(1,body.collisionScaleY||1);g.rotate(body.angle);
+      g.strokeStyle=color;g.strokeRect(-body.length/2,-body.width/2,body.length,body.width);g.restore();
+    };
+    const car=cruiser?.physicsBody(),pulse=H.cityCollisions?.inspect().events.at(-1);
+    const impact=car?.driving?cruiser.snapshot().lastImpact:null;
+    g.save();g.lineWidth=1.25/campus.zoom;
+    for(const r of roadPavement().all)drawRect(r,'#6cff86','#20d76c18');
+    for(const d of districtEntries)for(const p of d.map.ground||[])if(pavedType(p))drawRect(rect(p,d.x,d.y),'#a0f79d','#74f3821c');
+    for(const p of PL.ground)if(pavedType(p))drawRect(rect(p,PLX,PLY),'#a0f79d','#74f3821c');
+    for(const b of collision)drawRect(b,'#ff5d68','#ff454824');
+    for(const b of precinctFrontageSolids())drawRect(b,'#ff5d68','#ff454824');
+    for(const b of midtownArt?.greenwaySolids()||[])drawRect(b,'#ff5d68','#ff454824');
+    for(const b of [...districtSolids,...vehicleOnlySolids])if(!ownedSolid(b))drawRect(b,'#ff5d68','#ff454824');
+    for(const b of window.ROOKIE_V116_MARINA?.debugSolids?.()||[])drawRect(b,'#ff5d68','#ff454824');
+    for(const b of window.ROOKIE_V127_CITY?.debugScenicSolids?.(view,districtEntries)||[])drawRect(b,'#ff5d68','#ff454824');
+    for(const b of streetTraffic.concat(parkedBodies,H.campaignScenes?.vehicles()||[]))drawBody(b,'#ffdf58');
+    drawRect({x:MIN_X,y:MIN_Y,w:W-MIN_X,h:HGT-MIN_Y},'#fca73f');
+    if(car){
+      drawBody(car,'#45aaff');
+      const vector=(dx,dy,color)=>{
+        g.strokeStyle=color;g.beginPath();g.moveTo(car.x,car.y);g.lineTo(car.x+dx,car.y+dy);g.stroke();
+      };
+      vector(Math.cos(car.angle)*65,Math.sin(car.angle)*65,'#ffe1a2');
+      vector((car.driveVelocityX||0)*.32,(car.driveVelocityY||0)*.32,'#62f3aa');
+      const v=cruiser.snapshot().visual?.lastDraw,m=window.ROOKIE_CRUISER_VISUAL?.manifest();
+      const frame=v&&m?.frames[v.index];
+      if(frame){
+        const [left,top,right,bottom]=frame.bodyBounds,[ax,ay]=frame.anchor,s=m.renderScale;
+        drawRect({x:v.imageOrigin[0]+(left-ax)*s,y:v.imageOrigin[1]+(top-ay)*s,w:(right-left)*s,h:(bottom-top)*s},'#d18dff');
+      }
+    }
+    const focus=impact||driveContact?.probe||pulse;
+    const normal=impact?.normal||driveContact?.normal||(pulse&&{x:pulse.nx,y:pulse.ny});
+    if(focus&&normal){
+      g.strokeStyle='#ffe2ad';g.beginPath();g.moveTo(focus.x,focus.y);g.lineTo(focus.x+normal.x*32,focus.y+normal.y*32);g.stroke();
+    }
+    const collider=driveContact?.collider;
+    if(collider?.bounds)drawRect(collider.bounds,'#fff8cf','#ff681952');
+    g.font='600 '+12/campus.zoom+'px monospace';g.textAlign='left';g.textBaseline='top';
+    const x=view.x+12/campus.zoom,y=view.y+view.h*(car?.driving ? .27 : .41);
+    const lines=['F8  Collision debug','Green pavement | Red solids | Yellow vehicles','Blue OBB | Violet sprite bounds',
+      'Response: '+(car?.impactState||'controller')+' · '+(collider?.id||((pulse&&pulse.a+' / '+pulse.b)||'no contact'))];
+    if(car?.driving){
+      const number=(n,places=0)=>(Number.isFinite(n)?n:0).toFixed(places);
+      const deg=n=>number(n*180/Math.PI,1);
+      const speed=Math.hypot(car.driveVelocityX||0,car.driveVelocityY||0);
+      lines.push('Gold heading | Mint movement',
+        'V '+number(speed)+' px/s  Long '+number(car.longitudinalSpeed)+'  Lat '+number(car.lateralSpeed),
+        'Heading '+deg(car.angle)+'°  Slip '+deg(car.slipAngle)+'°',
+        'Steer '+deg(car.steeringAngle)+'°  Yaw '+deg(car.yawRate)+'°/s  Grip '+number(car.lateralGrip,1),
+        'Surface '+tireSurfaceAt(car.x,car.y)+'  Tire ×'+number(car.tireGrip,2));
+      const powertrain=car.powertrain;
+      if(powertrain)lines.push('RPM '+number(powertrain.rpm)+'  Gear '+powertrain.gear+'  Load '+number(powertrain.load,2));
+      const d=car.condition;
+      if(d){
+        const h=d.components;
+        lines.push('Condition '+d.overall+'%  Engine '+h.engine+'  Gearbox '+h.transmission+'  Brakes '+h.brakes,
+          'Steer '+h.steering+'  Susp '+h.suspension+'  Tires '+h.leftTire+'/'+h.rightTire,
+          'Lights '+h.headlights+'/'+h.tailLights+'  Torque ×'+number(d.torque,2)+'  Grip ×'+number(d.grip,2));
+      }
+      if(impact)lines.push('Impact '+number(impact.closing)+'  Impulse '+number(impact.impulse)+'  '+(impact.damage?.zone||'no damage'),
+        'Contact '+number(impact.x)+','+number(impact.y)+'  Relative '+number(impact.relative?.x)+','+number(impact.relative?.y));
+    }
+    const line=16/campus.zoom;
+    g.fillStyle='#101d2be8';g.fillRect(x-5/campus.zoom,y-5/campus.zoom,(Math.max(...lines.map(s=>s.length))*7.4+14)/campus.zoom,lines.length*line+8/campus.zoom);
+    g.fillStyle='#f1f5ff';lines.forEach((s,i)=>g.fillText(s,x,y+i*line));g.restore();
+  }
+  if(overlayAllowed)window.addEventListener('keydown',event=>{
+    if(event.code!=='F8'||event.repeat||!campus.open||H.outbreak?.active()||H.academy?.active())return;
+    event.preventDefault();drivingOverlay=!drivingOverlay;
+  });
   // Read-only browser QA aid: explain actual collider ownership when an
   // apparently open new street is impassable. Never used by normal gameplay.
   function roadCollisionDiagnostic(x,y,r=12){
     if(!/[?&]pilotQA=1(?:&|$)/.test(window.location.search))return null;
     const district=districtAt(x,y);
-    const raw=(!district?collision:districtSolids).filter(b=>
+    const raw=(!district?[...collision,...precinctFrontageSolids()]:districtSolids).filter(b=>
       (district&&!window.ROOKIE_V116_MARINA?.ownsSolid?.(b))||!district).filter(b=>circleHitsRect(x,y,r,b));
     return {x,y,district:district?.id||null,
-      bounds:x<MIN_X+r||y<MIN_Y+r||x>W-r||y>HGT-r,
+      bounds:island?island.openOcean(x,y,r):x<MIN_X+r||y<MIN_Y+r||x>W-r||y>HGT-r,
+      shoreSolid:island?.solidAt(x,y,r,circleHitsRect)||null,
       solidHits:raw.slice(0,12).map(b=>({x:b.x,y:b.y,w:b.w,h:b.h,id:b.id||'precinct'})),
       vehicleHits:vehicleOnlySolids.filter(b=>circleHitsRect(x,y,r,b)).map(b=>({...b})),
       marina:!!window.ROOKIE_V116_MARINA?.blocksProp(x,y,r),
@@ -46059,14 +50215,14 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
   // queue. Movement is advanced inside simulate(dt); no parallel game loop.
   // Marina's own actors, patrols, interiors and mission data are not changed.
   const ambientRoutes=[],ambientSpeech={
-    westfield:'Beautiful morning for a walk through Westfield.',
-    residential:'Just heading home. Have a good shift, officer.',
-    midtown:'Every day there is something new happening on this block.',
-    downtown:'The crosswalk was clear when I came through.',
-    eastside:'Nice weather for a little walk around the neighborhood.',
-    industrial:'Delivery should be around the corner shortly.',
-    northgate:'Those trees make this part of town peaceful.',
-    southbay:'The waterfront looks beautiful this afternoon.'
+    westfield:'Lovely morning in Westfield. Even the sprinklers are minding their business.',
+    residential:'Heading home. My couch asked for me personally.',
+    midtown:'I came to Midtown for milk. Somehow I’m taking sides in a café feud.',
+    downtown:'Crosswalk’s clear. For once the traffic behaved like it read the instructions.',
+    eastside:'Eastside’s lovely today. Even that noisy forklift is using its inside voice.',
+    industrial:'The delivery is just around the corner. It’s been around that corner since Tuesday.',
+    northgate:'It’s peaceful up here. The trees are doing a lot of work for the people.',
+    southbay:'The waterfront looks great. The gulls are accepting compliments and unattended fries.'
   };
   // First comic presentation pilot: one civilian, existing art/routine and remark.
   // No quest, save, collision or named-character data is replaced.
@@ -46085,6 +50241,20 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
     const a=window.ROOKIE_BANANA.createActor();
     const sp={id:a.id,label:'Talk to Banana',x:a.x,y:a.y,text:"You're dressed like lunch.",ambientActor:a};
     a.interaction=sp;ambientRoutes.push(a);npcActors.push(a);worldSpots.push(sp);
+  }
+  function prepareBayviewPedestrians(){
+    if(!bayviewPlaza)return;
+    for(const [index,start,end,style,text] of [
+      [0,270,415,2,'I always stop at the market on my way home.'],
+      [1,868,1005,3,'The café has a good spot in the shade.']
+    ]){
+      const x=bayviewPlaza.x+start,x2=bayviewPlaza.x+end,y=bayviewPlaza.y+1620;
+      if(!safeStreetSegment(x,y,x2,y))continue;
+      const a={id:'ambient:bayview:'+index,name:'Bayview pedestrian',npcStyle:style,
+        x,y,dir:'right',moving:false,distance:index*13,speed:24+index*5,route:[[x,y],[x2,y]]};
+      const spot={id:a.id,label:'Talk to Bayview pedestrian',x,y,text,ambientActor:a};
+      a.interaction=spot;ambientRoutes.push(a);npcActors.push(a);worldSpots.push(spot);
+    }
   }
   let ambientInit=0;
   function safeStreetSegment(x1,y1,x2,y2){
@@ -46126,23 +50296,72 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
       actor.interaction=spot;
       ambientRoutes.push(actor);npcActors.push(actor);worldSpots.push(spot);added++;
     }
+    const walks=d.id==='eastside'?foundryArt?.walks:d.id==='downtown'?downtownArt?.paths:d.id==='midtown'?midtownArt?.paths:d.id==='residential'?mapleArt?.walks:d.id==='westfield'?westfieldArt?.walks:null;
+    const walkPrefix=d.id==='eastside'?'foundry':d.id;
+    for(const w of walks||[]){
+      const route=w.route||[[w.x,w.y],[w.x2,w.y2]];
+      const clear=w.route?route.slice(1).every(([x,y],i)=>{
+        const [sx,sy]=route[i],steps=Math.max(1,Math.ceil(Math.hypot(x-sx,y-sy)/9));
+        for(let j=0;j<=steps;j++)if(blocked(sx+(x-sx)*j/steps,sy+(y-sy)*j/steps,14,false,false,true))return false;
+        return true;
+      }):safeStreetSegment(w.x,w.y,w.x2,w.y2);
+      if(!clear)continue;
+      const [x,y]=route[0];
+      const actor={id:'ambient:'+walkPrefix+':'+w.id,name:w.name,npcStyle:w.style===0?undefined:w.style??2,
+        x,y,dir:'right',moving:false,distance:0,route,speed:w.route?34:24,
+        ...(w.route?{pingPong:true,stops:w.stops,civilianRole:w.role}:null)};
+      const spot={id:actor.id,label:'Talk to '+w.name,x,y,text:w.line,ambientActor:actor};
+      actor.interaction=spot;
+      ambientRoutes.push(actor);npcActors.push(actor);worldSpots.push(spot);
+    }
     if(d.id==='midtown'&&!/[?&]banter=off(?:&|$)/.test(location.search))window.ROOKIE_BANTER?.arrange(ambientRoutes.find(a=>a.id==='ambient:midtown:0'),ambientRoutes.find(a=>a.id==='ambient:midtown:1'),safeStreetSegment);
   }
   function stepAmbientPedestrians(dt){
     // Spread district placement across simulation frames to avoid a long
     // initialization hitch on midrange mobile phones.
-    if(ambientInit<districtEntries.length)prepareDistrictPedestrians(districtEntries[ambientInit++]);
+    if(ambientInit<districtEntries.length){
+      prepareDistrictPedestrians(districtEntries[ambientInit++]);
+      if(ambientInit===districtEntries.length)prepareBayviewPedestrians();
+    }
     for(const a of ambientRoutes){
       if(typeof window!=='undefined'&&window.ROOKIE_PARKING_ENCOUNTER?.holds(a)){a.moving=false;continue;}
+      if(H.livingWorld&&(Math.abs(a.x-campus.x)>1750||Math.abs(a.y-campus.y)>1350||H.livingWorld.holds(a))){a.moving=false;continue;}
+      if(H.comedyCampaign?.holds(a)){a.moving=false;continue;}
       if(a.id==='npc_chicken'&&!window.ROOKIE_PARKING_ENCOUNTER?.controlsActor(a)&&window.ROOKIE_CHICKEN?.talking()){a.moving=false;continue;}
       if(a.id==='npc_banana'&&!window.ROOKIE_PARKING_ENCOUNTER?.controlsActor(a)&&window.ROOKIE_BANANA?.talking()){a.moving=false;continue;}
+      if(a.pause>0){a.pause=Math.max(0,a.pause-dt);a.moving=false;continue;}
       // Waypoint zero is the return leg, not an unset target.
       const target=a.route[a.targetIndex??1],vx=target[0]-a.x,vy=target[1]-a.y;
       const remain=Math.hypot(vx,vy),step=Math.min(remain,a.speed*Math.min(.05,Math.max(0,dt)));
-      if(remain<1.5){a.targetIndex=a.route.length>2?((a.targetIndex??1)+1)%a.route.length:(a.targetIndex??1)===1?0:1;a.moving=false;continue;}
+      if(remain<1.5){
+        const at=a.targetIndex??1;
+        if(a.pingPong){
+          if(at===0||at===a.route.length-1)a.routeDirection=at===0?1:-1;
+          a.targetIndex=at+(a.routeDirection??1);
+          a.pause=a.stops?.[at]||0;
+        }else{
+          a.targetIndex=(at+1)%a.route.length;
+          if(H.livingWorld&&a.id.startsWith('ambient:'))a.pause=at===0?1.8:3.4;
+        }
+        if(a.pause>0&&a.id.startsWith('ambient:')){
+          a.routine=H.livingWorld?.routine(a,at);
+          if(a.routine)a.pause=Math.max(a.pause,a.routine.pause);
+        }
+        a.moving=false;continue;
+      }
       const nx=a.x+vx/remain*step,ny=a.y+vy/remain*step;
       // Collision remains authoritative and catches late-loaded scenery.
-      if(blocked(nx,ny,13)){a.targetIndex=a.route.length>2?((a.targetIndex??1)+1)%a.route.length:(a.targetIndex??1)===1?0:1;a.moving=false;continue;}
+      if(blocked(nx,ny,13)){
+        const at=a.targetIndex??1;
+        if(a.pingPong){a.routeDirection=-(a.routeDirection??1);a.targetIndex=at+a.routeDirection;}
+        else a.targetIndex=(at+1)%a.route.length;
+        a.moving=false;continue;
+      }
+      const emergency=trafficRouter?.attention(a,170)||H.livingWorld?.hazardNear(a,145);
+      if(emergency&&trafficRouter?.graph.inside(nx,ny)&&(!trafficRouter.graph.inside(a.x,a.y)||
+         Math.hypot(nx-emergency.x,ny-emergency.y)<Math.hypot(a.x-emergency.x,a.y-emergency.y))){
+        a.moving=false;continue;
+      }
       a.dir=Math.abs(vx)>=Math.abs(vy)?(vx>0?'right':'left'):(vy>0?'down':'up');
       a.x=nx;a.y=ny;a.distance+=step;a.moving=step>.03;
       a.interaction.x=a.x;a.interaction.y=a.y;
@@ -46167,6 +50386,22 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
     const navigation=window.ROOKIE_CITY_TRAFFIC;if(!navigation)return;
     trafficRouter=navigation.create({roads:[...links,...nativeRoadSurfaces],anchors:crossings,fleet:streetTraffic,
       blocked:(x,y,r)=>blocked(x,y,r,true,true,true),districtAt:(x,y)=>districtAt(x,y)?.id||'precinct',
+      classify:car=>{
+        const label=window.ROOKIE_V135_WALL_KIT?.trafficDescription?.(car)||'';
+        const name=car.backup?'interceptor':car.kind==='patrol'?'cruiser':/pickup/.test(label)?'pickup':
+         /delivery/.test(label)?'van':/crossover/.test(label)?'suv':/compact/.test(label)?'compact':/sport/.test(label)?'sport':'sedan';
+        const profile=H.connectedCruiser?.trafficHandling?.[name];
+        if(!profile)return null;
+        const art=window.ROOKIE_V135_WALL_KIT,unit=H.connectedCruiser.body;
+        const footprint=car.kind==='patrol'?[unit.length,unit.width]:art?.trafficContactSize?.(car);
+        return {name,...profile,footprint,scaleY:car.kind==='patrol'?unit.collisionScaleY:art?.trafficGroundScale?.(car)};
+      },
+      emergency:()=>{
+        if(!window.ROOKIE_MAIN_CITY_ACTIVE||H.academy.active()||H.outbreak.active()||!cruiser?.active())return null;
+        const car=cruiser.physicsBody();
+        return car.lightMode!=='off'&&cruiser.sirenActive()?car:null;
+      },
+      temporarySpeedLimit:car=>Math.min(H.comedyCampaign?.trafficLimit(car)??Infinity,H.livingWorld?.trafficLimit(car)??Infinity),
       actors:()=>trafficActors,player:()=>trafficPlayer,cruiser:()=>cruiser,impacts:()=>H.cityCollisions,parked:()=>movableParked.concat(H.campaignScenes?.vehicles()||[]),
       view:()=>({x:campus.camX,y:campus.camY,w:tw/campus.zoom,h:th/campus.zoom})});
   }
@@ -46178,7 +50413,7 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
   }
   function trafficBlocked(x,y,r=12){
     for(const car of streetTraffic.concat(parkedBodies)){
-      const dx=x-car.x,dy=y-car.y;if(Math.abs(dx)>car.length/2+19+r||Math.abs(dy)>car.length/2+19+r)continue;
+      const dx=x-car.x,dy=(y-car.y)/(car.collisionScaleY||1);if(Math.abs(dx)>car.length/2+19+r||Math.abs(dy)>car.length/2+19+r)continue;
       const c=car.cos,s=car.sin;
       const lx=dx*c+dy*s,ly=-dx*s+dy*c,ex=Math.max(0,Math.abs(lx)-car.length/2),ey=Math.max(0,Math.abs(ly)-(car.width||38)/2);
       if(ex*ex+ey*ey<r*r)return true;
@@ -46187,7 +50422,7 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
   }
   function drawStreetTraffic(g,car){
     if(campus.zoom<.19)return;
-    if(window.ROOKIE_V135_WALL_KIT?.drawPilotVehicle?.(g,car))return;
+    if(window.ROOKIE_V135_WALL_KIT?.drawPilotVehicle?.(g,car)){drawDispatchLights(g,car);return;}
     const dir=car.dir||'right';
     g.save();g.translate(car.x,car.y);
     g.rotate(dir==='left'?Math.PI:dir==='down'?Math.PI/2:dir==='up'?-Math.PI/2:0);
@@ -46217,6 +50452,20 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
     g.fillStyle='#efcc8d';g.fillRect(half-4,-12,5,7);g.fillRect(half-4,5,5,7);
     g.fillStyle='#aa4252';g.fillRect(-half-1,-12,4,7);g.fillRect(-half-1,5,4,7);
     g.restore();
+    drawDispatchLights(g,car);
+  }
+  function drawDispatchLights(g,car){
+    if(!car.backup&&!car.roadblock&&!car.yielding)return;
+    const phase=Math.floor(performance.now()/145)%2;
+    g.save();g.translate(car.x,car.y-9);g.rotate(car.angle);
+    if(car.yielding&&!car.backup&&!car.roadblock){
+      if(!phase){g.fillStyle='#ffc560';for(const y of [-13,11])g.fillRect(-(car.length||86)/2+1,y,4,3);}
+      g.restore();return;
+    }
+    for(const [x,color] of [[-6,phase?'#ff464e':'#831929'],[2,phase?'#225794':'#56bbff']]){
+      g.fillStyle=color;g.shadowColor=color;g.shadowBlur=8;g.fillRect(x,-3,6,5);
+    }
+    g.restore();
   }
 
   const campus={open:false,x:FRONT.x,y:FRONT.y+86,dir:'up',stride:0,moved:false,speed:0,
@@ -46243,8 +50492,8 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
     <button id="v115CampusInteract" class="v115-campus-interact" type="button">Action</button>
     <footer class="v115-campus-footer">Continuous city streets · joystick / WASD · all districts one canvas · Unit 9 parking saved per player</footer>`;
   document.body.appendChild(modal);
-  cruiser=H.connectedCruiser?.install({campus,modal,blocked,actors:()=>npcActors.concat(window.ROOKIE_V133_PRECINCT?.actors?.(performance.now()).filter(a=>!story?.duplicate(a))||[]),clearInput,
-    roadContact:(x,y)=>links.some(r=>x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h)});
+  cruiser=H.connectedCruiser?.install({campus,modal,blocked,trackCollision:()=>drivingQA||drivingOverlay,recordDriveContact,surfaceAt,tireSurfaceAt,districtName:(x,y)=>districtAt(x,y)?.id||AREA_ID,actors:()=>npcActors.concat(window.ROOKIE_V133_PRECINCT?.actors?.(performance.now()).filter(a=>!story?.duplicate(a))||[]),clearInput,
+    roadContact:(x,y)=>{const surface=tireSurfaceAt(x,y);return surface==='asphalt'||surface==='concrete';}});
   const cv=modal.querySelector('canvas'),g=cv.getContext('2d',{alpha:false});
   const storyFurnitureCache=new Map();
   const storyFactory=/* Local connected-world adapter. Canonical case handlers, cast artwork and
@@ -46259,7 +50508,7 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
  let sourceActors=null,spotKey='',arcKey='',profile='',resumeActivity=false;
  const interiors=[],buildingOwners=new WeakMap(),clearedProps=[];let interiorsReady=false,clearClock=0,clearAttempts=0;
  const familyNames={jay:'PAPI',rosa:'ROSA',kaleb:'KALEB',gigi:'GIGI',lingling:'SARITAH'};
- const seats={jay:[625,854],rosa:[700,850],kaleb:[1480,220],gigi:[1500,130],lingling:[1690,250]};
+ const seats={jay:[625,854],rosa:[700,782],kaleb:[1480,220],gigi:[1500,130],lingling:[1690,250]};
  const familyKey=n=>n==='PAPI'||n==='GUIDE JAY'?'jay':n==='SARITAH'?'lingling':H.family?.key(n,false);
  const nativePanels=['hcAssignmentBoard','caperNotebook','dbOverlay','lockerOverlay','hcCells','hcStoryOverlay','invPage','manualOverlay'];
  if(window.ROOKIE_MAIN_CITY_ACTIVE)nativePanels.push('shiftOverlay','endOverlay','resetModal');
@@ -46312,6 +50561,7 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
  function initInteriors(){
   if(interiorsReady)return;const marina=window.ROOKIE_V116_MARINA;if(!marina?.interiors)return;
   interiorsReady=true;
+  interiors.push(...(o.neighborhoodRooms||[]));
   // Case-only rebuilds use the existing building footprint, a 64px doorway,
   // perimeter furnishings and a clear central aisle. No whole-map shrinking.
   const wanted=new Set(Object.keys(MAPS).filter(id=>MAPS[id].indoor&&!['station','training'].includes(id)));
@@ -46401,7 +50651,7 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
   }
  }
  function clearEntrances(){
-  for(const b of interiors){if(b.existing)continue;const d=districtEntries.find(d=>d.id===b.entry.map);if(!d)continue;
+  for(const b of interiors){if(b.existing||b.home)continue;const d=districtEntries.find(d=>d.id===b.entry.map);if(!d)continue;
    const removed=new Set();for(const prop of d.map.decors||[]){if(!/flower|planter|hedge|bench|bin/i.test([prop.role,prop.img,prop.t].join(' ')))continue;
     const p=o.nativeProp(prop)||window.ROOKIE_V127_CITY?.propGeometry?.(prop,{x:0,y:0});if(!p)continue;const box={x:d.x+p.x,y:d.y+p.y,w:p.w,h:p.h};
     if(box.x<b.door.x+42&&box.x+box.w>b.door.x-42&&box.y<b.door.y+100&&box.y+box.h>b.door.y-8){removed.add(prop);clearedProps.push(box);}
@@ -46411,8 +50661,12 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
  function roomAt(x,y){return interiors.find(b=>x>b.floor.x+6&&x<b.floor.x+b.floor.w-6&&y>b.floor.y+6&&y<b.door.y)||null;}
  function available(sp,x,y){return !sp.campaignHidden&&(!sp.sourceActor||o.actorVisible(sp.sourceActor))&&(!sp.storyRoom||roomAt(x,y)?.map===sp.storyRoom);}
  function step(dt){initInteriors();syncArc();clearClock+=dt;if(clearClock>.5&&clearAttempts<8){clearClock=0;clearAttempts++;clearEntrances();}for(const b of interiors){const near=Math.abs(campus.x-b.door.x)<b.door.w/2&&Math.abs(campus.y-b.door.y)<24;const target=roomAt(campus.x,campus.y)===b||near?0:1;b.roof+=(target-b.roof)*(1-Math.exp(-12*dt));}}
- function ownsSolid(r){if(clearedProps.some(p=>r.w<=p.w+12&&r.h<=p.h+12&&r.x<p.x+p.w&&r.x+r.w>p.x&&r.y<p.y+p.h&&r.y+r.h>p.y))return true;return interiors.some(b=>!b.existing&&r.x>=b.exterior.x-18&&r.y>=b.exterior.y-18&&r.x+r.w<=b.exterior.x+b.exterior.w+18&&r.y+r.h<=b.exterior.y+b.exterior.h+18&&r.w>b.exterior.w*.45&&r.h>b.exterior.h*.4);}
- function collides(x,y,r){if(x>=STX+768&&x<=STX+1148&&y>=STY+796&&y<=STY+1040&&(ST.pedSolids||ST.solids).some(p=>p.x>=780&&p.x<1140&&p.y>=808&&o.circleHitsRect(x,y,r,{...p,x:p.x+STX,y:p.y+STY})))return true;return interiors.some(b=>[...b.walls,...b.furniture,...(!o.canEnter(b.map)?[{x:b.door.x-b.door.w/2,y:b.door.y-6,w:b.door.w,h:12}]:[])].some(p=>o.circleHitsRect(x,y,r,p)));}
+ function ownsSolid(r){if(clearedProps.some(p=>r.w<=p.w+12&&r.h<=p.h+12&&r.x<p.x+p.w&&r.x+r.w>p.x&&r.y<p.y+p.h&&r.y+r.h>p.y))return true;return interiors.some(b=>!b.existing&&!b.home&&r.x>=b.exterior.x-18&&r.y>=b.exterior.y-18&&r.x+r.w<=b.exterior.x+b.exterior.w+18&&r.y+r.h<=b.exterior.y+b.exterior.h+18&&r.w>b.exterior.w*.45&&r.h>b.exterior.h*.4);}
+ function collides(x,y,r){if(x>=STX+768&&x<=STX+1148&&y>=STY+796&&y<=STY+1040&&(ST.pedSolids||ST.solids).some(p=>p.x>=780&&p.x<1140&&p.y>=808&&o.circleHitsRect(x,y,r,{...p,x:p.x+STX,y:p.y+STY})))return true;return interiors.some(b=>{
+  if(b.home&&(x<b.floor.x-r||x>b.floor.x+b.floor.w+r||y<b.floor.y-r||y>b.door.y+r))return false;
+  return b.walls.some(p=>o.circleHitsRect(x,y,r,p))||b.furniture.some(p=>o.circleHitsRect(x,y,r,p))||
+    (!o.canEnter(b.map)&&o.circleHitsRect(x,y,r,{x:b.door.x-b.door.w/2,y:b.door.y-6,w:b.door.w,h:12}));
+ });}
  function objective(goal=H.objective()||(H.caper?.active()?H.caper.objective():window.ROOKIE.objective())){if(!goal)return null;const sp=worldSpots.find(s=>s.nativeMap===goal.map&&s.nativeId===goal.spot);if(!sp)return null;const b=interiors.find(b=>b.map===sp.storyRoom);return b&&roomAt(campus.x,campus.y)!==b?{x:b.door.x,y:b.door.y+22,doorway:true}:sp;}
  function nextStepGuide(g,view,goal,target){
   const near=campus.near?.nativeId===goal.spot;
@@ -46473,7 +50727,7 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
   g.fillStyle='#ffe079';g.beginPath();g.moveTo(-6,-9);g.lineTo(6,-9);g.lineTo(0,-2);g.fill();
   g.restore();
  }
- function ground(g){const target=objective();if(target){g.save();g.strokeStyle='#ffdc76';g.lineWidth=3;g.beginPath();g.arc(target.x,target.y,14,0,Math.PI*2);g.stroke();g.restore();}for(const b of interiors)if(!b.existing&&b.roof<.995){const f=b.floor;g.save();g.fillStyle=b.map==='warehouse'?'#727d7e':'#d6c7aa';g.fillRect(f.x,f.y,f.w,f.h);g.strokeStyle='#9c947f';g.lineWidth=1;for(let y=f.y;y<f.y+f.h;y+=24){g.beginPath();g.moveTo(f.x,y);g.lineTo(f.x+f.w,y);g.stroke();}for(let x=f.x;x<f.x+f.w;x+=24){g.beginPath();g.moveTo(x,f.y);g.lineTo(x,f.y+f.h);g.stroke();}for(const w of b.walls){g.fillStyle='#405262';g.fillRect(w.x,w.y-12,w.w,w.h+12);}g.restore();for(const f of b.furniture)o.drawFurniture(f);}}
+ function ground(g,phase){const target=objective();if(target){g.save();g.strokeStyle='#ffdc76';g.lineWidth=3;g.beginPath();g.arc(target.x,target.y,14,0,Math.PI*2);g.stroke();g.restore();}for(const b of interiors)if(!b.existing&&b.roof<.995){if(b.home){b.paint(g,b,phase);continue;}const f=b.floor;g.save();g.fillStyle=b.map==='warehouse'?'#727d7e':'#d6c7aa';g.fillRect(f.x,f.y,f.w,f.h);g.strokeStyle='#9c947f';g.lineWidth=1;for(let y=f.y;y<f.y+f.h;y+=24){g.beginPath();g.moveTo(f.x,y);g.lineTo(f.x+f.w,y);g.stroke();}for(let x=f.x;x<f.x+f.w;x+=24){g.beginPath();g.moveTo(x,f.y);g.lineTo(x,f.y+f.h);g.stroke();}for(const w of b.walls){g.fillStyle='#405262';g.fillRect(w.x,w.y-12,w.w,w.h+12);}g.restore();for(const f of b.furniture)o.drawFurniture(f);}}
  function roofFor(object){return buildingOwners.get(object)?.roof??1;}
  function locate(map,x,y){
   const b=interiors.find(b=>b.map===map);if(b)return {x:b.door.x,y:b.door.y-24};
@@ -46481,6 +50735,21 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
   const d=districtEntries.find(d=>d.id===map);return d?{x:d.x+x,y:d.y+y}:null;
  }
  function travel(map,x,y){if(!campus.open||!o.canEnter(map))return false;const p=locate(map,x,y);if(!p)return false;campus.x=p.x;campus.y=p.y;campus.follow=true;return true;}
+ function homeDoor(){
+  const inside=roomAt(campus.x,campus.y);
+  const room=interiors.find(b=>b.home&&Math.abs(campus.x-b.door.x)<b.door.w/2&&
+    Math.abs(campus.y-b.door.y)<25&&(!inside||inside===b));
+  return room?{room,leaving:inside===room}:null;
+ }
+ function useHomeDoor(){
+  const access=homeDoor();
+  if(!access)return false;
+  const {room,leaving}=access;
+  const {x,y}=room.door,target=y+(leaving?18:-18);
+  if(o.blocked(x,target))return false;
+  o.clearInput();campus.speed=0;campus.x=x;campus.y=target;campus.dir=leaving?'down':'up';campus.follow=true;
+  return true;
+ }
  function blocked(){return !!o.nativeOverlay();}
  function activity(){
   if(!H.academy?.active()&&!H.outbreak?.active())return false;
@@ -46495,12 +50764,13 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
   }
  }):null;
  observer?.observe(tools,{attributes:true,attributeFilter:['style','class']});
- return {sync,duplicate,drawActor,drawPlayer,interact,blocked,activity,restorePanels,available,step,ground,fridgeGuide,roofFor,ownsSolid,collides,travel,locate,roomData:()=>roomAt(campus.x,campus.y),room:()=>roomAt(campus.x,campus.y)?.map||null,
-  qa:()=>({profile,clearedEntranceProps:clearedProps.length,near:campus.near?.id,interiors:interiors.map(b=>({map:b.map,floor:b.floor,door:b.door,roof:b.roof,locked:!o.canEnter(b.map)})),actors:npcActors.filter(n=>n.storyStation||n.storyInterior).map(n=>({id:n.id,name:n.name,familyId:n.familyId,x:n.x,y:n.y})),spots:worldSpots.filter(s=>s.nativeMap).map(s=>({...s}))})};
+ return {objective,roomAt,homeDoor,useHomeDoor,sync,duplicate,drawActor,drawPlayer,interact,blocked,activity,restorePanels,available,step,ground,fridgeGuide,roofFor,ownsSolid,collides,travel,locate,roomData:()=>roomAt(campus.x,campus.y),room:()=>roomAt(campus.x,campus.y)?.map||null,
+  qa:()=>({profile,clearedEntranceProps:clearedProps.length,near:campus.near?.id,interiors:interiors.map(b=>({map:b.map,floor:b.floor,door:b.door,roof:b.roof,locked:!o.canEnter(b.map),...(b.home?{label:b.label,furniture:b.furniture,walls:b.walls,walkChecks:b.walkChecks}:null)})),actors:npcActors.filter(n=>n.storyStation||n.storyInterior).map(n=>({id:n.id,name:n.name,familyId:n.familyId,x:n.x,y:n.y})),spots:worldSpots.filter(s=>s.nativeMap).map(s=>({...s}))})};
 })
 ;
   story=storyFactory?.({H,ST,MAPS,STX,STY,PLX,PLY,campus,modal,npcActors,worldSpots,districtEntries,
     canEnter:map=>map==='hale'?currentMission()==='m3'&&state.camp.m3.brief:map==='shedint'?currentMission()==='m5'&&state.camp.m5.brief&&evGot('m3key'):true,
+    neighborhoodRooms:westfieldArt?.rooms,
     nativeOverlay:priorOverlay,clearInput,close,openAt:(x,y,z)=>api.openAt(x,y,z),
     dispatch:(map,x,y,id)=>{state.map=map;player.x=x-player.w/2;player.y=y-player.h/2;player.dir=campus.dir;
       nearSpot={id,x,y};storyDispatch=true;try{if(id.startsWith('legacy:')){window.ROOKIE_CONNECTED_STORY_UNREPLACED=true;(id==='legacy:chen'?H.connectedLegacyReception:H.connectedLegacyPark)?.();}else if(id.startsWith('family:'))H.caper?.connectedFamilyTalk(id.slice(7));else interact();}finally{storyDispatch=false;window.ROOKIE_CONNECTED_STORY_UNREPLACED=false;}},
@@ -46606,26 +50876,81 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
     // Replaced after any original bitmap finishes decoding.
     cache=off;cacheValid=true;legacyAssetEpoch=epoch;return off;
   }
-  let driveLeadX=0,driveLeadY=0;
+  let cameraLeadX=0,cameraLeadY=0,walkCameraVX=0,walkCameraVY=0;
+  let cameraSpeed=0,cameraZoomRate=0,wasDriving=false;
+  const reduceCameraMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)');
+  function cameraState(){
+    return {x:campus.camX+tw/campus.zoom/2,y:campus.camY+th/campus.zoom/2,zoom:campus.zoom,width:tw,height:th,follow:campus.follow,autoZoom:campus.autoZoom};
+  }
+  function frameCamera(x,y,zoom){
+    const w=tw/zoom,h=th/zoom,{left,top,right,bottom}=cameraBounds;
+    return {x:w>=right-left?(left+right)/2:clamp(x,left+w/2,right-w/2),
+      y:h>=bottom-top?(top+bottom)/2:clamp(y,top+h/2,bottom-h/2),zoom,width:tw,height:th};
+  }
+  function restoreCamera(s){
+    campus.zoom=s.zoom;campus.follow=s.follow;campus.autoZoom=s.autoZoom;
+    campus.camX=(s.follow?campus.x:s.x)-tw/s.zoom/2;campus.camY=(s.follow?campus.y:s.y)-th/s.zoom/2;
+  }
   function cameraFollow(dt){
-    const shot=H.campaignScenes?.camera()||window.ROOKIE_PARKING_ENCOUNTER?.camera();
-    if(shot)campus.zoom+=(shot.zoom-campus.zoom)*(1-Math.exp(-6*Math.max(.001,dt)));
+    const opening=H.campaignScenes?.opening();
+    if(opening){
+      const shot=opening.camera(tw,th),frame=frameCamera(shot.x,shot.y,shot.zoom);
+      campus.zoom=frame.zoom;campus.camX=frame.x-tw/frame.zoom/2;campus.camY=frame.y-th/frame.zoom/2;
+      return;
+    }
+    const shot=H.campaignScenes?.camera()||window.ROOKIE_PARKING_ENCOUNTER?.camera()||H.comedyCampaign?.camera();
+    const velocity=!shot&&cruiser?.cameraVelocity();
+    const driving=!!velocity,portrait=th>tw,reduced=!!reduceCameraMotion?.matches;
+    const adaptive=!shot&&window.ROOKIE_MAIN_CITY_ACTIVE&&campus.follow&&campus.autoZoom&&!campus.previousRoom&&!story?.room();
+    const vx=velocity?.x??walkCameraVX,vy=velocity?.y??walkCameraVY;
+    if(adaptive){
+      const speed=reduced?0:Math.hypot(vx,vy);
+      // Let brief speed dips carry through the shot. Braking then closes in
+      // more gradually than acceleration opens out.
+      if(driving!==wasDriving){cameraSpeed=0;cameraZoomRate=0;}
+      if(reduced)cameraSpeed=0;
+      const speedEase=1-Math.exp(-(speed>cameraSpeed?11:5)*dt);
+      cameraSpeed+=(speed-cameraSpeed)*speedEase;
+      const progress=clamp(driving?(cameraSpeed-25)/226:(cameraSpeed-63)/262,0,1);
+      const close=driving?(portrait?1.08:1.20):(portrait?1.22:1.38);
+      const target=close-(driving?.36:.26)*progress*progress*(3-2*progress);
+      const previous=campus.zoom;
+      // An exact step of a critically damped spring carries lens momentum
+      // across target changes without oscillating around a steady target.
+      const rate=target<previous?7:4.8,error=previous-target;
+      const carry=cameraZoomRate+rate*error,decay=Math.exp(-rate*dt);
+      campus.zoom=target+(error+carry*dt)*decay;
+      cameraZoomRate=(cameraZoomRate-rate*carry*dt)*decay;
+      if(campus.zoom<.35||campus.zoom>2.5){
+        campus.zoom=clamp(campus.zoom,.35,2.5);cameraZoomRate=0;
+      }
+      if(Math.abs(campus.zoom-target)<.0015&&Math.abs(cameraZoomRate)<.01){
+        campus.zoom=target;cameraZoomRate=0;
+      }
+      const centerOffset=(1/previous-1/campus.zoom)*.5;
+      campus.camX+=tw*centerOffset;campus.camY+=th*centerOffset;
+    }else{
+      cameraSpeed=cameraZoomRate=0;
+      if(shot)campus.zoom+=(shot.zoom-campus.zoom)*(1-Math.exp(-6*Math.max(.001,dt)));
+    }
+    wasDriving=driving;
     const zw=tw/campus.zoom,zh=th/campus.zoom;
     if(campus.follow||shot){
-      const velocity=!shot&&cruiser?.cameraVelocity();
-      const ease=1-Math.exp(-(shot?shot.ease:velocity?14:9)*Math.max(.001,dt));
-      if(shot)driveLeadX=driveLeadY=0;
+      const ease=1-Math.exp(-(shot?shot.ease:driving?14:9)*Math.max(.001,dt));
+      if(shot||reduced)cameraLeadX=cameraLeadY=0;
       else{
-        const limitX=Math.min(74,zw*.13),limitY=Math.min(64,zh*.13);
-        const leadEase=1-Math.exp(-Math.max(0,dt)*9);
-        driveLeadX+=(clamp((velocity?.x||0)*.34,-limitX,limitX)-driveLeadX)*leadEase;
-        driveLeadY+=(clamp((velocity?.y||0)*.34,-limitY,limitY)-driveLeadY)*leadEase;
+        const depth=adaptive?(driving?.59:.20):(driving?.34:0);
+        const limitX=Math.min(adaptive?116:74,zw*(portrait?.14:.16));
+        const limitY=Math.min(adaptive?94:64,zh*.14);
+        const leadEase=1-Math.exp(-dt*(adaptive?5.2:9));
+        cameraLeadX+=(clamp(vx*depth,-limitX,limitX)-cameraLeadX)*leadEase;
+        cameraLeadY+=(clamp(vy*depth,-limitY,limitY)-cameraLeadY)*leadEase;
       }
-      const wantedX=(shot?shot.x:campus.x+driveLeadX)-zw/2,wantedY=(shot?shot.y:campus.y+driveLeadY)-zh/2;
+      const wantedX=(shot?shot.x:campus.x+cameraLeadX)-zw/2,wantedY=(shot?shot.y:campus.y+cameraLeadY)-zh/2;
       campus.camX+=(wantedX-campus.camX)*ease;campus.camY+=(wantedY-campus.camY)*ease;
-    }else driveLeadX=driveLeadY=0;
-    campus.camX=zw>=W-MIN_X?MIN_X+(W-MIN_X-zw)/2:clamp(campus.camX,MIN_X,W-zw);
-    campus.camY=zh>=HGT-MIN_Y?MIN_Y+(HGT-MIN_Y-zh)/2:clamp(campus.camY,MIN_Y,HGT-zh);
+    }else cameraLeadX=cameraLeadY=0;
+    const frame=frameCamera(campus.camX+zw/2,campus.camY+zh/2,campus.zoom);
+    campus.camX=frame.x-zw/2;campus.camY=frame.y-zh/2;
   }
   function direction(){
     let dx=0,dy=0;
@@ -46638,41 +50963,72 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
     const n=Math.hypot(dx,dy);if(n>1){dx/=n;dy/=n;}
     return {dx,dy};
   }
+  const interiorApproachBlocked=(x,y,r)=>blocked(x,y,r,true,false,true);
+  function enterCityInterior(room){
+    if(!cityInteriors?.enter(room))return false;
+    campus.speed=0;campus.dir='up';campus.moved=false;
+    return true;
+  }
+  function leaveCityInterior(){
+    if(H.livingWorld?.locked()){H.livingWorld.exitNotice();return false;}
+    const outside=cityInteriors?.exit((x,y,r)=>blocked(x,y,r));
+    if(!outside)return false;
+    if(outside.inside){clearInput();return true;}
+    Object.assign(campus,outside,{speed:0,moved:false,follow:true});clearInput();return true;
+  }
   function simulate(dt){
-    if(H.profiles.isOpen())return;
+    if(H.profiles.isOpen()||window.ROOKIE_NOIR_MENU?.isOpen())return;
     attachMarinaActors();story?.sync();
+    H.livingWorld?.tick(dt);
+    if(H.livingWorld?.blocked()){clearInput();campus.moved=false;return;}
+    H.comedyCampaign?.tick(dt);
     if(story?.activity())return;
     if(H.campaignScenes?.active()){H.campaignScenes.tick(dt);clearInput();return;}
     H.campaignScenes?.tick(dt);
     story?.step(dt);
+    if(cityInteriors&&!cityInteriors.ready()&&window.ROOKIE_V116_MARINA?.interiors)cityInteriors.install(
+      districtEntries,districtBuildingBox,interiorApproachBlocked,roadPavement().all,story
+    );
     window.ROOKIE_PARKING_ENCOUNTER?.tick({host:modal,player:{x:campus.x,y:campus.y},room:interiorRoom(campus.x,campus.y),driving:!!cruiser?.active(),
       free:!H.speech?.current()&&!H.profiles?.isOpen()&&!window.ROOKIE_V116_HUD?.blocked()&&!(typeof csActive!=='undefined'&&csActive),
       width:tw,height:th,blocked,clearInput,
-      camera:()=>({x:campus.camX+tw/campus.zoom/2,y:campus.camY+th/campus.zoom/2,zoom:campus.zoom,follow:campus.follow,autoZoom:campus.autoZoom}),
-      restoreCamera:s=>{campus.zoom=s.zoom;campus.follow=s.follow;campus.autoZoom=s.autoZoom;campus.camX=(s.follow?campus.x:s.x)-tw/s.zoom/2;campus.camY=(s.follow?campus.y:s.y)-th/s.zoom/2;}
+      camera:cameraState,restoreCamera
     },dt);
     const marina=window.ROOKIE_V116_MARINA;
     if(marina)marina.stepNPCs(dt);
     stepAmbientPedestrians(dt);
     stepStreetTraffic(dt);
-    if(window.ROOKIE_PARKING_ENCOUNTER?.locked()||window.ROOKIE_COMIC?.modalActive()||story?.blocked()){clearInput();campus.moved=false;return;}
-    const isDriving=cruiser?.step(dt);
+    if(window.ROOKIE_PARKING_ENCOUNTER?.locked()||window.ROOKIE_COMIC?.modalActive()||H.comedyCampaign?.blocked()||story?.blocked()){clearInput();campus.moved=false;return;}
+    const indoor=cityInteriors?.current();
+    const isDriving=!indoor&&cruiser?.step(dt);
     if(H.cityCollisions){if(collisionOwner!==state){collisionOwner=state;H.cityCollisions.reset();for(const b of parkedBodies)Object.assign(b,b.home,{cos:Math.cos(b.home.angle),sin:Math.sin(b.home.angle)});}H.cityCollisions.step(dt);cruiser?.syncImpact(dt);}
+    H.pursuit?.tick(dt);
     if(isDriving)return;
     let {dx,dy}=direction();
     const shared=window.ROOKIE_JAY,run=!!shared?.requestRun()||!!campus.runHeld;
     if(Math.hypot(dx,dy)<.08){dx=0;dy=0;}
-    const motion=shared?shared.advanceSpeed(campus.speed||0,(dx||dy)?(run?325:210)*(H.connectedTactics?.quiet()?.5:1):0,dt):{speed:210,distance:clamp(dt,0,.05)*210};
+    const motion=shared?shared.advanceSpeed(campus.speed||0,(dx||dy)?((window.__RP_TARGET?window.__RP_TARGET(run):(run?325:210))*(H.connectedTactics?.quiet()?.5:1)):0,dt):{speed:210,distance:clamp(dt,0,.05)*210};
     campus.speed=motion.speed;const step=motion.distance;
-    const ox=campus.x,oy=campus.y,r=12;
+    const walker=indoor?.position||campus,collision=indoor?cityInteriors.blocked:blocked;
+    const ox=walker.x,oy=walker.y,r=12;
     const ax=Math.abs(dx),ay=Math.abs(dy),vertical=campus.dir==='up'||campus.dir==='down';
     if(dx||dy){if(ay>ax*1.15||(ay>=ax/1.15&&vertical))campus.dir=dy<0?'up':'down';else campus.dir=dx<0?'left':'right';}
-    if(!blocked(campus.x+dx*step,campus.y,r))campus.x+=dx*step;
-    if(!blocked(campus.x,campus.y+dy*step,r))campus.y+=dy*step;
-    const dist=Math.hypot(campus.x-ox,campus.y-oy);
+    if(!collision(walker.x+dx*step,walker.y,r))walker.x+=dx*step;
+    if(!collision(walker.x,walker.y+dy*step,r))walker.y+=dy*step;
+    const dist=Math.hypot(walker.x-ox,walker.y-oy);
+    if(dt>0){walkCameraVX=(walker.x-ox)/dt;walkCameraVY=(walker.y-oy)/dt;}
     campus.moved=dist>.04;if(campus.moved){campus.stride+=dist*.055;dialogue.hidden=true;}
+    if(indoor){
+      if(shared?.eligible())shared.update('connected-jay',{x:walker.x,y:walker.y,dir:campus.dir,map:WORLD_ID,run},dt);window.__RP_UPDATE&&window.__RP_UPDATE({x:walker.x,y:walker.y,dir:campus.dir,run},dt);
+      if(dy>.42&&cityInteriors.exitNear())leaveCityInterior();
+      return;
+    }
+    if((dx||dy)&&!story?.room()&&!interiorRoom(campus.x,campus.y)){
+      const door=cityInteriors?.threshold(campus.x,campus.y,dx,dy);
+      if(door&&enterCityInterior(door))return;
+    }
     H.connectedTactics?.step(dt,dist);
-    if(shared?.eligible())shared.update('connected-jay',{x:campus.x,y:campus.y,dir:campus.dir,map:WORLD_ID,run},dt);
+    if(shared?.eligible())shared.update('connected-jay',{x:campus.x,y:campus.y,dir:campus.dir,map:WORLD_ID,run},dt);window.__RP_UPDATE&&window.__RP_UPDATE({x:campus.x,y:campus.y,dir:campus.dir,run},dt);
     marina?.updateInteriors?.({x:campus.x,y:campus.y},dt);
     // Phase-3 glass doors reuse the EXISTING movement simulation clock.
     // No scene, coordinate, player state or collision change.
@@ -46766,6 +51122,82 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
       for(let y=r.y+20;y<r.y+r.h-20;y+=76)g.fillRect(r.x+r.w/2-2,y,4,33);
     }
   }
+  function drawBayviewPlaza(view){
+    if(!bayviewPlaza||!nearViewport(2840,2680,1120,540))return;
+    const {x,y,head,stem,layby,island,bays}=bayviewPlaza;
+    const kit=window.ROOKIE_V135_WALL_KIT;
+    const paths=(inset)=>{
+      const path=new Path2D();
+      const left=stem.x+inset,right=stem.x+stem.w-inset,bottom=stem.y+stem.h;
+      const laneTop=layby.y+inset,laneBottom=layby.y+layby.h-inset;
+      const east=head.x+head.w-inset,north=head.y+inset;
+      const west=layby.x+inset,corner=20-inset;
+      path.moveTo(right,bottom);
+      path.lineTo(right,1926);
+      path.bezierCurveTo(right,1906,804,1903-inset,832,1898-inset);
+      path.bezierCurveTo(887,1888-inset,east,1857,east,1807);
+      path.lineTo(east,1745);
+      path.bezierCurveTo(east,1675,867,north,799,north);
+      path.lineTo(600,north);
+      path.bezierCurveTo(551,north,518,1651,494,1683+inset);
+      path.bezierCurveTo(486,1695+inset,465,laneTop,445,laneTop);
+      path.lineTo(west+corner,laneTop);
+      path.quadraticCurveTo(west,laneTop,west,laneTop+corner);
+      path.lineTo(west,laneBottom-corner);
+      path.quadraticCurveTo(west,laneBottom,west+corner,laneBottom);
+      path.lineTo(512,laneBottom);
+      path.bezierCurveTo(544,laneBottom,554,1891-inset,582,1898-inset);
+      path.bezierCurveTo(608,1905-inset,left,1902,left,1926);
+      path.lineTo(left,bottom);
+      path.closePath();
+      return path;
+    };
+    bayviewPlaza.curbPath??=paths(0);
+    bayviewPlaza.asphaltPath??=paths(7);
+    const materials=window.ROOKIE_V127_CITY;
+    // The continuous storefront walk and two seating pads use existing stone.
+    for(const [left,top,w,h] of [[85,1605,1075,30],[101,1730,102,72],[958,1697,151,153]])
+      materials?.surface(g,{x:x+left,y:y+top,w,h},'stone',view);
+    g.save();g.translate(x,y);
+    // Continue the approach into the district below without an end curb.
+    g.beginPath();g.rect(246,1610,688,350);g.clip();
+    g.fillStyle='#d4bc9e';g.fill(bayviewPlaza.curbPath);
+    g.save();g.clip(bayviewPlaza.asphaltPath);
+    // Keep the same asphalt texture phase as the approach street.
+    g.translate(-x,-y);
+    if(!kit?.fillRoadMaterial(g,x+246,y+1610,688,350)){
+      g.fillStyle='#38424d';g.fillRect(x+246,y+1610,688,350);
+    }
+    g.restore();
+    const ix=island.x+island.w/2,iy=island.y+island.h/2;
+    const ellipse=(offset,fill)=>{
+      g.fillStyle=fill;g.beginPath();
+      g.ellipse(ix,iy,island.w/2-offset,island.h/2-offset,0,0,Math.PI*2);g.fill();
+    };
+    ellipse(0,'#907758');ellipse(3,'#e1c69c');ellipse(8,'#536e39');ellipse(10,'#607a3e');
+    if(campus.zoom>.22){
+      g.strokeStyle='#e9dfbd';g.lineWidth=3;
+      for(const b of bays){
+        g.beginPath();g.moveTo(b.x+b.w,b.y);g.lineTo(b.x+12,b.y);
+        g.lineTo(b.x+12,b.y+b.h);g.lineTo(b.x+b.w,b.y+b.h);g.stroke();
+      }
+      g.fillStyle='#e9dfbd';g.textAlign='center';g.font='800 18px Barlow Condensed, sans-serif';
+      g.fillText('DROP-OFF',700,1667);
+      g.font='800 16px Barlow Condensed, sans-serif';
+      g.fillText('P',300,1742);g.fillText('P',300,1794);g.fillText('P',300,1846);
+      for(let y=1860;y<1960;y+=44)g.fillRect(698,y,4,20);
+    }
+    g.restore();
+  }
+  function drawMarinaWayfinding(){
+    if(campus.zoom<.25||!nearViewport(4260,3678,329,130))return;
+    g.save();
+    g.fillStyle='#233e50';g.fillRect(4421,3711,133,43);
+    g.fillStyle='#f7edc7';g.textAlign='center';
+    g.font='800 21px Barlow Condensed, sans-serif';g.fillText('MARINA',4487,3730);
+    g.font='800 15px Barlow Condensed, sans-serif';g.fillText('ON FOOT  →',4487,3747);
+    g.restore();
+  }
   function drawCrossing(c){
     if(window.ROOKIE_V135_WALL_KIT?.stats?.().roadAtlas)return;
     // Readable curb-to-curb zebra crossings at real street intersections,
@@ -46839,6 +51271,9 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
     if(window.ROOKIE_CITY_PERSPECTIVE_ACTIVE){
       const b=districtBuildingBox(d),meta=d.worldBuilding;
       if(b){
+        if(districtId==='industrial'&&industrialArt?.paintMissionShell(g,b,d))return;
+        if(districtId==='eastside'&&foundryArt?.shell(g,b,d))return;
+        if(districtId==='downtown'&&downtownArt?.shell(g,b,d))return;
         let im=null,crop=null;
         if(d.t==='mchouse')im=connectedHouseImage(d.img);
         else if(meta?.house){im=connectedHouseImage(meta.art.slice(3));crop=meta.rect;}
@@ -46848,6 +51283,7 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
         }else if(d.t==='dtBuilding'||d.t==='worldBuilding'||d.rpg)
           im=H.rpg?.image(meta?.art||d.art||d.img,b.w,b.h);
         if(im&&(im.width||im.naturalWidth)&&(!('complete' in im)||im.complete)){
+          if(districtId==='midtown'&&midtownArt?.paintBuilding(g,d,b,im))return;
           g.save();g.imageSmoothingEnabled=false;
           if(crop)g.drawImage(im,...crop,b.x,b.y,b.w,b.h);
           else g.drawImage(im,b.x,b.y,b.w,b.h);
@@ -46904,7 +51340,7 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
     const t=o.t,x=o.x||0,y=o.y||0;
     if(t==='midtownProp'){
       const im=connectedNativeImage(o.file);
-      return im?.complete&&im.naturalWidth?{im,x:x-o.w/2,y:y-o.h,w:o.w,h:o.h,depth:o.dy??y,banner:o.banner}:null;
+      return im?.complete&&im.naturalWidth?{im,x:x-o.w/2,y:y-o.h,w:o.w,h:o.h,depth:o.dy??y,banner:o.banner,plaque:o.plaque}:null;
     }
     if(t==='mcprop'||t==='mtprop'){
       const im=window.__EXT?.img?.[o.img];
@@ -46974,7 +51410,8 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
       if(o.t==='mailbox'){g.fillStyle='#28476b';g.fillRect(x-8,y-14,16,16);continue;}
       if(o.t==='fountain'){g.fillStyle='#70b9cc';g.beginPath();g.arc(x,y,35,0,Math.PI*2);g.fill();}
     }
-    if(campus.zoom>.25&&!(d.id==='waterfront'&&window.ROOKIE_V116_MARINA?.active())){g.font='800 28px Barlow Condensed,sans-serif';g.textAlign='center';
+    if(campus.zoom>.25&&!(d.id==='industrial'&&industrialArt)&&!(d.id==='eastside'&&foundryArt)&&!(d.id==='downtown'&&downtownArt)&&!(d.id==='midtown'&&midtownArt)&&!(d.id==='residential'&&mapleArt)&&!(d.id==='westfield'&&westfieldArt)&&
+       !(d.id==='waterfront'&&window.ROOKIE_V116_MARINA?.active())){g.font='800 28px Barlow Condensed,sans-serif';g.textAlign='center';
       g.fillStyle='#fff0b5';g.fillText(d.map.name,d.w/2,46);}
     g.restore();
   }
@@ -47037,6 +51474,7 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
     }
   }
   function roofAlpha(){
+    if(H.campaignScenes?.opening())return 1;
     // Room labels stop at the floor rectangles, but the 32px wall bands
     // contain walkable doorway gaps. Keep those thresholds in the cutaway
     // instead of briefly treating them as outdoors between adjacent rooms.
@@ -47097,7 +51535,7 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
     g.restore(); // balanced station/garage world-space section clip
   }
   function drawOfficer(p,isPlayer,t){
-    if(isPlayer&&story?.drawPlayer(p))return;
+    if(isPlayer&&window.__RP_DRAW&&window.__RP_DRAW(g,p,campus))return;if(isPlayer&&story?.drawPlayer(p))return;
     const shared=window.ROOKIE_JAY;
     if(isPlayer)shared?.control?.('v117ConnectedRun',!!shared.eligible());
     if(isPlayer&&shared?.eligible()){
@@ -47134,7 +51572,7 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
       // Only the small distance-zoom label remains; no character selection ring.
       if(campus.zoom<.11){g.font='800 '+Math.min(280,10/campus.zoom)+'px Barlow Condensed,sans-serif';g.textAlign='center';g.fillStyle='#ffdc86';g.fillText('YOU',p.x,p.y-30);}
     }
-    else if(campus.zoom>.54){g.fillStyle='#faf0cb';g.font='bold 13px Barlow Condensed,sans-serif';g.textAlign='center';g.fillText(p.name,p.x,p.y-39);}
+    else if(campus.zoom>.54&&!H.campaignScenes?.opening()){g.fillStyle='#faf0cb';g.font='bold 13px Barlow Condensed,sans-serif';g.textAlign='center';g.fillText(p.name,p.x,p.y-39);}
   }
   function drawEntityHighlights(t){
     const view={x:campus.camX-50,y:campus.camY-60,w:tw/campus.zoom+100,h:th/campus.zoom+120};
@@ -47149,15 +51587,16 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
     for(const f of ST.furn)if(!isBreakRoomTable(f)&&!(showCaperFridge&&isCoffeeCabinet(f)&&breakRoomAppliances.coffee.image.naturalWidth)&&!(showCaperFridge&&f.x===1780&&f.y===60)&&
       bridge?.interiorFurnitureActive?.(f,ST.rooms)&&nearViewport(STX+f.x-100,STY+f.y-140,f.w+200,f.h+240))
       entries.push({y:STY+f.y+f.h,stationFurniture:f});
-    if(nearViewport(STX+1684,STY+91,112,106))entries.push({y:STY+197,breakRoomTable:true});
+    if(nearViewport(STX+1804,STY+104,140,124))entries.push({y:STY+215,breakRoomTable:true}); /* PHASE 4: production booth set sort/viewport */
     for(const d of ST.decors)if(d.t==='cellInterior')entries.push({y:STY+(d.dy??d.y),stationDecor:d});
     // Approved city pass: existing district silhouettes join the SAME queue
     // as actors. No new geometry, projection, camera or building instances.
-    if(window.ROOKIE_CITY_PERSPECTIVE_ACTIVE&&campus.zoom>=.10)
-      for(const d of districtEntries)if(nearViewport(d.x,d.y,d.w,d.h))
+    if(window.ROOKIE_CITY_PERSPECTIVE_ACTIVE)
+      for(const d of districtEntries)if((campus.zoom>=.10||d.id==='downtown'&&downtownArt)&&nearViewport(d.x,d.y,d.w,d.h))
         for(const o of d.map.decors||[]){
           if(marina?.ownsDecor?.(d.id,o))continue;
           const b=districtBuildingBox(o),native=b?null:nativeDistrictProp(o);
+          if(campus.zoom<.10&&!b)continue;
           if(native){
             if(nearViewport(d.x+native.x,d.y+native.y,native.w,native.h))entries.push({y:d.y+native.depth,nativeProp:{...native,district:d}});
             continue;
@@ -47171,6 +51610,16 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
               entries.push({y:d.y+(o.dy??y+h),districtBuilding:{object:o,district:d}});
           }else entries.push({y:parkedByObject.get(o)?.y??d.y+y+(o.h||36)/2,parkedVehicle:{object:o,district:d}});
         }
+    for(const prop of foundryArt?.points(view)||[])
+      entries.push({y:prop.depth,foundryProp:prop});
+    for(const prop of downtownArt?.points(view,campus.zoom)||[])
+      entries.push({y:prop.depth,downtownProp:prop});
+    for(const prop of westfieldArt?.points(view)||[])entries.push({y:prop.depth,westfieldProp:prop});
+    for(const prop of mapleArt?.points(view)||[])entries.push({y:prop.depth,mapleProp:prop});
+    for(const prop of midtownArt?.points(view)||[])
+      entries.push({y:prop.depth,midtownProp:prop});
+    for(const prop of industrialArt?.points(view)||[])
+      entries.push({y:prop.depth,industrialProp:prop});
     for(const prop of window.ROOKIE_V134_PRECINCT?.communityProps?.(view)||[])
       entries.push({y:prop.y,communityProp:prop});
     // Bounded V133 precinct staff share the existing depth queue and classic
@@ -47198,6 +51647,7 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
       for(const prop of window.ROOKIE_V127_CITY.depthProps(view,districtEntries))
         entries.push({y:prop.depthY,cityProp:prop});
     }
+    for(const prop of island?.depth(view,campus.zoom)||[])entries.push({y:prop.y,islandProp:prop});
     // Precinct 9 belongs to the SAME feet-Y queue as Jay, officers and
     // scene props. It previously rendered AFTER every actor, covering Jay
     // even when he stood on the public sidewalk south of the main wall.
@@ -47206,25 +51656,73 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
     entries.push({y:FRONT.y-1,precinctShell:'main'});
     entries.push({y:GARAGE.y-1,precinctShell:'garage'});
     entries.push({y:STY+636,precinctShell:'break'});
-    if(cruiser){const p=cruiser.position();if(visible(p))entries.push({y:p.y,patrolCruiser:true});}
-    if(!cruiser?.active())entries.push({y:campus.y,player:true});entries.sort((a,b)=>a.y-b.y);
-    for(const entry of entries){
+    const opening=H.campaignScenes?.opening();
+    if(cruiser&&!opening){const p=cruiser.position();if(visible(p))entries.push({y:p.y,patrolCruiser:true});}
+    if(opening)for(const item of opening.entries())entries.push({y:item.y,openingItem:item});
+    else if(!cruiser?.active())entries.push({y:campus.y,player:true});
+    entries.sort((a,b)=>a.y-b.y);
+    // Phase 6c overview LOD: at the whole-island overview (the same
+    // engagement condition as the ground cache above), static city
+    // furnishing is pre-rendered once into a world-space canvas and
+    // blitted; actors, vehicles, buildings and other live entries keep
+    // the normal sorted draw. Animated props (industrial beacons/steam,
+    // V127 waving flags) and entries bound to live state stay live.
+    function overviewStaticEntry(e){
+      if(e.foundryProp||e.downtownProp||e.westfieldProp||e.mapleProp||e.midtownProp||e.communityProp)return true;
+      if(e.industrialProp)return !e.industrialProp.emit&&!e.industrialProp.steam;
+      if(e.cityProp)return e.parkObject?!e.parkObject.animation:true;
+      return false;
+    }
+    const lodActive=!!island&&!opening&&!campus.follow&&campus.zoom<.095&&!H.academy?.active()&&!H.outbreak?.active();
+    let lodStatic=null;
+    if(lodActive){
+      let staticCount=0;
+      for(const entry of entries)if(overviewStaticEntry(entry))staticCount++;
+      const B=island.bounds,key=[view.x|0,view.y|0,campus.zoom,phaseOfDay(),staticCount].join(':');
+      const warm=overviewStaticCache.born&&t-overviewStaticCache.born<2500&&t-overviewStaticCache.at>=600;
+      if(overviewStaticCache.key!==key||warm){
+        if(overviewStaticCache.key!==key)overviewStaticCache.born=t;
+        const c=overviewStaticCache.canvas||(overviewStaticCache.canvas=document.createElement('canvas'));
+        c.width=1800;c.height=Math.round(1800*(B.bottom-B.top)/(B.right-B.left));
+        const p=c.getContext('2d'),s=c.width/(B.right-B.left);
+        p.setTransform(s,0,0,s,-B.left*s,-B.top*s);
+        for(const entry of entries)if(overviewStaticEntry(entry))drawEntry(p,entry);
+        overviewStaticCache.key=key;overviewStaticCache.at=t;
+      }
+      lodStatic=overviewStaticCache.canvas;
+    }
+    function drawEntry(g,entry){
+      if(entry.openingItem){entry.openingItem.draw(g);return;}
+      if(entry.islandProp){island.prop(g,entry.islandProp);return;}
       if(entry.interiorWall){
         bridge.drawInteriorWall(g,entry.interiorWall,{room:ST.rooms.find(r=>r.label===interiorRoom(campus.x,campus.y)),
-          player:{x:campus.x-STX,y:campus.y-STY},roofAlpha:roofAlpha()});continue;
+          player:{x:campus.x-STX,y:campus.y-STY},roofAlpha:roofAlpha()});return;
       }
-      if(entry.breakRoomTable){drawBreakRoomTable(g);continue;}
+      if(entry.breakRoomTable){drawBreakRoomTable(g);return;}
       if(entry.stationFurniture){
         g.save();g.translate(STX,STY);
         withOriginalContext(g,()=>{if(!bridge.furniture(g,entry.stationFurniture))drawFurn(entry.stationFurniture);});
-        g.restore();continue;
+        g.restore();return;
       }
+      if(entry.foundryProp){foundryArt.paintProp(g,entry.foundryProp);return;}
+      if(entry.downtownProp){downtownArt.paintProp(g,entry.downtownProp);return;}
+      if(entry.westfieldProp){westfieldArt.paint(g,entry.westfieldProp);return;}
+      if(entry.mapleProp){mapleArt.paint(g,entry.mapleProp);return;}
+      if(entry.midtownProp){midtownArt.paintProp(g,entry.midtownProp);return;}
+      if(entry.industrialProp){industrialArt.paintProp(g,entry.industrialProp,t);return;}
       if(entry.nativeProp){
         const p=entry.nativeProp,x=p.district.x+p.x,y=p.district.y+p.y;
         g.save();g.imageSmoothingEnabled=false;
         if(p.repeat){g.beginPath();g.rect(x,y,p.w,p.h);g.clip();for(let xx=x-25;xx<x+p.w;xx+=48)g.drawImage(p.im,xx,y);}
         else if(p.crop)g.drawImage(p.im,...p.crop,x,y,p.w,p.h);
         else g.drawImage(p.im,x,y,p.w,p.h);
+        if(p.plaque){
+          g.fillStyle='#12425c';g.fillRect(x+34,y+23,p.w-66,48);
+          g.strokeStyle='#dfbf78';g.lineWidth=1.5;g.strokeRect(x+38,y+26,p.w-74,41);
+          g.fillStyle='#fff0c6';g.textAlign='center';
+          g.font='800 28px Barlow Condensed, sans-serif';g.fillText('BAYVIEW',x+p.w/2,y+49);
+          g.font='700 12px Barlow Condensed, sans-serif';g.fillText('NEIGHBORHOOD PLAZA',x+p.w/2,y+63);
+        }
         if(p.banner){
           // Compose existing civic crest art with the lamp in this same pass.
           // The cloth is a small ground-independent accent; no extra collider.
@@ -47235,12 +51733,15 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
             if(crest?.complete&&crest.naturalWidth)g.drawImage(crest,bx-7,top+9,14,17);
           }
         }
-        g.restore();continue;
+        g.restore();return;
       }
-      if(entry.stationDecor){withOriginalContext(g,()=>{const prior=state.map;state.map='station';g.save();g.translate(STX,STY);try{drawDecor(entry.stationDecor,t);}finally{g.restore();state.map=prior;}});continue;}
+      if(entry.stationDecor){withOriginalContext(g,()=>{const prior=state.map;state.map='station';g.save();g.translate(STX,STY);try{drawDecor(entry.stationDecor,t);}finally{g.restore();state.map=prior;}});return;}
       if(entry.districtBuilding){
         const {object:o,district:d}=entry.districtBuilding;
-        g.save();g.globalAlpha*=story?.roofFor(o)??1;g.translate(d.x,d.y);paintedBuilding(o,d.id);g.restore();continue;
+        g.save();g.globalAlpha*=story?.roofFor(o)??1;g.translate(d.x,d.y);
+        paintedBuilding(o,d.id);
+        if(d.id==='midtown')midtownArt?.sign(g,o,d.x,d.y);
+        g.restore();return;
       }
       if(entry.parkedVehicle){
         const {object:o,district:d}=entry.parkedVehicle,w=o.w||70,h=o.h||36;
@@ -47251,39 +51752,49 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
           length:horizontal?w:h,width:horizontal?h:w};
         if(!window.ROOKIE_V135_WALL_KIT?.drawPilotVehicle(g,car)){
           g.fillStyle=o.c||'#587aa1';g.fillRect(d.x+(o.x||0),d.y+(o.y||0),w,h);
-        }continue;
+        }return;
       }
-      if(entry.communityProp){window.ROOKIE_V134_PRECINCT.drawCommunityProp(g,entry.communityProp);continue;}
+      if(entry.communityProp){window.ROOKIE_V134_PRECINCT.drawCommunityProp(g,entry.communityProp);return;}
       if(entry.precinctShell){
         // Use the EXISTING roof texture, façade cache and camera transform.
         // No new sprite renderer, wall copy, NPC pass or animation loop.
         drawStationRoof(entry.precinctShell);
         if(entry.precinctShell!=='break')window.ROOKIE_V134_PRECINCT?.architecture(g,{
           zoom:campus.zoom,view,alpha:roofAlpha(),section:entry.precinctShell},t);
-        continue;
+        return;
       }
-      if(entry.trafficCar){drawStreetTraffic(g,entry.trafficCar);continue;}
-      if(entry.cityProp){window.ROOKIE_V127_CITY.drawDepthProp(g,entry.cityProp,t);continue;}
+      if(entry.trafficCar){drawStreetTraffic(g,entry.trafficCar);return;}
+      if(entry.cityProp){window.ROOKIE_V127_CITY.drawDepthProp(g,entry.cityProp,t);return;}
       if(entry.depthProp){
-        marina.drawDepthProp(g,entry.depthProp,{zoom:campus.zoom,view,player:{x:campus.x,y:campus.y}},t);continue;
+        marina.drawDepthProp(g,entry.depthProp,{zoom:campus.zoom,view,player:{x:campus.x,y:campus.y}},t);return;
       }
-      if(entry.pierPost){marina.drawPierPost(g,entry.pierPost);continue;}
-      if(entry.patrolCruiser){cruiser.draw(g);continue;}
-      if(entry.player){drawOfficer({x:campus.x,y:campus.y,color:'#2b467a'},true,t);continue;}
-      if(entry.furniture){marina.drawInteriorFurniture(g,entry.furniture);continue;}
+      if(entry.pierPost){marina.drawPierPost(g,entry.pierPost);return;}
+      if(entry.patrolCruiser){cruiser.draw(g);return;}
+      if(entry.player){drawOfficer({x:campus.x,y:campus.y,color:'#2b467a'},true,t);return;}
+      if(entry.furniture){marina.drawInteriorFurniture(g,entry.furniture);return;}
       const npc=entry.actor;
-      if(H.campaignScenes?.suppress(npc))continue;
-      if(H.campaignScenes?.drawActor(npc))continue;
-      if(story?.drawActor(npc))continue;
-      if(window.ROOKIE_CHICKEN?.draw(g,npc,t))continue;
-      if(window.ROOKIE_BANANA?.draw(g,npc,t))continue;
-      if(window.ROOKIE_CIVILIANS?.draw(g,npc))continue;
+      if(opening&&(['npc_chicken','npc_banana'].includes(npc.id)||/^(Chicken|Banana)$/i.test(npc.name||'')))return;
+      if(H.campaignScenes?.suppress(npc))return;
+      if(H.campaignScenes?.drawActor(npc))return;
+      if(story?.drawActor(npc))return;
+      if(['npc_chicken','npc_banana'].includes(npc.id)){
+        const draw=()=>window.ROOKIE_CHICKEN?.draw(g,npc,t)||window.ROOKIE_BANANA?.draw(g,npc,t);
+        if(H.comedyCampaign?.drawActor(g,npc,draw)||!H.comedyCampaign&&draw())return;
+      }
+      if(window.ROOKIE_CIVILIANS?.draw(g,npc))return;
       if(marina&&(npc.npcStyle!==undefined||marina.inMarina(npc.x,npc.y))){if(marina.active())marina.drawNpc(g,npc.npcStyle!==undefined?npc:{...npc,npcStyle:1},t);}
-      else if(!window.ROOKIE_V132_PRECINCT?.npc(g,{...npc,showLabel:campus.zoom>.54&&!npc.hideName}))drawOfficer(npc,false,t);
+      else if(!window.ROOKIE_V132_PRECINCT?.npc(g,{...npc,showLabel:!opening&&campus.zoom>.54&&!npc.hideName}))drawOfficer(npc,false,t);
     }
+    if(lodActive&&lodStatic){
+      g.save();g.imageSmoothingEnabled=true;
+      g.drawImage(lodStatic,island.bounds.left,island.bounds.top,island.bounds.right-island.bounds.left,island.bounds.bottom-island.bounds.top);
+      g.restore();
+      for(const entry of entries)if(!overviewStaticEntry(entry))drawEntry(g,entry);
+    }else for(const entry of entries)drawEntry(g,entry);
+    if(opening)return;
     campus.near=null;let best=58;
     for(const sp of worldSpots){
-      if(story&&!story.available(sp,campus.x,campus.y))continue;
+      if(sp.ambientActor?.comedyHidden||story&&!story.available(sp,campus.x,campus.y))continue;
       if(marina?.interactionAvailable&&!marina.interactionAvailable(sp,campus.x,campus.y))continue;
       const d=Math.hypot(sp.x-campus.x,sp.y-campus.y);
       if(d<best){best=d;campus.near=sp;}
@@ -47291,8 +51802,33 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
       g.strokeStyle='rgba(234,193,88,.62)';g.lineWidth=2;g.beginPath();g.arc(sp.x,sp.y,8+2*Math.sin(t/410),0,7);g.stroke();
     }
   }
+  function phaseOfDay(){
+    const clock=H.worldClock?.phase;
+    return (typeof clock==='function'?H.worldClock.phase():clock)||state.timeOfDay||'day';
+  }
+  function paintCityInterior(t,indoor){
+    const {interior:m,position,room}=indoor;
+    g.save();g.setTransform(dpr,0,0,dpr,0,0);
+    g.fillStyle='#14252d';g.fillRect(0,0,tw,th);
+    const zoom=Math.min(2.15,(tw-22)/m.w,Math.max(90,th-180)/m.h);
+    g.translate((tw-m.w*zoom)/2,(th-m.h*zoom)/2);
+    g.scale(zoom,zoom);g.imageSmoothingEnabled=false;
+    cityInteriors.paint(g,phaseOfDay());H.livingWorld?.drawHouse(g,indoor);drawOfficer(position,true,t);
+    g.restore();
+    modal.querySelector('#v115CampusRegion').textContent=room.name;
+    window.ROOKIE_V116_HUD?.paint({x:campus.x,y:campus.y,heading:null,roads:roadPavement().all,room:room.name},t);
+    const action=modal.querySelector('#v115CampusInteract'),leaving=cityInteriors.exitNear();
+    action.classList.remove('connected-pursuit-action');
+    const clue=H.livingWorld?.houseAction();
+    action.textContent=clue||(leaving?'Leave':'Action');action.disabled=!leaving&&!clue;
+  }
+  const islandGroundCache={canvas:island?document.createElement('canvas'):null,key:'',at:0};
+  const overviewStaticCache={canvas:null,key:'',at:0,born:0};
   function paint(t,dt){
     const paintStart=typeof performance!=='undefined'?performance.now():null;
+    const indoor=cityInteriors?.current(),opening=H.campaignScenes?.opening();
+    if(indoor&&!opening){paintCityInterior(t,indoor);return;}
+    if(opening)opening.preparing(cv);
     cameraFollow(dt);
     const viewW=tw/campus.zoom,viewH=th/campus.zoom;
     campus.visibleChunks=chunkWindow(campus.camX,campus.camY,viewW,viewH);
@@ -47302,10 +51838,21 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
     // Visual presentation hooks are optional and must never change gameplay.
     // They receive a read-only view rectangle and the drawing context only.
     const art=window.ROOKIE_V115_SHOWCASE;
+    const pilot=window.ROOKIE_V115_PRECINCT_PILOT,precinctVisual=window.ROOKIE_V130_PRECINCT;
+    const marina=window.ROOKIE_V116_MARINA,cinematic=window.ROOKIE_V118_CINEMATIC;
+    const timeOfDay=phaseOfDay();
     const view={x:campus.camX,y:campus.camY,w:viewW,h:viewH};
+    const overview=!!island&&!opening&&!campus.follow&&campus.zoom<.095;
+    const cacheKey=overview?[cv.width,cv.height,view.x,view.y,campus.zoom,phaseOfDay()].join(':'):'';
+    const cached=cacheKey&&islandGroundCache.key===cacheKey&&t-islandGroundCache.at<1800;
+    if(cached){
+      islandGroundCache.at=t;
+      g.drawImage(islandGroundCache.canvas,view.x,view.y,view.w,view.h);
+    }else{
     if(view.x<STX+ST.w&&view.x+view.w>STX&&view.y<STY+ST.h&&view.y+view.h>STY)
       window.ROOKIE_V135_WALL_KIT?.prepareInteriorWalls?.();
     window.ROOKIE_V135_WALL_KIT?.preparePerspectivePilot?.(view);
+    island?.draw(g,view,t/1000,campus.zoom);
     drawCampusGround();
     // V133 owns the approved north-campus surface. Clip the historical
     // terrain painters at its boundary instead of repainting their old lots
@@ -47316,17 +51863,22 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
       g.rect(310,1110,2400,611);g.clip('evenodd');
     }
     if(art)art.ground(g,{zoom:campus.zoom,view},t);
-    const pilot=window.ROOKIE_V115_PRECINCT_PILOT;
     if(pilot)pilot.ground(g,{zoom:campus.zoom,view},t);
     const reference=window.ROOKIE_V115_REFERENCE;
-    if(reference)reference.terrain(g,{zoom:campus.zoom,view},t);
     const premium=window.ROOKIE_V115_PREMIUM;
+    const mountain=industrialArt?.mountainReplacement(view);
+    if(mountain){
+      g.save();g.beginPath();g.rect(MIN_X,MIN_Y,W-MIN_X,HGT-MIN_Y);
+      g.rect(mountain.x,mountain.y,mountain.w,mountain.h);g.clip('evenodd');
+    }
+    if(reference)reference.terrain(g,{zoom:campus.zoom,view},t);
     if(premium)premium.terrain(g,{zoom:campus.zoom,view},t);
+    if(mountain)g.restore();
+    industrialArt?.backdrop(g,view);
     g.restore();
     drawLinkedDistricts(t);
     // Precinct 9 art sits over existing station/parking pavement only.
     // The adapter cannot move roads or change original district rendering.
-    const precinctVisual=window.ROOKIE_V130_PRECINCT;
     if(precinctVisual&&!window.ROOKIE_V140_APPROVED_CAMPUS_ACTIVE)precinctVisual.ground(g,{zoom:campus.zoom,view},t);
     if(reference)reference.gameOverlay(g,{zoom:campus.zoom,view,districts:districtEntries},t);
     if(premium)premium.overlay(g,{zoom:campus.zoom,view,districts:districtEntries},t);
@@ -47340,37 +51892,70 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
     window.ROOKIE_V133_PRECINCT?.ground(g,{zoom:campus.zoom,view},t);g.restore();
     // One connected-road finish after historical ground layers, before props
     // and actors. It reads the same immutable road graph used by traffic.
-    window.ROOKIE_V135_WALL_KIT?.drawRoadNetwork?.(g,links,crossings,view,nativeRoadSurfaces);
-    window.ROOKIE_V127_CITY?.midtownStreetFinish?.(g,connectedMidtown,view);
+    const roadKit=window.ROOKIE_V135_WALL_KIT,pavement=roadPavement();
+    expansion?.drawSidewalks(g,view);
+    foundryArt?.ground(g,view);
+    downtownArt?.ground(g,view);
+    midtownArt?.ground(g,view);
+    mapleArt?.ground(g,view);
+    westfieldArt?.ground(g,view);
+    industrialArt?.warmGround(g,view);
+    roadKit?.drawRoadNetwork?.(g,pavement.links,crossings,view,pavement.native,expansion?.finish);
+    expansion?.drawDetails(g,view,roadKit);
+    downtownArt?.streetDetails(g,view,roadKit,campus.zoom);
+    window.ROOKIE_V127_CITY?.midtownStreetFinish?.(g,connectedMidtown,view,pavement.edge);
+    if(island&&(view.x<MIN_X||view.y<MIN_Y||view.x+view.w>W))island.routes(g,view,campus.zoom);
+    drawBayviewPlaza(view);
     // Actual reference-guided plaza details, after existing civic pavement.
     window.ROOKIE_V134_PRECINCT?.ground(g,{zoom:campus.zoom,view},t);
     window.ROOKIE_V127_CITY?.civicGround?.(g,view);
     window.ROOKIE_V127_CITY?.beachGround?.(g,view,t);
+    midtownArt?.dusk(g,view);
+    cruiser?.drawGround(g);
+    mapleArt?.paintShadows(g,view);
+    westfieldArt?.shadows(g,view);
     drawOutdoorDecor();
-    const marina=window.ROOKIE_V116_MARINA;
     if(marina)marina.background(g,{zoom:campus.zoom,view},t);
+    drawMarinaWayfinding();
     // V118 optional camera-culled light/shadow pass; no gameplay state changes.
-    const cinematic=window.ROOKIE_V118_CINEMATIC;
     if(cinematic)cinematic.ground(g,{zoom:campus.zoom,view},t);
     if(pilot&&!window.ROOKIE_V140_APPROVED_CAMPUS_ACTIVE)pilot.props(g,{zoom:campus.zoom,view},t);
     drawStation(); // Original lobby, furnished rooms, walls and thresholds.
     // Draw walkable stone forecourt AFTER legacy station apron paint, BEFORE
     // the original depth-sorted player/NPC draw; don't paint over character art.
     window.ROOKIE_V134_PRECINCT?.forecourt(g,{zoom:campus.zoom,view},t);
+    if(cacheKey){
+      const c=islandGroundCache.canvas;
+      c.width=cv.width;c.height=cv.height;c.getContext('2d').drawImage(cv,0,0);
+      islandGroundCache.key=cacheKey;islandGroundCache.at=t;
+    }
+    }
+    island?.propsOverview(g,view,campus.zoom);
     // V138: the ORIGINAL roof and architecturally cached facade now join
     // the one feet-depth queue above. Jay in front of Precinct 9 no longer
     // disappears behind the wall. Interior actors remain behind the facade
     // until the SAME original roof cutaway reveals the rooms.
     // Native clue props use their original coordinates and handlers.
-    if(nearViewport(STX+1558,STY+12,366,624))withOriginalContext(g,()=>{const prior=state.map;state.map='station';g.save();g.translate(STX,STY);try{if(H.caper?.active()){if(!paintBreakRoomAppliance('fridge'))drawBreakRoomProp('fridge');if(!paintBreakRoomAppliance('coffee'))drawDecor({t:'caperCoffee',x:1608,y:82},t);}drawFurn({x:1690,y:330,w:132,h:52,type:'table'});drawFurn({x:1785,y:420,w:90,h:34,type:'sofa'});}finally{g.restore();state.map=prior;}});
+    if(nearViewport(STX+1558,STY+12,366,624))withOriginalContext(g,()=>{const prior=state.map;state.map='station';g.save();g.translate(STX,STY);try{if(H.caper?.active()){if(!paintBreakRoomAppliance('fridge'))drawBreakRoomProp('fridge');if(!paintBreakRoomAppliance('coffee'))drawDecor({t:'caperCoffee',x:1608,y:82},t);}/* PHASE 3: retired locker-envelope table/sofa painters removed (not in Option A) */}finally{g.restore();state.map=prior;}});
     cruiser?.bayMark(g);
-    story?.ground(g);
+    if(!opening)story?.ground(g,timeOfDay);
+    if(!opening&&!cruiser?.active())cityInteriors?.marker(g,campus.x,campus.y,campus.zoom);
     if(H.caper?.active())withOriginalContext(g,()=>{const prior=state.map;state.map='station';g.save();g.translate(STX,STY);try{for(const d of ST.decors)if(d.t==='caperTrash')drawBreakRoomProp('trash');else if(d.t.startsWith('caper'))drawDecor(d.t==='caperBreakSign'?{...d,x:1708}:d,t);}finally{g.restore();state.map=prior;}});
-    window.ROOKIE_COMIC?.drawProps(g);
+    if(!opening){
+      window.ROOKIE_COMIC?.drawProps(g);
+      H.comedyCampaign?.drawActions(g);
+    }
     drawEntityHighlights(t);
+    if(!opening)H.comedyCampaign?.drawDeparture(g);
+    downtownArt?.glow(g,view,campus.zoom);
+    mapleArt?.glow(g,view,campus.zoom,timeOfDay);
     // Contact flashes/debug labels must follow the cached road and actor
     // passes; drawing them under historical pavement made them disappear.
     H.cityCollisions?.draw(g);
+    drawDrivingOverlay(g,view);
+    if(drivingOverlay)trafficRouter?.drawDebug(g);
+    if(!opening)H.pursuit?.draw(g);
+    if(!opening)H.livingWorld?.draw(g,p=>p.x>=view.x-32&&p.x<=view.x+view.w+32&&p.y>=view.y-32&&p.y<=view.y+view.h+32);
     // The V115 showcase also drew roof vents; V132 owns that layer now.
     // Avoid double glazing/vents over the ported legacy material and signs.
     if(art&&!window.ROOKIE_V132_PRECINCT)art.precinct(g,{zoom:campus.zoom,view,STX,STY,alpha:roofAlpha()},t);
@@ -47385,34 +51970,50 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
     if(!window.ROOKIE_V134_PRECINCT)
       window.ROOKIE_V133_PRECINCT?.facade(g,{zoom:campus.zoom,view,alpha:roofAlpha()},t);
     if(marina)marina.foreground(g,{zoom:campus.zoom,view,player:{x:campus.x,y:campus.y}},t);
+    island?.finish(g,view,t/1000,campus.zoom,timeOfDay);
     if(cinematic)cinematic.atmosphere(g,{zoom:campus.zoom,view},t);
     if(pilot&&!window.ROOKIE_V140_APPROVED_CAMPUS_ACTIVE)pilot.animated(g,{zoom:campus.zoom,view},t);
     if(art)art.atmosphere(g,{zoom:campus.zoom,view},t);
     story?.fridgeGuide(g,view,roofAlpha()<.1,!priorOverlay()&&!csActive&&!H.profiles.isOpen()&&
       !H.speech?.current()&&!cruiser?.active()&&!window.ROOKIE_PARKING_ENCOUNTER?.locked()&&!window.ROOKIE_V116_HUD?.blocked());
+    if(opening){
+      g.setTransform(dpr,0,0,dpr,0,0);opening.screen(g,tw,th);
+      g.restore();return;
+    }
     g.restore();
     H.connectedTactics?.paint();
     const region=interiorRoom(campus.x,campus.y);
     const district=districtAt(campus.x,campus.y);
-    const desc=region ? 'PRECINCT 9 · '+region : district ? district.map.name : campus.y>1640?'HARBOR CITY · CONNECTED AVENUES':'PRECINCT 9 · GROUNDS';
+    const home=story?.roomData();
+    const desc=home?.home?'WESTFIELD · '+home.label:region ? 'PRECINCT 9 · '+region : district ? district.map.name : campus.y>1640?'HARBOR CITY · CONNECTED AVENUES':'PRECINCT 9 · GROUNDS';
     modal.querySelector('#v115CampusRegion').textContent=desc;
     modal.querySelector('#v115CampusCoords').textContent='World '+Math.round(campus.x)+', '+Math.round(campus.y)+'  · '+idOf(campus.x,campus.y)+'  · '+Math.round(campus.zoom*100)+'%';
-    if(window.ROOKIE_V116_HUD)window.ROOKIE_V116_HUD.paint({x:campus.x,y:campus.y},t);
+    if(window.ROOKIE_V116_HUD)window.ROOKIE_V116_HUD.paint({x:campus.x,y:campus.y,heading:cruiser?.active()?cruiser.physicsBody().angle:null,roads:roadPavement().all,room:home?.home?home.label:null},t);
     const act=modal.querySelector('#v115CampusInteract');
     const near=campus.near,actor=near&&(near.ambientActor||marina?.actors?.some(a=>a.id===near.id));
     const vehicleAction=cruiser?.active()||cruiser?.near();
-    window.ROOKIE_COMIC?.frame({host:modal,canvas:cv,view,actors:(H.campaignScenes?.actors()||[]).concat(npcActors),traffic:streetTraffic,player:{x:campus.x,y:campus.y,moving:campus.moved,speed:campus.speed},driving:!!cruiser?.active(),area:district?.id||(campus.x>=200&&campus.x<=2600&&campus.y>=1900&&campus.y<=3650?'coast-park':'precinct'),timeOfDay:(typeof H.worldClock?.phase==='function'?H.worldClock.phase():H.worldClock?.phase||state.timeOfDay||'day'),progress:{mission:currentMission(),briefed:!!state.camp?.m2?.brief,cameraFound:!!state.evidence?.m2camera,firstCaseComplete:!!state.caper?.complete},comedyNear:window.ROOKIE_COMIC?.nearComedy(campus.x,campus.y,640),ambientFree:!priorOverlay()&&!csActive&&!H.profiles.isOpen()&&!window.ROOKIE_PARKING_ENCOUNTER?.locked()&&!['hale','warehouse'].includes(story?.room()),visible:a=>a.x>=view.x-30&&a.x<=view.x+view.w+30&&a.y>=view.y&&a.y<=view.y+view.h+60&&(!interiorRoom(a.x,a.y)||roofAlpha()<.5)&&(!marina?.interiorActorVisible||marina.interiorActorVisible(a))&&(!a.storyInterior||story?.available(a,campus.x,campus.y))},t);
+    window.ROOKIE_COMIC?.frame({host:modal,canvas:cv,view,actors:(H.campaignScenes?.actors()||[]).concat(npcActors,H.pursuit?.actor()||[]),traffic:streetTraffic,player:{x:campus.x,y:campus.y,moving:campus.moved,speed:campus.speed},driving:!!cruiser?.active(),area:district?.id||(campus.x>=200&&campus.x<=2600&&campus.y>=1900&&campus.y<=3650?'coast-park':'precinct'),timeOfDay:(typeof H.worldClock?.phase==='function'?H.worldClock.phase():H.worldClock?.phase||state.timeOfDay||'day'),progress:{mission:currentMission(),briefed:!!state.camp?.m2?.brief,cameraFound:!!state.evidence?.m2camera,firstCaseComplete:!!state.caper?.complete},comedyNear:window.ROOKIE_COMIC?.nearComedy(campus.x,campus.y,640),ambientFree:!H.comedyCampaign?.departing()&&!priorOverlay()&&!csActive&&!H.profiles.isOpen()&&!window.ROOKIE_PARKING_ENCOUNTER?.locked()&&!['hale','warehouse'].includes(story?.room()),visible:a=>a.x>=view.x-30&&a.x<=view.x+view.w+30&&a.y>=view.y&&a.y<=view.y+view.h+60&&(!interiorRoom(a.x,a.y)||roofAlpha()<.5)&&(!marina?.interiorActorVisible||marina.interiorActorVisible(a))&&(!a.storyInterior||story?.available(a,campus.x,campus.y))},t);
     const comicActive=window.ROOKIE_COMIC?.modalActive(),comicNear=!cruiser?.active()&&window.ROOKIE_COMIC?.nearComedy(campus.x,campus.y);
-    const caption=comicActive?'Continue':comicNear?'Talk':vehicleAction?(cruiser.active()?'Exit':'Drive'):
-      near?.nativeId==='caper:fridge'?'Check Fridge':near?(actor?'Talk':'Inspect'):'Action';
+    const pursuitAction=H.pursuit?.caption();
+    act.classList.toggle('connected-pursuit-action',!!pursuitAction);
+    const homeAccess=!cruiser?.active()&&story?.homeDoor();
+    const cityAccess=!cruiser?.active()&&!story?.room()&&!region&&cityInteriors?.nearby(campus.x,campus.y);
+    const comedyAction=H.comedyCampaign?.actionNear(),livingAction=H.livingWorld?.caption();
+    const caption=comicActive?'Continue':comedyAction?'Action':pursuitAction||livingAction|| (comicNear?'Talk':homeAccess?(homeAccess.leaving?'Leave':'Enter'):cityAccess?'Enter':vehicleAction?(cruiser.active()?'Exit':'Drive'):
+      near?.nativeId==='caper:fridge'?'Check Fridge':near?(actor?'Talk':'Inspect'):'Action');
     if(act.textContent!==caption)act.textContent=caption;
-    act.disabled=!(comicActive||comicNear||near||vehicleAction);
+    act.disabled=!!H.comedyCampaign?.departing()||!(comicActive||pursuitAction||livingAction||comedyAction||comicNear||near||vehicleAction||homeAccess||cityAccess);
+    H.pursuit?.paint();
     if(paintStart!==null){campus.paintCount++;campus.paintCosts.push(performance.now()-paintStart);if(campus.paintCosts.length>180)campus.paintCosts.shift();}
   }
   function loop(timestamp){
     if(!campus.open)return;
     const dt=campus.last?clamp((timestamp-campus.last)/1000,0,.05):1/60;campus.last=timestamp;
-    if(!document.hidden){if(!window.ROOKIE_V116_HUD?.blocked())simulate(dt);paint(timestamp,dt);H.mainCity?.tick(timestamp);H.cityAudio?.tick(timestamp);}
+    if(!document.hidden){
+      walkCameraVX=walkCameraVY=0;
+      if(!window.ROOKIE_V116_HUD?.blocked())simulate(dt);
+      paint(timestamp,dt);H.mainCity?.tick(timestamp);H.cityAudio?.tick(timestamp);
+    }
     campus.frame=requestAnimationFrame(loop);
   }
   function open(){
@@ -47440,9 +52041,9 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
   }
   function close(){
     if(window.ROOKIE_MAIN_CITY_ACTIVE&&!H.academy?.active()&&!H.outbreak?.active()&&!H.mainCity?.activityActive()){H.mainCity?.openNative('menu');return;}
-    if(!campus.open)return;if(cruiser&&cruiser.suspend()===false)return;campus.open=false;cancelAnimationFrame(campus.frame);clearInput();
+    if(!campus.open)return;if(cruiser&&cruiser.suspend()===false)return;cityInteriors?.reset();campus.open=false;cancelAnimationFrame(campus.frame);clearInput();
     window.ROOKIE_PARKING_ENCOUNTER?.cancel();
-    window.ROOKIE_COMIC?.close();
+    window.ROOKIE_COMIC?.close();H.comedyCampaign?.close();H.livingWorld?.close();
     window.ROOKIE_V116_HUD?.close();story?.restorePanels();
     H.cityAudio?.stop();H.campaignScenes?.suspend();H.connectedTactics?.reset();H.mainCity?.suspend();
     modal.hidden=true;document.body.classList.remove('v115-campus-open','v116-play-mode');
@@ -47452,16 +52053,25 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
   modal.querySelector('#v115CampusZoomOut').addEventListener('click',()=>pickZoom(campus.zoom/1.3));
   modal.querySelector('#v115CampusZoomIn').addEventListener('click',()=>pickZoom(campus.zoom*1.3));
   modal.querySelector('#v115CampusOverview').addEventListener('click',()=>{
-    const fit=Math.min(tw/(W-MIN_X),th/(HGT-MIN_Y))*.96;
-    if(campus.zoom<.09){pickZoom(1.15);campus.follow=true;}
-    else {pickZoom(Math.min(tw/(W-MIN_X),th/(HGT-MIN_Y))*.96);campus.follow=false;campus.camX=(MIN_X+W-tw/campus.zoom)/2;campus.camY=(HGT-th/campus.zoom)/2;}
+    const {left,top,right,bottom}=cameraBounds,fit=Math.min(tw/(right-left),th/(bottom-top))*.98;
+    if(campus.zoom<.09&&campus.zoom<=Math.max(.024,fit)+.003){pickZoom(1.15);campus.follow=true;campus.autoZoom=true;}
+    else {pickZoom(fit);campus.follow=false;campus.camX=(left+right-tw/campus.zoom)/2;campus.camY=(top+bottom-th/campus.zoom)/2;}
   });
   modal.querySelector('#v115CampusInteract').addEventListener('click',()=>{
     const comic=window.ROOKIE_COMIC;
     if(comic?.modalActive()){comic.advance();return;}
-    if(window.ROOKIE_PARKING_ENCOUNTER?.locked())return;
+    if(window.ROOKIE_PARKING_ENCOUNTER?.locked()||H.comedyCampaign?.departing())return;
+    if(H.pursuit?.act())return;
+    if(H.comedyCampaign?.interact())return;
+    if(H.livingWorld?.useHouse()||H.livingWorld?.act())return;
     if(comic?.nearComedy(campus.x,campus.y)&&window.ROOKIE_PARKING_ENCOUNTER?.interact())return;
     if(comic?.nearComedy(campus.x,campus.y)&&comic.comedy())return;
+    if(cityInteriors?.current()){if(cityInteriors.exitNear())leaveCityInterior();return;}
+    if(!cruiser?.active()&&story?.useHomeDoor())return;
+    if(!cruiser?.active()&&!story?.room()&&!interiorRoom(campus.x,campus.y)){
+      const door=cityInteriors?.nearby(campus.x,campus.y);
+      if(door&&enterCityInterior(door)){clearInput();return;}
+    }
     if(cruiser?.interact())return;
     const sp=campus.near;
     if(story?.interact(sp))return;
@@ -47469,11 +52079,11 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
     const marina=window.ROOKIE_V116_MARINA;
     if(sp?.ambientActor){
       const dialogue=modal.querySelector('#v116Dialogue');
-      if(dialogue){dialogue.hidden=false;dialogue.textContent=sp.text;return;}
+      if(dialogue){dialogue.hidden=false;dialogue.textContent=(sp.ambientActor.pause>0&&sp.ambientActor.routine?.line)||sp.text;return;}
     }
     if(sp&&marina&&sp.id.startsWith('v116:')){
       const dialogue=modal.querySelector('#v116Dialogue');
-      if(dialogue){dialogue.hidden=false;dialogue.textContent=sp.text||sp.label;}
+      if(dialogue){dialogue.hidden=false;dialogue.textContent=window.ROOKIE_HARBOR_VOICE?.line(sp.label,sp.text||sp.label)??(sp.text||sp.label);}
       return;
     }
     modal.querySelector('#v115CampusNote').textContent=sp?
@@ -47536,6 +52146,11 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
       clearInput();if(e.ctrlKey||e.metaKey||/^f\d+$/.test(k))return;
       if(['w','a','s','d','arrowleft','arrowright','e','m','i','escape','+','=','-'].includes(k)){e.preventDefault();e.stopImmediatePropagation();if(k==='escape'&&down)window.ROOKIE.cutscene.skip();}return;
     }
+    if(window.ROOKIE_NOIR_MENU?.isOpen()){
+      clearInput();if(e.ctrlKey||e.metaKey||/^f\d+$/.test(k))return;
+      if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d','enter',' ','escape'].includes(k)){e.preventDefault();e.stopImmediatePropagation();if(down)window.ROOKIE_NOIR_MENU.key(k);}
+      return;
+    }
     if(window.ROOKIE_PARKING_ENCOUNTER?.locked()){
       clearInput();if(e.ctrlKey||e.metaKey||/^f\d+$/.test(k))return;
       e.preventDefault();e.stopImmediatePropagation();
@@ -47545,6 +52160,13 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
     }
     if(window.ROOKIE_COMIC?.modalActive()){
       clearInput();if(['w','a','s','d','arrowleft','arrowright','escape'].includes(k)){e.preventDefault();e.stopImmediatePropagation();if(k==='escape'&&down)H.comicDialogue.close();}return;
+    }
+    if(H.livingWorld?.blocked()){clearInput();return;}
+    if(H.comedyCampaign?.blocked()){
+      if(H.comedyCampaign.departing()&&k==='escape'){e.preventDefault();e.stopImmediatePropagation();}
+      clearInput();
+      if(down&&k==='escape'){e.preventDefault();e.stopImmediatePropagation();H.comedyCampaign.dismiss();}
+      return;
     }
     if(story?.blocked()) {clearInput();return;}
     if(window.ROOKIE_V116_HUD?.blocked()){
@@ -47589,6 +52211,7 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
   // no world state is synchronized over a network.
   // This schema is deterministic and uses the same world ID as the Phase 1 atlas.
   const api={version:'115-phase2-seamless-precinct-prototype',worldId:WORLD_ID,areaId:AREA_ID,
+    returnPatrolCar:()=>cruiser?.returnToPrecinct()||false,
     width:W-MIN_X,height:HGT,chunkSize:CHUNK,entrances:Object.freeze({front:FRONT,garage:GARAGE}),
     districts:()=>districtEntries.map(d=>({id:d.id,x:d.x,y:d.y,w:d.w,h:d.h,instanceId:d.instanceId})),
     perspectiveQA:()=>/[?&]pilotQA=1(?:&|$)/.test(window.location.search)?JSON.parse(JSON.stringify(districtEntries.map(d=>({
@@ -47600,10 +52223,14 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
     roadTopologyVersion:roadNetwork.version,
     streetRepairs:()=>JSON.parse(JSON.stringify(streetRelocations)),
     sidewalkRepairs:()=>JSON.parse(JSON.stringify(retiredSidewalkBarriers)),
+    drivingDebug:overlayAllowed?Object.freeze({probe:probeDriving,latest:()=>driveContact,clear:()=>{driveContact=null;},
+      toggle:value=>{drivingOverlay=value===undefined?!drivingOverlay:!!value;return drivingOverlay;},
+      overlay:()=>drivingOverlay,surface:tireSurfaceAt}):undefined,
     cruiserQA:()=>/[?&]pilotQA=1(?:&|$)/.test(window.location.search)?cruiser:null,
     trafficQA:()=>/[?&]pilotQA=1(?:&|$)/.test(window.location.search)?streetTraffic.map(c=>({...c})):null,
     parkedQA:()=>/[?&]pilotQA=1(?:&|$)/.test(window.location.search)?parkedBodies.map(b=>({...b})):null,
     trafficGraphQA:()=>/[?&]pilotQA=1(?:&|$)/.test(window.location.search)&&trafficRouter?{metrics:trafficRouter.metrics(),roads:trafficRouter.graph.roads,legs:trafficRouter.graph.legs,turns:trafficRouter.graph.turns,nodes:trafficRouter.graph.nodes}:null,
+    roadPavementQA:()=>drivingQA?roadPavement().all.map(r=>({...r})):null,
     trafficAdvanceQA:seconds=>{if(!/[?&]pilotQA=1(?:&|$)/.test(window.location.search))return false;for(let i=0;i<Math.min(60,Math.max(0,seconds))*30;i++){stepAmbientPedestrians(1/30);window.ROOKIE_V116_MARINA?.stepNPCs(1/30);stepStreetTraffic(1/30);}return true;},
     civilianQA:()=>/[?&]pilotQA=1(?:&|$)/.test(window.location.search)?{
       actors:npcActors.map(n=>({id:n.id,name:n.name,role:window.ROOKIE_CIVILIANS?.roleFor(n)||null,
@@ -47622,12 +52249,22 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
     districtAt:(x,y)=>districtAt(x,y)?.id||'precinct-campus',
     travelStory:(map,x,y)=>story?.travel(map,x,y)||false,
     legacyLocation:(map,x,y)=>story?.locate(map,x,y)||null,
-    storyRoom:()=>story?.room()||null,
+    islandAtlas:stage=>island?.worldMap(stage,roadPavement().all,H.worldV115.areas()),
+    cruiserPosition:()=>cruiser?.position(),
+    storyRoom:()=>cityInteriors?.current()?.room.id||story?.room()||null,
+    comedyQA:()=>drivingQA?H.comedyCampaign?.qa():null,
+    stageComedyQA:id=>drivingQA&&H.comedyCampaign?.stageAdventure(id),
+    livingWorldQA:()=>drivingQA&&H.livingWorld?{...H.livingWorld.qa(),
+      routines:ambientRoutes.filter(a=>a.pause>0&&a.routine).map(a=>({id:a.id,...a.routine}))}:null,
+    stageCityCallQA:id=>drivingQA&&H.livingWorld?.stage(id),
+    cityInteriorQA:()=>drivingQA?{rooms:cityInteriors?.inspection(),active:cityInteriors?.current()&&{
+      id:cityInteriors.current().room.id,position:{...cityInteriors.current().position},layout:cityInteriors.current().interior}}:null,
     legacyManifest:()=>/[?&]pilotQA=1(?:&|$)/.test(window.location.search)?Object.fromEntries(Object.entries(MAPS).map(([id,m])=>[id,{indoor:!!m.indoor,spots:m.spots.map(s=>({id:s.id,to:s.to,label:s.label})),npcs:m.npcs.map(n=>({name:n.name,talk:n.talk}))}])):null,
     storyQA:()=>/[?&]pilotQA=1(?:&|$)/.test(window.location.search)?story?.qa():null,
     open,close,isOpen:()=>campus.open,
     openAt:(x,y,z=1.1)=>{
       if(!Number.isFinite(x)||!Number.isFinite(y)||blocked(x,y))return false;
+      cityInteriors?.reset();
       open();if(!campus.open)return false;
       campus.x=x;campus.y=y;campus.zoom=clamp(z,.35,2.5);campus.autoZoom=true;campus.follow=true;
       campus.camX=x-tw/(2*campus.zoom);campus.camY=y-th/(2*campus.zoom);
@@ -47658,15 +52295,76 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
   // Three native display vehicles sit inside solid building/garage footprints.
   // Keep those structures intact; only publicly reachable parked cars move.
   for(const b of parkedBodies){b.sheltered=blocked(b.x,b.y,4,true,true,true);if(!b.sheltered)movableParked.push(b);}
-  if(window.ROOKIE_MAIN_CITY_ACTIVE)H.cityCollisions=window.ROOKIE_WILD_ARCADE?.create({qa:/[?&]pilotQA=1(?:&|$)/.test(location.search),debug:/[?&]collisionDebug=1(?:&|$)/.test(location.search),unit:()=>cruiser?.physicsBody(),fleet:()=>streetTraffic,parked:()=>movableParked,
-    blocked:(x,y,angle,b)=>{const c=Math.cos(angle),s=Math.sin(angle),l=(b.length||86)/2-8,w=(b.width||38)/2-8;for(const lx of [-l,-l/2,0,l/2,l])for(const ly of [-w,0,w])if(blocked(x+lx*c-ly*s,y+lx*s+ly*c,8,true,true,true))return true;return false;},
+  if(window.ROOKIE_MAIN_CITY_ACTIVE)H.cityCollisions=window.ROOKIE_WILD_ARCADE?.create({qa:/[?&]pilotQA=1(?:&|$)/.test(location.search),get debug(){return drivingOverlay;},unit:()=>cruiser?.physicsBody(),fleet:()=>streetTraffic,parked:()=>movableParked,
+    blocked:(x,y,angle,b)=>{if(b.id==='precinct-unit-9')return cruiser.groundBlocked(x,y,angle);const c=Math.cos(angle),s=Math.sin(angle),l=(b.length||86)/2-8,w=(b.width||38)/2-8;for(const lx of [-l,-l/2,0,l/2,l])for(const ly of [-w,0,w])if(blocked(x+lx*c-ly*s,y+(lx*s+ly*c)*(b.collisionScaleY||1),8,true,true,true))return true;return false;},
     release:c=>trafficRouter?.release(c),rejoin:c=>trafficRouter?.rejoin(c),reenter:c=>trafficRouter?.reenter(c),
-    impact:(e,a,b)=>{a.impactJolt=b.impactJolt=Math.min(1,e.closing/180);if(a.id==='precinct-unit-9'||b.id==='precinct-unit-9')cruiser?.vehicleImpact();}
+    impact:(e,a,b)=>{
+      a.impactJolt=b.impactJolt=Math.min(1,e.closing/180);
+      if(a.id==='precinct-unit-9'||b.id==='precinct-unit-9'){
+        const first=a.id==='precinct-unit-9',sign=first?-1:1;
+        cruiser?.vehicleImpact({...e,normal:{x:e.nx*sign,y:e.ny*sign}},first?e.damageA:e.damageB);
+      }else{
+        H.cityAudio?.vehicleEvent?.('impact',e.closing,e);
+        H.livingWorld?.reportImpact(e);
+      }
+      H.pursuit?.impact(e,a,b);
+    }
+  });
+  if(window.ROOKIE_MAIN_CITY_ACTIVE)H.comedyCampaign=window.ROOKIE_COMEDY_CAMPAIGN?.({
+    H,host:modal,player:()=>campus,goal:()=>story?.objective(),blocked,clearInput,
+    driving:()=>campus.open&&!!cruiser?.active(),cameraState,frameCamera,restoreCamera,
+    bystander:at=>ambientRoutes.find(n=>n.id.startsWith('ambient:')&&!n.storyInterior&&Math.hypot(n.x-at.x,n.y-at.y)<170),
+    road:(x,y)=>roadPavement().all.some(r=>insideRect(x,y,r)),
+    free:()=>campus.open&&!!state.connectedEvents?.precinctParkingEncounter&&!cruiser?.active()&&
+      !cityInteriors?.current()&&!interiorRoom(campus.x,campus.y)&&!story?.room()&&
+      !H.academy.active()&&!H.outbreak.active()&&!H.profiles.isOpen()&&!H.campaignScenes?.active()&&
+      !window.ROOKIE_V116_HUD?.blocked()&&!window.ROOKIE_PARKING_ENCOUNTER?.locked()&&!H.pursuit?.inspect().phase&&!csActive,
+    inside:(x,y)=>interiorRoom(x,y)||story?.roomAt(x,y),
+    visible:a=>a.x>campus.camX-130&&a.x<campus.camX+tw/campus.zoom+130&&a.y>campus.camY-130&&a.y<campus.camY+th/campus.zoom+130,
+    state:()=>state,save:()=>H.save()
+  });
+  if(window.ROOKIE_MAIN_CITY_ACTIVE)H.livingWorld=window.ROOKIE_HARBOR_WORLD_FACTORY?.({
+    H,host:modal,player:()=>campus,open:()=>campus.open&&!H.academy.active()&&!H.outbreak.active(),
+    indoor:()=>cityInteriors?.current(),rooms:()=>cityInteriors?.inspection()||[],enterHidden:name=>cityInteriors.enterHidden(name),indoorBlocked:(x,y,r)=>cityInteriors.blocked(x,y,r),
+    driving:()=>!!cruiser?.active(),clearInput,saveState:()=>state,save:()=>H.save(),
+    time:phaseOfDay,
+    area:({x,y}=campus)=>{
+      const at=window.ROOKIE_V127_CITY?.location(x,y);
+      if(at==='COAST PARK')return 'coast-park';
+      if(x>=0&&x<2400&&y<1900)return 'precinct';
+      const district=districtAt(x,y)?.id||'precinct';
+      if(district==='residential')return 'maple';
+      if(district==='waterfront'||district==='south')return 'southbay';
+      return district;
+    },
+    sceneAnchors:()=>ambientRoutes.filter(a=>a.id.startsWith('ambient:')),
+    anchorClear:a=>!blocked(a.x,a.y,15,true,false,true)&&!interiorRoom(a.x,a.y)&&!story?.roomAt(a.x,a.y)&&
+      !roadPavement().all.some(r=>insideRect(a.x,a.y,r)),
+    available:()=>{
+      const objective=story?.objective();
+      return campus.open&&!H.academy.active()&&!H.outbreak.active()&&!H.profiles.isOpen()&&!priorOverlay()&&!csActive&&
+        !cityInteriors?.current()&&!interiorRoom(campus.x,campus.y)&&!story?.room()&&!story?.blocked()&&!story?.activity()&&
+        !H.campaignScenes?.active()&&!H.speech?.current()&&!window.ROOKIE_COMIC?.modalActive()&&
+        !H.comedyCampaign?.occupied()&&!H.pursuit?.inspect().phase&&!window.ROOKIE_PARKING_ENCOUNTER?.locked()&&
+        !window.ROOKIE_V116_HUD?.blocked()&&(!objective||Math.hypot(objective.x-campus.x,objective.y-campus.y)>145);
+    }
+  });
+  if(window.ROOKIE_MAIN_CITY_ACTIVE)H.pursuit=window.ROOKIE_PURSUIT_FACTORY?.({
+    H,host:modal,player:()=>campus,cruiser,fleet:()=>streetTraffic,blocked,release:c=>trafficRouter?.release(c),
+    respond:(target,contain)=>trafficRouter?.respond(target,contain),
+    clearResponse:()=>trafficRouter?.clearResponse(),support:()=>trafficRouter?.support(),
+    district:c=>districtAt(c.x,c.y)?.map.name||'Precinct 9',
+    saveState:()=>state,save:()=>H.save(),
+    available:()=>campus.open&&!H.livingWorld?.engaged()&&!priorOverlay()&&!H.profiles.isOpen()&&!H.academy.active()&&!H.outbreak.active()&&
+      !H.campaignScenes?.active()&&!story?.blocked()&&!story?.activity()&&!window.ROOKIE_PARKING_ENCOUNTER?.locked()&&!window.ROOKIE_V116_HUD?.blocked()
   });
   if(window.ROOKIE_MAIN_CITY_ACTIVE)H.cityAudio=window.ROOKIE_CITY_AUDIO_FACTORY?.({
-    context:()=>AC,unlock:ensureAudio,gain:avSfxGain,player:()=>campus,traffic:()=>streetTraffic,vehicle:()=>cruiser?.audioState(),
+    introSurf:()=>H.campaignScenes?.opening()?.surfLevel(),
+    introSurfOffset:()=>H.campaignScenes?.opening()?.surfOffset?.(),
+    introAmbience:()=>H.campaignScenes?.opening()?.ambience?.(),
+    pursuit:()=>H.pursuit?.music(),context:()=>AC,unlock:ensureAudio,gain:avSfxGain,player:()=>campus,traffic:()=>streetTraffic,vehicle:()=>cruiser?.audioState(),
     allowed:()=>campus.open&&!H.profiles.isOpen()&&!H.academy.active()&&!H.outbreak.active(),
-    environment:()=>{const park=window.ROOKIE_V127_CITY?.parkBounds;return{zone:park&&campus.x>=park.x&&campus.x<park.x+park.w&&campus.y>=park.y&&campus.y<park.y+park.h?'forest':campus.y>=3800?'coast':'city',indoors:!!interiorRoom(campus.x,campus.y)||!!story?.room()||!!window.ROOKIE_V116_MARINA?.interiorAt(campus.x,campus.y),paused:priorOverlay()||!!csActive||!!window.ROOKIE_V116_HUD?.blocked()||!!window.ROOKIE_PARKING_ENCOUNTER?.locked(),dialogue:!!H.speech?.current()};},
+    environment:()=>{const park=window.ROOKIE_V127_CITY?.parkBounds;return{zone:park&&campus.x>=park.x&&campus.x<park.x+park.w&&campus.y>=park.y&&campus.y<park.y+park.h?'forest':campus.y>=3800||island?.nearCoast(campus.x,campus.y)?'coast':'city',indoors:!!cityInteriors?.current()||!!interiorRoom(campus.x,campus.y)||!!story?.room()||!!window.ROOKIE_V116_MARINA?.interiorAt(campus.x,campus.y),paused:priorOverlay()||!!csActive||!!window.ROOKIE_V116_HUD?.blocked()||!!window.ROOKIE_PARKING_ENCOUNTER?.locked(),dialogue:!!H.speech?.current()};},
     surface:()=>{
       const x=campus.x,y=campus.y,marina=window.ROOKIE_V116_MARINA;
       if(marina?.interiorAt(x,y)?.kind==='bait'||marina?.arrivalDecks.some(r=>x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h)||marina?.piers.some(px=>x>=px&&x<px+90&&y>=3800&&y<4100)||x>=2800&&x<4240&&y>=4104&&y<4174||x>=3560&&x<3620&&y>=4174&&y<4294)return 'wood';
@@ -47674,6 +52372,13 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
       const city=window.ROOKIE_V127_CITY,park=city?.parkBounds;if(park&&x>=park.x&&x<park.x+park.w&&y>=park.y&&y<park.y+park.h)return 'grass';
       if(links.some(r=>x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h))return 'pavement';
       const d=districtAt(x,y);if(d){let kind=city?.colorKind(d.map.base||'#729763');for(const r of d.map.ground||[])if(x>=d.x+r.x&&x<d.x+r.x+r.w&&y>=d.y+r.y&&y<d.y+r.y+r.h)kind=city?.colorKind(r.c);return kind==='grass'?'grass':'pavement';}
+      // IC-002 (Dec 13, 2026): outside the districts the footstep oracle
+      // never consulted the island module, so the
+      // fortress dirt road played pavement steps. Consult it for dirt only
+      // (the oracle's x,y are already world coordinates, the frame island.surface
+      // uses); every other surface falls through to
+      // the existing rules unchanged. 'earth' maps to footstep_dirt_recorded.
+      if(window.ROOKIE_ISLAND?.surface(x,y)==='dirt')return 'earth';
       return y>3880?'sand':'pavement';
     }
   });
@@ -47729,18 +52434,19 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
  * No additional cutscene scheduler, dialogue engine, world or animation loop. */
 (function connectedCampaign(o){
  'use strict';const {H,api,campus}=o,originalPlay=csPlay,originalRun=csRunStep,originalBuild=buildIntroSteps;
- let scene=null,owner=null,replay=false,snapshot=null,pan=null,worldCamera=false,beat=null,presenting=false,starts=0,trafficOffset=null,planning=false;
+ let scene=null,owner=null,replay=false,snapshot=null,pan=null,worldCamera=false,beat=null,presenting=false,starts=0;
+ const introChoice=new URLSearchParams(location.search).get('intro'),classic=introChoice==='classic';
+ const originalMist=introChoice==='mist-original';
+ const mist=originalMist?window.ROOKIE_HARBOR_MIST_ORIGINAL?.():window.ROOKIE_HARBOR_MIST?.();
+ const noir=window.ROOKIE_NOIR_MENU;
+ let startupMenu=false,menuCamera=null,menuLane=null;
  const trace=[],names={jay:'JAY',rosa:'ROSA',kaleb:'KALEB',gigi:'GIGI',lingling:'LINGLING'};
  const actorRefs={officer:{},brooks:{},driver:{}};
  let commandFrame=null;
  const originalStages={locker:introStageLocker,briefing:introStageBriefing,corridor:introStageCorridor,officer:introOfficerIn};
- const trafficVehicle={id:'story-traffic-sedan',kind:'civilian',color:'#a66852',length:78,width:38,parked:true,angle:0,cos:1,sin:0,dir:'right'};
  function record(event,detail={}){trace.push({event,profile:H.profiles.current(),beat,world:'harbor-main',...detail});if(trace.length>140)trace.shift();}
  function safe(p){if(!api.test.blocked(p.x,p.y,12,true,false,true))return p;for(let r=8;r<=96;r+=8)for(const [dx,dy]of [[r,0],[-r,0],[0,r],[0,-r]])if(!api.test.blocked(p.x+dx,p.y+dy,12,true,false,true))return{x:p.x+dx,y:p.y+dy};throw Error('No clear opening position: '+JSON.stringify(p));}
- const locate=(map,x,y)=>{const p=api.legacyLocation(map,x,y);return p&&trafficOffset&&map===TS.map?{x:p.x+trafficOffset.x,y:p.y+trafficOffset.y}:p;};
- function planTraffic(){if(trafficOffset)return true;const graph=o.streetGraph();if(!graph)return false;planning=true;try{const anchor=api.legacyLocation(TS.map,TS.sedan.x,TS.sedan.y),choices=[];for(const id of graph.live){const l=graph.legs[id];if(Math.abs(l.angle)>.05||l.path.length<420)continue;const first=l.path.points[0],distance=Math.max(170,Math.min(l.path.length-100,anchor.x-first.x)),p=window.ROOKIE_CITY_TRAFFIC.pose(l.path,distance);choices.push({p,score:Math.hypot(p.x-anchor.x,p.y-anchor.y)});}choices.sort((a,b)=>a.score-b.score);
-   for(const {p}of choices){let clear=true;for(const cx of [p.x,p.x-148])for(const dx of [-40,-20,0,20,40])for(const dy of [-16,0,16])if(api.test.blocked(cx+dx,p.y+dy,9,true,true,true))clear=false;if(!clear)continue;trafficOffset={x:p.x-anchor.x,y:p.y-anchor.y};record('traffic-location',{sedan:p,offset:trafficOffset});return true;}return false;
-  }finally{planning=false;}}
+ const locate=(map,x,y)=>api.legacyLocation(map,x,y);
  function stage(name,p){beat=name;pan=null;const q=safe(p);state.map='station';state.inCar=false;player.x=q.x-o.STX-player.w/2;player.y=q.y-o.STY-player.h/2;player.moving=false;campus.x=q.x;campus.y=q.y;campus.dir=player.dir;campus.moved=false;record('stage',{position:q});}
  function stageNative(name,fn){fn();stage(name,{x:o.STX+player.x+player.w/2,y:o.STY+player.y+player.h/2});}
  introStageDawn=()=>stage('dawn',{x:3585,y:4140});
@@ -47753,16 +52459,30 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
  const oldDawnStart=dawnPlatesStart,oldDawnEnd=dawnPlatesEnd;
  dawnPlatesStart=function(){if(!scene)return oldDawnStart();csPlate.on=false;};
  dawnPlatesEnd=function(){pan=null;if(!scene)return oldDawnEnd();csPlate.on=false;};
- function sourceSteps(isReplay){return originalBuild(isReplay).map(st=>{if(st.t!=='say')return st;const stale=st.lines.some(l=>l[1].includes('Case 001 \u2014 The Missing Drive'));
+ function sourceSteps(isReplay){return originalBuild(isReplay).filter(st=>st.t!=='music').map(st=>{if(st.t!=='say')return st;const stale=st.lines.some(l=>l[1].includes('Case 001 \u2014 The Missing Drive'));
    const lines=stale?[H.caper.openingWelcome(),['SGT. BROOKS','Meet me in the briefing room. Look for the gold marker when you’re ready.']]:st.lines.filter(l=>!l[1].includes("A drive isn't where")&&!l[1].startsWith('Start there. Tell me'));
    const profile=H.profiles.current();
    return{...st,lines:lines.map(([speaker,text,button,metadata])=>[
     speaker==='JAY'?names[profile]:speaker,text.replace('tap INTERACT','tap Action'),button,
     speaker==='JAY'?{speakerId:profile}:speaker==='PAPI'?{speakerId:'jay'}:metadata
    ])};});}
- function begin(id){if(!api.isOpen()||H.academy.active()||H.outbreak.active())return false;scene=id;owner=state;pan=null;beat=id==='intro'?'opening':id;record('begin',{id});document.body.classList.add('connected-cinematic');o.clearInput();return true;}
- function finish(){const id=scene;restoreCommandFrame();scene=null;pan=null;worldCamera=false;document.body.classList.remove('connected-cinematic');H.caper.presenting=presenting;
-  if(owner===state){if(id==='intro'&&!replay){state.intro={done:true,playing:false,setupApplied:true};state.connectedEvents={...state.connectedEvents,firstShiftComplete:true};}campus.follow=snapshot?.campus.follow??true;campus.zoom=snapshot?.campus.zoom||.9;campus.moved=false;o.clearInput();H.mainCity?.save();}record('finish',{id,replay});snapshot=null;owner=null;replay=false;}
+ function begin(id){if(!api.isOpen()||H.academy.active()||H.outbreak.active())return false;scene=id;owner=state;pan=null;beat=id==='intro'?'opening':id;record('begin',{id});document.body.classList.add('connected-cinematic');o.clearInput();if(id==='intro')H.campaignMusic?.startIntro();return true;}
+ function showMenu(){
+  if(!noir?.enabled||!mist?.settle||H.academy.active()||H.outbreak.active())return false;
+  startupMenu=true;menuCamera??=o.cameraState?.();
+  mist.settle();noir.show();return true;
+ }
+ function dismissMenu(){
+  if(!mist?.idling?.())return;
+  mist.stop();
+  if(menuCamera)o.restoreCamera?.(menuCamera);
+  menuCamera=null;o.clearInput();H.campaignMusic?.sync();
+ }
+ function finish(){const id=scene,hadMist=mist?.active(),natural=mist?.finished();document.body.classList.remove('harbor-mist-active');restoreCommandFrame();scene=null;pan=null;worldCamera=false;document.body.classList.remove('connected-cinematic');H.caper.presenting=presenting;
+  if(hadMist)H.campaignMusic?.sync();
+  if(owner===state){if(id==='intro'&&!replay){state.intro={done:true,playing:false,setupApplied:true};state.connectedEvents={...state.connectedEvents,firstShiftComplete:true};}campus.follow=snapshot?.campus.follow??true;campus.zoom=snapshot?.campus.zoom||.9;if(hadMist&&!replay)o.restoreCamera?.({x:campus.x,y:campus.y,zoom:campus.zoom,follow:true,autoZoom:snapshot?.campus.autoZoom??true});campus.moved=false;o.clearInput();H.mainCity?.save();}
+  if(hadMist&&!showMenu()){mist.stop();if(natural)queueMicrotask(()=>H.mainCity?.openNative('menu'));}
+  record('finish',{id,replay});snapshot=null;owner=null;replay=false;}
  csPlay=function(id,steps,done){if(!api.isOpen()||H.academy.active()||H.outbreak.active())return originalPlay.apply(this,arguments);if(csActive)return false;begin(id);return originalPlay(id,steps,function(){try{done?.();}finally{finish();}});};
  function restoreCommandFrame(){
   if(!commandFrame)return;
@@ -47815,29 +52535,51 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
   const moves=route.map(p=>({...st,x:a.x+(p.x-from.x),y:a.y+(p.y-from.y),connectedPath:true}));record('walk',{who:st.who,from,target,waypoints:route});csScript.splice(csIdx,0,...moves.slice(1));return moves[0];
  }
  function progressed(s){return !!(s.closed||s.intro?.setupApplied||s.caper?.orientation||s.caper?.briefed||s.caper?.complete||Object.keys(s.caper?.clues||{}).length||Object.keys(s.evidence||{}).length||Object.keys(s.statements||{}).length||Object.keys(s.findings||{}).some(k=>s.findings[k])||Object.values(s.camp||{}).some(c=>c.done||c.brief)||Object.values(s.gear?.where||{}).some(v=>v==='inv'||v==='equipped')||s.cs?.traffic?.outcomeApplied||s.cs?.traffic?.stage&&s.cs.traffic.stage!=='idle'||s.chapter);}
- function start(isReplay=false){if(scene||csActive||H.profiles.isOpen()||H.academy.active()||H.outbreak.active()||H.speech.current())return false;if(o.cruiser?.active()){toast('Step out of Unit 9 first, then replay the intro');return false;}closeMenuPage();closeInvPage();closeMap();if(!api.isOpen())H.mainCity?.resume();if(!api.isOpen())return false;
-  introActorsHide();snapshot={map:state.map,x:player.x,y:player.y,dir:player.dir,uniform:state.uniform,inCar:state.inCar,campus:{x:campus.x,y:campus.y,dir:campus.dir,zoom:campus.zoom,follow:campus.follow}};replay=isReplay;presenting=!!H.caper.presenting;H.caper.presenting=true;ensureAudio();if(!isReplay){state.intro={done:false,playing:true,setupApplied:false};H.mainCity.save();}starts++;return csPlay('intro',sourceSteps(isReplay),null);
+ function start(isReplay=false,forceDialogue=false){if(window.__rookieDialogueReset){window.__rookieDialogueReset=false;forceDialogue=true;}if(scene||csActive||H.profiles.isOpen()||H.academy.active()||H.outbreak.active()||H.speech.current())return false;if(o.cruiser?.active()){toast('Step out of Unit 9 first, then replay the intro');return false;}closeMenuPage();closeInvPage();closeMap();if(!api.isOpen())H.mainCity?.resume();if(!api.isOpen())return false;
+  introActorsHide();snapshot={map:state.map,x:player.x,y:player.y,dir:player.dir,uniform:state.uniform,inCar:state.inCar,campus:{x:campus.x,y:campus.y,dir:campus.dir,zoom:campus.zoom,follow:campus.follow,autoZoom:campus.autoZoom,camX:campus.camX,camY:campus.camY}};replay=isReplay;presenting=!!H.caper.presenting;H.caper.presenting=true;ensureAudio();if(!isReplay){state.intro={done:false,playing:true,setupApplied:false};H.mainCity.save();}starts++;
+  if(forceDialogue||classic||!mist)return csPlay('intro',sourceSteps(isReplay),null);
+  mist.start();document.body.classList.add('harbor-mist-active');
+  return csPlay('intro',[{t:'wait',dur:mist.duration??50},{t:'call',fn:isReplay?introRestore:introApplySetup}],null);
  }
- function maybeStart(){if(!api.isOpen()||H.profiles.isOpen()||scene||csActive||H.speech.current())return;const s=state;s.intro=s.intro||{done:false,playing:false,setupApplied:false};if(s.intro.done)return;
+ function maybeStart(){if(!api.isOpen()||H.profiles.isOpen()||scene||csActive||H.speech.current())return;const s=state;s.intro=s.intro||{done:false,playing:false,setupApplied:false};if(s.intro.done){if(!startupMenu){startupMenu=true;showMenu();}return;}
   if(s.intro.playing){owner=state;introApplySetup();s.intro={done:true,playing:false,setupApplied:true};s.connectedEvents={...s.connectedEvents,firstShiftComplete:true};owner=null;H.mainCity.save();record('recovered');return;}
   if(progressed(s)){s.intro={done:true,playing:false,setupApplied:true};H.mainCity.save();record('existing-progress-preserved');return;}start(false);
  }
  function orient(){H.mainCity?.resume();maybeStart();return true;}
  function actors(){if(!api.isOpen())return[];const list=[];if(scene==='intro')for(const [id,a]of Object.entries(INTRO_ACTORS))if(a.on)list.push(Object.assign(actorRefs[id],{...a,id:'opening:'+id,x:a.x+o.STX,y:a.y+o.STY,moving:a.walking,distance:a.walkPhase*22,openingActor:true,source:a}));
-  if(['encounter','arrival','outcome'].includes(tsStage())&&(csDriver.on||tsStage()==='encounter')){const a=tsDriverPos(),raw=locate(TS.map,a.x,a.y),p=raw&&safe(raw);if(p)list.push(Object.assign(actorRefs.driver,{id:'traffic:driver',name:'DANA COLE',...p,dir:a.dir,moving:csDriver.walking,distance:csDriver.walkPhase*22,openingActor:true,source:a,role:'office_worker',hat:false,color:'#a34a3a'}));}return list;}
- function syncTraffic(){if(!planTraffic())return;if(!scene&&!csActive){if(tsStage()==='arrival'){tsHandoff();record('traffic-recovered',{stage:'encounter'});}else if(tsStage()==='outcome'){applyTrafficOutcome();record('traffic-recovered',{stage:'done'});}}
-  for(let i=o.worldSpots.length-1;i>=0;i--)if(o.worldSpots[i].campaignTraffic)o.worldSpots.splice(i,1);const start=o.worldSpots.find(s=>s.nativeId==='trafficStop');if(start){Object.assign(start,locate(TS.map,TS.sedan.x,TS.sedan.y-42));start.campaignHidden=tsStage()!=='idle';}if(tsStage()!=='encounter')return;for(const sp of TS_SPOTS){const p=safe(locate(TS.map,sp.x,sp.y));if(p)o.worldSpots.push({...sp,...p,id:'campaign:'+sp.id,nativeId:sp.id,nativeMap:TS.map,nativeX:sp.x,nativeY:sp.y,campaignTraffic:true});}}
- function vehicles(){if(planning||!trafficOffset||!api.isOpen()||tsStage()==='done')return[];const p=locate(TS.map,TS.sedan.x,TS.sedan.y);if(!p)return[];Object.assign(trafficVehicle,p);return[trafficVehicle];}
- function abort(){if(replay&&owner===state)introRestore();restoreCommandFrame();csStopAll();introActorsHide();scene=null;pan=null;document.body.classList.remove('connected-cinematic');H.caper.presenting=presenting;snapshot=null;owner=null;replay=false;record('cancel');}
- function tick(dt){if(!scene){syncTraffic();return;}if(owner!==state||!csActive){abort();return;}const x=campus.x,y=campus.y;updateCutscene(dt);if(!scene||commandFrame)return;const raw=locate(state.map,player.x+player.w/2,player.y+player.h/2),p=raw&&(scene.startsWith('traffic')?safe(raw):raw);if(p){campus.x=p.x;campus.y=p.y;campus.dir=player.dir;campus.moved=!!player.moving;const distance=Math.hypot(p.x-x,p.y-y);if(campus.moved&&distance<30)campus.stride+=distance*.055;}syncTraffic();}
- function camera(){if(!scene)return null;if(pan){const u=Math.min(1,Math.max(0,(performance.now()-pan.start)/pan.dur)),t=u*u*(3-2*u);return{x:pan.from[0]+(pan.to[0]-pan.from[0])*t,y:pan.from[1]+(pan.to[1]-pan.from[1])*t,zoom:pan.zoom,ease:6};}if(csCam.on){const p=worldCamera?{x:csCam.cx,y:csCam.cy}:locate(state.map,csCam.cx,csCam.cy);if(p)return{...p,zoom:csCam.zoom,ease:6};}return{x:campus.x,y:campus.y,zoom:campus.zoom,ease:9};}
+  return list;}
+ const menuVehicle={id:'menu-marina-sedan',kind:'civilian',color:'#697989',length:78,width:38,parked:true,angle:0,cos:1,sin:0,dir:'right'};
+ const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+ function menuVehicles(){
+  if(reducedMotion.matches)return [];
+  if(!menuLane){
+   const graph=o.streetGraph();if(!graph)return [];
+   menuLane=graph.live.map(id=>graph.legs[id]).filter(leg=>leg.path.length>160)
+    .map(leg=>{const p=window.ROOKIE_CITY_TRAFFIC.pose(leg.path,leg.path.length/2);return {leg,score:Math.hypot(p.x-5320,p.y-3650)};})
+    .sort((a,b)=>a.score-b.score)[0]?.leg;
+  }
+  if(!menuLane)return [];
+  const span=menuLane.path.length,t=(performance.now()/1000)%(span/33+8);
+  const distance=t*33;if(distance<23||distance>span-23)return [];
+  const {x,y,angle}=window.ROOKIE_CITY_TRAFFIC.pose(menuLane.path,distance);
+  const cos=Math.cos(angle),sin=Math.sin(angle);
+  Object.assign(menuVehicle,{x,y,angle,cos,sin,dir:Math.abs(cos)>Math.abs(sin)?(cos>0?'right':'left'):(sin>0?'down':'up')});
+  return [menuVehicle];
+ }
+ function vehicles(){return mist?.idling?.()?menuVehicles():[];}
+ function abort(){mist?.stop();document.body.classList.remove('harbor-mist-active');if(replay&&owner===state)introRestore();restoreCommandFrame();csStopAll();introActorsHide();scene=null;pan=null;document.body.classList.remove('connected-cinematic');H.caper.presenting=presenting;snapshot=null;owner=null;replay=false;record('cancel');}
+ function tick(dt){if(!scene)return;if(owner!==state||!csActive){abort();return;}if(mist?.active()){
+   const advance=mist.tick(dt,H.cityAudio?.introSurfTime(),H.campaignMusic?.position());
+   updateCutscene(advance??dt);H.campaignMusic?.sync();return;
+  }const x=campus.x,y=campus.y;updateCutscene(dt);if(!scene||commandFrame)return;const raw=locate(state.map,player.x+player.w/2,player.y+player.h/2),p=raw&&(scene.startsWith('traffic')?safe(raw):raw);if(p){campus.x=p.x;campus.y=p.y;campus.dir=player.dir;campus.moved=!!player.moving;const distance=Math.hypot(p.x-x,p.y-y);if(campus.moved&&distance<30)campus.stride+=distance*.055;}}
+ function camera(){if(!scene){const nm=window.ROOKIE_NOIR_MENU;return nm&&nm.isOpen()&&nm.camera?nm.camera():null;}if(pan){const u=Math.min(1,Math.max(0,(performance.now()-pan.start)/pan.dur)),t=u*u*(3-2*u);return{x:pan.from[0]+(pan.to[0]-pan.from[0])*t,y:pan.from[1]+(pan.to[1]-pan.from[1])*t,zoom:pan.zoom,ease:6};}if(csCam.on){const p=worldCamera?{x:csCam.cx,y:csCam.cy}:locate(state.map,csCam.cx,csCam.cy);if(p)return{...p,zoom:csCam.zoom,ease:6};}return{x:campus.x,y:campus.y,zoom:campus.zoom,ease:9};}
  startIntro=isReplay=>start(!!isReplay);window.ROOKIE.cutscene.startIntro=startIntro;window.ROOKIE.cutscene.play=csPlay;const oldSkip=H.skipIntro;H.skipIntro=()=>scene?skipCutscene():oldSkip();
- H.mainOpening=Object.freeze({start,maybeStart,orient,active:()=>scene==='intro',inspect:()=>({active:scene==='intro',starts,beat,source:'First Shift',trace:trace.slice()})});
+ H.mainOpening=Object.freeze({start,startDialogue:isReplay=>start(!!isReplay,true),maybeStart,orient,dismissMenu,active:()=>scene==='intro',inspect:()=>({active:scene==='intro',starts,beat,source:classic?'First Shift':originalMist?'Harbor Mist Mystery (previous cut)':'Harbor Mist Mystery',cinematic:mist?.active()?mist.inspect():null,trace:trace.slice()})});
  H.commandBeat=commandBeat;
- H.campaignScenes=Object.freeze({active:()=>!!scene,suspend:()=>{if(scene){snapshot=null;replay=false;abort();}},tick,camera,actors,vehicles,resolve:name=>{const n=String(name).toUpperCase();const staged=commandFrame?.actor&&n===(scene==='command-ortiz'?'FOREMAN ORTIZ':'SGT. BROOKS')?commandFrame.actor:null;const a=staged||actors().find(a=>n===a.name.toUpperCase()||n.startsWith(a.name.toUpperCase()+' — '));return a?{ref:a,kind:'connected'}:null;},vehicleBlocks:(x,y,r)=>vehicles().some(v=>Math.max(0,Math.abs(x-v.x)-v.length/2)**2+Math.max(0,Math.abs(y-v.y)-v.width/2)**2<r*r),suppress:a=>!a.openingActor&&scene==='intro'&&INTRO_ACTORS.brooks.on&&/SGT\.?\s*BROOKS/i.test(a.name||''),drawActor:a=>{if(!a.openingActor)return false;if(!window.ROOKIE_CIVILIANS?.draw(g,a))o.paintActor(a);return true;},startTraffic:(sp,dispatch)=>{if(scene||H.speech.current()||!planTraffic())return false;if(tsStage()!=='idle'){dispatch();return true;}const p=locate(TS.map,TS.unit.x,TS.unit.y);if(!p||!o.cruiser.stageForScene({...p,angle:0})){record('traffic-staging-blocked',{point:p});toast('Move clear of the traffic-stop staging area first.');return false;}dispatch();return true;},inspect:()=>({scene,beat,starts,world:'harbor-main',trace:trace.slice()})});
+ H.campaignScenes=Object.freeze({active:()=>!!scene,suspend:()=>{if(scene){snapshot=null;replay=false;abort();}},tick,camera,opening:()=>(mist?.active()||mist?.idling?.())?mist:null,actors,vehicles,resolve:name=>{const n=String(name).toUpperCase();const staged=commandFrame?.actor&&n===(scene==='command-ortiz'?'FOREMAN ORTIZ':'SGT. BROOKS')?commandFrame.actor:null;const a=staged||actors().find(a=>n===a.name.toUpperCase()||n.startsWith(a.name.toUpperCase()+' — '));return a?{ref:a,kind:'connected'}:null;},vehicleBlocks:(x,y,r)=>vehicles().some(v=>Math.max(0,Math.abs(x-v.x)-v.length/2)**2+Math.max(0,Math.abs(y-v.y)-v.width/2)**2<r*r),suppress:a=>!a.openingActor&&scene==='intro'&&INTRO_ACTORS.brooks.on&&/SGT\.?\s*BROOKS/i.test(a.name||''),drawActor:a=>{if(!a.openingActor)return false;if(!window.ROOKIE_CIVILIANS?.draw(g,a))o.paintActor(a);return true;},startTraffic:()=>false,inspect:()=>({scene,beat,starts,world:'harbor-main',trace:trace.slice()})});
 })
 ;
-  if(window.ROOKIE_MAIN_CITY_ACTIVE)campaignFactory?.({H,api,campus,STX,STY,worldSpots,npcActors,cruiser,clearInput,streetGraph:()=>trafficRouter?.graph,paintActor:a=>withOriginalContext(g,()=>drawPerson(a.x,a.y,a.color,a.hat,a.name,a.dir||'down',false,true,0,a.moving?a.distance/22:null))});
+  if(window.ROOKIE_MAIN_CITY_ACTIVE)campaignFactory?.({H,api,campus,STX,STY,worldSpots,npcActors,cruiser,clearInput,cameraState,restoreCamera,streetGraph:()=>trafficRouter?.graph,paintActor:a=>withOriginalContext(g,()=>drawPerson(a.x,a.y,a.color,a.hat,a.name,a.dir||'down',false,true,0,a.moving?a.distance/22:null))});
   const mainFactory=/* Main-world lifecycle, compiled in the existing engine scope. No new game loop. */
 (function connectedMain(o){
  'use strict';
@@ -47849,12 +52591,12 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
   if(isolated()||!api.isOpen()||H.speech.current())return false;
   save();return H.campaignScenes?.startTraffic(sp,dispatch)||false;
  }
- const panels=['familySelect','menuPage','mapOverlay','invPage','manualOverlay','tutOverlay','avOverlay','hcStoryOverlay','fade','lbTop','lbBot','csTitle','csCaption','btnSkipCs'];
+ const panels=['familySelect','menuPage','carModal','mapOverlay','invPage','manualOverlay','tutOverlay','avOverlay','hcStoryOverlay','fade','lbTop','lbBot','csTitle','csCaption','btnSkipCs'];
  const homes=new Map();
  function host(){document.body.classList.remove('main-activity-open');for(const id of panels){const el=document.getElementById(id);if(el&&el.parentNode!==document.getElementById('v115Campus')){if(!homes.has(el))homes.set(el,{parent:el.parentNode,next:el.nextSibling});document.getElementById('v115Campus').appendChild(el);}}}
  function suspend(){document.body.classList.add('main-activity-open');for(const [el,h]of homes){if(h.parent?.isConnected)h.parent.insertBefore(el,h.next?.parentNode===h.parent?h.next:null);}homes.clear();}
  function persist(){
-  if(!api.isOpen()||isolated()||H.campaignScenes?.active()||H.profiles.isOpen()||o.state()!==owner||H.profiles.current()!==profile)return;
+  if(!api.isOpen()||isolated()||H.campaignScenes?.active()||window.ROOKIE_NOIR_MENU?.isOpen()||H.profiles.isOpen()||o.state()!==owner||H.profiles.current()!==profile)return;
   const s=api.snapshot();o.state().connectedWorld={schema:1,worldId:'harbor-main',x:s.x,y:s.y,dir:s.dir,zoom:s.zoom};
  }
  const nativeSave=o.getSave();
@@ -47931,5 +52673,269 @@ H.connectedCruiser={install({campus,modal,blocked,actors,clearInput,roadContact}
  });
 })();
 
+
+/* ================================================================
+   PHASE 2 — PRECINCT PROTOTYPES (Loko, 2026-12-10). ISOLATED COPY ONLY.
+   Two opt-in prototypes, both confined to the precinct:
+   (1) SOFT NPC COLLISIONS — a gentle personal-space push-out between the
+       player and NPCs inside the station. Only the PLAYER is ever moved;
+       NPC posts and wandering paths are never touched. Inert everywhere
+       outside the precinct interior, and hard-gated off while Zombie
+       Outbreak or the Academy is active (separate modes). Disable with
+       ?softcollide=0.
+   (2) TEMPORARY PLAYER LOCATOR — a pulsing ring + chevron over Jay.
+       OFF by default. On only while ?locator=1 is in the address or the
+       L key is held. There is deliberately no permanent marker.
+   Removing this whole block removes both features completely.
+   ================================================================ */
+(function(){
+ 'use strict';
+ var H=window.HARBOR; if(!H||!H.family) return;
+ var qs=new URLSearchParams(location.search);
+ var SOFT=qs.get('softcollide')!=='0';
+ var LOCATOR_URL=qs.get('locator')==='1';
+ var R=27;                 /* personal-space distance, feet point to feet point */
+ var MAXSTEP=30;           /* push cap per pass; the push itself is the full penetration depth, so a walking or running player cannot tunnel through the bubble, and the axis-slide candidates below keep the contact a slide, not a wall */
+ var FRESH=500;            /* ms an observed actor position stays usable */
+
+ function modeOff(){ return !!(H.outbreak&&H.outbreak.active&&H.outbreak.active())||!!(H.academy&&H.academy.active&&H.academy.active()); }
+
+ /* ---- doorway zones, derived once from the station's own wall data ----
+    A bubble never applies to an actor standing in a doorway, so a door
+    gap can never be sealed by an NPC's personal space. */
+ var doorZones=null;
+ function buildDoorZones(){
+  var m=MAPS.station; if(!m||!m.walls) return [];
+  var zones=[];
+  function scan(horiz){
+   var lines={};
+   m.walls.forEach(function(r){ var key=horiz?(r.y+'|'+r.h):(r.x+'|'+r.w); (lines[key]=lines[key]||[]).push(r); });
+   Object.keys(lines).forEach(function(key){
+    var rs=lines[key].slice().sort(function(a,b){ return horiz?a.x-b.x:a.y-b.y; });
+    for(var i=0;i+1<rs.length;i++){
+     var a=rs[i],b=rs[i+1],g0=horiz?a.x+a.w:a.y+a.h,g1=horiz?b.x:b.y;
+     if(g1-g0>=30&&g1-g0<=84){
+      if(horiz) zones.push({x:g0-8,y:a.y-16,w:(g1-g0)+16,h:a.h+32});
+      else zones.push({x:a.x-16,y:g0-8,w:a.w+32,h:(g1-g0)+16});
+     }
+    }
+   });
+  }
+  scan(true); scan(false);
+  (m.spots||[]).forEach(function(s){ if(s.to) zones.push({x:s.x-30,y:s.y-20,w:60,h:44}); });
+  return zones;
+ }
+ function inDoorway(x,y){ /* station coords */
+  if(!doorZones) doorZones=buildDoorZones();
+  for(var i=0;i<doorZones.length;i++){ var z=doorZones[i]; if(x>=z.x&&x<=z.x+z.w&&y>=z.y&&y<=z.y+z.h) return true; }
+  return false;
+ }
+
+ /* ---- actor observation through the render pass ----
+   The connected campus paints station actors from legacy source points
+   while it temporarily sets state.map='station'; HARBOR.family.paint is
+   called with campus points directly. Recording both gives this
+   prototype a live, read-only view of NPC positions in the precinct —
+   it never writes to any NPC. */
+ var seen=new Map();
+ function note(key,x,y){ seen.set(key,{x:x,y:y,t:performance.now()}); }
+ var prevDrawPerson=drawPerson;
+ drawPerson=function(x,y,color,hat,name,dir,isPlayer){
+  var r=prevDrawPerson.apply(this,arguments);
+  try{
+   if(SOFT&&!isPlayer&&name&&state.map==='station'&&H.seamlessCampusV115&&H.seamlessCampusV115.isOpen()){
+    var fp=H.seamlessCampusV115.geometry().stationFootprint;
+    note('dp:'+name,x+fp.x,y+fp.y);
+   }
+  }catch(e){}
+  return r;
+ };
+ var prevFamPaint=H.family.paint;
+ H.family.paint=function(key,x,y){
+  var r=prevFamPaint.apply(this,arguments);
+  try{
+   if(SOFT&&state.map==='station'&&H.seamlessCampusV115&&H.seamlessCampusV115.isOpen()) note('fam:'+key,x,y);
+  }catch(e){}
+  return r;
+ };
+
+ function pushVector(px,py,ax,ay){
+  var dx=px-ax,dy=py-ay,d=Math.hypot(dx,dy);
+  if(d>=R||d===0) return null;
+  var push=Math.min(MAXSTEP,R-d);
+  return {x:dx/d*push,y:dy/d*push};
+ }
+
+ /* ---- campus precinct pass (connected build) ---- */
+ function campusPass(){
+  if(!SOFT||modeOff()) return;
+  var sc=H.seamlessCampusV115; if(!sc||!sc.isOpen()) return;
+  var pos; try{ pos=sc.test.position(); }catch(e){ return; }
+  var fp; try{ fp=sc.geometry().stationFootprint; }catch(e){ return; }
+  if(pos.x<fp.x||pos.x>fp.x+fp.w||pos.y<fp.y||pos.y>fp.y+fp.h) return;
+  var room; try{ room=sc.test.interiorRoom(pos.x,pos.y); }catch(e){ return; }
+  if(!room) return;
+  var now=performance.now(),px=pos.x,py=pos.y;
+  seen.forEach(function(a){
+   if(now-a.t>FRESH) return;
+   if(inDoorway(a.x-fp.x,a.y-fp.y)) return;
+   var v=pushVector(px,py,a.x,a.y); if(!v) return;
+   var cands=[[px+v.x,py+v.y],[px+v.x,py],[px,py+v.y]];
+   for(var i=0;i<cands.length;i++){
+    var nx=cands[i][0],ny=cands[i][1];
+    if(Math.abs(nx-px)<0.01&&Math.abs(ny-py)<0.01) continue;
+    if(sc.test.moveTo(nx,ny)){ px=nx; py=ny; break; }
+   }
+  });
+ }
+ if(SOFT){
+  var p2Raf=function(){ try{ campusPass(); }catch(e){} requestAnimationFrame(p2Raf); };
+  requestAnimationFrame(p2Raf);
+ }
+
+ /* ---- legacy station pass (classic station map) ---- */
+ function circleFree(m,fx,fy){
+  var rad=12;
+  function hits(r){ return fx>r.x-rad&&fx<r.x+r.w+rad&&fy>r.y-rad&&fy<r.y+r.h+rad; }
+  var i;
+  for(i=0;i<m.walls.length;i++) if(hits(m.walls[i])) return false;
+  for(i=0;i<m.furn.length;i++) if(m.furn[i].solid&&hits(m.furn[i])) return false;
+  return fx>rad&&fy>rad&&fx<m.w-rad&&fy<m.h-rad;
+ }
+ function legacyPass(){
+  if(state.map!=='station'||modeOff()) return;
+  var m=MAPS.station; if(!m) return;
+  var fx=player.x+player.w/2, fy=player.y+player.h;
+  var actors=[];
+  (m.npcs||[]).forEach(function(n){ actors.push(n); });
+  if(typeof peds!=='undefined'&&peds) for(var i=0;i<peds.length;i++) actors.push(peds[i]);
+  for(var j=0;j<actors.length;j++){
+   var a=actors[j];
+   if(a.x==null||a.y==null) continue;
+   if(inDoorway(a.x,a.y)) continue;
+   var v=pushVector(fx,fy,a.x,a.y); if(!v) continue;
+   var cands=[[fx+v.x,fy+v.y],[fx+v.x,fy],[fx,fy+v.y]];
+   for(var k=0;k<cands.length;k++){
+    if(circleFree(m,cands[k][0],cands[k][1])){ fx=cands[k][0]; fy=cands[k][1]; break; }
+   }
+  }
+  player.x=fx-player.w/2; player.y=fy-player.h;
+ }
+ if(SOFT){
+  var prevMovePlayer=movePlayer;
+  movePlayer=function(dt){
+   var r=prevMovePlayer.apply(this,arguments);
+   try{ legacyPass(); }catch(e){}
+   return r;
+  };
+ }
+
+ /* ---- temporary locator (off unless ?locator=1 or L is held) ---- */
+ var lHeld=false;
+ addEventListener('keydown',function(e){ if(e.key==='l'||e.key==='L') lHeld=true; });
+ addEventListener('keyup',function(e){ if(e.key==='l'||e.key==='L') lHeld=false; });
+ /* PHASE 3: touch toggle — hold TWO fingers still for 600ms to toggle the
+    locator on a phone. Still OFF by default; nothing permanent on screen;
+    a one-finger hold is the game's joystick and never toggles. */
+ var lTouch=false,p3HoldTimer=null;
+ addEventListener('touchstart',function(e){
+  if(e.touches&&e.touches.length===2&&!p3HoldTimer){
+   p3HoldTimer=setTimeout(function(){ lTouch=!lTouch; p3HoldTimer=null; },600);
+  }
+ },{passive:true});
+ addEventListener('touchend',function(){ if(p3HoldTimer){ clearTimeout(p3HoldTimer); p3HoldTimer=null; } },{passive:true});
+ addEventListener('touchmove',function(){ if(p3HoldTimer){ clearTimeout(p3HoldTimer); p3HoldTimer=null; } },{passive:true});
+ var marker=null,lastPts=new Map();
+ function ensureMarker(){
+  if(marker) return marker;
+  marker=document.createElement('div');
+  marker.id='p2Locator';
+  marker.setAttribute('aria-hidden','true');
+  marker.style.cssText='position:fixed;left:0;top:0;z-index:2147483647;pointer-events:none;display:none;transform:translate(-50%,-100%);text-align:center;';
+  marker.innerHTML='<div style="margin:0 auto;width:10px;height:10px;border-left:3px solid #ffd94d;border-bottom:3px solid #ffd94d;transform:rotate(-45deg);"></div>'
+   +'<div style="margin:2px auto 0;width:46px;height:46px;border:3px solid #ffd94d;border-radius:50%;box-shadow:0 0 0 2px rgba(0,0,0,.45),inset 0 0 0 2px rgba(0,0,0,.35);"></div>'
+   +'<div style="display:inline-block;margin-top:3px;padding:1px 7px;background:rgba(10,16,26,.85);color:#ffd94d;font:700 11px system-ui,sans-serif;border-radius:8px;letter-spacing:.08em;">YOU</div>';
+  document.body.appendChild(marker);
+  return marker;
+ }
+ if(window.ROOKIE_JAY&&window.ROOKIE_JAY.draw){
+  var prevJayDraw=window.ROOKIE_JAY.draw;
+  window.ROOKIE_JAY.draw=function(g,id,input){
+   var r=prevJayDraw.apply(this,arguments);
+   try{
+    if(input&&typeof input.x==='number'&&typeof input.y==='number'&&g&&g.getTransform&&g.canvas){
+     var t=g.getTransform();
+     lastPts.set(g.canvas,{x:t.a*input.x+t.c*input.y+t.e, y:t.b*input.x+t.d*input.y+t.f, t:performance.now()});
+    }
+   }catch(e){}
+   return r;
+  };
+ }
+ setInterval(function(){
+  var on=LOCATOR_URL||lHeld||lTouch;
+  var el=ensureMarker();
+  var pt=null;
+  if(on){
+   lastPts.forEach(function(v,cv){
+    if(cv.isConnected&&performance.now()-v.t<300&&(!pt||v.t>pt.t)) pt=v;
+   });
+  }
+  if(pt){
+   var pulse=1+0.10*Math.sin(performance.now()/180);
+   el.style.display='block';
+   el.style.left=pt.x+'px';
+   el.style.top=(pt.y-64*pulse)+'px';
+  } else {
+   el.style.display='none';
+  }
+ },50);
+
+ window.__P2_PRECINCT={softCollisions:SOFT,locatorParam:LOCATOR_URL,locatorTouch:function(){ return lTouch; },toggleLocator:function(){ lTouch=!lTouch; return lTouch; },doorZones:function(){ if(!doorZones)doorZones=buildDoorZones(); return doorZones; },seenCount:function(){ return seen.size; }};
 })();
 
+})();
+
+
+/* ==== PHASE 6 (Dec 10, 2026): PRECINCT 9 plaque (LO-09) visibility fix ====
+   Phase 5 escalation (see RENDERING-OWNERSHIP.md): the plaque is painted at
+   its approved anchor (station 1614.81,319.24; Taco v1.1 manifest) by the
+   Phase 4 chain, but the interior wall-face pass (v131 drawInteriorWall ->
+   v135 drawInteriorModule; wall tiles over station y 272-320) paints over
+   that band afterwards, so the plaque never survives a frame (Phase 5 plate
+   sample: zero plaque pixels). Minimal fix - no anchor change, no new art,
+   no other wall changes: wrap the wall kit's drawInteriorModule (v131 looks
+   it up dynamically per call). When a wall tile lands on the live campus
+   canvas over the plaque's rect, redraw the approved plaque art immediately
+   afterwards, still inside the wall pass's own save/restore bracket, so the
+   wall pass's foreground fade applies to the plaque exactly as to the wall. */
+(function(){
+  var D=3.4132312; /* locker-room density, Taco v1.1 manifest (Phase 5 registration CSV) */
+  var R={x:1614.81+380-193.709/D, y:319.24+96-75.039/D, w:388/D, h:85/D}; /* plaque rect, campus coords */
+  var im=new Image(); im.src='./assets/phase4-interiors/LO-09-v1.1.png';
+  var installed=false, redraws=0;
+  function hits(x,y,w,h){ return x<R.x+R.w && x+w>R.x && y<R.y+R.h && y+h>R.y; }
+  function install(){
+    var kit=window.ROOKIE_V135_WALL_KIT;
+    if(!kit||typeof kit.drawInteriorModule!=='function') return false;
+    if(kit.__p6Plaque) { installed=true; return true; }
+    var orig=kit.drawInteriorModule;
+    var wrapped=function(g,id,x,y,w,h){
+      var r=orig.apply(this,arguments);
+      try{
+        if(r&&typeof id==='string'&&id.indexOf('wall_')===0&&g&&g.canvas&&g.canvas.id==='v115CampusCanvas'
+           &&im.complete&&im.naturalWidth>0&&hits(x,y,(w==null?64:w),(h==null?48:h))){
+          g.drawImage(im,R.x,R.y,R.w,R.h); redraws++;
+        }
+      }catch(e){}
+      return r;
+    };
+    var copy={}; for(var k in kit) copy[k]=kit[k];
+    copy.drawInteriorModule=wrapped; copy.__p6Plaque=true;
+    window.ROOKIE_V135_WALL_KIT=copy;
+    installed=true; return true;
+  }
+  if(!install()){ var n=0,iv=setInterval(function(){ if(install()||++n>300)clearInterval(iv); },100); }
+  window.__P6_PLAQUE={version:'phase6-plaque-v1',anchorStation:{x:1614.81,y:319.24},
+    installed:function(){return installed;},redraws:function(){return redraws;},
+    rectCampus:{x:R.x,y:R.y,w:R.w,h:R.h}};
+})();

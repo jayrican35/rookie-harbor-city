@@ -1,0 +1,70 @@
+/* Comedy controls appear only inside the connected main-campaign HUD. */
+#v115Campus #comedyChronicles {
+ position:absolute;z-index:16;left:12px;bottom:calc(38% + env(safe-area-inset-bottom,0px));
+ min-height:44px;padding:0 12px;color:#fff1cf;background:#132f46f2;border:1px solid #d5b67d;
+ border-radius:12px;font:800 13px system-ui;cursor:pointer;
+}
+#comedyAdventureStatus {
+ position:absolute;z-index:16;left:50%;top:calc(95px + env(safe-area-inset-top,0px));translate:-50% 0;
+ max-width:min(520px,75%);padding:8px 12px;background:#142c43f5;border:1px solid #efcf88;
+ border-radius:10px;color:#fff2cc;font:800 13px system-ui;text-align:center;pointer-events:none;
+}
+#comedyAdventurePanel {
+ position:absolute;z-index:55;inset:50% auto auto 50%;translate:-50% -50%;
+ box-sizing:border-box;width:min(480px,calc(100% - 24px));max-height:78dvh;overflow:auto;
+ padding:16px;display:grid;gap:8px;background:#11263bf8;color:#f7ecd0;
+ border:1px solid #d2ad68;border-radius:16px;box-shadow:0 12px 50px #081526c0;
+ font:600 14px system-ui;touch-action:pan-y;
+}
+#comedyAdventurePanel[hidden],#comedyChronicles[hidden],#comedyAdventureStatus[hidden]{display:none!important}
+#comedyAdventurePanel :is(h2,p,small){margin:0}
+#comedyAdventurePanel h2{font-size:20px;color:#ffda8e}
+#comedyAdventurePanel button{
+ min-height:44px;border-radius:9px;border:1px solid #7a9ab1;padding:7px 9px;
+ color:#fff4d9;background:#244862;font:800 13px system-ui;cursor:pointer;
+}
+#comedyAdventurePanel:has(.comedy-puzzle-question){
+ box-shadow:0 12px 50px #081526c0,0 0 0 100vmax #08152660;
+}
+#comedyAdventurePanel .comedy-puzzle-progress{
+ font-weight:800;color:#b7d7e8;letter-spacing:.035em;
+}
+#comedyAdventurePanel .comedy-puzzle-question{font-size:16px;line-height:1.48;margin-block:2px 5px}
+#comedyAdventurePanel .comedy-puzzle-feedback{
+ color:#ffe5ad;background:#1c3448;padding:9px 11px;border-radius:8px;font-size:14px;line-height:1.45;
+}
+#comedyAdventurePanel .comedy-puzzle-feedback:empty{display:none}
+#comedyAdventurePanel .comedy-puzzle-feedback p{margin-top:5px;color:#fff2d5}
+#v115Campus .comedy-remark b{color:#ffd782;margin-inline-end:.24em}
+#comedyDeparture .comedy-remark{margin:0}
+#comedyAdventurePanel .comedy-puzzle-solved{background:#21423c;color:#d8ffdd}
+#comedyAdventurePanel .comedy-puzzle-retry{opacity:.64}
+#comedyAdventurePanel .comedy-puzzle-correct,#comedyAdventurePanel .comedy-puzzle-next{
+ border-color:#9acbb0;background:#295445;color:#f2fff6;
+}
+#comedyAdventurePanel .comedy-puzzle-secondary{background:#172f44;color:#dbe9f3}
+#comedyAdventurePanel button:focus-visible{outline:2px solid #ffdc95;outline-offset:2px}
+@media(max-width:600px){#comedyAdventureStatus{top:calc(161px + env(safe-area-inset-top,0px));font-size:12px}}
+
+#comedyArrival {
+ position:absolute;inset:0;z-index:54;display:grid;place-items:center;
+ padding:24px;background:#10263b;color:#ffdf9c;text-align:center;
+ font:800 clamp(21px,4.5vw,36px) system-ui;animation:comedy-arrive .19s ease-out both;
+}
+#comedyArrival[hidden]{display:none}
+@keyframes comedy-arrive{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){#comedyArrival{animation:none}}
+
+#comedyDeparture {
+ position:absolute;bottom:calc(20% + env(safe-area-inset-bottom,0px));left:50%;
+ translate:-50% 0;z-index:51;display:flex;align-items:center;gap:10px;
+ width:max-content;max-width:calc(100% - 34px);box-sizing:border-box;
+ padding:6px 6px 6px 13px;border:1px solid #b39158;border-radius:14px;
+ background:#122a40f7;color:#ffe8b3;font:800 13px system-ui;
+ box-shadow:0 5px 18px #09182496;
+}
+#comedyDeparture[hidden]{display:none}
+#comedyDeparture button {
+ min-height:44px;padding:0 12px;border:1px solid #688197;border-radius:9px;
+ background:#25463d;color:#fff1ce;font:800 13px system-ui;cursor:pointer;
+}

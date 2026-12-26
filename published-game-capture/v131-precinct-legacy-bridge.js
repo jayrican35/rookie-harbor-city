@@ -341,9 +341,9 @@ function interiorWallPlan(walls,rooms,furn){
 function interiorDepthProps(walls,rooms,furn,view){
  if(!interiorActive())return [];
  return interiorWallPlan(walls,rooms,furn).filter(p=>{
+  if(view&&!(p.x+380<view.x+view.w+20&&p.x+p.w+380>view.x-20&&p.y+96<view.y+view.h+20&&p.y+p.h+96>view.y-20))return false;
   const q=p.physical;
-  if(!rooms.some(r=>scopedRoom(r)&&q.x<r.x+r.w+20&&q.x+q.w>r.x-20&&q.y<r.y+r.h+20&&q.y+q.h>r.y-20))return false;
-  return !view||p.x+380<view.x+view.w+20&&p.x+p.w+380>view.x-20&&p.y+96<view.y+view.h+20&&p.y+p.h+96>view.y-20;
+  return rooms.some(r=>scopedRoom(r)&&q.x<r.x+r.w+20&&q.x+q.w>r.x-20&&q.y<r.y+r.h+20&&q.y+q.h>r.y-20);
  }).map(p=>({...p,depthY:p.base+96}));
 }
 function drawInteriorWall(g,p,options){

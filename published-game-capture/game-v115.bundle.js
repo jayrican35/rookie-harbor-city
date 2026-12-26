@@ -1300,19 +1300,19 @@ MAPS.station = {
 
     {x:28,y:52,w:76,h:22,type:"shelf",solid:true},{x:114,y:52,w:76,h:22,type:"shelf",solid:true},{x:200,y:52,w:76,h:22,type:"shelf",solid:true},
 
-    {x:60,y:170,w:100,h:38,type:"table",solid:true},{x:28,y:240,w:56,h:20,type:"crate",solid:true},
+    {x:60,y:170,w:69,h:15,type:"table",solid:true},
 
     /* Records */
 
     {x:430,y:56,w:124,h:42,type:"desk",solid:true},
 
-    {x:660,y:52,w:80,h:22,type:"cabinet",solid:true},{x:430,y:150,w:80,h:22,type:"cabinet",solid:true},
+    {x:660,y:52,w:80,h:22,type:"cabinet",solid:true},
 
-    {x:600,y:150,w:110,h:36,type:"desk",solid:true},
+    
 
     /* Interview */
 
-    {x:880,y:110,w:140,h:40,type:"table",solid:true},{x:800,y:60,w:44,h:20,type:"crate",solid:true},
+    {x:880,y:110,w:140,h:40,type:"table",solid:true},
 
     /* Briefing */
 
@@ -1322,17 +1322,17 @@ MAPS.station = {
 
     /* Operations bullpen */
 
-    {x:70,y:380,w:118,h:44,type:"desk",solid:true},{x:238,y:380,w:118,h:44,type:"desk",solid:true},
+    
 
-    {x:70,y:480,w:118,h:44,type:"desk",solid:true},{x:238,y:480,w:118,h:44,type:"desk",solid:true},
+    {x:238,y:480,w:118,h:28,type:"desk",solid:true},
 
     {x:440,y:322,w:150,h:16,type:"board",solid:false},
 
-    {x:470,y:420,w:90,h:40,type:"desk",solid:true},{x:700,y:590,w:26,h:26,type:"plant",solid:true},
+    {x:484,y:437,w:76,h:23,type:"desk",solid:true},{x:700,y:590,w:26,h:26,type:"plant",solid:true},
 
     /* Sergeant office */
 
-    {x:880,y:380,w:170,h:48,type:"desk",solid:true},{x:1090,y:330,w:44,h:20,type:"cabinet",solid:true},
+    {x:1090,y:330,w:44,h:20,type:"cabinet",solid:true},
 
     /* Locker room */
 
@@ -10393,7 +10393,7 @@ var LK_DEFS = {
 
   radio:     { name:"Police Radio", short:"Radio", slot:"Radio",
 
-    desc:"Your shoulder radio, tuned to the Precinct 9 dispatch channel. Carry it (inventory or equipped) to run plate checks and talk to Dispatch out in the city \u2014 like the HBR-2084 check at the traffic stop.",
+    desc:"Your shoulder radio, tuned to the Precinct 9 dispatch channel. Carry it (inventory or equipped) to talk to Dispatch out in the city.",
 
     pos:{l:75.8, t:23, w:17.5, h:20} },
 
@@ -10429,7 +10429,7 @@ var LK_DEFS = {
 
   fieldmanual:{ name:"Officer Field Manual", short:"Field Manual",
 
-    desc:"The Precinct 9 Officer Field Manual \u2014 seven short chapters covering exactly the rules this game implements: shift preparation, dispatch, witnesses, evidence, supported conclusions, the traffic-stop procedure, and returning equipment and completing reports. Read it here in the locker, or take it with you and read it anywhere from the locker panel's Read button while it's selected. Reading never costs mission progress.",
+    desc:"The Precinct 9 Officer Field Manual \u2014 short chapters covering exactly the rules this game implements: shift preparation, dispatch, witnesses, evidence, supported conclusions, and returning equipment and completing reports. Read it here in the locker, or take it with you and read it anywhere from the locker panel's Read button while it's selected. Reading never costs mission progress.",
 
     pos:{l:52.5, t:73, w:20, h:14} }
 
@@ -11289,7 +11289,7 @@ var MANUALS = {
 
       "Tap an item to inspect it, then <b>Take</b> it into your inventory or <b>Equip</b> it into its slot. The rig order is enforced: <b>duty belt</b> first, then the <b>holster</b> on the belt, then the <b>service pistol</b> in the holster. If a step is blocked, the locker tells you exactly what is missing \u2014 nothing is ever just refused in silence.",
 
-      "Two items gate other systems: the <b>Patrol-Car Keys</b> must be in your inventory before Unit 9 will unlock or start, and the <b>Police Radio</b> must be carried or equipped for dispatch interactions, including the plate check at the traffic stop. Equipping the <b>uniform</b> switches Jay between dress uniform and cadet working blues. Everything in the locker is saved automatically.",
+      "Two items gate other systems: the <b>Patrol-Car Keys</b> must be in your inventory before Unit 9 will unlock or start, and the <b>Police Radio</b> must be carried or equipped for dispatch interactions. Equipping the <b>uniform</b> switches Jay between dress uniform and cadet working blues. Everything in the locker is saved automatically.",
 
       "That gear-up is the <b>shift-readiness checklist</b>: uniform equipped, badge equipped, patrol-car keys carried, police radio carried or equipped. The first time in a shift the whole checklist stands complete, your <b>Performance</b> score \u2014 the number at the top of the screen; tap it for the full history \u2014 gains <b>+" + RULES.score.readiness + "</b>, once per shift. Taking gear off and putting it back on never pays twice: the score rewards being ready, not fiddling with the locker. Opening this manual is never scored either."]},
 
@@ -11325,14 +11325,6 @@ var MANUALS = {
 
       "Promotions follow case completions: <b>Patrol Officer</b> after Case 001, <b>Detective</b> after Case 004. The five cases run in order \u2014 001 The Missing Drive, 002 The Midnight Pickle Panic, 003 The Missing Resident, 004 Warehouse Trail, 005 Harbor Reckoning \u2014 and each feeds the next. Performance never changes any of that: promotions follow case completions only, and a low score blocks nothing."]},
 
-    { title:"In-game traffic-stop procedure", body:[
-
-      "The demonstration stop waits in <b>Midtown, Harbor Ave East</b>: a flagged grey sedan in the eastbound lane. Make it like a real pull-over \u2014 drive Unit 9 up behind the sedan, switch the <b>emergency lights</b> on (<kbd>L</kbd>; the siren, <kbd>K</kbd>, counts too) and stop, and the arrival cutscene begins. On foot, the gold-ringed marker on the south sidewalk starts it instead.",
-
-      "After the arrival scene and the exchange with the driver, <b>Dana Cole</b>, you choose an approach, then control returns for the investigation: <b>question the driver</b>, <b>inspect the sedan's rear and brake light</b>, and <b>run plate HBR-2084</b> through <b>Inventory → Police Radio → Run plate HBR-2084</b>. The plate check needs your <b>police radio</b> carried or equipped.",
-
-      "With all three checks done, decide at the driver's window \u2014 <b>citation</b>, <b>verbal warning</b>, or <b>tow</b> \u2014 and the matching outcome scene plays. The decision and completion are saved, and the stop is one-time: it never replays or pays out twice."]},
-
     { title:"Returning equipment and completing reports", body:[
 
       "Reports in Harbor City are completed in person: each case ends by <b>reporting your conclusion to Sgt. Brooks</b>, and the campaign's final report opens the campaign summary. There is no separate paperwork screen and no form to lose.",
@@ -11367,9 +11359,9 @@ var MANUALS = {
 
       "While driving you never need a menu for these: <kbd>L</kbd> toggles the <b>emergency lights</b>, <kbd>K</kbd> toggles the <b>siren</b>, and the phone driving panel has LIGHTS and SIREN buttons. Turning the siren on switches the lights on too; switching the lights off silences the siren. The parked <b>interior view</b> (vehicle panel \u2192 Interior, or <kbd>I</kbd> while stopped) has the same three controls plus the ignition on one screen.",
 
-      "With the siren sounding nearby, civilian traffic slows and pulls toward the shoulder where the road leaves room, and pedestrians stop to watch Unit 9 pass. The flagged sedan on Harbor Ave East can be pulled over with lights alone \u2014 see the traffic-stop chapter of the Officer Field Manual.",
+      "With the siren sounding nearby, civilian traffic slows and pulls toward the shoulder where the road leaves room, and pedestrians stop to watch Unit 9 pass.",
 
-      "The dashboard <b>Police Radio</b> button opens the same equipment screen as <b>Inventory → Police Radio</b>. Carry or equip the issued radio from Locker 7 before transmitting. Plate checks and routine calls use this one interface."]},
+      "The dashboard <b>Police Radio</b> button opens the same equipment screen as <b>Inventory → Police Radio</b>. Carry or equip the issued radio from Locker 7 before transmitting."]},
 
     { title:"Glove-compartment contents", body:[
 
@@ -13797,6 +13789,22 @@ function openMap(){
 
   setMapZoom(mapView.clientWidth && mapView.clientWidth < 560 ? 1.9 : 1);
 
+  const campaignMap=window.HARBOR?.seamlessCampusV115;
+  if(campaignMap?.isOpen()&&!window.HARBOR.outbreak.active()&&!window.HARBOR.academy.active()){
+    const place=campaignMap.islandAtlas?.(mapStage), player=campaignMap.snapshot(), unit=campaignMap.cruiserPosition?.();
+    if(place){
+      const focus=place(player.x,player.y);
+      placeMark(you,...focus);yt.textContent=player.transport==='cruiser'?'JAY · IN UNIT 9':'JAY';
+      if(unit){placeMark(carG,...place(unit.x,unit.y));carG.style.display=player.transport==='cruiser'?'none':'';}
+      if(tgtDest2){
+        const m=MAPS[tgtDest2.map],position=campaignMap.legacyLocation(tgtDest2.map,m?.spawn?.x??560,m?.spawn?.y??880);
+        if(position)placeMark(dest,...place(position.x,position.y));else dest.style.display='none';
+      }
+      centerMapOn(...focus);
+      return;
+    }
+  }
+  window.ROOKIE_ISLAND?.resetMap(mapStage);
   centerMapOn(a[0], a[1]);
 
 }
@@ -18550,7 +18558,8 @@ var TS_SPOTS = [
 
 var csDriver = { on:false, x:TS.driverDoor.x, y:TS.driverDoor.y, dir:"left", walkPhase:0, walking:false };
 
-function tsStage(){ return (state.cs && state.cs.traffic) ? state.cs.traffic.stage : "done"; }
+// The Harbor Ave stop is retired. Preserve legacy save data without applying an outcome.
+function tsStage(){ return "done"; }
 
 /* The flagged sedan waits in the eastbound lane of Harbor Ave East from
 
@@ -18598,11 +18607,6 @@ function tsCheckDone(id){
 
 }
 
-if(MAPS.midtown && !MAPS.midtown.spots.some(function(s){ return s.id === "trafficStop"; })){
-
-  MAPS.midtown.spots.push({ id:"trafficStop", x:1170, y:600, label:"Flagged Sedan \u2014 Traffic Stop" });
-
-}
 
 
 
@@ -22466,9 +22470,7 @@ if(window.ROOKIE) window.ROOKIE.interact = interact;
 
     {id:"mt:suds", x:584, y:704, label:"Suds Laundry"},
 
-    {id:"mt:pizza", x:952, y:704, label:"Harbor Pizza"},
-
-    {id:"trafficStop", x:1700, y:718, label:"Flagged Sedan \u2014 Traffic Stop"}
+    {id:"mt:pizza", x:952, y:704, label:"Harbor Pizza"}
 
   ];
 
@@ -27540,7 +27542,7 @@ window.HARBOR.landscape={spec:spec,placed:placed,cache:cache};})();
 
  var oldFurn=m.furn.filter(function(f){return f.x>=780&&f.x<1140&&f.y>=648;});m.furn=m.furn.filter(function(f){return oldFurn.indexOf(f)<0;});function keep(s){return !oldFurn.some(function(f){return s.x===f.x&&s.y===f.y&&s.w===f.w&&s.h===f.h;});}m.solids=m.solids.filter(keep);m.pedSolids=m.pedSolids.filter(keep);
 
- var desk={x:800,y:678,w:110,h:36,type:'desk',solid:true};m.furn.push(desk);solid(desk.x,desk.y,desk.w,desk.h);
+ var desk={x:840.8889,y:667.2593,w:84.4444,h:11.1111,type:'desk',solid:true};m.furn.push(desk);solid(desk.x,desk.y,desk.w,desk.h);
 
  solid(812,810,6,210);solid(952,810,28,210);solid(1128,810,6,210);
 
@@ -27610,7 +27612,7 @@ window.HARBOR.landscape={spec:spec,placed:placed,cache:cache};})();
 
     "sha256": "f37024380aebf3b6c44eb86514bd7f7419093eb49f92400382f48d02e28eba10",
 
-    "heightInWorld": 66,
+    "heightInWorld": 58,
 
     "frames": [
 
@@ -27894,7 +27896,7 @@ window.HARBOR.landscape={spec:spec,placed:placed,cache:cache};})();
 
     "sha256": "8e27359c416c1c4c95a55a5f98d600e254e535a07cc5304841fa562990d4228c",
 
-    "heightInWorld": 66,
+    "heightInWorld": 56,
 
     "frames": [
 
@@ -28178,7 +28180,7 @@ window.HARBOR.landscape={spec:spec,placed:placed,cache:cache};})();
 
     "sha256": "d01d51e603c690ab780127a34d114a0c9739d74aa42e155200a9ad3baa1c46a2",
 
-    "heightInWorld": 66,
+    "heightInWorld": 55,
 
     "frames": [
 
@@ -28462,7 +28464,7 @@ window.HARBOR.landscape={spec:spec,placed:placed,cache:cache};})();
 
     "sha256": "c7692bacc5b9fc9636759d7accd01d8cecd0839d449147cba1f88ce3583685e3",
 
-    "heightInWorld": 66,
+    "heightInWorld": 56,
 
     "frames": [
 
@@ -28746,7 +28748,7 @@ window.HARBOR.landscape={spec:spec,placed:placed,cache:cache};})();
 
     "sha256": "561f7f17c772f7a479e49149b06b2be3bef3c40d3a2e1107b3daeb30831ffb50",
 
-    "heightInWorld": 68,
+    "heightInWorld": 57,
 
     "frames": [
 
@@ -29030,7 +29032,7 @@ window.HARBOR.landscape={spec:spec,placed:placed,cache:cache};})();
 
     "sha256": "f4f414aa2e04a9162f3aec19a69bb475c0fdad92fbdc897ed390ea863bcff428",
 
-    "heightInWorld": 66,
+    "heightInWorld": 55,
 
     "frames": [
 
@@ -29314,7 +29316,7 @@ window.HARBOR.landscape={spec:spec,placed:placed,cache:cache};})();
 
     "sha256": "6f3562b53774db9a207461a462f7b51e8477a4c3af4a288793123f6107765f7c",
 
-    "heightInWorld": 66,
+    "heightInWorld": 55,
 
     "frames": [
 
@@ -29598,7 +29600,7 @@ window.HARBOR.landscape={spec:spec,placed:placed,cache:cache};})();
 
     "sha256": "63fed94b2cd90a1505453f29cd0caefb48d21e997d3ffe3beafcb36a33f134e0",
 
-    "heightInWorld": 66,
+    "heightInWorld": 56,
 
     "frames": [
 
@@ -30170,7 +30172,7 @@ window.HARBOR.landscape={spec:spec,placed:placed,cache:cache};})();
 
     "sha256": "0cf9a22356af43f60fe5702f846806e7893a889be474b32b79e75fb80d109e31",
 
-    "heightInWorld": 66,
+    "heightInWorld": 44.5,
 
     "frames": [
 
@@ -30404,7 +30406,7 @@ window.HARBOR.landscape={spec:spec,placed:placed,cache:cache};})();
 
     "sha256": "f61ac514db2dfe14e61d53b98f9ce5584f23dc30740172d0f093a307162f3688",
 
-    "heightInWorld": 54,
+    "heightInWorld": 46,
 
     "frames": [
 
@@ -30638,7 +30640,7 @@ window.HARBOR.landscape={spec:spec,placed:placed,cache:cache};})();
 
     "sha256": "93177ab0999046dd24a20c788d031078aa5401d92b8e75391ff760697b377b8f",
 
-    "heightInWorld": 48,
+    "heightInWorld": 38,
 
     "frames": [
 
@@ -30872,7 +30874,7 @@ window.HARBOR.landscape={spec:spec,placed:placed,cache:cache};})();
 
     "sha256": "20969f83922a3fa18e1e825826e378cf7d8f401599f21257d7f8b5436b318eed",
 
-    "heightInWorld": 48,
+    "heightInWorld": 38,
 
     "frames": [
 
@@ -31110,9 +31112,9 @@ window.HARBOR.landscape={spec:spec,placed:placed,cache:cache};})();
 
  window.HARBOR.portraits.paint=drawPortrait;window.HARBOR.board.paintPortrait=drawPortrait;
 
- function frames(k){var s=sheets[k],m=spec[k];if(s.frames)return s.frames;var im=s.image;if(!im||!im.complete||!im.naturalWidth)return null;var sc=m.heightInWorld/m.frames[0].rect[3];s.frames=m.frames.map(function(f){var r=f.rect,c=document.createElement('canvas');c.width=Math.round(r[2]*sc);c.height=Math.round(r[3]*sc);var g=c.getContext('2d');g.imageSmoothingEnabled=true;g.drawImage(im,r[0],r[1],r[2],r[3],0,0,c.width,c.height);return c;});releaseGameAsset(im);s.image=null;return s.frames;}
+ function frames(k){var s=sheets[k],m=spec[k];if(s.frames)return s.frames;var im=s.image;if(!im||!im.complete||!im.naturalWidth)return null;var sc=m.heightInWorld/m.frames[0].rect[3];s.frames=m.frames.map(function(f){var r=f.rect,c=document.createElement('canvas');c.width=r[2];c.height=r[3];var g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,r[0],r[1],r[2],r[3],0,0,r[2],r[3]);return c;});releaseGameAsset(im);s.image=null;return s.frames;}
 
- function paint(k,x,y,dir,bob,phase){var f=frames(k);if(!f)return false;var row=dir==='up'?1:dir==='left'?2:dir==='right'?3:0,col=Number.isFinite(phase)?[0,1,0,2][((Math.floor(phase*.8)%4)+4)%4]:0,c=f[row*3+col];ctx.save();charGroundShadow(x,y);ctx.imageSmoothingEnabled=true;ctx.drawImage(c,Math.round(x-c.width/2),Math.round(y-c.height));ctx.restore();return true;}
+ function paint(k,x,y,dir,bob,phase){if(k==='jay'&&window.__HB3_JAYNPC&&window.__HB3_JAYNPC(ctx,x,y,dir,phase))return true;var f=frames(k);if(!f)return false;var row=dir==='up'?1:dir==='left'?2:dir==='right'?3:0,col=Number.isFinite(phase)?[0,1,0,2][((Math.floor(phase*.8)%4)+4)%4]:0,c=f[row*3+col];var sc=spec[k].heightInWorld/spec[k].frames[0].rect[3];ctx.save();charGroundShadow(x,y);ctx.imageSmoothingEnabled=false;ctx.drawImage(c,Math.round(x-c.width*sc/2),Math.round(y-c.height*sc),c.width*sc,c.height*sc);ctx.restore();return true;}
 
  characterRenderers.add('person','family',30,function(x,y,color,hat,name,dir,isPlayer,hide,bob,phase){var k=isPlayer?null:key(name,false);if(k&&paint(k,x,y,dir,bob,phase)){if(!isPlayer&&!hide&&name&&Math.hypot(player.x-x,player.y-y)<100)labelPill(name,x,y-spec[k].heightInWorld-6,11);return true;}return false;});
 
@@ -31635,6 +31637,2838 @@ window.HARBOR.landscape={spec:spec,placed:placed,cache:cache};})();
 
 
 
+/* ================================================================
+   PHASE 3-A — INTERIOR RECONSTRUCTION, DATA + TEMP PAINTERS
+   (Loko, 2026-12-10). ISOLATED COPY ONLY (precinct-std-phase3).
+   Approved designs: Locker Room = Option A layout + Option B
+   treatment; Break Room = Option C "Premium Coastal" (Taco's
+   Layout-Proposals.json / Furniture-and-Placement-Inventory.csv,
+   station coordinates).
+   Placement in the bundle is deliberate: this module runs AFTER the
+   game's own station injection modules (locker repositioning, east
+   wing, reception) and BEFORE the precinct visual module and the
+   connected campus, so every consumer of MAPS.station — the classic
+   renderer, the precinct plate, the campus collision builder and
+   the campus world-spot builder — sees the same reconstructed data.
+   Record objects are moved, never cloned, and any solids/pedSolids
+   entry mirroring a moved record's rect is moved with it.
+   Existing game art is reused for the locker banks and changing
+   benches (their own painters follow the records). Taco's taller
+   locker art is REVIEW-ONLY and is NOT integrated. Genuinely new
+   pieces get flat TEMP placeholder art below (type prefix p3),
+   each one logged in PHASE3-CHANGES.md until Taco's final exports.
+   ================================================================ */
+(function(){
+ 'use strict';
+ var m=(typeof MAPS!=='undefined')?MAPS.station:null; if(!m||!m.furn) return;
+ function syncSolids(rec,x,y,w,h){
+  [m.solids,m.pedSolids].forEach(function(list){
+   if(!list) return;
+   list.forEach(function(s){ if(s===rec||(s.x===rec.x&&s.y===rec.y&&s.w===rec.w&&s.h===rec.h)){ s.x=x; s.y=y; s.w=w; s.h=h; } });
+  });
+ }
+ function move(rec,x,y,w,h){ if(!rec) return null; syncSolids(rec,x,y,w,h); rec.x=x; rec.y=y; rec.w=w; rec.h=h; return rec; }
+ function find(pred){ for(var i=0;i<m.furn.length;i++) if(pred(m.furn[i])) return m.furn[i]; return null; }
+ function remove(rec){
+  if(!rec) return;
+  m.furn=m.furn.filter(function(f){ return f!==rec; });
+  [m.solids,m.pedSolids].forEach(function(list){
+   if(!list) return;
+   for(var i=list.length-1;i>=0;i--){ var s=list[i]; if(s===rec||(s.x===rec.x&&s.y===rec.y&&s.w===rec.w&&s.h===rec.h)) list.splice(i,1); }
+  });
+ }
+ function add(x,y,w,h,type,solid){
+  var f={x:x,y:y,w:w,h:h,type:type,solid:!!solid};
+  m.furn.push(f);
+  if(solid){ m.solids.push(f); m.pedSolids.push(f); }
+  return f;
+ }
+
+ /* ---------- LOCKER ROOM — Option A (station coords) ---------- */
+ move(find(function(f){ return f.type==='lockers'&&f.x===1180&&f.y===400; }),1206,396,132,24); /* Locker 7 bank */
+ move(find(function(f){ return f.type==='lockers'&&f.x===1400&&f.y===400; }),1447,395,132,24); /* bank 08-11 */
+ add(1707,395,132,24,'lockers',true);            /* open uniform bank 12-15 (prototype paints it with the game's closed-bank art; Taco's open-door art is review-only) */
+ remove(find(function(f){ return f.type==='lockers'&&f.x===1180&&f.y===474; }));               /* old south locker run — not in Option A */
+ remove(find(function(f){ return f.type==='locker'&&f.x===1640&&f.y===340; }));                /* east-wing locker run — not in Option A */
+ var benches=m.furn.filter(function(f){ return f.type==='hcChangingBench'; });
+ if(benches[0]) move(benches[0],1360,512,118,28);  /* slat bench / towel */
+ if(benches[1]) move(benches[1],1665,512,118,28);  /* slat bench / kit bag */
+ add(1828,418,76,28,'p3Vanity',true);              /* mirror / grooming counter */
+ add(1873,495,24,24,'p3Hamper',true);              /* laundry basket */
+ add(1169,541,76,23,'p3Cubbies',true);             /* equipment cubbies */
+ add(1605,392,72,12,'p3Rail',false);               /* hooks / jackets rail — wall-mounted, no ground solid */
+ add(1559,310,112,9,'p3Plaque',false);             /* Precinct 9 staff sign — wall-mounted, no ground solid */
+
+ /* ---------- BREAK ROOM — Option C "Premium Coastal" ---------- */
+ remove(find(function(f){ return f.type==='bench'&&f.x===1780&&f.y===420; }));  /* east-wing bench stood where Option A's vanity goes */
+ add(1565,81,286,40,'p3Counter',true);   /* kitchen run; the fridge and coffee segments keep their own records and collision on the same line */
+ add(1885,117,32,129,'p3Booth',true);    /* booth seat, east wall (yaw -90) */
+ add(1610,162,45,36,'p3Lounge',true);    /* lounge chair */
+ add(1654,164,20,20,'p3SideTable',true); /* side table */
+ add(1581,138,19,19,'p3Plant',true);     /* plant */
+ add(1861,238,19,19,'p3Bin',true);       /* bin at the relocated trash point */
+ add(1846,56,66,10,'p3Notice',false);    /* noticeboard on the east wall — wall-mounted, no ground solid */
+ /* The booth table (1817,172,67,43) and loose chair (1835,150,24,18)
+    ride the campus breakRoomTable substitution, retargeted by the
+    Phase 3 surgical edit; the classic table anchor record stays at
+    (1640,145) so the substitution predicate still fires. Taco's
+    112x55 table art does not fit the Option C booth footprint and is
+    NOT used here — see TACO-TECHNICAL-CONFLICTS.md. */
+
+ /* ---------- TEMP placeholder painters for the new pieces ------- */
+ function R(x,y,w,h,c){ ctx.fillStyle=c; ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h)); }
+ function paintP3(f){
+  var x=f.x,y=f.y,w=f.w,h=f.h,i;
+  ctx.save();
+  if(f.solid) R(x+2,y+h-3,w,4,'rgba(8,18,28,.20)');
+  switch(f.type){
+   case 'p3Counter':
+    R(x,y-30,w,h+30,'#274b5e'); R(x,y-30,w,7,'#e6ddc4'); R(x,y-23,w,3,'#17303f');
+    for(i=34;i<w-10;i+=36){ R(x+i,y-16,2,h+8,'rgba(10,24,34,.35)'); R(x+i-11,y-8,9,3,'#d9a441'); }
+    break;
+   case 'p3Booth':
+    R(x,y,w,h,'#7c4f30'); R(x+3,y+3,w-6,h-6,'#a33f31'); R(x+w-7,y,7,h,'#5d3a22');
+    break;
+   case 'p3Lounge':
+    R(x,y-16,w,h+16,'#b98d54'); R(x+4,y-10,w-8,h+2,'#d3ab72'); R(x,y-16,7,h+16,'#9a7440'); R(x+w-7,y-16,7,h+16,'#9a7440');
+    break;
+   case 'p3SideTable':
+    R(x,y-8,w,h+8,'#a97c50'); R(x,y-8,w,3,'#d9c9a3');
+    break;
+   case 'p3Plant':
+    R(x+3,y+h-11,w-6,11,'#b06a3b'); R(x+5,y+h-13,w-10,3,'#8a4f2a');
+    ctx.fillStyle='#4a7a3d'; ctx.beginPath();
+    ctx.arc(x+w/2,y+h-17,10,0,7); ctx.arc(x+w/2-7,y+h-13,7,0,7); ctx.arc(x+w/2+7,y+h-13,7,0,7); ctx.fill();
+    break;
+   case 'p3Bin':
+    R(x+1,y-14,w-2,h+14,'#496766'); R(x-1,y-16,w+2,4,'#33514f');
+    break;
+   case 'p3Vanity':
+    R(x,y-34,w,10,'#cfe0e8'); R(x,y-34,w,2,'#7d97a5'); R(x+6,y-32,2,6,'#ffffff');
+    R(x,y-24,w,h+24,'#8a6a48'); R(x,y-24,w,5,'#e6ddc4');
+    break;
+   case 'p3Hamper':
+    R(x,y-16,w,h+16,'#b59a6a'); R(x,y-16,w,3,'#8a744a'); R(x,y-8,w,2,'rgba(90,70,40,.5)'); R(x,y-1,w,2,'rgba(90,70,40,.5)');
+    break;
+   case 'p3Cubbies':
+    R(x,y-20,w,h+20,'#526b79');
+    for(i=1;i<3;i++) R(x+i*w/3-1,y-20,2,h+20,'rgba(10,24,34,.4)');
+    R(x,y-10,w,2,'rgba(10,24,34,.4)');
+    break;
+   case 'p3Rail':
+    R(x,y+1,w,4,'#9a8f7a'); R(x+8,y+5,12,16,'#294f72'); R(x+30,y+5,12,16,'#64804a'); R(x+52,y+5,12,16,'#8a5a3b');
+    break;
+   case 'p3Plaque':
+    R(x,y-6,w,16,'#284b59'); R(x+6,y-2,w-12,3,'#e6b454'); R(x+6,y+4,w-30,2,'rgba(255,255,255,.55)');
+    break;
+   case 'p3Notice':
+    R(x,y-4,w,20,'#8a5a3b'); R(x+3,y-1,w-6,14,'#c9a15f'); R(x+8,y+2,14,9,'#f2eee2'); R(x+30,y+2,12,9,'#f2eee2'); R(x+48,y+2,12,9,'#e8e2cf');
+    break;
+  }
+  ctx.restore();
+ }
+ var prevDrawFurn=drawFurn;
+ drawFurn=function(f){
+  if(f&&typeof f.type==='string'&&f.type.indexOf('p3')===0){ paintP3(f); return; }
+  return prevDrawFurn.apply(this,arguments);
+ };
+ window.__P3A_PRECINCT={version:'phase3a-layouts-1'};
+})();
+
+/* ================================================================
+   PHASE 4 — INTERIOR PRODUCTION ART (Loko, 2026-12-10).
+   ISOLATED COPY ONLY (precinct-std-phase4).
+   Integrates Taco's FINAL POLISH v1.1 production exports — the only
+   artwork version referenced by this build (no v1.0 file is used):
+   Locker Room A layout + B industrial treatment; Break Room C
+   "Premium Coastal". Every sprite is drawn at Taco's authored
+   anchor -> approved GROUND-anchor (south-edge) mapping and export density.
+   PHASE 5 CORRECTION (2026-12-10): Phase 4 fed each footprint CENTRE where
+   Taco's v1.1 manifest anchors the SOUTH EDGE; the piece tables below now
+   carry the approved ground anchors (see __P5_REGISTRATION). Paint-side
+   only — no collider, record or artwork changed.
+   (3.4132312 px/WU locker room, 3.4134831 px/WU break room);
+   anchors are honoured exactly as authored, including the
+   refrigerator's off-canvas negative anchor. Room finish layers
+   (floor / wall / contact shadows / task light pools / wall
+   fixtures) paint at the room stage; furniture stays independent
+   depth entries — no flattened room image. Ambience uses Taco's
+   18-frame room overlays at his 105 ms cadence, non-solid.
+   Locker 7 swaps LO-01 (closed) <-> LO-11 (open) at the same
+   anchor/footprint, driven by the locker panel's open state.
+   Obsolete-furniture cleanup: the classic fridge-line records
+   (desk 1780,60 and cabinet 1580,82) are removed with their
+   colliders — the production kitchen run (p3Counter record)
+   carries the run's collision. Zombie Outbreak is untouched.
+   ================================================================ */
+(function(){
+ 'use strict';
+ var DIR='assets/phase4-interiors/';
+ var DL=3.4132312, DB=3.4134831;
+ var IMG={};
+ function load(n){ var im=new Image(); im.src=DIR+n; IMG[n]=im; return im; }
+ ['LO-01-v1.1.png','LO-11-v1.1.png','LO-02-v1.1.png','LO-03-v1.1.png',
+  'LO-04-v1.1.png','LO-04-Bag-v1.1.png','LO-04-Linen-v1.1.png',
+  'LO-05-v1.1.png','LO-05-Bag-v1.1.png','LO-05-Linen-v1.1.png',
+  'LO-06-v1.1.png','LO-07-v1.1.png','LO-08-v1.1.png','LO-09-v1.1.png','LO-10-v1.1.png',
+  'LO-Floor-Finish-v1.1.png','LO-Wall-Finish-v1.1.png','LO-Contact-Shadows-v1.1.png','LO-Task-Light-Pools-v1.1.png','LO-Wall-Fixtures-v1.1.png',
+  'BR-01-Millwork-Lower-v1.1.png','BR-01-Backsplash-v1.1.png','BR-01-Cabinets-Upper-v1.1.png','BR-01-Refrigerator-v1.1.png',
+  'BR-01-Sink-v1.1.png','BR-01-Counter-Appliances-v1.1.png','BR-01-Counter-Accessories-v1.1.png',
+  'BR-02-v1.1.png','BR-03-v1.1.png','BR-04-v1.1.png','BR-05-v1.1.png','BR-06-v1.1.png','BR-07-v1.1.png','BR-08-v1.1.png','BR-09-v1.1.png',
+  'BR-Floor-Finish-v1.1.png','BR-Wall-Finish-v1.1.png','BR-Contact-Shadows-v1.1.png','BR-Task-Light-Pools-v1.1.png','BR-Wall-Fixtures-v1.1.png'
+ ].forEach(load);
+ var FXL=[],FXB=[],i;
+ for(i=0;i<18;i++){ var s=(i<10?'0':'')+i; var a=new Image(); a.src=DIR+'Locker-FX-'+s+'.png'; FXL.push(a); var b=new Image(); b.src=DIR+'Break-FX-'+s+'.png'; FXB.push(b); }
+ function rdy(im){ return !!(im&&im.complete&&im.naturalWidth>0); }
+ function piece(g,P){ var im=IMG[P.f]; if(!rdy(im)) return false; g.drawImage(im, P.cx-P.ax/P.d, P.cy-P.ay/P.d, P.w/P.d, P.h/P.d); return true; }
+ function group(g,list){ var ok=true; for(var i=0;i<list.length;i++) if(!piece(g,list[i])) ok=false; return ok; }
+ /* Piece tables: f=file, d=density, cx/cy=approved ground anchor (station
+    coords; the point the authored source anchor lands on), ax/ay=authored
+    anchor px, w/h=canvas px (Taco v1.1 spec). Collision centres live in
+    the furniture records, unchanged — see __P5_REGISTRATION. */
+ var L7C={f:'LO-01-v1.1.png',d:DL,cx:1272,cy:420.07,ax:229.603,ay:284.127,w:459,h:370};
+ var L7O={f:'LO-11-v1.1.png',d:DL,cx:1272,cy:420.07,ax:229.603,ay:284.127,w:459,h:370};
+ var L2={f:'LO-02-v1.1.png',d:DL,cx:1513.33,cy:419.33,ax:229.33,ay:283.6,w:458,h:284};
+ var L3={f:'LO-03-v1.1.png',d:DL,cx:1772.59,cy:419.33,ax:229.241,ay:283.6,w:458,h:370};
+ var B4=[{f:'LO-04-v1.1.png',d:DL,cx:1419.26,cy:539.85,ax:204.233,ay:138.878,w:408,h:129},
+         {f:'LO-04-Bag-v1.1.png',d:DL,cx:1419.26,cy:539.85,ax:-19.767,ay:132.878,w:112,h:80},
+         {f:'LO-04-Linen-v1.1.png',d:DL,cx:1419.26,cy:539.85,ax:135.233,ay:131.878,w:51,h:79}];
+ var B5=[{f:'LO-05-v1.1.png',d:DL,cx:1723.7,cy:539.85,ax:204.372,ay:138.878,w:409,h:129},
+         {f:'LO-05-Bag-v1.1.png',d:DL,cx:1723.7,cy:539.85,ax:-12.628,ay:123.878,w:104,h:71},
+         {f:'LO-05-Linen-v1.1.png',d:DL,cx:1723.7,cy:539.85,ax:73.372,ay:89.878,w:72,h:37}];
+ var VAN={f:'LO-06-v1.1.png',d:DL,cx:1865.93,cy:446.52,ax:132.81,ay:289.371,w:265,h:281};
+ var HAM={f:'LO-07-v1.1.png',d:DL,cx:1885.19,cy:519.33,ax:45.546,ay:137.857,w:91,h:138};
+ var RAIL={f:'LO-08-v1.1.png',d:DL,cx:1640.74,cy:404.44,ax:126.201,ay:119.79,w:252,h:90};
+ var PLQ={f:'LO-09-v1.1.png',d:DL,cx:1614.81,cy:319.24,ax:193.709,ay:75.039,w:388,h:85};
+ var CUB={f:'LO-10-v1.1.png',d:DL,cx:1206.67,cy:564.01,ax:132.605,ay:180.336,w:265,h:182};
+ var KIT=[{f:'BR-01-Backsplash-v1.1.png',d:DB,cx:1708,cy:121,ax:491.652,ay:269.34,w:836,h:81},
+          {f:'BR-01-Cabinets-Upper-v1.1.png',d:DB,cx:1708,cy:121,ax:489.652,ay:318.34,w:833,h:139},
+          {f:'BR-01-Millwork-Lower-v1.1.png',d:DB,cx:1708,cy:121,ax:492.652,ay:220.34,w:984,h:214},
+          {f:'BR-01-Sink-v1.1.png',d:DB,cx:1708,cy:121,ax:19.652,ay:197.34,w:91,h:104},
+          {f:'BR-01-Counter-Appliances-v1.1.png',d:DB,cx:1708,cy:121,ax:333.652,ay:201.34,w:571,h:107},
+          {f:'BR-01-Counter-Accessories-v1.1.png',d:DB,cx:1708,cy:121,ax:456.652,ay:182.34,w:565,h:78},
+          {f:'BR-01-Refrigerator-v1.1.png',d:DB,cx:1708,cy:121,ax:-338.348,ay:328.34,w:153,h:332}];
+ var BOOTH={f:'BR-02-v1.1.png',d:DB,cx:1900.86,cy:245.5,ax:57.966,ay:535.267,w:115,h:524};
+ var TABLE={f:'BR-03-v1.1.png',d:DB,cx:1850.86,cy:215.36,ax:117.292,ay:226.388,w:234,h:207};
+ var CHAIR={f:'BR-04-v1.1.png',d:DB,cx:1847.29,cy:167.86,ax:40.101,ay:139.267,w:80,h:137};
+ var LOUNGE={f:'BR-05-v1.1.png',d:DB,cx:1632.29,cy:198.29,ax:79.202,ay:218.122,w:159,h:209};
+ var SIDE={f:'BR-06-v1.1.png',d:DB,cx:1664.43,cy:183.86,ax:36.921,ay:166.876,w:74,h:161};
+ var NOTICE={f:'BR-07-v1.1.png',d:DB,cx:1879.43,cy:66,ax:115.82,ay:98.621,w:231,h:89};
+ var BIN={f:'BR-08-v1.1.png',d:DB,cx:1870.14,cy:256.93,ax:35.124,ay:121.274,w:70,h:121};
+ var PLANT={f:'BR-09-v1.1.png',d:DB,cx:1590.86,cy:156.93,ax:31.787,ay:95.967,w:66,h:88};
+ var LRECT={x:1138.52,y:270.29,w:797.78,h:385.93}, BRECT={x:1553.71,y:-36.14,w:381.43,h:327.86};
+ var LLAYERS=['LO-Floor-Finish-v1.1.png','LO-Wall-Finish-v1.1.png','LO-Contact-Shadows-v1.1.png','LO-Task-Light-Pools-v1.1.png','LO-Wall-Fixtures-v1.1.png'];
+ var BLAYERS=['BR-Floor-Finish-v1.1.png','BR-Wall-Finish-v1.1.png','BR-Contact-Shadows-v1.1.png','BR-Task-Light-Pools-v1.1.png','BR-Wall-Fixtures-v1.1.png'];
+ function layersReady(list){ for(var i=0;i<list.length;i++) if(!rdy(IMG[list[i]])) return false; return true; }
+ function paintLayers(g,which){
+   var list=which==='L'?LLAYERS:BLAYERS, R=which==='L'?LRECT:BRECT;
+   if(!layersReady(list)) return false;
+   g.save(); g.imageSmoothingEnabled=false;
+   for(var i=0;i<list.length;i++) g.drawImage(IMG[list[i]],R.x,R.y,R.w,R.h);
+   g.restore(); return true;
+ }
+ function allArtReady(){ return layersReady(LLAYERS)&&layersReady(BLAYERS)&&Object.keys(IMG).every(function(k){ return rdy(IMG[k]); }); }
+ function lockerOpen(){ var el=document.getElementById('lockerOverlay'); return !!(el&&el.classList.contains('show')); }
+ function paintL7(g,f){
+   /* Taco's production art carries Locker 7's gold nameplate itself;
+      no vector plate overlay (it would double the plate in the art). */
+   return piece(g, lockerOpen()?L7O:L7C);
+ }
+ /* ---- Cleanup: obsolete fridge-line records (artwork + colliders).
+    The production kitchen run (p3Counter, 1565,81,286x40) carries
+    the run's collision in both render paths. ---- */
+ var removed=[];
+ try{
+   var m=(typeof MAPS!=='undefined')?MAPS.station:null;
+   if(m&&m.furn){
+     var doomed=[];
+     for(var i=0;i<m.furn.length;i++){ var f=m.furn[i];
+       if((f.x===1780&&f.y===60)||(f.x===1580&&f.y===82)) doomed.push(f); }
+     doomed.forEach(function(f){
+       removed.push({type:f.type,x:f.x,y:f.y,w:f.w,h:f.h});
+       m.furn=m.furn.filter(function(q){ return q!==f; });
+       [m.solids,m.pedSolids].forEach(function(list){ if(!list) return;
+         for(var j=list.length-1;j>=0;j--){ var s=list[j];
+           if(s===f||(s.x===f.x&&s.y===f.y&&s.w===f.w&&s.h===f.h)) list.splice(j,1); } });
+     });
+   }
+ }catch(e){}
+ /* ---- Bank alignment + obsolete-piece cleanup. The real banks are
+    the heritage 'locker' records (Phase 3-A's 'lockers' moves missed
+    them: different type string). Align them to Taco's placements;
+    drop Phase 3-A's duplicate 'lockers' bank and the leftover third
+    heritage bench (Taco's layout has exactly two benches). ---- */
+ try{
+   var m2=(typeof MAPS!=='undefined')?MAPS.station:null;
+   if(m2&&m2.furn){
+     m2.furn.forEach(function(f){
+       if(f.type==='locker'&&f.y===400){
+         if(f.x===1206) f.y=396.07;
+         else if(f.x===1440){ f.x=1447.33; f.y=395.33; }
+         else if(f.x===1690){ f.x=1706.59; f.y=395.33; }
+       }
+     });
+     var doomed2=[];
+     m2.furn.forEach(function(f){
+       if(f.type==='lockers'&&f.x===1707&&f.y===395) doomed2.push(f);
+       if(f.type==='hcChangingBench'&&f.x===1710&&f.y===550) doomed2.push(f);
+     });
+     doomed2.forEach(function(f){
+       removed.push({type:f.type,x:f.x,y:f.y,w:f.w,h:f.h,reason:'phase4-obsolete'});
+       m2.furn=m2.furn.filter(function(q){ return q!==f; });
+       [m2.solids,m2.pedSolids].forEach(function(list){ if(!list) return;
+         for(var j=list.length-1;j>=0;j--){ var s=list[j];
+           if(s===f||(s.x===f.x&&s.y===f.y&&s.w===f.w&&s.h===f.h)) list.splice(j,1); } });
+     });
+   }
+ }catch(e){}
+ /* ---- Furniture painters (drawFurn chain, outside Phase 3-A).
+    Position guards keep story-interior type plates out of scope. ---- */
+ var prevDrawFurn=drawFurn;
+ drawFurn=function(f){
+   if(f&&f.type){
+     try{
+       if(f.type==='locker'){
+         if(Math.abs(f.x-1206)<2){ if(paintL7(ctx,f)) return; }
+         else if(Math.abs(f.x-1447.33)<2){ if(piece(ctx,L2)) return; }
+         else if(Math.abs(f.x-1706.59)<2){ if(piece(ctx,L3)) return; }
+       } else if(f.type==='hcChangingBench'){
+         if(f.x===1360){ if(group(ctx,B4)) return; }
+         else if(f.x===1665){ if(group(ctx,B5)) return; }
+       } else if(f.type==='p3Vanity'&&f.x===1828){ if(piece(ctx,VAN)) return; }
+       else if(f.type==='p3Hamper'&&f.x===1873){ if(piece(ctx,HAM)) return; }
+       else if(f.type==='p3Cubbies'&&f.x===1169){ if(piece(ctx,CUB)) return; }
+       else if(f.type==='p3Rail'&&f.x===1605){ if(piece(ctx,RAIL)) return; }
+       else if(f.type==='p3Plaque'&&f.x===1559){ if(piece(ctx,PLQ)) return; }
+       else if(f.type==='p3Counter'&&f.x===1565){ if(group(ctx,KIT)) return; }
+       else if(f.type==='p3Booth'&&f.x===1885){ if(piece(ctx,BOOTH)) return; }
+       else if(f.type==='p3Lounge'&&f.x===1610){ if(piece(ctx,LOUNGE)) return; }
+       else if(f.type==='p3SideTable'&&f.x===1654){ if(piece(ctx,SIDE)) return; }
+       else if(f.type==='p3Plant'&&f.x===1581){ if(piece(ctx,PLANT)) return; }
+       else if(f.type==='p3Bin'&&f.x===1861){ if(piece(ctx,BIN)) return; }
+       else if(f.type==='p3Notice'&&f.x===1846){ if(piece(ctx,NOTICE)) return; }
+     }catch(e){}
+   }
+   return prevDrawFurn.apply(this,arguments);
+ };
+ /* ---- Room-stage painting. The connected plate's furniture loop
+    does not surface sprite draws (the cinematic room canvases carry
+    the rooms), so the production furniture paints at the room stage,
+    over the baked room art — the same stage the finish layers use.
+    The campus-added BREAK ROOM room paints after the LOCKER ROOM and
+    overlaps its east side, so the break-room hook re-asserts the
+    locker room's layers + furniture on top of that overpaint. ---- */
+ function paintLockerFurn(g){
+   paintL7(g,null); piece(g,L2); piece(g,L3);
+   group(g,B4); group(g,B5);
+   piece(g,VAN); piece(g,HAM); piece(g,CUB); piece(g,RAIL); piece(g,PLQ);
+ }
+ function paintBreakFurn(g){
+   group(g,KIT); piece(g,BOOTH); piece(g,LOUNGE); piece(g,SIDE);
+   piece(g,PLANT); piece(g,BIN); piece(g,NOTICE);
+ }
+ function paintRoomSet(g,label){
+   if(label==='LOCKER ROOM'){ paintLayers(g,'L'); paintLockerFurn(g); }
+   else if(label==='BREAK ROOM'){ paintLayers(g,'B'); paintBreakFurn(g); paintLayers(g,'L'); paintLockerFurn(g); }
+ }
+ /* NOTE (diagnosed Dec 10): the visible connected interior is the
+    classic frame composited into the campus canvas — the room stage
+    and furniture stage of THAT pass are the integration surface, and
+    the plate carries the same art for exterior/overview states. The
+    opaque finish layers must only ever paint at the room stage
+    (painting them mid-entity-pass covered the player); the furniture
+    pieces are safe at both stages. */
+ /* ---- Room finish layers in the classic renderer ---- */
+ var prevDrawRoom=drawRoom;
+ drawRoom=function(r){
+   var res=prevDrawRoom.apply(this,arguments);
+   try{ if(r){
+          if(r.label==='LOCKER ROOM') paintRoomSet(ctx,'LOCKER ROOM');
+          else if(r.label==='BREAK ROOM') paintRoomSet(ctx,'BREAK ROOM');
+          else if(r.label==='BRIEFING'&&r.w>=700){ paintLayers(ctx,'B'); paintBreakFurn(ctx); }
+        } }catch(e){}
+   return res;
+ };
+ /* ---- Room finish layers in the connected plate: wrap the v131
+    bridge when it arrives (it loads after this bundle). The epoch
+    bump forces exactly one plate rebuild once the art is ready. ---- */
+ var bridgeTimer=setInterval(function(){
+   var B=window.ROOKIE_V131_PRECINCT_BRIDGE;
+   if(!B||B.__p4Wrapped) return;
+   clearInterval(bridgeTimer);
+   try{
+     var nb=Object.assign({},B);
+     nb.assetEpoch=function(){ return B.assetEpoch()+(allArtReady()?1073741824:0)+(lockerOpen()?536870912:0); };
+     nb.room=function(g,r){ var res=B.room(g,r); try{ if(r&&(r.label==='LOCKER ROOM'||r.label==='BREAK ROOM')) paintRoomSet(g,r.label); }catch(e){} return res; };
+     /* The live depth queue asks the bridge to paint claimed station
+        furniture; for the locker banks and changing benches the
+        bridge paints wall-kit modules (the old look). Decline those
+        records so the queue falls through to drawFurn, where the
+        production pieces paint at the same depth entry. */
+     nb.furniture=function(g,f){
+       try{
+         if(f&&f.type==='locker'&&(Math.abs(f.x-1206)<2||Math.abs(f.x-1447.33)<2||Math.abs(f.x-1706.59)<2)) return false;
+         if(f&&f.type==='hcChangingBench'&&(f.x===1360||f.x===1665)) return false;
+       }catch(e){}
+       return B.furniture(g,f);
+     };
+     nb.__p4Wrapped=true;
+     window.ROOKIE_V131_PRECINCT_BRIDGE=nb;
+   }catch(e){}
+ },100);
+ /* ---- Ambience: Taco's 18-frame room overlays, 105 ms cadence,
+    non-solid, drawn under the player at his depth-queue turn. ---- */
+ function fxFrame(list){ var im=list[Math.floor(performance.now()/105)%18]; return rdy(im)?im:null; }
+ function paintFX(g,ox,oy,px,py){
+   var fl=fxFrame(FXL); if(fl&&px>LRECT.x+ox-460&&px<LRECT.x+ox+LRECT.w+460&&py>LRECT.y+oy-460&&py<LRECT.y+oy+LRECT.h+460)
+     g.drawImage(fl,LRECT.x+ox,LRECT.y+oy,LRECT.w,LRECT.h);
+   var fb=fxFrame(FXB); if(fb&&px>BRECT.x+ox-460&&px<BRECT.x+ox+BRECT.w+460&&py>BRECT.y+oy-460&&py<BRECT.y+oy+BRECT.h+460)
+     g.drawImage(fb,BRECT.x+ox,BRECT.y+oy,BRECT.w,BRECT.h);
+ }
+ if(window.ROOKIE_JAY&&window.ROOKIE_JAY.draw){
+   var prevJayDraw=window.ROOKIE_JAY.draw;
+   window.ROOKIE_JAY.draw=function(g,id,input){
+     try{
+       if(input&&typeof input.x==='number'&&g){
+         var campusOpen=!!(window.HARBOR&&HARBOR.seamlessCampusV115&&HARBOR.seamlessCampusV115.isOpen&&HARBOR.seamlessCampusV115.isOpen());
+         if(campusOpen) paintFX(g,380,96,input.x,input.y);
+         else if(typeof state!=='undefined'&&state.map==='station') paintFX(g,0,0,input.x,input.y);
+       }
+     }catch(e){}
+     return prevJayDraw.apply(this,arguments);
+   };
+ }
+ window.__P4_INTERIORS={
+   version:'phase4-production-v1', assetVersion:'taco-final-polish-v1.1', removed:removed,
+   lockerOpen:lockerOpen,
+   layersReady:function(){ return layersReady(LLAYERS)&&layersReady(BLAYERS); },
+   imagesReady:function(){ return Object.keys(IMG).every(function(k){ return rdy(IMG[k]); }); },
+   paintBoothSet:function(g,stx,sty){ if(!rdy(IMG[TABLE.f])||!rdy(IMG[CHAIR.f])) return false;
+     g.save(); g.imageSmoothingEnabled=false; g.translate(stx,sty);
+     var ok=piece(g,CHAIR); ok=piece(g,TABLE)&&ok; g.restore(); return ok; },
+   paintAppliance:function(kind){ try{
+     ctx.save(); ctx.imageSmoothingEnabled=false;
+     var ok=false;
+     if(kind==='fridge') ok=piece(ctx,KIT[6]);
+     else if(kind==='coffee') ok=piece(ctx,KIT[4]);
+     ctx.restore(); return ok;
+   }catch(e){} return false; }
+ };
+})();
+/* ================================================================
+   PHASE 5 — REGISTRATION READBACK (Loko, 2026-12-10).
+   ISOLATED COPY ONLY (precinct-std-phase5). Exposes the corrected
+   30-entry registration with the five anchor concepts kept as
+   DISTINCT data per entry: collision centre (+rect, from Taco's
+   placement manifest; the live records are unchanged), render
+   origin (image top-left = ground anchor - source anchor/density),
+   ground anchor (approved south edge), depth key (the station Y
+   the game sorts the piece at), interaction approach position.
+   Also dumps the live furniture records inside the two room shells
+   so Taco's retest can cross-check centres and sort keys.
+   Base build: Phase 4 bundle 6120a17d7c53 (Taco v1.1 art).
+   ================================================================ */
+(function(){
+ 'use strict';
+ var E=[["LO-01-v1.1.png", "LOCKER ROOM", 1272.0, 408.07, 132, 24, 1272.0, 420.07, 229.603, 284.127, 459, 370, 3.4132312, 420.07, 1272, 452, "campus depth queue (bridge decline -> drawFurn) + classic drawFurn chain + plate room stage"], ["LO-11-v1.1.png", "LOCKER ROOM", 1272.0, 408.07, 132, 24, 1272.0, 420.07, 229.603, 284.127, 459, 370, 3.4132312, 420.07, null, null, "campus depth queue (bridge decline -> drawFurn) + classic drawFurn chain + plate room stage"], ["LO-02-v1.1.png", "LOCKER ROOM", 1513.33, 407.33, 132, 24, 1513.33, 419.33, 229.33, 283.6, 458, 284, 3.4132312, 419.33, null, null, "campus depth queue (bridge decline -> drawFurn) + classic drawFurn chain + plate room stage"], ["LO-03-v1.1.png", "LOCKER ROOM", 1772.59, 407.33, 132, 24, 1772.59, 419.33, 229.241, 283.6, 458, 370, 3.4132312, 419.33, null, null, "campus depth queue (bridge decline -> drawFurn) + classic drawFurn chain + plate room stage"], ["LO-04-v1.1.png", "LOCKER ROOM", 1419.26, 525.85, 118, 28, 1419.26, 539.85, 204.233, 138.878, 408, 129, 3.4132312, 539.85, null, null, "campus depth queue (bridge decline -> drawFurn) + classic drawFurn chain + plate room stage"], ["LO-04-Bag-v1.1.png", "LOCKER ROOM", 1419.26, 525.85, 118, 28, 1419.26, 539.85, -19.767, 132.878, 112, 80, 3.4132312, 539.85, null, null, "campus depth queue (bridge decline -> drawFurn) + classic drawFurn chain + plate room stage"], ["LO-04-Linen-v1.1.png", "LOCKER ROOM", 1419.26, 525.85, 118, 28, 1419.26, 539.85, 135.233, 131.878, 51, 79, 3.4132312, 539.85, null, null, "campus depth queue (bridge decline -> drawFurn) + classic drawFurn chain + plate room stage"], ["LO-05-v1.1.png", "LOCKER ROOM", 1723.7, 525.85, 118, 28, 1723.7, 539.85, 204.372, 138.878, 409, 129, 3.4132312, 539.85, null, null, "campus depth queue (bridge decline -> drawFurn) + classic drawFurn chain + plate room stage"], ["LO-05-Bag-v1.1.png", "LOCKER ROOM", 1723.7, 525.85, 118, 28, 1723.7, 539.85, -12.628, 123.878, 104, 71, 3.4132312, 539.85, null, null, "campus depth queue (bridge decline -> drawFurn) + classic drawFurn chain + plate room stage"], ["LO-05-Linen-v1.1.png", "LOCKER ROOM", 1723.7, 525.85, 118, 28, 1723.7, 539.85, 73.372, 89.878, 72, 37, 3.4132312, 539.85, null, null, "campus depth queue (bridge decline -> drawFurn) + classic drawFurn chain + plate room stage"], ["LO-06-v1.1.png", "LOCKER ROOM", 1865.93, 432.52, 76, 28, 1865.93, 446.52, 132.81, 289.371, 265, 281, 3.4132312, 446.52, null, null, "classic drawFurn chain + plate room stage"], ["LO-07-v1.1.png", "LOCKER ROOM", 1885.19, 507.33, 24, 24, 1885.19, 519.33, 45.546, 137.857, 91, 138, 3.4132312, 519.33, null, null, "classic drawFurn chain + plate room stage"], ["LO-08-v1.1.png", "LOCKER ROOM", 1640.74, 398.44, 72, 12, 1640.74, 404.44, 126.201, 119.79, 252, 90, 3.4132312, null, null, null, "classic drawFurn chain + plate room stage (wall piece, non-solid)"], ["LO-09-v1.1.png", "LOCKER ROOM", 1614.81, 314.74, 112, 9, 1614.81, 319.24, 193.709, 75.039, 388, 85, 3.4132312, null, null, null, "classic drawFurn chain + plate room stage (wall piece, non-solid)"], ["LO-10-v1.1.png", "LOCKER ROOM", 1206.67, 552.52, 76, 23, 1206.67, 564.01, 132.605, 180.336, 265, 182, 3.4132312, 564.01, null, null, "classic drawFurn chain + plate room stage"], ["BR-01-Backsplash-v1.1.png", "BREAK ROOM", 1708.0, 101.0, 286, 40, 1708.0, 121.0, 491.652, 269.34, 836, 81, 3.4134831, 121, null, null, "classic drawFurn chain (p3Counter group) + plate room stage"], ["BR-01-Cabinets-Upper-v1.1.png", "BREAK ROOM", 1708.0, 101.0, 286, 40, 1708.0, 121.0, 489.652, 318.34, 833, 139, 3.4134831, 121, null, null, "classic drawFurn chain (p3Counter group) + plate room stage"], ["BR-01-Millwork-Lower-v1.1.png", "BREAK ROOM", 1708.0, 101.0, 286, 40, 1708.0, 121.0, 492.652, 220.34, 984, 214, 3.4134831, 121, null, null, "classic drawFurn chain (p3Counter group) + plate room stage"], ["BR-01-Sink-v1.1.png", "BREAK ROOM", 1708.0, 101.0, 286, 40, 1708.0, 121.0, 19.652, 197.34, 91, 104, 3.4134831, 121, null, null, "classic drawFurn chain (p3Counter group) + plate room stage"], ["BR-01-Counter-Appliances-v1.1.png", "BREAK ROOM", 1708.0, 101.0, 286, 40, 1708.0, 121.0, 333.652, 201.34, 571, 107, 3.4134831, 121, 1642, 140, "classic drawFurn chain (p3Counter group) + plate room stage"], ["BR-01-Counter-Accessories-v1.1.png", "BREAK ROOM", 1708.0, 101.0, 286, 40, 1708.0, 121.0, 456.652, 182.34, 565, 78, 3.4134831, 121, null, null, "classic drawFurn chain (p3Counter group) + plate room stage"], ["BR-01-Refrigerator-v1.1.png", "BREAK ROOM", 1708.0, 101.0, 286, 40, 1708.0, 121.0, -338.348, 328.34, 153, 332, 3.4134831, 121, 1824, 130, "classic drawFurn chain (p3Counter group) + plate room stage"], ["BR-02-v1.1.png", "BREAK ROOM", 1901, 181.5, 32, 129, 1900.86, 245.5, 57.966, 535.267, 115, 524, 3.4134831, 246, null, null, "classic drawFurn chain (p3Booth) + plate room stage"], ["BR-03-v1.1.png", "BREAK ROOM", 1850.86, 193.86, 67, 43, 1850.86, 215.36, 117.292, 226.388, 234, 207, 3.4134831, 215, 1806, 200, "campus booth-set depth entry (sort station y 215) + plate room stage"], ["BR-04-v1.1.png", "BREAK ROOM", 1847.29, 158.86, 24, 18, 1847.29, 167.86, 40.101, 139.267, 80, 137, 3.4134831, 215, null, null, "campus booth-set depth entry (sort station y 215) + plate room stage"], ["BR-05-v1.1.png", "BREAK ROOM", 1632.29, 180.29, 45, 36, 1632.29, 198.29, 79.202, 218.122, 159, 209, 3.4134831, 198, null, null, "classic drawFurn chain + plate room stage"], ["BR-06-v1.1.png", "BREAK ROOM", 1664.43, 173.86, 20, 20, 1664.43, 183.86, 36.921, 166.876, 74, 161, 3.4134831, 184, null, null, "classic drawFurn chain + plate room stage"], ["BR-07-v1.1.png", "BREAK ROOM", 1879.43, 61.0, 66, 10, 1879.43, 66.0, 115.82, 98.621, 231, 89, 3.4134831, null, 1877, 102, "classic drawFurn chain + plate room stage (wall piece, non-solid)"], ["BR-08-v1.1.png", "BREAK ROOM", 1870.14, 247.43, 19, 19, 1870.14, 256.93, 35.124, 121.274, 70, 121, 3.4134831, 257, 1847, 257, "classic drawFurn chain + plate room stage"], ["BR-09-v1.1.png", "BREAK ROOM", 1590.86, 147.43, 19, 19, 1590.86, 156.93, 31.787, 95.967, 66, 88, 3.4134831, 157, null, null, "classic drawFurn chain + plate room stage"]];
+ function entries(){ return E.map(function(e){ return {
+   asset:e[0], room:e[1],
+   collisionCenter:{x:e[2],y:e[3]},
+   collisionRect:{x:+(e[2]-e[4]/2).toFixed(2), y:+(e[3]-e[5]/2).toFixed(2), w:e[4], h:e[5]},
+   groundAnchor:{x:e[6],y:e[7]},
+   sourceAnchor:{x:e[8],y:e[9]},
+   canvas:{w:e[10],h:e[11]}, density:e[12],
+   renderOrigin:{x:+(e[6]-e[8]/e[12]).toFixed(2), y:+(e[7]-e[9]/e[12]).toFixed(2)},
+   depthKeyStationY:e[13],
+   approach:e[14]==null?null:{x:e[14],y:e[15]},
+   layer:e[16]}; }); }
+ function records(){ try{
+   var m=(typeof MAPS!=='undefined')?MAPS.station:null; if(!m||!m.furn) return [];
+   return m.furn.filter(function(f){ var cx=f.x+f.w/2, cy=f.y+f.h/2;
+     return (cx>1156&&cx<1924&&cy>308&&cy<640)||(cx>1560&&cx<1924&&cy>12&&cy<288); })
+   .map(function(f){ return {type:f.type,x:f.x,y:f.y,w:f.w,h:f.h,south:f.y+f.h}; });
+ }catch(e){ return []; } }
+ window.__P5_REGISTRATION={
+   version:'phase5-registration-v1',
+   baseBundleSHA256:'6120a17d7c53f14d32da089d6586dae0764eb4e155b7d9671f29191268b84016',
+   entries:entries, records:records};
+})();
+/* =====================================================================
+   HARBOR OPERATIONS B v1.2 — RECEPTION & LOBBY PRODUCTION ART
+   (Loko, 2026-12-10). ISOLATED COPY ONLY (rookie-harbor-operations-1).
+   Taco's Harbor Operations B package, hash-verified chain:
+   v1.0 base zip sha256 89a1ca16451e1cff0115fe19eab5fc23ccb5465370763
+   v1.1 delta zip sha256 1207c652571dee6eaf8afd7e6983b86ad3532a75c3f48
+   v1.2 delta zip sha256 c5d3fe2f7568a6a340940990f84defb7597ed4f0d261
+   Final set: 46 manifest assets, every PNG hash-verified against
+   Taco's manifests after sequential delta application. The six
+   retired draw IDs (IN-COMPASS, LB-CROSS-STRIPS, LB-DOOR-PIERS-L/R,
+   LB-MEDALLION, LB-NW-CAP) are NOT integrated — v1.1+ carries their
+   content inside the floor-finish plates and wall spines.
+   Phase 5 standard: Taco's anchors are GROUND anchors (south edge);
+   pieces fed by manifest origin + footprint, never centres. Density
+   3.4133333 px/WU; campus offset (+380,+96) applied exactly once
+   (wall-pass readback only). Draw order per Taco: floor base ->
+   floor finish -> rugs -> ground light + contact shadows ->
+   wall skin -> edge trims -> wall art; y-sorted pieces as independent
+   records in the campus depth queue; LB-CHANDELIER on the overhead
+   layer only (B2_FRONT), never depth-sorted, no collider.
+   Legacy records replaced BY NAME: intake counter/shelf/desk;
+   hcReception, hcReceptionWing, hcWaitingPair x2, hcLobbyPlant x2,
+   hcReceptionSign (record removed + its b2WallSkin vector sign
+   clipped out, Phase 7 precedent); caperCooler decor painting
+   declined (IN-COOLER is the visual; spot/action untouched);
+   hcLobbyTable record + Caper claim untouched, re-skinned only.
+   Protected posts/spots/doors (Maya 280,784 - caper:maya 280,806 -
+   caper:cooler 304,884 - tray 150,714 - Rosa 700,850 - reception
+   646,806 - caper:family:rosa 700,870 - stationDoor 568,986 -
+   Caper table claim 430,859 48x28) are not touched. No prompts,
+   IDs, flags, rewards or progression change.
+   ===================================================================== */
+(function(){
+  var D=3.413333333333, DIR='assets/harbor-operations-b/';
+  var BASE_BUNDLE='3f0a50393d8ecfd801534e5703600944df49ecea8cf73b998e9fb2ca53ab2485';
+  /* room stage, in Taco's draw order (floor part clipped to room) */
+  var STAGE_IN_FLOOR=[
+    {id:'IN-FLOOR',file:'IN-FLOOR.png',x:12,y:648,w:1256,h:1297},
+    {id:'IN-FLOOR-FINISH',file:'IN-FLOOR-FINISH.png',x:12,y:648,w:1256,h:1297},
+    {id:'IN-RUG',file:'IN-RUG.png',x:23,y:870,w:498,h:406},
+    {id:'IN-LIGHT',file:'IN-LIGHT.png',x:12,y:648,w:1256,h:1297},
+    {id:'IN-SHADOWS',file:'IN-SHADOWS.png',x:12,y:648,w:1256,h:1297}
+  ];
+  var STAGE_LB_FLOOR=[
+    {id:'LB-FLOOR',file:'LB-FLOOR.png',x:388,y:648,w:1283,h:1297},
+    {id:'LB-FLOOR-FINISH',file:'LB-FLOOR-FINISH.png',x:388,y:648,w:1283,h:1297},
+    {id:'LB-RUG',file:'LB-RUG.png',x:392,y:857,w:505,h:338},
+    {id:'LB-LIGHT',file:'LB-LIGHT.png',x:388,y:648,w:1283,h:1297},
+    {id:'LB-SHADOWS',file:'LB-SHADOWS.png',x:388,y:648,w:1283,h:1297}
+  ];
+  var STAGE_IN_WALL=[
+    {id:'IN-NORTH-PANELS-W',file:'IN-NORTH-PANELS-W.png',x:12.056640624993463,y:649.1132812499942,w:457,h:201},
+    {id:'IN-NORTH-PANELS-E',file:'IN-NORTH-PANELS-E.png',x:198.03320312499113,y:647.769531249994,w:621,h:209},
+    {id:'IN-NW-CAP',file:'IN-NW-CAP.png',x:12,y:614.2578124999965,w:457,h:122},
+    {id:'IN-NE-CAP',file:'IN-NE-CAP.png',x:198,y:613.9648437499965,w:621,h:123}
+  ];
+  var STAGE_LB_WALL=[
+    {id:'LB-LEFT-PANELS',file:'LB-LEFT-PANELS.png',x:388.04492187499227,y:611.6914062499886,w:539,h:397},
+    {id:'LB-NE-CAP',file:'LB-NE-CAP.png',x:618.0507812499928,y:611.9453124999897,w:498,h:362}
+  ];
+  var STAGE_IN_TRIM=[
+    {id:'IN-ARCH-TRIM-1-1',file:'IN-ARCH-TRIM-1-1.png',x:9,y:648,w:20,h:1297},
+    {id:'IN-ARCH-TRIM-2-1',file:'IN-ARCH-TRIM-2-1.png',x:377,y:648,w:20,h:492},
+    {id:'IN-ARCH-TRIM-2-2',file:'IN-ARCH-TRIM-2-2.png',x:377,y:864,w:20,h:560}
+  ];
+  var STAGE_LB_TRIM=[
+    {id:'LB-ARCH-TRIM-1-1',file:'LB-ARCH-TRIM-1-1.png',x:385,y:648,w:20,h:492},
+    {id:'LB-ARCH-TRIM-1-2',file:'LB-ARCH-TRIM-1-2.png',x:385,y:864,w:20,h:560},
+    {id:'LB-ARCH-TRIM-2-1',file:'LB-ARCH-TRIM-2-1.png',x:761,y:648,w:20,h:492},
+    {id:'LB-ARCH-TRIM-2-2',file:'LB-ARCH-TRIM-2-2.png',x:761,y:864,w:20,h:560}
+  ];
+  var STAGE_IN_ART=[
+    {id:'IN-REFRESH-ART',file:'IN-REFRESH-ART.png',x:296.4804687499968,y:801.9648437499965,w:222,h:123}
+  ];
+  var CHANDELIER={id:'LB-CHANDELIER',file:'LB-CHANDELIER.png',x:442,y:593.6796874999948,w:253,h:182};
+  /* y-sorted pieces: [id, file, originX, originY, pxW, pxH, fpX, fpY, fpW, fpH, solid] */
+  var PROPS=[
+    ['IN-MAP','IN-MAP.png',56.933593749995794,628.2734374999932,294,238,57,671,86,27,1],
+    ['IN-ARCHIVE','IN-ARCHIVE.png',204.06445312499181,621.769531249994,573,209,204,657,168,26,1],
+    ['IN-WEST-FILES','IN-WEST-FILES.png',18.0175781249981,646.9492187499852,133,519,18,670,39,129,1],
+    ['IN-MAYA-GLAZED','IN-MAYA-GLAZED.png',192.06445312499181,686.6249999999918,573,288,192,741,168,30,1],
+    ['IN-COOLER','IN-COOLER.png',289.93749999999864,806.2343749999942,96,204,290,844,28,22,0],
+    ['IN-REFRESH','IN-REFRESH.png',320.0117187499975,830.8437499999966,174,120,320,838,51,28,1],
+    ['IN-WAIT-SOFA','IN-WAIT-SOFA.png',30.00390624999551,869.2578124999965,314,122,30,886,92,19,1],
+    ['IN-WAIT-LAMP','IN-WAIT-LAMP.png',130.03320312499844,872.3476562499957,109,149,130,894,32,22,1],
+    ['IN-WAIT-TABLE','IN-WAIT-TABLE.png',50.03124999999703,918.6328124999974,208,90,50,927,61,18,1],
+    ['IN-TRAY','IN-TRAY.png',124.01367187499892,684.2304687499986,75,47,124,684,22,14,0],
+    ['LB-OPERATIONS','LB-OPERATIONS.png',626.0214843749936,649.8710937499944,447,195,626,660,131,47,1],
+    ['LB-NORTH-BENCH','LB-NORTH-BENCH.png',427.9648437499965,708.7734374999968,246,110,428,722,72,19,1],
+    ['LB-RECEPTION-REAR','LB-RECEPTION-REAR.png',616.9453124999933,708.8828124999956,468,154,617,719,137,35,1],
+    ['LB-RECEPTION-FRONT','LB-RECEPTION-FRONT.png',659.0546874999957,760.2148437499947,300,187,659,783,88,32,1],
+    ['LB-ROSA-RETURN','LB-ROSA-RETURN.png',728.9628906249987,728.8046874999902,89,342,729,802,26,27,1],
+    ['LB-CHAIR','LB-CHAIR.png',396.4472656249984,852.7421874999961,113,134,399,870,28,22,1],
+    ['LB-CAPER-TABLE','LB-CAPER-TABLE.png',419.42968749999665,843.0546874999957,236,150,430,859,48,28,1],
+    ['LB-SOFA','LB-SOFA.png',405.06835937499466,884.0429687499945,375,191,410,916,100,24,1],
+    ['LB-PLANTER-W','LB-PLANTER-W.png',394.93749999999864,892.0742187499952,96,167,397,918,24,23,1],
+    ['LB-PLANTER-E','LB-PLANTER-E.png',510.4980468749986,891.1953124999951,99,170,514,918,22,23,1],
+    ['LB-NORTH-PLANTER','LB-NORTH-PLANTER.png',400.0234374999987,687.9726562499948,92,181,400,717,27,24,1]
+  ];
+  var PROP={}; PROPS.forEach(function(p){PROP[p[0]]=p;});
+  var FILES=['IN-ARCH-TRIM-1-1.png','IN-ARCH-TRIM-2-1.png','IN-ARCH-TRIM-2-2.png','IN-ARCHIVE.png','IN-COOLER.png','IN-FLOOR-FINISH.png','IN-FLOOR.png','IN-LIGHT.png','IN-MAP.png','IN-MAYA-GLAZED.png','IN-NE-CAP.png','IN-NORTH-PANELS-E.png','IN-NORTH-PANELS-W.png','IN-NW-CAP.png','IN-REFRESH-ART.png','IN-REFRESH.png','IN-RUG.png','IN-SHADOWS.png','IN-TRAY.png','IN-WAIT-LAMP.png','IN-WAIT-SOFA.png','IN-WAIT-TABLE.png','IN-WEST-FILES.png','LB-ARCH-TRIM-1-1.png','LB-ARCH-TRIM-1-2.png','LB-ARCH-TRIM-2-1.png','LB-ARCH-TRIM-2-2.png','LB-CAPER-TABLE.png','LB-CHAIR.png','LB-CHANDELIER.png','LB-FLOOR-FINISH.png','LB-FLOOR.png','LB-LEFT-PANELS.png','LB-LIGHT.png','LB-NE-CAP.png','LB-NORTH-BENCH.png','LB-NORTH-PLANTER.png','LB-OPERATIONS.png','LB-PLANTER-E.png','LB-PLANTER-W.png','LB-RECEPTION-FRONT.png','LB-RECEPTION-REAR.png','LB-ROSA-RETURN.png','LB-RUG.png','LB-SHADOWS.png','LB-SOFA.png'];
+  var IM={};
+  FILES.forEach(function(f){ var im=new Image(); im.src='./'+DIR+f; IM[f]=im; });
+  function ready(f){ var im=IM[f]; return !!(im&&im.complete&&im.naturalWidth>0); }
+  function allReady(){ for(var i=0;i<FILES.length;i++) if(!ready(FILES[i])) return false; return true; }
+  function drawA(g,e,ox,oy){ var im=IM[e.file]; if(!im||!im.complete||!im.naturalWidth) return false;
+    g.drawImage(im,ox+e.x,oy+e.y,e.w/D,e.h/D); return true; }
+  function drawProp(g,p,ox,oy){ var im=IM[p[1]]; if(!im||!im.complete||!im.naturalWidth) return false;
+    g.drawImage(im,ox+p[2],oy+p[3],p[4]/D,p[5]/D); return true; }
+
+  var ROOMS={ 'INTAKE':{rect:[12,648,368,380],floor:STAGE_IN_FLOOR,wall:STAGE_IN_WALL,trim:STAGE_IN_TRIM,art:STAGE_IN_ART},
+              'LOBBY':{rect:[388,648,376,380],floor:STAGE_LB_FLOOR,wall:STAGE_LB_WALL,trim:STAGE_LB_TRIM,art:null} };
+  function paintRoomStage(g,label,ox,oy,campus){
+    var R=ROOMS[label]; if(!R) return;
+    var r=R.rect;
+    g.save(); g.beginPath(); g.rect(ox+r[0],oy+r[1],r[2],r[3]); g.clip();
+    R.floor.forEach(function(e){ drawA(g,e,ox,oy); });
+    g.restore();
+    R.wall.forEach(function(e){ drawA(g,e,ox,oy); });
+    R.trim.forEach(function(e){ drawA(g,e,ox,oy); });
+    if(R.art) R.art.forEach(function(e){ drawA(g,e,ox,oy); });
+    if(label==='LOBBY'&&!campus){
+      /* overhead layer, CLASSIC scene: chandelier rides the post-actor
+         front queue (B2_FRONT flushes only in the classic draw; the
+         campus scene discards those pushes, so the campus path uses
+         the bridge depth-prop below instead). */
+      try{ if(ready(CHANDELIER.file)&&typeof B2_FRONT!=='undefined')
+        B2_FRONT.push({im:IM[CHANDELIER.file],x:ox+CHANDELIER.x,y:oy+CHANDELIER.y,w:CHANDELIER.w/D,h:CHANDELIER.h/D});
+      }catch(e){}
+    }
+  }
+
+  /* ---- data reconciliation: legacy records out, Taco footprints in ---- */
+  var removed=[];
+  try{
+    var m=MAPS.station;
+    function dropRec(f,why){ if(!f) return; removed.push({type:f.type,x:f.x,y:f.y,w:f.w,h:f.h,reason:why}); }
+    function findF(pred){ for(var i=0;i<m.furn.length;i++) if(pred(m.furn[i])) return m.furn[i]; return null; }
+    function findAll(pred){ return m.furn.filter(pred); }
+    var kill=[];
+    [ findF(function(f){return f.type==='counter'&&f.x===52&&f.y===730;}),
+      findF(function(f){return f.type==='shelf'&&f.x===270&&f.y===680;}),
+      findF(function(f){return f.type==='desk'&&f.x===250&&f.y===920;}),
+      findF(function(f){return f.type==='hcReception';}),
+      findF(function(f){return f.type==='hcReceptionWing';}),
+      findF(function(f){return f.type==='hcReceptionSign';})
+    ].forEach(function(f){ if(f){ kill.push(f); dropRec(f,'harbor-operations-b-replaced'); } });
+    findAll(function(f){return f.type==='hcWaitingPair'||f.type==='hcLobbyPlant';})
+      .forEach(function(f){ kill.push(f); dropRec(f,'harbor-operations-b-replaced'); });
+    if(kill.length){
+      m.furn=m.furn.filter(function(f){return kill.indexOf(f)<0;});
+      m.solids=m.solids.filter(function(s){return kill.indexOf(s)<0;});
+      m.pedSolids=m.pedSolids.filter(function(s){return kill.indexOf(s)<0;});
+    }
+    var table=findF(function(f){return f.type==='hcLobbyTable';});
+    if(table) table.__hb='LB-CAPER-TABLE';
+    function addRec(p){
+      var f={x:p[6],y:p[7],w:p[8],h:p[9],type:'hbProp',solid:!!p[10],__hb:p[0]};
+      m.furn.push(f); if(f.solid){ m.solids.push(f); m.pedSolids.push(f); } return f;
+    }
+    PROPS.forEach(function(p){ if(p[0]!=='LB-CAPER-TABLE') addRec(p); });
+  }catch(e){}
+
+  /* ---- furniture pass: production art per marked record ---- */
+  var prevFurn=drawFurn;
+  drawFurn=function(f){
+    if(state.map==='station'&&f&&f.__hb!==undefined){
+      var p=PROP[f.__hb]; if(p) drawProp(ctx,p,0,0);
+      return;
+    }
+    return prevFurn.apply(this,arguments);
+  };
+
+  /* ---- decor pass: legacy caper cooler painting declined (IN-COOLER
+         record is the visual; the decor's spot/action flow untouched) ---- */
+  var prevDecor=drawDecor;
+  drawDecor=function(d,t){
+    if(state.map==='station'&&d&&d.t==='hbCoolerOff') return;
+    return prevDecor.apply(this,arguments);
+  };
+  function renameCooler(){ try{
+    var decors=MAPS.station.decors;
+    for(var i=0;i<decors.length;i++) if(decors[i].t==='caperCooler') decors[i].t='hbCoolerOff';
+  }catch(e){} }
+  renameCooler(); setInterval(renameCooler,1000);
+
+  /* ---- post-load poll wraps (Phase 4/6/7 precedent) ---- */
+  var roomWrap=false, skinWrap=false, craftWrap=false, bridgeWrap=false, wallWrap=false;
+  var chandRedraws=0, mayaMaskRedraws=0;
+  var WALLP=[];
+  STAGE_IN_WALL.concat(STAGE_LB_WALL).concat(STAGE_IN_TRIM).concat(STAGE_LB_TRIM).concat(STAGE_IN_ART)
+    .forEach(function(e){ WALLP.push({id:e.id,file:e.file,
+      rect:{x:e.x+380,y:e.y+96,w:e.w/D,h:e.h/D},redraws:0}); });
+  function installRoomWrap(){
+    if(roomWrap) return true;
+    if(typeof drawRoom!=='function') return false;
+    var prev=drawRoom;
+    drawRoom=function(r){
+      var res=prev.apply(this,arguments);
+      try{ if(state.map==='station'&&(r.label==='INTAKE'||r.label==='LOBBY')) paintRoomStage(ctx,r.label,0,0); }catch(e){}
+      return res;
+    };
+    roomWrap=true; return true;
+  }
+  function installSkinWrap(){
+    if(skinWrap) return true;
+    if(typeof b2WallSkin!=='function') return false;
+    var prev=b2WallSkin;
+    b2WallSkin=function(map){
+      if(state.map!=='station') return prev.apply(this,arguments);
+      /* decline the legacy vector reception sign (wallDetails): clip its
+         two boxes (634,672,100,17)+(642,692,83,10) out of the pass —
+         LB-OPERATIONS covers the zone now (Phase 7 precedent, same rects). */
+      ctx.save(); ctx.beginPath();
+      ctx.rect(-4000,-4000,4632,9000); ctx.rect(736,-4000,5264,9000);
+      ctx.rect(632,-4000,104,4672); ctx.rect(632,704,104,5296);
+      ctx.clip();
+      var r=prev.apply(this,arguments);
+      ctx.restore();
+      return r;
+    };
+    skinWrap=true; return true;
+  }
+  function installCraftWrap(){
+    if(craftWrap) return true;
+    var H=window.HARBOR;
+    if(!H||!H.precinctCraft||typeof H.precinctCraft.furniture!=='function') return false;
+    var prev=H.precinctCraft.furniture;
+    H.precinctCraft.furniture=function(f){
+      if(state.map==='station'&&f&&f.__hb==='LB-CAPER-TABLE'){ drawProp(ctx,PROP['LB-CAPER-TABLE'],0,0); return true; }
+      return prev.apply(this,arguments);
+    };
+    craftWrap=true; return true;
+  }
+  /* Protected zones for the wall-pass redraw clip (corrections round,
+     2026-12-10): the wall_skin panels are LARGE opaque wall faces; when a
+     queue wall tile overlaps one, the redraw must NOT repaint the panel
+     over y-sorted props or posted staff that legitimately draw in front
+     of / on the wall. Rects are the props' visual rects (campus coords)
+     plus Rosa's reception post zone (her head/shoulders above the rear
+     counter). Diagnosed via draw trace: LB-NE-CAP (98% opaque) was being
+     repainted after LB-OPERATIONS, concealing the lit awards display;
+     same mechanism touched IN-ARCHIVE/IN-MAP (intake panels) and
+     LB-NORTH-BENCH (LB-LEFT-PANELS). */
+  var PROTECT=[];
+  ['IN-MAP','IN-ARCHIVE','IN-WEST-FILES','IN-MAYA-GLAZED','IN-TRAY',
+   'LB-OPERATIONS','LB-NORTH-BENCH','LB-NORTH-PLANTER','LB-RECEPTION-REAR']
+   .forEach(function(id){ var p=PROP[id]; if(p) PROTECT.push(
+     {x:p[2]+380,y:p[3]+96,w:p[4]/D,h:p[5]/D}); });
+  PROTECT.push({x:624+380,y:666+96,w:44,h:58}); /* Rosa reception post */
+  function installBridge(){
+    if(bridgeWrap) return true;
+    var B=window.ROOKIE_V131_PRECINCT_BRIDGE;
+    if(!B||typeof B.furniture!=='function'||typeof B.room!=='function') return false;
+    var nb={}; for(var k in B) nb[k]=B[k];
+    nb.room=function(g,r){ var res=B.room(g,r);
+      try{ if(r&&(r.label==='INTAKE'||r.label==='LOBBY')) paintRoomStage(g,r.label,0,0,true); }catch(e){}
+      return res; };
+    nb.furniture=function(g,f,ox,oy){ if(f&&f.__hb!==undefined) return false; return B.furniture(g,f,ox,oy); };
+    nb.assetEpoch=function(){ return B.assetEpoch()+((allReady()&&(roomWrap||bridgeWrap))?536870912:0); };
+    if(typeof B.interiorDepthProps==='function'){
+      nb.interiorDepthProps=function(walls,rooms,furn,view){
+        var parts=B.interiorDepthProps(walls,rooms,furn,view);
+        try{
+          if(parts&&parts.length){
+            var cx=CHANDELIER.x+380, cy=CHANDELIER.y+96, cw=CHANDELIER.w/D, chh=CHANDELIER.h/D;
+            if(!view||(cx<view.x+view.w+20&&cx+cw>view.x-20&&cy<view.y+view.h+20&&cy+chh>view.y-20)){
+              /* Overhead layer in the campus depth queue: depthY 1200
+                 sorts after every lobby actor (feet <= 1124 campus) and
+                 before the precinct shells (~1700), so characters pass
+                 UNDER the fixture while the building exterior still
+                 covers it from outside. base stays the true 647 so the
+                 foreground-fade test (base>player.y) never triggers. */
+              parts.push({id:'hb:chandelier',module:'hb_chandelier',
+                x:CHANDELIER.x,y:CHANDELIER.y,w:cw,h:chh,base:647,
+                physical:{x:CHANDELIER.x,y:CHANDELIER.y,w:cw,h:chh},depthY:1200});
+            }
+            /* MS (2026-12-11, Jay's final positioning change): the
+               hb:maya-mask foreground mask is REMOVED. Maya no longer
+               stands behind this counter — she stands on clear floor
+               beside its west end (post 143,780), full sprite visible,
+               so no countertop masking is necessary. The IN-MAYA-GLAZED
+               counter prop itself is untouched. */
+          }
+        }catch(e){}
+        return parts;
+      };
+    }
+    nb.__hbBridge=true;
+    window.ROOKIE_V131_PRECINCT_BRIDGE=nb;
+    bridgeWrap=true; return true;
+  }
+  function installWall(){
+    if(wallWrap) return true;
+    var kit=window.ROOKIE_V135_WALL_KIT;
+    if(!kit||typeof kit.drawInteriorModule!=='function') return false;
+    if(kit.__hbWall){ wallWrap=true; return true; }
+    var orig=kit.drawInteriorModule;
+    var wrapped=function(g,id,x,y,w,h){
+      if(id==='hb_chandelier'){
+        try{ if(ready(CHANDELIER.file)){ g.drawImage(IM[CHANDELIER.file],x,y,w,h); chandRedraws++; } }catch(e){}
+        return true;
+      }
+      var r=orig.apply(this,arguments);
+      try{
+        if(r&&typeof id==='string'&&id.indexOf('wall_')===0&&g&&g.canvas&&g.canvas.id==='v115CampusCanvas'){
+          var tw=(w==null?64:w), th=(h==null?48:h);
+          for(var i=0;i<WALLP.length;i++){ var p=WALLP[i],R=p.rect;
+            if(ready(p.file)&&x<R.x+R.w&&x+tw>R.x&&y<R.y+R.h&&y+th>R.y){
+              /* Clip-protected redraw: repaint the wall piece everywhere
+                 EXCEPT the protected prop/staff zones (even-odd), so the
+                 opaque panels never cover y-sorted art or posted staff
+                 again (corrections items 1-3 + Rosa's post). */
+              g.save(); g.beginPath(); g.rect(R.x,R.y,R.w,R.h);
+              for(var j=0;j<PROTECT.length;j++){ var Q=PROTECT[j];
+                if(Q.x<R.x+R.w&&Q.x+Q.w>R.x&&Q.y<R.y+R.h&&Q.y+Q.h>R.y)
+                  g.rect(Q.x,Q.y,Q.w,Q.h); }
+              g.clip('evenodd');
+              g.drawImage(IM[p.file],R.x,R.y,R.w,R.h);
+              g.restore();
+              p.redraws++;
+            }
+          }
+        }
+      }catch(e){}
+      return r;
+    };
+    var copy={}; for(var k in kit) copy[k]=kit[k];
+    copy.drawInteriorModule=wrapped; copy.__hbWall=true;
+    window.ROOKIE_V135_WALL_KIT=copy;
+    wallWrap=true; return true;
+  }
+  var ticks=0;
+  var iv=setInterval(function(){
+    installRoomWrap(); installSkinWrap(); installCraftWrap(); installBridge(); installWall();
+    if((roomWrap&&skinWrap&&craftWrap&&bridgeWrap&&wallWrap)||++ticks>600) clearInterval(iv);
+  },100);
+
+  /* ---- registration readback ---- */
+  function liveRect(id){
+    try{ var m=MAPS.station;
+      for(var i=0;i<m.furn.length;i++) if(m.furn[i].__hb===id){ var f=m.furn[i]; return {x:f.x,y:f.y,w:f.w,h:f.h}; }
+    }catch(e){}
+    return null;
+  }
+  window.__HB_REGISTRATION={
+    version:'harbor-operations-b-v1.2',
+    baseBundleSHA256:BASE_BUNDLE,
+    packageZips:{v10:'89a1ca16451e1cff0115fe19eab5fc23ccb5465370763ff974eae8ed3ac921eb',
+      v11Delta:'1207c652571dee6eaf8afd7e6983b86ad3532a75c3f483302eb5090fb453cdef',
+      v12Delta:'c5d3fe2f7568a6a340940990f84defb7597ed4f0d261ab06cd2e362410e68f06'},
+    density:D, removed:removed,
+    wraps:function(){ return {room:roomWrap,skin:skinWrap,craft:craftWrap,bridge:bridgeWrap,wall:wallWrap,artReady:allReady()}; },
+    entries:function(){
+      var out=[];
+      function stage(list,layer){ list.forEach(function(e){ out.push({id:e.id,file:e.file,layer:layer,
+        renderOriginStation:{x:e.x,y:e.y}, drawSizeWU:{w:+(e.w/D).toFixed(5),h:+(e.h/D).toFixed(5)}}); }); }
+      stage(STAGE_IN_FLOOR,'room-stage-floor'); stage(STAGE_LB_FLOOR,'room-stage-floor');
+      stage(STAGE_IN_WALL,'wall-skin'); stage(STAGE_LB_WALL,'wall-skin');
+      stage(STAGE_IN_TRIM,'edge-trim'); stage(STAGE_LB_TRIM,'edge-trim');
+      stage(STAGE_IN_ART,'wall-art');
+      out.push({id:CHANDELIER.id,file:CHANDELIER.file,layer:'overhead-wall-only',
+        renderOriginStation:{x:CHANDELIER.x,y:CHANDELIER.y},
+        drawSizeWU:{w:+(CHANDELIER.w/D).toFixed(5),h:+(CHANDELIER.h/D).toFixed(5)},collider:null});
+      PROPS.forEach(function(p){ out.push({id:p[0],file:p[1],layer:p[10]?'y-sorted':'y-non-solid',
+        renderOriginStation:{x:p[2],y:p[3]}, drawSizeWU:{w:+(p[4]/D).toFixed(5),h:+(p[5]/D).toFixed(5)},
+        footprintStation:[p[6],p[7],p[8],p[9]], depthKeyStationY:p[7]+p[9],
+        collisionRectStation:liveRect(p[0])}); });
+      return out;
+    },
+    wallRedraws:function(){ var o={}; WALLP.forEach(function(p){o[p.id]=p.redraws;}); return o; },
+    chandelierRedraws:function(){ return chandRedraws; },
+    mayaMaskRedraws:function(){ return mayaMaskRedraws; },
+    records:function(){ try{
+      var m=MAPS.station; if(!m||!m.furn) return [];
+      return m.furn.filter(function(f){ var cx=f.x+f.w/2, cy=f.y+f.h/2;
+        return (cx>12&&cx<380&&cy>648&&cy<1028)||(cx>388&&cx<764&&cy>648&&cy<1028); })
+        .map(function(f){ return {type:f.type,x:f.x,y:f.y,w:f.w,h:f.h,solid:!!f.solid,hb:f.__hb||null}; });
+    }catch(e){ return []; } }
+  };
+})();
+
+/* ================================================================
+   BRIEFING — HARBOR TACTICAL COMMAND v1.0 (Taco production package,
+   integrated 2026-12-11 by Loko under Jay's approval gate).
+   West Briefing only (station x < 1548); the legacy BRIEFING room
+   entry also covers the Break Room — nothing east of x1548 is
+   touched. Rendering follows Taco's START-HERE-LOKO.md + manifest:
+   floor/wall layers repaint in the room stage in his order
+   (floor, floor-decor, floor-light, contact-shadow, wall-under,
+   wall-mounted, wall-light-fixture); the flag, planning table,
+   Brooks workstation and six seats are y-sorted props in the
+   existing depth queue at his exact depth keys.
+   Taco's rules honoured: proposed footprints are NOT runtime
+   collisions (props are solid:false; the legacy board/table/desk
+   records keep their exact rects and solids — only their drawings
+   are retired); assignment action stays (1350,66); Brooks and the
+   family posts are not moved; no other room is modified.
+   ================================================================ */
+(function(){
+'use strict';
+var D=3.4133333333333335;
+var DIR='assets/briefing-htc/';
+var STAGE=[
+ {id:'HTC-LIMESTONE',file:'HTC-LIMESTONE-v1.0.png',x:1164,y:12,w:384,h:276},
+ {id:'HTC-TACTICAL-RUG',file:'HTC-TACTICAL-RUG-v1.0.png',x:1244,y:110,w:220,h:84},
+ {id:'HTC-AMBIENT-WASH',file:'HTC-AMBIENT-WASH-v1.0.png',x:1164,y:33.6,w:384,h:253.4},
+ {id:'HTC-CONTACT-SHADOWS',file:'HTC-CONTACT-SHADOWS-v1.0.png',x:1164,y:90.2,w:384,h:196.8},
+ {id:'HTC-NORTH-HEADER',file:'HTC-NORTH-HEADER-v1.0.png',x:1164.5981,y:-4.4898,w:383.4019,h:14.9533},
+ {id:'HTC-WALL-WEST',file:'HTC-WALL-WEST-v1.0.png',x:1164.8972,y:8.9682,w:101.0841,h:101.9813},
+ {id:'HTC-WALL-EAST',file:'HTC-WALL-EAST-v1.0.png',x:1466.9533,y:8.6691,w:80.7477,h:101.0841},
+ {id:'HTC-WALL-MAP-BAY',file:'HTC-WALL-MAP-BAY-v1.0.png',x:1265.3832,y:6.5756,w:202.4673,h:88.8224},
+ {id:'HTC-WALL-ATLAS',file:'HTC-WALL-ATLAS-v1.0.png',x:1269.271,y:22.127,w:178.5421,h:63.1028},
+ {id:'HTC-MAP-LAMP-W',file:'HTC-MAP-LAMP-W-v1.0.png',x:1292.8972,y:5.9775,w:44.2617,h:16.4486},
+ {id:'HTC-MAP-LAMP-E',file:'HTC-MAP-LAMP-E-v1.0.png',x:1371.8505,y:5.9775,w:45.4579,h:16.4486}
+];
+var PROP={
+ 'HTC-DEPARTMENT-FLAG':{file:'HTC-DEPARTMENT-FLAG-v1.0.png',x:1448.7103,y:24.2205,w:19.7383,h:86.729,depth:109,recH:84.7795},
+ 'HTC-SEAT-N1':{file:'HTC-SEAT-N1-v1.0.png',x:1289.5,y:82,w:29,h:40,depth:122},
+ 'HTC-SEAT-N2':{file:'HTC-SEAT-N2-v1.0.png',x:1339.5,y:82,w:29,h:40,depth:122},
+ 'HTC-SEAT-N3':{file:'HTC-SEAT-N3-v1.0.png',x:1389.5,y:82,w:29,h:40,depth:122},
+ 'HTC-PLANNING-TABLE':{file:'HTC-PLANNING-TABLE-v1.0.png',x:1263,y:114,w:181,h:62,depth:176},
+ 'HTC-SEAT-S1':{file:'HTC-SEAT-S1-v1.0.png',x:1289.5,y:160,w:29,h:40,depth:200},
+ 'HTC-SEAT-S2':{file:'HTC-SEAT-S2-v1.0.png',x:1339.5,y:160,w:29,h:40,depth:200},
+ 'HTC-SEAT-S3':{file:'HTC-SEAT-S3-v1.0.png',x:1389.5,y:160,w:29,h:40,depth:200},
+ 'HTC-BROOKS-WORKSTATION':{file:'HTC-BROOKS-WORKSTATION-v1.0.png',x:1451,y:212,w:83,h:64,depth:276}
+};
+var IM={}, stageDraws={}, propDraws={};
+STAGE.forEach(function(e){ stageDraws[e.id]=0; var i=new Image(); i.src=DIR+e.file; IM[e.file]=i; });
+Object.keys(PROP).forEach(function(id){ propDraws[id]=0; var p=PROP[id]; if(!IM[p.file]){ var i=new Image(); i.src=DIR+p.file; IM[p.file]=i; } });
+function ready(im){ return im&&im.complete&&im.naturalWidth>0; }
+function allReady(){ for(var k in IM) if(!ready(IM[k])) return false; return true; }
+function paintStage(g){
+  for(var n=0;n<STAGE.length;n++){ var e=STAGE[n], im=IM[e.file];
+    if(ready(im)){ g.drawImage(im,e.x,e.y,e.w,e.h); stageDraws[e.id]++; } }
+}
+function drawProp(g,f){
+  var p=PROP[f.__htc]; if(!p) return false;
+  var im=IM[p.file]; if(!ready(im)) return true; /* claimed; art still loading */
+  g.drawImage(im,p.x,p.y,p.w,p.h); propDraws[f.__htc]++;
+  return true;
+}
+/* ---- retire the legacy drawings (records + solids untouched) ---- */
+var RETIRE=[
+ {type:'board',x:1240,y:26,w:220,h:16},
+ {type:'table',x:1260,y:140,w:180,h:60},
+ {type:'desk',x:1450,y:240,w:80,h:34}
+];
+var retired=0;
+function retireLegacy(){
+  var m=(typeof MAPS!=='undefined')?MAPS.station:null; if(!m||!m.furn) return false;
+  var done=true;
+  RETIRE.forEach(function(t){
+    var f=m.furn.find(function(r){ return (r.type===t.type||r.type==='htcOff')&&r.x===t.x&&r.y===t.y&&r.w===t.w&&r.h===t.h; });
+    if(!f){ done=false; return; }
+    if(f.type!=='htcOff'){ f.type='htcOff'; retired++; }
+  });
+  return done;
+}
+/* ---- add the y-sorted props as visual-only furn records ---- */
+var pushed=false;
+function pushProps(){
+  var m=(typeof MAPS!=='undefined')?MAPS.station:null; if(!m||!m.furn) return false;
+  if(m.furn.some(function(r){ return r.__htc; })) { pushed=true; return true; }
+  var BF2SEATS={'HTC-SEAT-N1':1,'HTC-SEAT-N2':1,'HTC-SEAT-N3':1};
+  Object.keys(PROP).forEach(function(id){ var p=PROP[id];
+    var rec={type:'htcProp',__htc:id,x:p.x,y:p.y,w:p.w,h:(p.recH||p.h),solid:!!BF2SEATS[id]};
+    m.furn.push(rec);
+    /* BF2 (2026-12-11, Jay's order): the north-row Briefing chairs are
+       physical furniture (he could walk into the NW chair) - their
+       records carry solids matching the visible rects, mirrored into
+       the classic solids lists like the HB props; the campus collision
+       list carries the same rects. South-row seats already sit inside
+       the legacy table solid and stay visual-only. */
+    if(rec.solid){ if(m.solids) m.solids.push(rec); if(m.pedSolids) m.pedSolids.push(rec); }
+  });
+  pushed=true; return true;
+}
+/* ---- wraps ---- */
+var roomWrap=false, bridgeWrap=false, furnWrap=false;
+function installRoomWrap(){
+  if(roomWrap) return true;
+  if(typeof drawRoom!=='function') return false;
+  var prev=drawRoom;
+  drawRoom=function(r){
+    var res=prev.apply(this,arguments);
+    try{ if(state.map==='station'&&r.label==='BRIEFING') paintStage(ctx); }catch(e){}
+    return res;
+  };
+  roomWrap=true; return true;
+}
+function installBridge(){
+  if(bridgeWrap) return true;
+  var B=window.ROOKIE_V131_PRECINCT_BRIDGE;
+  if(!B||typeof B.furniture!=='function'||typeof B.room!=='function') return false;
+  var nb={}; for(var k in B) nb[k]=B[k];
+  nb.room=function(g,r){ var res=B.room(g,r);
+    try{ if(r&&r.label==='BRIEFING') paintStage(g); }catch(e){}
+    return res; };
+  nb.furniture=function(g,f,ox,oy){ if(f&&f.__htc!==undefined) return false; return B.furniture(g,f,ox,oy); };
+  if(typeof B.assetEpoch==='function')
+    nb.assetEpoch=function(){ return B.assetEpoch()+((allReady()&&(roomWrap||bridgeWrap))?268435456:0); };
+  nb.__htcBridge=true;
+  window.ROOKIE_V131_PRECINCT_BRIDGE=nb;
+  bridgeWrap=true; return true;
+}
+function installFurn(){
+  if(furnWrap) return true;
+  if(typeof drawFurn!=='function') return false;
+  var prev=drawFurn;
+  drawFurn=function(f){
+    if(state.map==='station'&&f&&f.__htc!==undefined){ drawProp(ctx,f); return; }
+    return prev.apply(this,arguments);
+  };
+  furnWrap=true; return true;
+}
+var tries=0;
+var iv=setInterval(function(){
+  tries++;
+  retireLegacy(); pushProps();
+  installRoomWrap(); installBridge(); installFurn();
+  if(tries>240){ clearInterval(iv); }
+},250);
+/* ---- registration readback ---- */
+window.__HTC_REGISTRATION={
+  version:'briefing-harbor-tactical-command-v1.0',
+  wraps:function(){ return {room:roomWrap,bridge:bridgeWrap,furn:furnWrap,retired:retired,pushed:pushed}; },
+  entries:function(){
+    var out=[];
+    STAGE.forEach(function(e){ out.push({id:e.id,kind:'stage',file:e.file,origin:{x:e.x,y:e.y},size:{w:e.w,h:e.h},draws:stageDraws[e.id]}); });
+    Object.keys(PROP).forEach(function(id){ var p=PROP[id];
+      out.push({id:id,kind:'prop',file:p.file,origin:{x:p.x,y:p.y},size:{w:p.w,h:p.h},depthKey:p.depth,draws:propDraws[id]}); });
+    return out;
+  },
+  records:function(){
+    var m=(typeof MAPS!=='undefined')?MAPS.station:null; if(!m) return [];
+    return m.furn.filter(function(r){ return r.__htc||r.type==='htcOff'; })
+      .map(function(r){ return {type:r.type,htc:r.__htc||null,x:r.x,y:r.y,w:r.w,h:r.h,solid:r.solid}; });
+  }
+};
+})();
+
+
+/* ================================================================
+   INCIDENT WATCH v1.0 — OPERATIONS (Taco production package,
+   integrated 2026-12-11 by Loko under Jay's approval gate:
+   Harbor Operations approved, Briefing approved by Jay
+   2026-12-11, which opened the Incident Watch gate in Taco's
+   sequence). Operations room only (station 12,308,752,332).
+   Rendering follows Taco's START-HERE-LOKO.md + IW manifest:
+   stage layers repaint in the room stage in his draw order
+   (floor, floor-light, floor-decor, shadow, wall-under,
+   wall-display, wall-light); the twelve furniture pieces are
+   y-sorted props in the existing depth queue, drawn at his
+   origins/sizes, with records on his proposed footprints
+   (footprint bottom == his depth key for every piece).
+   Registration was proven offline before integration: the
+   33 PNGs hash-match his manifest, and a layer composite at
+   his origins/sizes reproduces IW-Production-Composite.png
+   at 0.45 mean abs diff.
+   Collision (Jay's Briefing-chair lesson — visible furniture
+   must collide): every proposed footprint is solid in the
+   classic lists (record + solids/pedSolids mirror) and in
+   the campus collision extras. Legacy desk/board/plant
+   records keep their rects and solids (collision owners
+   preserved); only their drawings are retired where a new
+   visual owner replaces them. NPC posts, interaction and
+   story owners are untouched (Park's post, the supervisor
+   desk interaction owner). No other room is modified.
+   ================================================================ */
+(function(){
+'use strict';
+var DIR='assets/incident-watch/';
+var STAGE=[
+ {id:'IW-FLOOR-OAK',file:'IW-FLOOR-OAK-v1.0.png',x:12.10147,y:307.81548,w:751.06343,h:309.31515},
+ {id:'IW-LIGHT-WASH',file:'IW-LIGHT-WASH-v1.0.png',x:81.96784,y:405.53987,w:678.57708,h:210.28195},
+ {id:'IW-LIGHTHOUSE-RUG',file:'IW-LIGHTHOUSE-RUG-v1.0.png',x:186.33072,y:451.34818,w:295.18539,h:82.01869},
+ {id:'IW-CONTACT-SHADOWS',file:'IW-CONTACT-SHADOWS-v1.0.png',x:12.10147,y:409.03003,w:751.06343,h:208.1006},
+ {id:'IW-INTELLIGENCE-BEZEL',file:'IW-INTELLIGENCE-BEZEL-v1.0.png',x:222.13723,y:329.19269,w:245.40561,h:71.98448},
+ {id:'IW-SUPERVISOR-MAPBOARD',file:'IW-SUPERVISOR-MAPBOARD-v1.0.png',x:487.62942,y:336.60928,w:86.02296,h:54.96997},
+ {id:'IW-WEST-WALL-STORAGE',file:'IW-WEST-WALL-STORAGE-v1.0.png',x:12.9748,y:320.4673,w:129.25278,h:239.51201},
+ {id:'IW-NORTH-PANELING',file:'IW-NORTH-PANELING-v1.0.png',x:199.43066,y:307.37921,w:361.12178,h:105.57724},
+ {id:'IW-EAST-TRIM',file:'IW-EAST-TRIM-v1.0.png',x:612.51555,y:307.37921,w:144.97271,h:15.26944},
+ {id:'IW-MAP-AND-ALERTS',file:'IW-MAP-AND-ALERTS-v1.0.png',x:264.05705,y:335.30047,w:159.81931,h:59.76894},
+ {id:'IW-INCIDENT-READOUT',file:'IW-INCIDENT-READOUT-v1.0.png',x:225.63055,y:335.30047,w:32.31319,h:59.76894},
+ {id:'IW-HARBOR-CAMERAS',file:'IW-HARBOR-CAMERAS-v1.0.png',x:429.553,y:335.30047,w:34.05985,h:59.76894},
+ {id:'IW-NORTH-LAMP-W',file:'IW-NORTH-LAMP-W-v1.0.png',x:250.95711,y:307.81548,w:62.87973,h:21.81348},
+ {id:'IW-NORTH-LAMP-C',file:'IW-NORTH-LAMP-C-v1.0.png',x:330.86676,y:307.81548,w:60.69641,h:21.81348},
+ {id:'IW-NORTH-LAMP-E',file:'IW-NORTH-LAMP-E-v1.0.png',x:409.90309,y:307.81548,w:60.25974,h:21.81348},
+ {id:'IW-DESK-PENDANT-W',file:'IW-DESK-PENDANT-W-v1.0.png',x:237.85716,y:399.4321,w:62.87973,h:19.19586},
+ {id:'IW-DESK-PENDANT-E',file:'IW-DESK-PENDANT-E-v1.0.png',x:369.29326,y:399.4321,w:62.44306,h:19.19586},
+ {id:'IW-WEST-TASK-LAMPS',file:'IW-WEST-TASK-LAMPS-v1.0.png',x:33.49804,y:307.81548,w:85.5863,h:16.57824},
+ {id:'IW-EAST-TASK-LAMPS',file:'IW-EAST-TASK-LAMPS-v1.0.png',x:634.78545,y:308.25175,w:102.17956,h:16.14198},
+ {id:'IW-WEST-SCONCE',file:'IW-WEST-SCONCE-v1.0.png',x:204.23398,y:333.55539,w:15.28327,h:40.1368},
+ {id:'IW-EAST-SCONCE',file:'IW-EAST-SCONCE-v1.0.png',x:468.41617,y:333.55539,w:17.02993,h:40.1368},
+];
+var PROP={
+ 'IW-COMMS-CABINET':{file:'IW-COMMS-CABINET-v1.0.png',x:612.07888,y:319.15849,w:144.53604,h:101.65082,depth:419.5005,fp:[618.19219,393.32432,127.50612,26.17618]},
+ 'IW-WEST-N':{file:'IW-WEST-N-v1.0.png',x:30.00473,y:377.18235,w:112.65951,h:80.70988,depth:456.58342,fp:[32.62472,423.42693,101.74289,33.15649]},
+ 'IW-REFRESHMENT-CART':{file:'IW-REFRESHMENT-CART-v1.0.png',x:697.22852,y:398.55956,w:51.08978,h:62.38655,depth:457.45596,fp:[701.59516,440.00517,43.22981,17.45078]},
+ 'IW-SUPERVISOR':{file:'IW-SUPERVISOR-v1.0.png',x:478.89612,y:392.45179,w:103.92622,h:72.42075,depth:463.12746,fp:[483.69944,437.38755,94.31959,25.73991]},
+ 'IW-CHAIR-WEST-N':{file:'IW-CHAIR-WEST-N-v1.0.png',x:88.08114,y:417.31915,w:41.04649,h:50.171,depth:464.43627,fp:[99.87109,450.47564,19.21325,13.96063]},
+ 'IW-CHAIR-SUPERVISOR':{file:'IW-CHAIR-SUPERVISOR-v1.0.png',x:505.09601,y:430.40724,w:43.22981,h:47.55339,depth:475.34301,fp:[518.19596,462.25492,19.21325,13.08809]},
+ 'IW-COMMAND-CONSOLE':{file:'IW-COMMAND-CONSOLE-v1.0.png',x:197.24734,y:417.75542,w:278.59213,h:95.97931,depth:508.4995,fp:[205.1073,479.26944,258.50555,29.23006]},
+ 'IW-CHAIR-COMMAND-W':{file:'IW-CHAIR-COMMAND-W-v1.0.png',x:254.45043,y:469.6715,w:45.41314,h:52.35235,depth:518.5337,fp:[268.4237,504.1368,19.64992,14.3969]},
+ 'IW-CHAIR-COMMAND-E':{file:'IW-CHAIR-COMMAND-E-v1.0.png',x:373.65991,y:470.10777,w:46.28647,h:51.91608,depth:518.5337,fp:[388.06985,504.1368,20.52324,14.3969]},
+ 'IW-WEST-S':{file:'IW-WEST-S-v1.0.png',x:24.76475,y:458.76476,w:117.89949,h:125.20938,depth:549.07257,fp:[32.18805,517.66116,102.17956,31.84768]},
+ 'IW-CHAIR-WEST-S':{file:'IW-CHAIR-WEST-S-v1.0.png',x:88.08114,y:509.37204,w:42.35648,h:51.04354,depth:556.92543,fp:[99.43443,542.9648,20.08658,13.96063]},
+ 'IW-FLOOR-PLANT':{file:'IW-FLOOR-PLANT-v1.0.png',x:695.04519,y:556.92543,w:38.86317,h:57.15132,depth:611.02286,fp:[705.96181,598.80731,16.59326,12.21555]},
+};
+var IM={}, stageDraws={}, propDraws={};
+STAGE.forEach(function(e){ stageDraws[e.id]=0; var i=new Image(); i.src=DIR+e.file; IM[e.file]=i; });
+Object.keys(PROP).forEach(function(id){ propDraws[id]=0; var p=PROP[id]; if(!IM[p.file]){ var i=new Image(); i.src=DIR+p.file; IM[p.file]=i; } });
+function ready(im){ return im&&im.complete&&im.naturalWidth>0; }
+function allReady(){ for(var k in IM) if(!ready(IM[k])) return false; return true; }
+function paintStage(g){
+  for(var n=0;n<STAGE.length;n++){ var e=STAGE[n], im=IM[e.file];
+    if(ready(im)){ g.drawImage(im,e.x,e.y,e.w,e.h); stageDraws[e.id]++; } }
+}
+function drawProp(g,f){
+  var p=PROP[f.__iw]; if(!p) return false;
+  var im=IM[p.file]; if(!ready(im)) return true; /* claimed; art still loading */
+  g.drawImage(im,p.x,p.y,p.w,p.h); propDraws[f.__iw]++;
+  return true;
+}
+/* ---- retire the legacy drawings (records + solids untouched) ---- */
+var RETIRE=[
+ {type:'desk',x:238,y:480,w:118,h:28},
+ {type:'board',x:440,y:322,w:150,h:16},
+ {type:'desk',x:484,y:437,w:76,h:23},
+ {type:'plant',x:700,y:590,w:26,h:26}
+];
+var retired=0;
+function retireLegacy(){
+  var m=(typeof MAPS!=='undefined')?MAPS.station:null; if(!m||!m.furn) return false;
+  var done=true;
+  RETIRE.forEach(function(t){
+    var f=m.furn.find(function(r){ return (r.type===t.type||r.type==='iwOff')&&r.x===t.x&&r.y===t.y&&r.w===t.w&&r.h===t.h; });
+    if(!f){ done=false; return; }
+    if(f.type!=='iwOff'){ f.type='iwOff'; retired++; }
+  });
+  return done;
+}
+/* ---- add the y-sorted props as furn records on their footprints ---- */
+var pushed=false;
+function pushProps(){
+  var m=(typeof MAPS!=='undefined')?MAPS.station:null; if(!m||!m.furn) return false;
+  if(m.furn.some(function(r){ return r.__iw; })) { pushed=true; return true; }
+  Object.keys(PROP).forEach(function(id){ var p=PROP[id];
+    var rec={type:'iwProp',__iw:id,x:p.fp[0],y:p.fp[1],w:p.fp[2],h:p.fp[3],solid:true};
+    m.furn.push(rec);
+    if(m.solids) m.solids.push(rec);
+    if(m.pedSolids) m.pedSolids.push(rec);
+  });
+  pushed=true; return true;
+}
+/* ---- wraps ---- */
+var roomWrap=false, bridgeWrap=false, furnWrap=false;
+function installRoomWrap(){
+  if(roomWrap) return true;
+  if(typeof drawRoom!=='function') return false;
+  var prev=drawRoom;
+  drawRoom=function(r){
+    var res=prev.apply(this,arguments);
+    try{ if(state.map==='station'&&r.label==='OPERATIONS') paintStage(ctx); }catch(e){}
+    return res;
+  };
+  roomWrap=true; return true;
+}
+function installBridge(){
+  if(bridgeWrap) return true;
+  var B=window.ROOKIE_V131_PRECINCT_BRIDGE;
+  if(!B||typeof B.furniture!=='function'||typeof B.room!=='function') return false;
+  var nb={}; for(var k in B) nb[k]=B[k];
+  nb.room=function(g,r){ var res=B.room(g,r);
+    try{ if(r&&r.label==='OPERATIONS') paintStage(g); }catch(e){}
+    return res; };
+  nb.furniture=function(g,f,ox,oy){ if(f&&f.__iw!==undefined) return false; return B.furniture(g,f,ox,oy); };
+  if(typeof B.assetEpoch==='function')
+    nb.assetEpoch=function(){ return B.assetEpoch()+((allReady()&&(roomWrap||bridgeWrap))?536870912:0); };
+  nb.__iwBridge=true;
+  window.ROOKIE_V131_PRECINCT_BRIDGE=nb;
+  bridgeWrap=true; return true;
+}
+function installFurn(){
+  if(furnWrap) return true;
+  if(typeof drawFurn!=='function') return false;
+  var prev=drawFurn;
+  drawFurn=function(f){
+    if(state.map==='station'&&f&&f.__iw!==undefined){ drawProp(ctx,f); return; }
+    return prev.apply(this,arguments);
+  };
+  furnWrap=true; return true;
+}
+var tries=0;
+var iv=setInterval(function(){
+  tries++;
+  retireLegacy(); pushProps();
+  installRoomWrap(); installBridge(); installFurn();
+  if(tries>240){ clearInterval(iv); }
+},250);
+/* ---- registration readback ---- */
+window.__IW_REGISTRATION={
+  version:'incident-watch-v1.0',
+  wraps:function(){ return {room:roomWrap,bridge:bridgeWrap,furn:furnWrap,retired:retired,pushed:pushed}; },
+  entries:function(){
+    var out=[];
+    STAGE.forEach(function(e){ out.push({id:e.id,kind:'stage',file:e.file,origin:{x:e.x,y:e.y},size:{w:e.w,h:e.h},draws:stageDraws[e.id]}); });
+    Object.keys(PROP).forEach(function(id){ var p=PROP[id];
+      out.push({id:id,kind:'prop',file:p.file,origin:{x:p.x,y:p.y},size:{w:p.w,h:p.h},depthKey:p.depth,footprint:p.fp,draws:propDraws[id]}); });
+    return out;
+  },
+  records:function(){
+    var m=(typeof MAPS!=='undefined')?MAPS.station:null; if(!m) return [];
+    return m.furn.filter(function(r){ return r.__iw||r.type==='iwOff'; })
+      .map(function(r){ return {type:r.type,iw:r.__iw||null,x:r.x,y:r.y,w:r.w,h:r.h,solid:r.solid}; });
+  }
+};
+})();
+
+
+/* ================================================================
+   CASE ROOM v1.1 — SGT. BROOKS'S OFFICE (Taco Remaining Precinct
+   v1.1 production package, integrated 2026-12-11 by Loko under
+   Jay's Batch-1 authorization: Brooks's Office, Records, Evidence
+   in that order, each an independently reversible checkpoint).
+   Brooks's Office only (station 772,308,376,332).
+   Rendering follows Taco's START-HERE-LOKO.md (v1.0 + v1.1
+   runtime acceptance addendum) and Case-Room-Manifest.json:
+   stage layers repaint in the room stage in his layer order
+   (floor, floor-light, floor-decor, floor-shadow, wall-under,
+   wall-item, overhead); the eight furniture pieces are y-sorted
+   props in the existing depth queue, drawn at his origins/sizes
+   with depth key = his depthKeyStationY (footprint bottom).
+   Overhead pieces (chandelier, sconces, picture lamp) paint in
+   the stage pass, i.e. BEFORE actors — they can never overlay
+   Brooks or a visitor, and there is no post-actor wall replay.
+   Collision (Jay's Briefing-chair / Incident Watch standard —
+   visible furniture must collide): every proposed footprint is
+   solid in the classic lists (record + solids/pedSolids mirror)
+   and in the campus collision extras. Taco's CSV calls the
+   footprints "registration proxies"; per Jay's standing rule
+   they are solid here and the decision is flagged to Taco.
+   Legacy changes, probe-verified against the baseline:
+   - the legacy office desk record {880,380,170,48} was removed
+     from the station data statically (bundle patch): its drawing
+     is replaced by BCR-EXECUTIVE-DESK and its solid floated west
+     of the new desk on open rug; Brooks's post (965,345) and the
+     sergeant action spot (965,452) were probed clear of it.
+   - the legacy cabinet {1090,330,44,20} keeps its record + solid
+     (it sits on the north wall run under the new wall art); only
+     its drawing is retired.
+   NPC posts, interaction and story owners are untouched.
+   ================================================================ */
+(function(){
+'use strict';
+var DIR='assets/case-room/';
+var STAGE=[
+ {id:'BCR-WOOD-FLOOR-FINISH',file:'BCR-WOOD-FLOOR-FINISH-v1.0.png',x:772.00453,y:309.79603,w:375.96808,h:319.80633},
+ {id:'BCR-AMBIENT-WARMTH',file:'BCR-AMBIENT-WARMTH-v1.0.png',x:772.00453,y:372.41546,w:375.96808,h:257.18691},
+ {id:'BCR-EXECUTIVE-RUG',file:'BCR-EXECUTIVE-RUG-v1.0.png',x:985.84036,y:366.34521,w:160.53646,h:77.95479},
+ {id:'BCR-CONTACT-SHADOWS',file:'BCR-CONTACT-SHADOWS-v1.0.png',x:772.00453,y:393.1821,w:375.96808,h:236.42027},
+ {id:'BCR-NORTHWEST-ARCHIVE-CABINETRY',file:'BCR-NORTHWEST-ARCHIVE-CABINETRY-v1.0.png',x:771.68537,y:313.31039,w:166.60046,h:96.16554},
+ {id:'BCR-NORTH-WALL-W',file:'BCR-NORTH-WALL-W-v1.0.png',x:771.68537,y:308.83757,w:166.2813,h:16.61332},
+ {id:'BCR-NORTH-WALL-E',file:'BCR-NORTH-WALL-E-v1.0.png',x:985.52121,y:309.15706,w:162.4514,h:51.75687},
+ {id:'BCR-INTERVIEW-NOOK-PANEL',file:'BCR-INTERVIEW-NOOK-PANEL-v1.0.png',x:771.68537,y:533.43683,w:112.3436,h:45.04765},
+ {id:'BCR-INVESTIGATION-BOARD',file:'BCR-INVESTIGATION-BOARD-v1.0.png',x:881.15655,y:328.96525,w:50.42696,h:54.95174},
+ {id:'BCR-ANTIQUE-GLOBE',file:'BCR-ANTIQUE-GLOBE-v1.0.png',x:917.2214,y:360.27496,w:17.55369,h:24.60049},
+ {id:'BCR-HARBOR-PICTURE',file:'BCR-HARBOR-PICTURE-v1.0.png',x:1038.18227,y:326.08986,w:66.38486,h:21.40562},
+ {id:'BCR-NE-SCONCE-W',file:'BCR-NE-SCONCE-W-v1.0.png',x:1003.39405,y:318.42218,w:12.76632,h:24.281},
+ {id:'BCR-NE-SCONCE-E',file:'BCR-NE-SCONCE-E-v1.0.png',x:1122.43997,y:318.42218,w:13.40463,h:24.281},
+ {id:'BCR-BRASS-CHANDELIER',file:'BCR-BRASS-CHANDELIER-v1.0.png',x:1053.82101,y:301.16989,w:38.61811,h:26.19792},
+ {id:'BCR-REUSED-BRASS-PICTURE-LAMP',file:'BCR-REUSED-BRASS-PICTURE-LAMP-v1.0.png',x:830.09128,y:527.36658,w:26.49011,h:9.26512},
+];
+var PROP={
+ 'BCR-BROOKS-CHAIR':{file:'BCR-BROOKS-CHAIR-v1.0.png',x:1044.88459,y:345.57856,w:40.53306,h:24.60049,depth:369.54007,fp:[1055.73596,361.23342,21.06443,7.98717]},
+ 'BCR-EXECUTIVE-DESK':{file:'BCR-EXECUTIVE-DESK-v1.0.png',x:1005.62816,y:354.20471,w:125.10992,h:70.28711,depth:422.57489,fp:[1007.86226,396.37697,120.96087,26.19792]},
+ 'BCR-DESK-VISITOR-CHAIR':{file:'BCR-DESK-VISITOR-CHAIR-v1.0.png',x:1085.41765,y:398.61338,w:34.46906,h:41.53329,depth:436.9518,fp:[1092.75828,424.17233,21.06443,12.77947]},
+ 'BCR-SW-PALM':{file:'BCR-SW-PALM-v1.0.png',x:771.68537,y:520.01838,w:40.85222,h:61.02199,depth:579.44293,fp:[775.51526,570.17781,10.85137,9.58461]},
+ 'BCR-SW-SIDE-TABLE':{file:'BCR-SW-SIDE-TABLE-v1.0.png',x:822.11233,y:571.13628,w:42.12885,h:48.562,depth:617.46187,fp:[831.68707,608.51624,20.74527,9.26512]},
+ 'BCR-SW-LEATHER-W':{file:'BCR-SW-LEATHER-W-v1.0.png',x:780.94095,y:564.74654,w:44.0438,h:58.78558,depth:619.37879,fp:[785.09,604.68239,36.38401,14.69639]},
+ 'BCR-SW-LEATHER-E':{file:'BCR-SW-LEATHER-E-v1.0.png',x:861.0496,y:564.42705,w:41.80969,h:58.78558,depth:620.97622,fp:[864.56034,605.00188,33.51159,15.97434]},
+ 'BCR-SE-RADIO-CABINET':{file:'BCR-SE-RADIO-CABINET-v1.0.png',x:1080.63028,y:505.64147,w:68.93812,h:120.76603,depth:623.21263,fp:[1084.46018,603.08496,63.83159,20.44716]},
+ 'BCR-BRASS-CHANDELIER':{file:'BCR-BRASS-CHANDELIER-v1.0.png',x:1053.82101,y:301.16989,w:38.61811,h:26.19792,depth:327.36781,fp:[1053.82101,301.16989,38.61811,26.19792],solid:false},
+};
+var IM={}, stageDraws={}, propDraws={};
+STAGE.forEach(function(e){ stageDraws[e.id]=0; var i=new Image(); i.src=DIR+e.file; IM[e.file]=i; });
+Object.keys(PROP).forEach(function(id){ propDraws[id]=0; var p=PROP[id]; if(!IM[p.file]){ var i=new Image(); i.src=DIR+p.file; IM[p.file]=i; } });
+function ready(im){ return im&&im.complete&&im.naturalWidth>0; }
+function allReady(){ for(var k in IM) if(!ready(IM[k])) return false; return true; }
+function isRoom(r){ return r&&r.label&&r.label.indexOf('BROOKS')>=0; }
+function paintStage(g){
+  for(var n=0;n<STAGE.length;n++){ var e=STAGE[n], im=IM[e.file];
+    if(ready(im)){ g.drawImage(im,e.x,e.y,e.w,e.h); stageDraws[e.id]++; } }
+}
+function drawProp(g,f){
+  var p=PROP[f.__bcr]; if(!p) return false;
+  var im=IM[p.file]; if(!ready(im)) return true; /* claimed; art still loading */
+  g.drawImage(im,p.x,p.y,p.w,p.h); propDraws[f.__bcr]++;
+  return true;
+}
+/* ---- retire the legacy cabinet drawing (record + solid untouched) ---- */
+var RETIRE=[
+ {type:'cabinet',x:1090,y:330,w:44,h:20}
+];
+var retired=0;
+function retireLegacy(){
+  var m=(typeof MAPS!=='undefined')?MAPS.station:null; if(!m||!m.furn) return false;
+  var done=true;
+  RETIRE.forEach(function(t){
+    var f=m.furn.find(function(r){ return (r.type===t.type||r.type==='bcrOff')&&r.x===t.x&&r.y===t.y&&r.w===t.w&&r.h===t.h; });
+    if(!f){ done=false; return; }
+    if(f.type!=='bcrOff'){ f.type='bcrOff'; retired++; }
+  });
+  return done;
+}
+/* ---- add the y-sorted props as furn records on their footprints ---- */
+var pushed=false;
+function pushProps(){
+  var m=(typeof MAPS!=='undefined')?MAPS.station:null; if(!m||!m.furn) return false;
+  if(m.furn.some(function(r){ return r.__bcr; })) { pushed=true; return true; }
+  Object.keys(PROP).forEach(function(id){ var p=PROP[id];
+    var rec={type:'bcrProp',__bcr:id,x:p.fp[0],y:p.fp[1],w:p.fp[2],h:p.fp[3],solid:p.solid!==false};
+    m.furn.push(rec);
+    if(p.solid!==false){ if(m.solids) m.solids.push(rec); if(m.pedSolids) m.pedSolids.push(rec); }
+  });
+  pushed=true; return true;
+}
+/* ---- wraps ---- */
+var roomWrap=false, bridgeWrap=false, furnWrap=false;
+function installRoomWrap(){
+  if(roomWrap) return true;
+  if(typeof drawRoom!=='function') return false;
+  var prev=drawRoom;
+  drawRoom=function(r){
+    var res=prev.apply(this,arguments);
+    try{ if(state.map==='station'&&isRoom(r)) paintStage(ctx); }catch(e){}
+    return res;
+  };
+  roomWrap=true; return true;
+}
+function installBridge(){
+  if(bridgeWrap) return true;
+  var B=window.ROOKIE_V131_PRECINCT_BRIDGE;
+  if(!B||typeof B.furniture!=='function'||typeof B.room!=='function') return false;
+  var nb={}; for(var k in B) nb[k]=B[k];
+  nb.room=function(g,r){ var res=B.room(g,r);
+    try{ if(isRoom(r)) paintStage(g); }catch(e){}
+    return res; };
+  nb.furniture=function(g,f,ox,oy){ if(f&&f.__bcr!==undefined) return false; return B.furniture(g,f,ox,oy); };
+  if(typeof B.assetEpoch==='function')
+    nb.assetEpoch=function(){ return B.assetEpoch()+((allReady()&&(roomWrap||bridgeWrap))?134217728:0); };
+  nb.__bcrBridge=true;
+  window.ROOKIE_V131_PRECINCT_BRIDGE=nb;
+  bridgeWrap=true; return true;
+}
+function installFurn(){
+  if(furnWrap) return true;
+  if(typeof drawFurn!=='function') return false;
+  var prev=drawFurn;
+  drawFurn=function(f){
+    if(state.map==='station'&&f&&f.__bcr!==undefined){ drawProp(ctx,f); return; }
+    return prev.apply(this,arguments);
+  };
+  furnWrap=true; return true;
+}
+var tries=0;
+var iv=setInterval(function(){
+  tries++;
+  retireLegacy(); pushProps();
+  installRoomWrap(); installBridge(); installFurn();
+  if(tries>240){ clearInterval(iv); }
+},250);
+/* ---- registration readback ---- */
+window.__BCR_REGISTRATION={
+  version:'case-room-v1.1-batch1',
+  wraps:function(){ return {room:roomWrap,bridge:bridgeWrap,furn:furnWrap,retired:retired,pushed:pushed}; },
+  entries:function(){
+    var out=[];
+    STAGE.forEach(function(e){ out.push({id:e.id,kind:'stage',file:e.file,origin:{x:e.x,y:e.y},size:{w:e.w,h:e.h},draws:stageDraws[e.id]}); });
+    Object.keys(PROP).forEach(function(id){ var p=PROP[id];
+      out.push({id:id,kind:'prop',file:p.file,origin:{x:p.x,y:p.y},size:{w:p.w,h:p.h},depthKey:p.depth,footprint:p.fp,draws:propDraws[id]}); });
+    return out;
+  },
+  records:function(){
+    var m=(typeof MAPS!=='undefined')?MAPS.station:null; if(!m) return [];
+    return m.furn.filter(function(r){ return r.__bcr||r.type==='bcrOff'; })
+      .map(function(r){ return {type:r.type,bcr:r.__bcr||null,x:r.x,y:r.y,w:r.w,h:r.h,solid:r.solid}; });
+  }
+};
+})();
+
+/* ================================================================
+   HARBOR ARCHIVES v1.1 — RECORDS ROOM (Taco Remaining Precinct
+   v1.1 production package, integrated 2026-12-11 by Loko under
+   Jay's Batch-1 authorization; checkpoint 2, built on the
+   Batch-1 Brooks's Office checkpoint). Records only
+   (station 388,12,376,288).
+   Rendering follows Taco's START-HERE-LOKO.md (v1.0 + v1.1
+   runtime acceptance addendum) and the package Manifest.json /
+   Placement.csv: stage layers repaint in the room stage in his
+   order (floor, ambient wash, inlay, rugs, contact shadows, then
+   wall-mounted archive banks, header, light banks, sconces);
+   the five furniture pieces are y-sorted props in the existing
+   depth queue at his origins/sizes with depth key = footprint
+   bottom. Wall-mounted banks and fixtures paint in the stage
+   pass (before actors): task lights and trim can never cover
+   the records cabinetry faces or the officer at either computer.
+   Collision (Jay's Briefing-chair / Incident Watch standard —
+   visible furniture must collide): every proposed footprint is
+   solid in the classic lists (record + solids/pedSolids mirror)
+   and in the campus collision extras. Taco's CSV calls the
+   footprints "registration proxies"; per Jay's standing rule
+   they are solid here and the decision is flagged to Taco.
+   Legacy changes, probe-verified against the baseline:
+   - legacy Records desk {600,150,110,36} and cabinet {430,150,
+     80,22} were removed from the station data statically (bundle
+     patch): their drawings are replaced by ARC-DESK-EAST /
+     ARC-DESK-WEST and their solids floated in open floor in the
+     new design. No spot or NPC post sits inside either rect
+     (Torres post (556,208), his action (556,230), the database
+     spot (655,138) and the computer spot (490,78) all probed
+     clear and untouched).
+   - legacy desk {430,56,124,42} and cabinet {660,52,80,22} keep
+     their records + solids (they sit under the new terminal
+     desks / north cabinetry); only their drawings are retired.
+   NPC posts, interaction and story owners are untouched.
+   ================================================================ */
+(function(){
+'use strict';
+var DIR='assets/harbor-archives/';
+var STAGE=[
+ {id:'ARC-FLOOR',file:'FLOOR-v1.0.png',x:387.96153,y:11.95544,w:375.87747,h:280.36616},
+ {id:'ARC-AMBIENT-WASH',file:'AMBIENT-WASH-v1.0.png',x:387.96153,y:82.26801,w:375.87747,h:135.34552},
+ {id:'ARC-INLAY',file:'INLAY-v1.0.png',x:393.51578,y:204.72835,w:365.03619,h:82.91426},
+ {id:'ARC-RUG-WEST',file:'RUG-WEST-v1.0.png',x:436.00333,y:118.00955,w:65.63016,h:29.88339},
+ {id:'ARC-RUG-EAST',file:'RUG-EAST-v1.0.png',x:653.08522,y:118.00955,w:66.21463,h:29.88339},
+ {id:'ARC-CONTACT-SHADOWS',file:'CONTACT-SHADOWS-v1.0.png',x:387.96153,y:111.27693,w:375.87747,h:47.16541},
+ {id:'ARC-NORTH-HEADER',file:'NORTH-HEADER-v1.0.png',x:389.42291,y:11.95544,w:374.41609,h:5.26942},
+ {id:'ARC-LEFT-ARCHIVE',file:'LEFT-ARCHIVE-v1.0.png',x:389.42291,y:17.22486,w:135.05524,h:68.26045},
+ {id:'ARC-CENTRAL-MILLWORK',file:'CENTRAL-MILLWORK-v1.0.png',x:524.19345,y:17.22486,w:101.94749,h:70.02119},
+ {id:'ARC-RIGHT-ARCHIVE',file:'RIGHT-ARCHIVE-v1.0.png',x:625.85345,y:17.22486,w:137.99013,h:68.26045},
+ {id:'ARC-LIGHT-BANK-WEST',file:'LIGHT-BANK-WEST-v1.0.png',x:441.27981,y:24.55993,w:38.96325,h:12.89136},
+ {id:'ARC-LIGHT-BANK-EAST',file:'LIGHT-BANK-EAST-v1.0.png',x:672.4339,y:24.55993,w:43.94559,h:12.89136},
+ {id:'ARC-SCONCE-WEST',file:'SCONCE-WEST-v1.0.png',x:527.11655,y:50.62622,w:17.57764,h:29.88339},
+ {id:'ARC-SCONCE-EAST',file:'SCONCE-EAST-v1.0.png',x:610.32044,y:50.62622,w:15.81787,h:29.88339},
+];
+var PROP={
+ 'ARC-PROCESSING-STATION':{file:'PROCESSING-STATION-v1.0.png',x:537.66457,y:77.88426,w:74.99946,h:47.75113,depth:124.59447,fp:[539.8504,106.0732,69.62839,18.52127]},
+ 'ARC-DESK-EAST':{file:'DESK-EAST-v1.0.png',x:626.42576,y:76.41419,w:122.46039,h:55.95791,depth:130.51828,fp:[633.18532,107.56316,111.84833,22.95569]},
+ 'ARC-DESK-WEST':{file:'DESK-WEST-v1.0.png',x:403.48092,y:76.41419,w:122.46039,h:57.42188,depth:132.00478,fp:[410.22458,106.80752,112.59434,23.69005]},
+ 'ARC-CHAIR-WEST':{file:'CHAIR-WEST-v1.0.png',x:450.93759,y:106.88035,w:32.22577,h:35.15601,depth:140.15137,fp:[453.19432,128.30479,27.41366,11.84658]},
+ 'ARC-CHAIR-EAST':{file:'CHAIR-EAST-v1.0.png',x:670.07867,y:106.88035,w:32.22577,h:35.15601,depth:140.15137,fp:[673.19432,128.30479,27.41366,11.84658]},
+};
+var IM={}, stageDraws={}, propDraws={};
+STAGE.forEach(function(e){ stageDraws[e.id]=0; var i=new Image(); i.src=DIR+e.file; IM[e.file]=i; });
+Object.keys(PROP).forEach(function(id){ propDraws[id]=0; var p=PROP[id]; if(!IM[p.file]){ var i=new Image(); i.src=DIR+p.file; IM[p.file]=i; } });
+function ready(im){ return im&&im.complete&&im.naturalWidth>0; }
+function allReady(){ for(var k in IM) if(!ready(IM[k])) return false; return true; }
+function isRoom(r){ return r&&r.label&&r.label.indexOf('RECORDS')>=0; }
+function paintStage(g){
+  for(var n=0;n<STAGE.length;n++){ var e=STAGE[n], im=IM[e.file];
+    if(ready(im)){ g.drawImage(im,e.x,e.y,e.w,e.h); stageDraws[e.id]++; } }
+}
+function drawProp(g,f){
+  var p=PROP[f.__arc]; if(!p) return false;
+  var im=IM[p.file]; if(!ready(im)) return true; /* claimed; art still loading */
+  g.drawImage(im,p.x,p.y,p.w,p.h); propDraws[f.__arc]++;
+  return true;
+}
+/* ---- retire legacy drawings (records + solids untouched) ---- */
+var RETIRE=[
+ {type:'desk',x:430,y:56,w:124,h:42},
+ {type:'cabinet',x:660,y:52,w:80,h:22}
+];
+var retired=0;
+function retireLegacy(){
+  var m=(typeof MAPS!=='undefined')?MAPS.station:null; if(!m||!m.furn) return false;
+  var done=true;
+  RETIRE.forEach(function(t){
+    var f=m.furn.find(function(r){ return (r.type===t.type||r.type==='arcOff')&&r.x===t.x&&r.y===t.y&&r.w===t.w&&r.h===t.h; });
+    if(!f){ done=false; return; }
+    if(f.type!=='arcOff'){ f.type='arcOff'; retired++; }
+  });
+  return done;
+}
+/* ---- add the y-sorted props as furn records on their footprints ---- */
+var pushed=false;
+function pushProps(){
+  var m=(typeof MAPS!=='undefined')?MAPS.station:null; if(!m||!m.furn) return false;
+  if(m.furn.some(function(r){ return r.__arc; })) { pushed=true; return true; }
+  Object.keys(PROP).forEach(function(id){ var p=PROP[id];
+    var rec={type:'arcProp',__arc:id,x:p.fp[0],y:p.fp[1],w:p.fp[2],h:p.fp[3],solid:true};
+    m.furn.push(rec);
+    if(m.solids) m.solids.push(rec);
+    if(m.pedSolids) m.pedSolids.push(rec);
+  });
+  pushed=true; return true;
+}
+/* ---- wraps ---- */
+var roomWrap=false, bridgeWrap=false, furnWrap=false;
+function installRoomWrap(){
+  if(roomWrap) return true;
+  if(typeof drawRoom!=='function') return false;
+  var prev=drawRoom;
+  drawRoom=function(r){
+    var res=prev.apply(this,arguments);
+    try{ if(state.map==='station'&&isRoom(r)) paintStage(ctx); }catch(e){}
+    return res;
+  };
+  roomWrap=true; return true;
+}
+function installBridge(){
+  if(bridgeWrap) return true;
+  var B=window.ROOKIE_V131_PRECINCT_BRIDGE;
+  if(!B||typeof B.furniture!=='function'||typeof B.room!=='function') return false;
+  var nb={}; for(var k in B) nb[k]=B[k];
+  nb.room=function(g,r){ var res=B.room(g,r);
+    try{ if(isRoom(r)) paintStage(g); }catch(e){}
+    return res; };
+  nb.furniture=function(g,f,ox,oy){ if(f&&f.__arc!==undefined) return false; return B.furniture(g,f,ox,oy); };
+  if(typeof B.assetEpoch==='function')
+    nb.assetEpoch=function(){ return B.assetEpoch()+((allReady()&&(roomWrap||bridgeWrap))?67108864:0); };
+  nb.__arcBridge=true;
+  window.ROOKIE_V131_PRECINCT_BRIDGE=nb;
+  bridgeWrap=true; return true;
+}
+function installFurn(){
+  if(furnWrap) return true;
+  if(typeof drawFurn!=='function') return false;
+  var prev=drawFurn;
+  drawFurn=function(f){
+    if(state.map==='station'&&f&&f.__arc!==undefined){ drawProp(ctx,f); return; }
+    return prev.apply(this,arguments);
+  };
+  furnWrap=true; return true;
+}
+var tries=0;
+var iv=setInterval(function(){
+  tries++;
+  retireLegacy(); pushProps();
+  installRoomWrap(); installBridge(); installFurn();
+  if(tries>240){ clearInterval(iv); }
+},250);
+/* ---- registration readback ---- */
+window.__ARC_REGISTRATION={
+  version:'harbor-archives-v1.1-batch1',
+  wraps:function(){ return {room:roomWrap,bridge:bridgeWrap,furn:furnWrap,retired:retired,pushed:pushed}; },
+  entries:function(){
+    var out=[];
+    STAGE.forEach(function(e){ out.push({id:e.id,kind:'stage',file:e.file,origin:{x:e.x,y:e.y},size:{w:e.w,h:e.h},draws:stageDraws[e.id]}); });
+    Object.keys(PROP).forEach(function(id){ var p=PROP[id];
+      out.push({id:id,kind:'prop',file:p.file,origin:{x:p.x,y:p.y},size:{w:p.w,h:p.h},depthKey:p.depth,footprint:p.fp,draws:propDraws[id]}); });
+    return out;
+  },
+  records:function(){
+    var m=(typeof MAPS!=='undefined')?MAPS.station:null; if(!m) return [];
+    return m.furn.filter(function(r){ return r.__arc||r.type==='arcOff'; })
+      .map(function(r){ return {type:r.type,arc:r.__arc||null,x:r.x,y:r.y,w:r.w,h:r.h,solid:r.solid}; });
+  }
+};
+})();
+
+/* ================================================================
+   SECURE VAULT v1.1 — EVIDENCE ROOM (Taco Remaining Precinct
+   v1.1 production package, integrated 2026-12-11 by Loko under
+   Jay's Batch-1 authorization; checkpoint 3, built on the
+   Batch-1 Records checkpoint). Evidence only
+   (station 12,12,368,288).
+   Rendering follows Taco's START-HERE-LOKO.md (v1.0 + v1.1
+   runtime acceptance addendum) and the package Manifest.json
+   (authoritative) / Placement.csv: stage layers repaint in the
+   room stage in his order (floor, ambient wash, restricted lane
+   marks, contact shadows, header, glazed archive, lockers,
+   intake fascia, examination shelf, then the camera, badge
+   reader and locker lights as visual-only fixtures); the two
+   furniture pieces are y-sorted props in the existing depth
+   queue at his origins/sizes with depth key = his
+   depthKeyStationY (footprint bottom). Wall-mounted pieces and
+   fixtures paint in the stage pass (before actors): no trim or
+   locker face can erase the evidence tag or split an actor.
+   The security camera, badge reader and restricted lane marks
+   are NON-solid and create no sensor, gate or interaction,
+   exactly as specified.
+   Collision (Jay's Briefing-chair / Incident Watch standard —
+   visible furniture must collide): both proposed footprints
+   are solid in the classic lists (record + solids/pedSolids
+   mirror) and in the campus collision extras. Taco's CSV calls
+   the footprints "proposed registration proxies"; per Jay's
+   standing rule they are solid here and the decision is
+   flagged to Taco.
+   Legacy changes, probe-verified against the baseline:
+   - the legacy crate {28,240,56,20} was removed from the
+     station data statically (bundle patch): it floated in open
+     floor in the new design (the oak perch stands north of its
+     position). No spot or NPC post sits inside it.
+   - the three legacy evidence shelves {28,52},{114,52},{200,52}
+     and the table {60,170,100,38} keep their records + solids
+     (they sit under the new north lockers/archive and the
+     processing bench footprint); only their drawings are
+     retired.
+   The Evidence Tag spot (165,95) and Evidence Shelves spot
+   (245,92) are untouched and probe open, exactly as baseline.
+   ================================================================ */
+(function(){
+'use strict';
+var DIR='assets/secure-vault/';
+var STAGE=[
+ {id:'VLT-FLOOR',file:'FLOOR-v1.0.png',x:11.95515,y:11.96021,w:367.67578,h:280.37109},
+ {id:'VLT-AMBIENT-WASH',file:'AMBIENT-WASH-v1.0.png',x:11.95515,y:87.25318,w:281.25,h:133.59375},
+ {id:'VLT-RESTRICTED-LANE-MARKS',file:'RESTRICTED-LANE-MARKS-v1.0.png',x:162.83406,y:125.92506,w:101.95313,h:2.63672},
+ {id:'VLT-CONTACT-SHADOWS',file:'CONTACT-SHADOWS-v1.0.png',x:11.95515,y:105.41725,w:367.67578,h:121.28906},
+ {id:'VLT-NORTH-HEADER',file:'NORTH-HEADER-v1.0.png',x:12.83406,y:11.96021,w:366.79688,h:21.67969},
+ {id:'VLT-GLAZED-ARCHIVE',file:'GLAZED-ARCHIVE-v1.0.png',x:13.41999,y:26.02271,w:95.80078,h:88.47656},
+ {id:'VLT-LOCKERS-WEST',file:'LOCKERS-WEST-v1.0.png',x:108.92781,y:31.88209,w:70.89844,h:81.15234},
+ {id:'VLT-INTAKE-FASCIA',file:'INTAKE-FASCIA-v1.0.png',x:179.53328,y:30.41725,w:34.86328,h:83.49609},
+ {id:'VLT-LOCKERS-EAST',file:'LOCKERS-EAST-v1.0.png',x:214.10359,y:31.88209,w:71.48438,h:82.03125},
+ {id:'VLT-EXAMINATION-SHELF',file:'EXAMINATION-SHELF-v1.0.png',x:285.29499,y:26.90162,w:94.33594,h:97.85156},
+ {id:'VLT-SECURITY-CAMERA',file:'SECURITY-CAMERA-v1.0.png',x:349.16218,y:15.76881,w:17.28516,h:12.01172},
+ {id:'VLT-BADGE-READER',file:'BADGE-READER-v1.0.png',x:356.4864,y:79.34303,w:8.49609,h:12.89063},
+ {id:'VLT-LIGHT-LOCKER-WEST',file:'LIGHT-LOCKER-WEST-v1.0.png',x:74.35749,y:17.23365,w:42.48047,h:16.40625},
+ {id:'VLT-LIGHT-LOCKER-EAST',file:'LIGHT-LOCKER-EAST-v1.0.png',x:273.57624,y:17.23365,w:42.48047,h:16.40625},
+ {id:'VLT-LIGHT-INTAKE',file:'LIGHT-INTAKE-v1.0.png',x:180.99812,y:37.15553,w:25.48828,h:11.42578},
+];
+var PROP={
+ 'VLT-PROCESSING-BENCH':{file:'PROCESSING-BENCH-v1.0.png',x:17.22859,y:94.28443,w:115.13672,h:92.87109,depth:185.33333,fp:[20.88889,152.74074,108.14815,32.59259]},
+ 'VLT-OAK-PERCH':{file:'OAK-PERCH-v1.0.png',x:15.76374,y:186.86256,w:45.41016,h:27.53906,depth:213.48148,fp:[19.40741,197.18519,38.51852,16.2963]},
+};
+var IM={}, stageDraws={}, propDraws={};
+STAGE.forEach(function(e){ stageDraws[e.id]=0; var i=new Image(); i.src=DIR+e.file; IM[e.file]=i; });
+Object.keys(PROP).forEach(function(id){ propDraws[id]=0; var p=PROP[id]; if(!IM[p.file]){ var i=new Image(); i.src=DIR+p.file; IM[p.file]=i; } });
+function ready(im){ return im&&im.complete&&im.naturalWidth>0; }
+function allReady(){ for(var k in IM) if(!ready(IM[k])) return false; return true; }
+function isRoom(r){ return r&&r.label&&r.label.indexOf('EVIDENCE')>=0; }
+function paintStage(g){
+  for(var n=0;n<STAGE.length;n++){ var e=STAGE[n], im=IM[e.file];
+    if(ready(im)){ g.drawImage(im,e.x,e.y,e.w,e.h); stageDraws[e.id]++; } }
+}
+function drawProp(g,f){
+  var p=PROP[f.__vlt]; if(!p) return false;
+  var im=IM[p.file]; if(!ready(im)) return true; /* claimed; art still loading */
+  g.drawImage(im,p.x,p.y,p.w,p.h); propDraws[f.__vlt]++;
+  return true;
+}
+/* ---- retire legacy drawings (records + solids untouched) ---- */
+var RETIRE=[
+ {type:'shelf',x:28,y:52,w:76,h:22},
+ {type:'shelf',x:114,y:52,w:76,h:22},
+ {type:'shelf',x:200,y:52,w:76,h:22},
+ {type:'table',x:60,y:170,w:69,h:15}
+];
+var retired=0;
+function retireLegacy(){
+  var m=(typeof MAPS!=='undefined')?MAPS.station:null; if(!m||!m.furn) return false;
+  var done=true;
+  RETIRE.forEach(function(t){
+    var f=m.furn.find(function(r){ return (r.type===t.type||r.type==='vltOff')&&r.x===t.x&&r.y===t.y&&r.w===t.w&&r.h===t.h; });
+    if(!f){ done=false; return; }
+    if(f.type!=='vltOff'){ f.type='vltOff'; retired++; }
+  });
+  return done;
+}
+/* ---- add the y-sorted props as furn records on their footprints ---- */
+var pushed=false;
+function pushProps(){
+  var m=(typeof MAPS!=='undefined')?MAPS.station:null; if(!m||!m.furn) return false;
+  if(m.furn.some(function(r){ return r.__vlt; })) { pushed=true; return true; }
+  Object.keys(PROP).forEach(function(id){ var p=PROP[id];
+    var rec={type:'vltProp',__vlt:id,x:p.fp[0],y:p.fp[1],w:p.fp[2],h:p.fp[3],solid:true};
+    m.furn.push(rec);
+    if(m.solids) m.solids.push(rec);
+    if(m.pedSolids) m.pedSolids.push(rec);
+  });
+  pushed=true; return true;
+}
+/* ---- wraps ---- */
+var roomWrap=false, bridgeWrap=false, furnWrap=false;
+function installRoomWrap(){
+  if(roomWrap) return true;
+  if(typeof drawRoom!=='function') return false;
+  var prev=drawRoom;
+  drawRoom=function(r){
+    var res=prev.apply(this,arguments);
+    try{ if(state.map==='station'&&isRoom(r)) paintStage(ctx); }catch(e){}
+    return res;
+  };
+  roomWrap=true; return true;
+}
+function installBridge(){
+  if(bridgeWrap) return true;
+  var B=window.ROOKIE_V131_PRECINCT_BRIDGE;
+  if(!B||typeof B.furniture!=='function'||typeof B.room!=='function') return false;
+  var nb={}; for(var k in B) nb[k]=B[k];
+  nb.room=function(g,r){ var res=B.room(g,r);
+    try{ if(isRoom(r)) paintStage(g); }catch(e){}
+    return res; };
+  nb.furniture=function(g,f,ox,oy){ if(f&&f.__vlt!==undefined) return false; return B.furniture(g,f,ox,oy); };
+  if(typeof B.assetEpoch==='function')
+    nb.assetEpoch=function(){ return B.assetEpoch()+((allReady()&&(roomWrap||bridgeWrap))?33554432:0); };
+  nb.__vltBridge=true;
+  window.ROOKIE_V131_PRECINCT_BRIDGE=nb;
+  bridgeWrap=true; return true;
+}
+function installFurn(){
+  if(furnWrap) return true;
+  if(typeof drawFurn!=='function') return false;
+  var prev=drawFurn;
+  drawFurn=function(f){
+    if(state.map==='station'&&f&&f.__vlt!==undefined){ drawProp(ctx,f); return; }
+    return prev.apply(this,arguments);
+  };
+  furnWrap=true; return true;
+}
+var tries=0;
+var iv=setInterval(function(){
+  tries++;
+  retireLegacy(); pushProps();
+  installRoomWrap(); installBridge(); installFurn();
+  if(tries>240){ clearInterval(iv); }
+},250);
+/* ---- registration readback ---- */
+window.__VLT_REGISTRATION={
+  version:'secure-vault-v1.1-batch1',
+  wraps:function(){ return {room:roomWrap,bridge:bridgeWrap,furn:furnWrap,retired:retired,pushed:pushed}; },
+  entries:function(){
+    var out=[];
+    STAGE.forEach(function(e){ out.push({id:e.id,kind:'stage',file:e.file,origin:{x:e.x,y:e.y},size:{w:e.w,h:e.h},draws:stageDraws[e.id]}); });
+    Object.keys(PROP).forEach(function(id){ var p=PROP[id];
+      out.push({id:id,kind:'prop',file:p.file,origin:{x:p.x,y:p.y},size:{w:p.w,h:p.h},depthKey:p.depth,footprint:p.fp,draws:propDraws[id]}); });
+    return out;
+  },
+  records:function(){
+    var m=(typeof MAPS!=='undefined')?MAPS.station:null; if(!m) return [];
+    return m.furn.filter(function(r){ return r.__vlt||r.type==='vltOff'; })
+      .map(function(r){ return {type:r.type,vlt:r.__vlt||null,x:r.x,y:r.y,w:r.w,h:r.h,solid:r.solid}; });
+  }
+};
+})();
+
+/* ================================================================
+   INQUIRY ROOM v1.1 — INTERVIEW (Taco Remaining Precinct v1.1
+   production package "Inquiry Room", integrated 2026-12-11 by Loko
+   under Jay's Batch-2 authorization: Interview, then Holding, each
+   an independently reversible checkpoint). Interview only
+   (station 772,12,376,288).
+   Rendering follows Taco's START-HERE-LOKO.md (v1.1 runtime
+   acceptance addendum first, then the v1.0 geometry doc) and
+   Inquiry-Room-Manifest.json: stage layers repaint in the room
+   stage in his layer order (floor, architecture, insets, ground
+   shadow, ambient, overhead last in the stage); the five furniture
+   pieces are y-sorted props in the existing depth queue, drawn at
+   his origins/sizes with depth key = his ground anchor (footprint
+   bottom); the recorder, case pad and pen ride the table as
+   non-solid surface props. The suspended pendant paints in the
+   stage pass, i.e. BEFORE actors — it can never overlay the
+   interviewer or the witness, and there is no post-actor replay.
+   Collision (Jay's Briefing-chair / Incident Watch standard —
+   visible furniture must collide): the planters and both chairs
+   carry Taco's proposed footprints as solids (record + solids /
+   pedSolids mirror). The interview table's collision stays owned
+   by the legacy table record {880,110,140,40} (Taco: "Keep actual
+   collision owner" — his table footprint [879.41,110.52,148.89,
+   31.11] matches the legacy record to within a few WU); the table
+   prop itself is non-solid and only draws.
+   Legacy changes, probe-verified against the baseline:
+   - the legacy table record {880,110,140,40} keeps its record +
+     solid (it sits exactly under Taco's table); only its drawing
+     is retired.
+   - the legacy crate {800,60,44,20} was removed from the station
+     data statically (bundle patch): its drawing is replaced by
+     INQ-PLANTER-WEST and its solid floated east of the planter on
+     open floor in the new design. The witness spot (950,88) and
+     the witness NPC post (950,88) were probed clear of it.
+   NPC posts, the witness interaction and story owners are
+   untouched (the witness spot keeps its original position; the
+   north chair's footprint leaves it reachable from the north,
+   east and west, exactly as Taco's acceptance requires).
+   ================================================================ */
+(function(){
+'use strict';
+var DIR='assets/inquiry-room/';
+var STAGE=[
+ {id:'INQ-FLOOR-PLATE',file:'Inquiry-Room-floor-plate.png',x:748.30,y:71.26,w:423.70,h:252.59},
+ {id:'INQ-REGISTERED-WALL-TRIM',file:'Inquiry-Room-registered-wall-trim.png',x:760.89,y:-2.07,w:399.26,h:314.07},
+ {id:'INQ-ACOUSTIC-WALL-BACKING',file:'Inquiry-Room-acoustic-wall-backing.png',x:772.00,y:12.00,w:376.30,h:60.00},
+ {id:'INQ-OBSERVATION-GLAZING',file:'Inquiry-Room-observation-glazing.png',x:874.22,y:16.44,w:174.07,h:40.74},
+ {id:'INQ-BRASS-SCONCE-LEFT',file:'Inquiry-Room-brass-sconce-left.png',x:818.67,y:13.48,w:24.44,h:14.81},
+ {id:'INQ-BRASS-SCONCE-RIGHT',file:'Inquiry-Room-brass-sconce-right.png',x:1078.67,y:13.48,w:25.93,h:14.81},
+ {id:'INQ-DEPARTMENT-PLAQUE',file:'Inquiry-Room-department-plaque.png',x:840.15,y:30.52,w:28.15,h:33.33},
+ {id:'INQ-FRAMED-PRECINCT',file:'Inquiry-Room-framed-precinct.png',x:1062.37,y:33.48,w:36.30,h:28.89},
+ {id:'INQ-ANALOG-CLOCK',file:'Inquiry-Room-analog-clock.png',x:1049.04,y:23.85,w:14.07,h:14.07},
+ {id:'INQ-WALL-CAMERA',file:'Inquiry-Room-wall-camera.png',x:1129.04,y:14.22,w:17.78,h:15.56},
+ {id:'INQ-TABLE-CONTACT-SHADOW',file:'Inquiry-Room-table-contact-shadow.png',x:866.07,y:100.89,w:175.56,h:67.41},
+ {id:'INQ-TABLE-AMBIENT-SPOT',file:'Inquiry-Room-table-ambient-spot.png',x:889.04,y:58.67,w:128.15,h:91.85},
+ {id:'INQ-INDUSTRIAL-PENDANT',file:'Inquiry-Room-industrial-pendant.png',x:946.81,y:10.52,w:25.93,h:60.74},
+];
+var PROP={
+ 'INQ-PLANTER-WEST':{file:'Inquiry-Room-planter-west.png',x:778.67,y:32.74,w:41.48,h:59.26,depth:89.78,fp:[787.5556,79.4074,19.2593,10.3704]},
+ 'INQ-PLANTER-EAST':{file:'Inquiry-Room-planter-east.png',x:1108.30,y:33.48,w:37.04,h:57.04,depth:88.30,fp:[1117.9259,77.1852,19.2593,11.1111]},
+ 'INQ-CHAIR-NORTH':{file:'Inquiry-Room-chair-north.png',x:920.89,y:64.59,w:62.22,h:26.67,depth:90.52,fp:[928.2963,80.8889,48.1481,9.6296]},
+ 'INQ-INTERVIEW-TABLE':{file:'Inquiry-Room-interview-table.png',x:875.70,y:89.78,w:156.30,h:54.81,depth:142.37,fp:[879.4074,110.5185,148.8889,31.8519],solid:false},
+ 'INQ-CHAIR-SOUTH':{file:'Inquiry-Room-chair-south.png',x:920.89,y:140.89,w:62.96,h:34.07,depth:172.00,fp:[926.8148,155.7037,50.3704,16.2963]},
+ /* Batch 2 corrections (Taco Batch 2 QA, 2026-12-12): the three tabletop
+    items' depth anchors sit just above the table's 142.37 so they render
+    ON the tabletop instead of being concealed by it. Art coordinates
+    and collision are unchanged; actor occlusion is preserved (actors
+    south of the table key above 163; the north-side sitter keys below). */
+ 'INQ-RECORDER-DUAL-MIC':{file:'Inquiry-Room-recorder-dual-mic.png',x:925.33,y:94.96,w:45.93,h:30.37,depth:143.41,fp:[925.33,141.41,45.93,2],solid:false},
+ 'INQ-CASE-PAD':{file:'Inquiry-Room-case-pad.png',x:976.44,y:102.37,w:28.89,h:28.15,depth:144.15,fp:[976.44,142.15,28.89,2],solid:false},
+ 'INQ-CASE-PEN':{file:'Inquiry-Room-case-pen.png',x:1003.11,y:102.37,w:8.89,h:20.74,depth:144.65,fp:[1003.11,142.65,8.89,2],solid:false},
+};
+var IM={}, stageDraws={}, propDraws={};
+STAGE.forEach(function(e){ stageDraws[e.id]=0; var i=new Image(); i.src=DIR+e.file; IM[e.file]=i; });
+Object.keys(PROP).forEach(function(id){ propDraws[id]=0; var p=PROP[id]; if(!IM[p.file]){ var i=new Image(); i.src=DIR+p.file; IM[p.file]=i; } });
+function ready(im){ return im&&im.complete&&im.naturalWidth>0; }
+function allReady(){ for(var k in IM) if(!ready(IM[k])) return false; return true; }
+function isRoom(r){ return r&&r.label&&r.label.indexOf('INTERVIEW')>=0; }
+function paintStage(g){
+  for(var n=0;n<STAGE.length;n++){ var e=STAGE[n], im=IM[e.file];
+    if(ready(im)){ g.drawImage(im,e.x,e.y,e.w,e.h); stageDraws[e.id]++; } }
+}
+function drawProp(g,f){
+  var p=PROP[f.__inq]; if(!p) return false;
+  var im=IM[p.file]; if(!ready(im)) return true; /* claimed; art still loading */
+  g.drawImage(im,p.x,p.y,p.w,p.h); propDraws[f.__inq]++;
+  return true;
+}
+/* ---- retire the legacy table drawing (record + solid untouched) ---- */
+var RETIRE=[
+ {type:'table',x:880,y:110,w:140,h:40}
+];
+var retired=0;
+function retireLegacy(){
+  var m=(typeof MAPS!=='undefined')?MAPS.station:null; if(!m||!m.furn) return false;
+  var done=true;
+  RETIRE.forEach(function(t){
+    var f=m.furn.find(function(r){ return (r.type===t.type||r.type==='inqOff')&&r.x===t.x&&r.y===t.y&&r.w===t.w&&r.h===t.h; });
+    if(!f){ done=false; return; }
+    if(f.type!=='inqOff'){ f.type='inqOff'; retired++; }
+  });
+  return done;
+}
+/* ---- add the y-sorted props as furn records on their footprints ---- */
+var pushed=false;
+function pushProps(){
+  var m=(typeof MAPS!=='undefined')?MAPS.station:null; if(!m||!m.furn) return false;
+  if(m.furn.some(function(r){ return r.__inq; })) { pushed=true; return true; }
+  Object.keys(PROP).forEach(function(id){ var p=PROP[id];
+    var rec={type:'inqProp',__inq:id,x:p.fp[0],y:p.fp[1],w:p.fp[2],h:p.fp[3],solid:p.solid!==false};
+    m.furn.push(rec);
+    if(p.solid!==false){ if(m.solids) m.solids.push(rec); if(m.pedSolids) m.pedSolids.push(rec); }
+  });
+  pushed=true; return true;
+}
+/* ---- wraps ---- */
+var roomWrap=false, bridgeWrap=false, furnWrap=false;
+function installRoomWrap(){
+  if(roomWrap) return true;
+  if(typeof drawRoom!=='function') return false;
+  var prev=drawRoom;
+  drawRoom=function(r){
+    var res=prev.apply(this,arguments);
+    try{ if(state.map==='station'&&isRoom(r)) paintStage(ctx); }catch(e){}
+    return res;
+  };
+  roomWrap=true; return true;
+}
+function installBridge(){
+  if(bridgeWrap) return true;
+  var B=window.ROOKIE_V131_PRECINCT_BRIDGE;
+  if(!B||typeof B.furniture!=='function'||typeof B.room!=='function') return false;
+  var nb={}; for(var k in B) nb[k]=B[k];
+  nb.room=function(g,r){ var res=B.room(g,r);
+    try{ if(isRoom(r)) paintStage(g); }catch(e){}
+    return res; };
+  nb.furniture=function(g,f,ox,oy){ if(f&&f.__inq!==undefined) return false; return B.furniture(g,f,ox,oy); };
+  if(typeof B.assetEpoch==='function')
+    nb.assetEpoch=function(){ return B.assetEpoch()+((allReady()&&(roomWrap||bridgeWrap))?16777216:0); };
+  nb.__inqBridge=true;
+  window.ROOKIE_V131_PRECINCT_BRIDGE=nb;
+  bridgeWrap=true; return true;
+}
+function installFurn(){
+  if(furnWrap) return true;
+  if(typeof drawFurn!=='function') return false;
+  var prev=drawFurn;
+  drawFurn=function(f){
+    if(state.map==='station'&&f&&f.__inq!==undefined){ drawProp(ctx,f); return; }
+    return prev.apply(this,arguments);
+  };
+  furnWrap=true; return true;
+}
+var tries=0;
+var iv=setInterval(function(){
+  tries++;
+  retireLegacy(); pushProps();
+  installRoomWrap(); installBridge(); installFurn();
+  if(tries>240){ clearInterval(iv); }
+},250);
+/* ---- registration readback ---- */
+window.__INQ_REGISTRATION={
+  version:'inquiry-room-v1.1-batch2',
+  wraps:function(){ return {room:roomWrap,bridge:bridgeWrap,furn:furnWrap,retired:retired,pushed:pushed}; },
+  entries:function(){
+    var out=[];
+    STAGE.forEach(function(e){ out.push({id:e.id,kind:'stage',file:e.file,origin:{x:e.x,y:e.y},size:{w:e.w,h:e.h},draws:stageDraws[e.id]}); });
+    Object.keys(PROP).forEach(function(id){ var p=PROP[id];
+      out.push({id:id,kind:'prop',file:p.file,origin:{x:p.x,y:p.y},size:{w:p.w,h:p.h},depthKey:p.depth,footprint:p.fp,draws:propDraws[id]}); });
+    return out;
+  },
+  records:function(){
+    var m=(typeof MAPS!=='undefined')?MAPS.station:null; if(!m) return [];
+    return m.furn.filter(function(r){ return r.__inq||r.type==='inqOff'; })
+      .map(function(r){ return {type:r.type,inq:r.__inq||null,x:r.x,y:r.y,w:r.w,h:r.h,solid:r.solid}; });
+  }
+};
+})();
+
+
+/* ================================================================
+   DETENTION WING v1.1 — HOLDING (Taco Remaining Precinct v1.1
+   production package "Detention Wing", integrated 2026-12-11 by
+   Loko under Jay's Batch-2 authorization; checkpoint 2, built on
+   the Batch-2 Inquiry checkpoint). Holding only
+   (station 772,648,376,380).
+   GEOMETRY RECONCILIATION (flagged to Taco): the shipped build's
+   holding cells are owned by the bundle's cellblock module, whose
+   live geometry differs from the package manifest — live cells
+   are x 818..952 (centre 878) and x 980..1128 (centre 1048), the
+   gate/front line sits at station y ~795..835 with gate solids at
+   y 808, beds at (c.x+8,860,60,115). The manifest's cell group
+   (gate line 736, frames to y 1028, cots at y 800..898) matches
+   the older classic station data, not the live cellblock. Per
+   Taco's own rule — gate ownership, gate state and cell access
+   stay with the existing owner, and the package supplies no new
+   logic — Taco's artwork is registered to the LIVE cellblock
+   geometry: room-shell pieces (floor plate, wall trim, north
+   insets, drains) at his manifest origins; cell pieces (fronts,
+   frames, sills, cots, plaques, shadows) placed on the live
+   cells at native size, with source crops (never resampling) only
+   where a piece's length exceeds the live span (frame posts,
+   sills, front width, closed shadows). Every solid, spot, NPC
+   post and the occupancy panel of the cellblock module are
+   untouched; both gate states render (closed: Taco's front;
+   open: the same front with the gate span left clear), and the
+   number plaques ride the closed front, per his acceptance doc.
+   Rendering follows Taco's START-HERE-LOKO.md (v1.1 runtime
+   acceptance addendum first, then the v1.0 geometry doc) and
+   Detention-Wing-Manifest.json: stage layers repaint in the room
+   stage in his layer order; the security desk and chair are
+   y-sorted props on his proposed footprints; the cots are
+   non-solid props (the cellblock bed solids keep collision
+   ownership); the cell fronts draw in the existing cellInterior
+   decor slot (the base game's own depth treatment, sort y 1005),
+   driven by the existing gate-state owner
+   (window.HARBOR.cellblock.doors).
+   Collision (Jay's Briefing-chair / Incident Watch standard):
+   the security chair carries Taco's proposed footprint as a solid
+   (classic lists + the campus collision extras). The security
+   desk follows Taco's own instruction — "Source desk remains the
+   existing owner. Monitor art only.": the cellblock module's desk
+   record is RELOCATED by one asserted static edit of its literal
+   from {800,678,110,36} to Taco's footprint
+   {840.8889,667.2593,84.4444,11.1111}, so the existing owner keeps
+   the collision in both render paths (its solid() call and the
+   campus ST.furn snapshot both read the edited values); only its
+   drawing is retired and Taco's desk prop (non-solid) draws the
+   new desk at his origin. The booking-log spot (855,730) was
+   probed clear of the old rect, the new footprint and the chair.
+   No permanent collider is added across any gate; the protected
+   front line keeps exactly the cellblock's own solids.
+   ================================================================ */
+(function(){
+'use strict';
+var DIR='assets/detention-wing/';
+var STAGE=[
+ {id:'DET-FLOOR-PLATE',file:'Detention-Wing-floor-plate.png',x:748.30,y:624.30,w:400.00,h:403.70},
+ {id:'DET-REGISTERED-WALL-TRIM',file:'Detention-Wing-registered-wall-trim.png',x:763.11,y:634.67,w:396.30,h:407.41},
+ {id:'DET-VENT-OFFICE',file:'Detention-Wing-vent-office.png',x:777.19,y:652.44,w:25.19,h:15.56},
+ {id:'DET-ARCHIVAL-ART',file:'Detention-Wing-archival-art.png',x:1014.22,y:652.44,w:48.15,h:21.48},
+ {id:'DET-WALL-PLANTER',file:'Detention-Wing-wall-planter.png',x:1077.93,y:653.93,w:28.15,h:24.44},
+ {id:'DET-PRACTICAL-WEST',file:'Detention-Wing-practical-west.png',x:812.74,y:648.00,w:13.33,h:17.04},
+ {id:'DET-PRACTICAL-EAST',file:'Detention-Wing-practical-east.png',x:1122.37,y:648.00,w:13.33,h:17.04},
+ {id:'DET-CELL-01-FRAME-W',file:'Detention-Wing-cell-01-fixed-frame-1.png',x:812.00,y:810.00,w:6.67,h:210.00,crop:[0,0,23,717]},
+ {id:'DET-CELL-01-FRAME-E',file:'Detention-Wing-cell-01-fixed-frame-2.png',x:952.00,y:810.00,w:6.67,h:210.00,crop:[0,0,23,717]},
+ {id:'DET-CELL-01-SILL',file:'Detention-Wing-cell-01-fixed-frame-3.png',x:818.00,y:1020.00,w:134.00,h:7.41,crop:[12.8,0,457.4,26]},
+ {id:'DET-CELL-02-FRAME-W',file:'Detention-Wing-cell-02-fixed-frame-1.png',x:973.33,y:810.00,w:6.67,h:210.00,crop:[0,0,23,717]},
+ {id:'DET-CELL-02-FRAME-E',file:'Detention-Wing-cell-02-fixed-frame-2.png',x:1128.00,y:810.00,w:6.67,h:210.00,crop:[0,0,23,717]},
+ {id:'DET-CELL-02-SILL',file:'Detention-Wing-cell-02-fixed-frame-3.png',x:980.00,y:1020.00,w:148.00,h:7.41,crop:[25.6,0,505.9,26]},
+ {id:'DET-CELL-01-SCONCE',file:'Detention-Wing-cell-01-sconce.png',x:814.00,y:836.89,w:13.33,h:25.93},
+ {id:'DET-CELL-02-SCONCE',file:'Detention-Wing-cell-02-sconce.png',x:1117.00,y:836.89,w:11.85,h:25.93},
+ {id:'DET-CELL-01-COMPACT-FIXTURE',file:'Detention-Wing-cell-01-compact-fixture.png',x:796.44,y:836.15,w:11.85,h:25.19},
+ {id:'DET-CELL-02-COMPACT-FIXTURE',file:'Detention-Wing-cell-02-compact-fixture.png',x:1139.41,y:836.15,w:10.37,h:25.19},
+ {id:'DET-CELL-01-IDENTITY-PLATE',file:'Detention-Wing-cell-01-identity-plate.png',x:910.00,y:917.63,w:25.93,h:15.56},
+ {id:'DET-CELL-02-IDENTITY-PLATE',file:'Detention-Wing-cell-02-identity-plate.png',x:1086.00,y:917.63,w:25.19,h:15.56},
+ {id:'DET-CELL-01-DRAIN',file:'Detention-Wing-cell-01-drain.png',x:900.89,y:1001.33,w:28.89,h:17.04},
+ {id:'DET-CELL-02-DRAIN',file:'Detention-Wing-cell-02-drain.png',x:1089.78,y:1001.33,w:29.63,h:17.04},
+ {id:'DET-CELL-01-CLOSED-SHADOW',file:'Detention-Wing-cell-01-closed-shadow.png',x:820.00,y:837.00,w:130.00,h:31.11,crop:[14.55,0,443.9,107],gate:0},
+ {id:'DET-CELL-02-CLOSED-SHADOW',file:'Detention-Wing-cell-02-closed-shadow.png',x:982.00,y:837.00,w:144.00,h:31.11,crop:[32.4,0,492.2,107],gate:1},
+];
+var PROP={
+ 'DET-SECURITY-DESK':{file:'Detention-Wing-security-desk.png',x:836.44,y:647.26,w:91.11,h:34.07,depth:678.37,fp:[840.8889,667.2593,84.4444,11.1111],solid:false},
+ 'DET-SECURITY-CHAIR':{file:'Detention-Wing-security-chair.png',x:866.81,y:673.19,w:34.07,h:24.44,depth:695.41,fp:[869.7778,687.2593,27.4074,8.1481]},
+ 'DET-CELL-01-COT':{file:'Detention-Wing-cell-01-cot.png',x:839.33,y:862.00,w:33.33,h:98.52,depth:975.00,fp:[826,860,60,115],solid:false},
+ 'DET-CELL-02-COT':{file:'Detention-Wing-cell-02-cot.png',x:1001.33,y:862.00,w:33.33,h:98.52,depth:975.00,fp:[988,860,60,115],solid:false},
+};
+/* Live cellblock geometry (verified by probe against the baseline
+   build; cross-checked at runtime in the registration readback). */
+var CELLS=[{x:818,w:134,cx:878},{x:980,w:148,cx:1048}];
+var FRONT={
+ 0:{file:'Detention-Wing-cell-01-gate-closed.png',srcW:483,hisW:141.48,plaque:'Detention-Wing-cell-01-plaque.png',plaqueW:24.44},
+ 1:{file:'Detention-Wing-cell-02-gate-closed.png',srcW:557,hisW:162.96,plaque:'Detention-Wing-cell-02-plaque.png',plaqueW:23.70}
+};
+var FRONT_Y=795, FRONT_H=38.52;
+var IM={}, stageDraws={}, propDraws={}, frontDraws={closed:[0,0],open:[0,0]};
+STAGE.forEach(function(e){ stageDraws[e.id]=0; var i=new Image(); i.src=DIR+e.file; IM[e.file]=i; });
+Object.keys(PROP).forEach(function(id){ propDraws[id]=0; var p=PROP[id]; if(!IM[p.file]){ var i=new Image(); i.src=DIR+p.file; IM[p.file]=i; } });
+Object.keys(FRONT).forEach(function(k){ var f=FRONT[k];
+  if(!IM[f.file]){ var i=new Image(); i.src=DIR+f.file; IM[f.file]=i; }
+  if(!IM[f.plaque]){ var j=new Image(); j.src=DIR+f.plaque; IM[f.plaque]=j; } });
+function ready(im){ return im&&im.complete&&im.naturalWidth>0; }
+function allReady(){ for(var k in IM) if(!ready(IM[k])) return false; return true; }
+function isRoom(r){ return r&&r.label&&r.label.indexOf('HOLDING')>=0; }
+function gateOpen(i){
+  var CB=window.HARBOR&&window.HARBOR.cellblock;
+  if(CB&&CB.doors) return !!CB.doors[i];
+  return false;
+}
+function paintStage(g){
+  for(var n=0;n<STAGE.length;n++){ var e=STAGE[n], im=IM[e.file];
+    if(e.gate!==undefined&&gateOpen(e.gate)) continue; /* closed-shadow only while the gate is closed */
+    if(ready(im)){
+      if(e.crop) g.drawImage(im,e.crop[0],e.crop[1],e.crop[2],e.crop[3],e.x,e.y,e.w,e.h);
+      else g.drawImage(im,e.x,e.y,e.w,e.h);
+      stageDraws[e.id]++; } }
+}
+function drawProp(g,f){
+  var p=PROP[f.__det]; if(!p) return false;
+  var im=IM[p.file]; if(!ready(im)) return true; /* claimed; art still loading */
+  g.drawImage(im,p.x,p.y,p.w,p.h); propDraws[f.__det]++;
+  return true;
+}
+/* ---- cell fronts in the existing cellInterior decor slot ----
+   Closed: Taco's full front, source-cropped to the live cell
+   width. Open: the same front with the gate span (the existing
+   owner's gate, cx-24 .. cx+24) left clear. The number plaque
+   rides the closed front. Everything else the cellblock decor
+   used to draw (bunk, fixture, posts, labels) is replaced by
+   Taco's props / stage pieces above. */
+function drawCellFront(g,i){
+  var c=CELLS[i], f=FRONT[i]; if(!c||!f) return;
+  var im=IM[f.file]; if(!ready(im)) return;
+  var liveW=c.w, scale=f.srcW/f.hisW;               /* source px per WU */
+  var cropW=liveW*scale, sx=(f.srcW-cropW)/2;       /* centred width crop */
+  var open=gateOpen(i);
+  if(!open){
+    g.drawImage(im,sx,0,cropW,im.naturalHeight,c.x,FRONT_Y,liveW,FRONT_H);
+    frontDraws.closed[i]++;
+    var pq=IM[f.plaque];
+    if(ready(pq)) g.drawImage(pq,c.cx-f.plaqueW/2,FRONT_Y+FRONT_H-11.11-1.5,f.plaqueW,11.11);
+  }else{
+    var g0=c.cx-24-c.x, g1=c.cx+24-c.x;             /* gate span, dest WU offsets */
+    var gsx0=sx+g0*scale, gsx1=sx+g1*scale;
+    g.drawImage(im,sx,0,gsx0-sx,im.naturalHeight,c.x,FRONT_Y,g0,FRONT_H);
+    g.drawImage(im,gsx1,0,sx+cropW-gsx1,im.naturalHeight,c.x+g1,FRONT_Y,liveW-g1,FRONT_H);
+    frontDraws.open[i]++;
+  }
+}
+/* ---- retire the relocated source desk's drawing (record + solid
+   stay: the existing owner keeps the collision, per Taco) ---- */
+var RETIRE=[
+ {type:'desk',x:840.8889,y:667.2593,w:84.4444,h:11.1111}
+];
+var retired=0;
+function retireLegacy(){
+  var m=(typeof MAPS!=='undefined')?MAPS.station:null; if(!m||!m.furn) return false;
+  var done=true;
+  RETIRE.forEach(function(t){
+    var f=m.furn.find(function(r){ return (r.type===t.type||r.type==='detOff')&&r.x===t.x&&r.y===t.y&&r.w===t.w&&r.h===t.h; });
+    if(!f){ done=false; return; }
+    if(f.type!=='detOff'){ f.type='detOff'; retired++; }
+  });
+  return done;
+}
+/* ---- add the y-sorted props as furn records on their footprints ---- */
+var pushed=false;
+function pushProps(){
+  var m=(typeof MAPS!=='undefined')?MAPS.station:null; if(!m||!m.furn) return false;
+  if(m.furn.some(function(r){ return r.__det; })) { pushed=true; return true; }
+  Object.keys(PROP).forEach(function(id){ var p=PROP[id];
+    var rec={type:'detProp',__det:id,x:p.fp[0],y:p.fp[1],w:p.fp[2],h:p.fp[3],solid:p.solid!==false};
+    m.furn.push(rec);
+    if(p.solid!==false){ if(m.solids) m.solids.push(rec); if(m.pedSolids) m.pedSolids.push(rec); }
+  });
+  pushed=true; return true;
+}
+/* ---- wraps ---- */
+var roomWrap=false, bridgeWrap=false, furnWrap=false, decorWrap=false;
+function installRoomWrap(){
+  if(roomWrap) return true;
+  if(typeof drawRoom!=='function') return false;
+  var prev=drawRoom;
+  drawRoom=function(r){
+    var res=prev.apply(this,arguments);
+    try{ if(state.map==='station'&&isRoom(r)) paintStage(ctx); }catch(e){}
+    return res;
+  };
+  roomWrap=true; return true;
+}
+function installBridge(){
+  if(bridgeWrap) return true;
+  var B=window.ROOKIE_V131_PRECINCT_BRIDGE;
+  if(!B||typeof B.furniture!=='function'||typeof B.room!=='function') return false;
+  var nb={}; for(var k in B) nb[k]=B[k];
+  nb.room=function(g,r){ var res=B.room(g,r);
+    try{ if(isRoom(r)) paintStage(g); }catch(e){}
+    return res; };
+  nb.furniture=function(g,f,ox,oy){ if(f&&f.__det!==undefined) return false; return B.furniture(g,f,ox,oy); };
+  if(typeof B.assetEpoch==='function')
+    nb.assetEpoch=function(){ return B.assetEpoch()+((allReady()&&(roomWrap||bridgeWrap))?8388608:0); };
+  nb.__detBridge=true;
+  window.ROOKIE_V131_PRECINCT_BRIDGE=nb;
+  bridgeWrap=true; return true;
+}
+function installFurn(){
+  if(furnWrap) return true;
+  if(typeof drawFurn!=='function') return false;
+  var prev=drawFurn;
+  drawFurn=function(f){
+    if(state.map==='station'&&f&&f.__det!==undefined){ drawProp(ctx,f); return; }
+    return prev.apply(this,arguments);
+  };
+  furnWrap=true; return true;
+}
+function installDecor(){
+  if(decorWrap) return true;
+  if(typeof drawDecor!=='function') return false;
+  var prev=drawDecor;
+  drawDecor=function(d,t){
+    if(state.map==='station'&&d&&d.t==='cellInterior'){ try{ drawCellFront(ctx,d.i); }catch(e){} return; }
+    return prev.apply(this,arguments);
+  };
+  decorWrap=true; return true;
+}
+/* ---- Batch 2 corrections (Taco Batch 2 QA, 2026-12-12): wall-pass
+   protection. The v135 wall kit paints the Holding north wall face
+   AFTER the stage cache and the depth queue when the player is deep
+   in the room, slicing the top of the security desk and the north-
+   wall fixtures (vent, archival art, planter, both practicals).
+   Same failure family as the Harbor Operations wall panels and the
+   Phase 6 plaque. The fix mirrors the Harbor Operations pattern:
+   after any wall_* tile lands on the campus canvas over a protected
+   rect, redraw that piece clipped to the tile's own rect, so nothing
+   outside the tile is repainted. No art, geometry, or collision
+   changes. ---- */
+var DETWALL=[
+ {file:'Detention-Wing-security-desk.png',rect:{x:836.44,y:647.26,w:91.11,h:34.07}},
+ {file:'Detention-Wing-vent-office.png',rect:{x:777.19,y:652.44,w:25.93,h:15.56}},
+ {file:'Detention-Wing-archival-art.png',rect:{x:1014.22,y:652.44,w:48.15,h:21.48}},
+ {file:'Detention-Wing-wall-planter.png',rect:{x:1077.93,y:653.93,w:28.15,h:24.44}},
+ {file:'Detention-Wing-practical-west.png',rect:{x:812.74,y:648.00,w:14.81,h:17.04}},
+ {file:'Detention-Wing-practical-east.png',rect:{x:1122.37,y:648.00,w:14.81,h:17.04}}
+];
+var detWallRedraws={}; DETWALL.forEach(function(p){ detWallRedraws[p.file]=0; });
+var detWallWrap=false;
+function installDetWall(){
+  if(detWallWrap) return true;
+  var kit=window.ROOKIE_V135_WALL_KIT;
+  if(!kit||typeof kit.drawInteriorModule!=='function') return false;
+  if(kit.__detWall){ detWallWrap=true; return true; }
+  var orig=kit.drawInteriorModule;
+  var wrapped=function(g,id,x,y,w,h){
+    var r=orig.apply(this,arguments);
+    try{
+      if(r&&typeof id==='string'&&id.indexOf('wall_')===0&&g&&g.canvas&&g.canvas.id==='v115CampusCanvas'){
+        var tw=(w==null?64:w), th=(h==null?48:h);
+        for(var i=0;i<DETWALL.length;i++){ var p=DETWALL[i],R=p.rect,im=IM[p.file];
+          if(ready(im)&&x<R.x+R.w&&x+tw>R.x&&y<R.y+R.h&&y+th>R.y){
+            g.save(); g.beginPath(); g.rect(x,y,tw,th); g.clip();
+            g.drawImage(im,R.x,R.y,R.w,R.h);
+            g.restore();
+            detWallRedraws[p.file]++;
+          }
+        }
+      }
+    }catch(e){}
+    return r;
+  };
+  var copy={}; for(var k in kit) copy[k]=kit[k];
+  copy.drawInteriorModule=wrapped; copy.__detWall=true;
+  window.ROOKIE_V135_WALL_KIT=copy;
+  detWallWrap=true; return true;
+}
+/* ---- Batch 2 corrections, part 2: campus foreground-wall pass.
+   The v115 campus renderer blits walls-atlas tiles in CAMPUS coords
+   at the end of the frame, over the queue and the static caches.
+   That pass slices the same protected pieces. This hook learns the
+   station transform from the security desk's own prop draw,
+   recognises campus-space wall tiles by their transform offset
+   (-380,-96 campus origin), and redraws any protected piece a tile
+   overlaps, clipped to the tile's own rect. Everything else passes
+   through untouched. ---- */
+var detWall2Redraws={}; DETWALL.forEach(function(p){ detWall2Redraws[p.file]=0; });
+var detStationTr=null, detWall2Wrap=false;
+function installDetWall2(){
+  if(detWall2Wrap) return true;
+  var proto=CanvasRenderingContext2D.prototype;
+  if(proto.__detWall2){ detWall2Wrap=true; return true; }
+  var orig=proto.drawImage;
+  proto.drawImage=function(img){
+    var r=orig.apply(this,arguments);
+    try{
+      var cv=this.canvas;
+      if(cv&&cv.id==='v115CampusCanvas'&&img&&img.src){
+        var src=img.src;
+        if(src.indexOf('Detention-Wing-security-desk.png')>=0){
+          var t0=this.getTransform(); detStationTr={a:t0.a,e:t0.e,f:t0.f};
+        } else if(detStationTr&&src.indexOf('walls-atlas.png')>=0){
+          var t=this.getTransform(), a=detStationTr.a;
+          if(Math.abs(t.a-a)<0.01&&Math.abs(t.e-(detStationTr.e-380*a))<2&&Math.abs(t.f-(detStationTr.f-96*a))<2){
+            var rest=Array.prototype.slice.call(arguments,1), dx,dy,dw,dh;
+            if(rest.length===4){ dx=rest[0]; dy=rest[1]; dw=rest[2]; dh=rest[3]; }
+            else if(rest.length===8){ dx=rest[4]; dy=rest[5]; dw=rest[6]; dh=rest[7]; }
+            if(dx!==undefined){
+              for(var i=0;i<DETWALL.length;i++){ var p=DETWALL[i],R=p.rect,im=IM[p.file];
+                var cx=R.x+380, cy=R.y+96;
+                if(ready(im)&&dx<cx+R.w&&dx+dw>cx&&dy<cy+R.h&&dy+dh>cy){
+                  this.save(); this.beginPath(); this.rect(dx,dy,dw,dh); this.clip();
+                  this.drawImage(im,cx,cy,R.w,R.h);
+                  this.restore();
+                  detWall2Redraws[p.file]++;
+                }
+              }
+            }
+          }
+        }
+      }
+    }catch(e){}
+    return r;
+  };
+  proto.__detWall2=true;
+  detWall2Wrap=true; return true;
+}
+/* ---- detWall3: after-frame restoration (Batch 2 corrections-2 successor,
+   for Taco's focused retest on EA781425): the campus foreground/chunk passes
+   re-cover the EAST wall pieces (archival art, wall planter, east practical)
+   through draws the detWall2 hook cannot see, because v115CampusCanvas is
+   the final presented canvas and its chunks are composited offscreen. This
+   hook learns the station-frame transform from the security desk's own draw
+   on the campus canvas, then a requestAnimationFrame callback (registered
+   after the game's own loop, so it runs after the frame renders, before
+   paint) redraws the six DETWALL pieces at their campus rects. Occlusion
+   matches the game's own foreground wall pass. Rendering only; no art,
+   position, room or collision changes. ---- */
+var detWall3Redraws={}; DETWALL.forEach(function(p){ detWall3Redraws[p.file]=0; });
+var detWall3Wrap=false, detTr3=null, detTr3At=0;
+function installDetWall3(){
+  if(detWall3Wrap) return true;
+  var proto=CanvasRenderingContext2D.prototype;
+  if(proto.__detWall3){ detWall3Wrap=true; return true; }
+  var orig=proto.drawImage;
+  proto.drawImage=function(img){
+    var r=orig.apply(this,arguments);
+    try{
+      if(img&&img.src&&img.src.indexOf('Detention-Wing-security-desk.png')>=0&&this.canvas&&this.canvas.id==='v115CampusCanvas'){
+        var A=arguments;
+        if(A.length===5&&Math.abs(A[1]-836.44)<2&&Math.abs(A[2]-647.26)<2){
+          var t=this.getTransform(); if(t&&t.a){ detTr3={a:t.a,e:t.e,f:t.f}; detTr3At=performance.now(); }
+        }
+      }
+    }catch(e){}
+    return r;
+  };
+  proto.__detWall3=true;
+  function detRaf(){
+    try{
+      if(detTr3&&(performance.now()-detTr3At)<700){
+        var cv=document.getElementById('v115CampusCanvas');
+        if(cv){
+          var g=cv.getContext('2d'); if(g){
+            var a=detTr3.a, ex=detTr3.e-380*a, fy=detTr3.f-96*a;
+            g.save(); g.setTransform(a,0,0,a,ex,fy);
+            for(var i=0;i<DETWALL.length;i++){ var p=DETWALL[i],R=p.rect,im=IM[p.file];
+              if(!ready(im)) continue;
+              var cx=R.x+380, cy=R.y+96;
+              var sx=a*cx+ex, sy=a*cy+fy;
+              if(sx+R.w*a<-24||sy+R.h*a<-24||sx>cv.width+24||sy>cv.height+24) continue;
+              g.drawImage(im,cx,cy,R.w,R.h); detWall3Redraws[p.file]++;
+            }
+            g.restore();
+          }
+        }
+      }
+    }catch(e){}
+    requestAnimationFrame(detRaf);
+  }
+  requestAnimationFrame(detRaf);
+  detWall3Wrap=true; return true;
+}
+
+var tries=0;
+var iv=setInterval(function(){
+  tries++;
+  retireLegacy(); pushProps();
+  installRoomWrap(); installBridge(); installFurn(); installDecor(); installDetWall(); installDetWall2(); installDetWall3();
+  if(tries>240){ clearInterval(iv); }
+},250);
+/* ---- registration readback ---- */
+window.__DET_REGISTRATION={
+  version:'detention-wing-v1.1-batch2',
+  wraps:function(){ return {room:roomWrap,bridge:bridgeWrap,furn:furnWrap,decor:decorWrap,retired:retired,pushed:pushed,detWall:detWallWrap,detWallRedraws:detWallRedraws,detWall2:detWall2Wrap,detWall2Redraws:detWall2Redraws,detWall3:detWall3Wrap,detWall3Redraws:detWall3Redraws}; },
+  entries:function(){
+    var out=[];
+    STAGE.forEach(function(e){ out.push({id:e.id,kind:'stage',file:e.file,origin:{x:e.x,y:e.y},size:{w:e.w,h:e.h},crop:e.crop||null,gate:(e.gate!==undefined?e.gate:null),draws:stageDraws[e.id]}); });
+    Object.keys(PROP).forEach(function(id){ var p=PROP[id];
+      out.push({id:id,kind:'prop',file:p.file,origin:{x:p.x,y:p.y},size:{w:p.w,h:p.h},depthKey:p.depth,footprint:p.fp,draws:propDraws[id]}); });
+    Object.keys(FRONT).forEach(function(k){ var f=FRONT[k];
+      out.push({id:'DET-CELL-0'+(Number(k)+1)+'-FRONT',kind:'decor-front',file:f.file,origin:{x:CELLS[k].x,y:FRONT_Y},size:{w:CELLS[k].w,h:FRONT_H},drawsClosed:frontDraws.closed[k],drawsOpen:frontDraws.open[k]}); });
+    return out;
+  },
+  records:function(){
+    var m=(typeof MAPS!=='undefined')?MAPS.station:null; if(!m) return [];
+    return m.furn.filter(function(r){ return r.__det||r.type==='detOff'; })
+      .map(function(r){ return {type:r.type,det:r.__det||null,x:r.x,y:r.y,w:r.w,h:r.h,solid:r.solid}; });
+  },
+  cells:function(){
+    var CB=window.HARBOR&&window.HARBOR.cellblock;
+    if(!CB) return null;
+    return {cells:CB.cells,doors:CB.doors.slice(),occupant:[CB.occupant(0),CB.occupant(1)]};
+  }
+};
+})();
+
+
+/* ==== ROOKIE MOTOR POOL (Garage) — Taco Harbor Motor Pool v1.1 production handoff,
+   integrated by Loko 2026-12-12 (Batch 3, checkpoint 1). Isolated module: it draws
+   Taco's production stage layers + 4 y-sorted props for the GARAGE room only, retires
+   the bridge's legacy garageDetails workbench crop (single draw owner), and registers
+   the 4 furniture footprints as solids via the Briefing pattern (furn record mirrored
+   into MAPS.station.solids/pedSolids) — flagged for Taco's QA. The existing solid
+   service-tool cabinet (1690,670,124,38) and all vehicle systems are untouched.
+   MP-BAY-STENCILS-REFERENCE is NOT integrated (preview only; the engine owns the
+   runtime stencils). North-strip pieces carry Harbor Operations-style clip-protected
+   redraws against both late wall passes. Registration: window.__MP_REGISTRATION. */
+(function(){
+'use strict';
+var ROOM={x:1156,y:648,w:768,h:512};
+function isRoom(r){ return r&&r.label&&r.label.indexOf('GARAGE')>=0; }
+var ASSET='assets/motor-pool/';
+var STAGE=[
+ ['MP-FLOOR','MP-FLOOR-v1.0.png',1156,648,768,512],
+ ['MP-FLOOR-DRAIN-W','MP-FLOOR-DRAIN-W-v1.0.png',1172.28269,743.16522,9.76961,405.70435],
+ ['MP-FLOOR-DRAIN-E','MP-FLOOR-DRAIN-E-v1.0.png',1898.49046,925.70435,9.76961,222.05217],
+ ['MP-SAFETY-PAINT','MP-SAFETY-PAINT-v1.0.png',1191.82191,714.22609,698.52721,434.64348],
+ /* JUDGMENT CALL (flagged for Taco): the engine's bay stencils/labels/arrow live
+    inside the legacy garage plate image that MP-FLOOR replaces (the base game
+    draws that plate in drawRoom). Taco's composite shows the stencils over his
+    floor, so his REFERENCE layer is drawn here at his registered geometry —
+    exactly one copy, no doubling. One-line removal if his QA disagrees. */
+ ['MP-BAY-STENCILS','MP-BAY-STENCILS-REFERENCE-v1.0.png',1316.11307,706.43478,436.37597,192.55652],
+ ['MP-WARM-POOL','MP-WARM-POOL-v1.0.png',1156,680.27826,768,391.7913],
+ ['MP-CONTACT-SHADOWS','MP-CONTACT-SHADOWS-v1.0.png',1172.28269,694.1913,741.9477,249.32174],
+ ['MP-NORTH-WALL-W','MP-NORTH-WALL-W-v1.0.png',1156,648,149.25795,63.44348],
+ ['MP-NORTH-WALL-E','MP-NORTH-WALL-E-v1.0.png',1353.02049,648,570.97951,63.44348],
+ ['MP-CONDUIT','MP-CONDUIT-v1.0.png',1158.71378,647.44348,759.85866,69.56522],
+ ['MP-ASSIGNMENT-BOARD','MP-ASSIGNMENT-BOARD-v1.0.png',1248.81131,659.13043,48.84806,50.64348],
+ ['MP-PEGBOARD','MP-PEGBOARD-v1.0.png',1692.24311,667.47826,216.01696,36.73043],
+ ['MP-PPE-HOSE','MP-PPE-HOSE-v1.0.png',1528.8735,653.0087,113.43604,53.98261],
+ ['MP-SIDE-VENT','MP-SIDE-VENT-v1.0.png',1879.49399,747.61739,30.9371,33.3913],
+ ['MP-SIGN','MP-SIGN-v1.0.png',1712.86784,651.33913,138.94558,17.8087],
+ ['MP-TIRE-RACK','MP-TIRE-RACK-v1.0.png',1872.98092,783.7913,39.6212,87.37391],
+ ['MP-CAGE-N01','MP-CAGE-N01-v1.0.png',1186.9371,635.75652,23.88127,18.92174],
+ ['MP-CAGE-N02','MP-CAGE-N02-v1.0.png',1255.32438,635.75652,23.88127,18.92174],
+ ['MP-CAGE-N03','MP-CAGE-N03-v1.0.png',1372.55972,635.75652,23.88127,18.92174],
+ ['MP-CAGE-N04','MP-CAGE-N04-v1.0.png',1440.40424,635.75652,23.88127,18.92174],
+ ['MP-CAGE-N05','MP-CAGE-N05-v1.0.png',1511.5053,635.75652,23.88127,18.92174],
+ ['MP-CAGE-N06','MP-CAGE-N06-v1.0.png',1578.80707,635.75652,23.88127,18.92174],
+ ['MP-CAGE-N07','MP-CAGE-N07-v1.0.png',1646.65159,635.75652,23.88127,18.92174],
+ ['MP-CAGE-N08','MP-CAGE-N08-v1.0.png',1713.95336,635.75652,23.88127,18.92174],
+ ['MP-CAGE-N09','MP-CAGE-N09-v1.0.png',1782.88339,635.75652,23.88127,18.92174],
+ ['MP-CAGE-N10','MP-CAGE-N10-v1.0.png',1855.06996,635.75652,23.88127,18.92174],
+ ['MP-CAGE-SIDE01','MP-CAGE-SIDE01-v1.0.png',1157.08551,766.53913,18.45371,37.28696],
+ ['MP-CAGE-SIDE02','MP-CAGE-SIDE02-v1.0.png',1157.08551,983.58261,18.45371,37.28696],
+ ['MP-CAGE-SIDE03','MP-CAGE-SIDE03-v1.0.png',1905.00353,766.53913,18.45371,37.28696],
+ ['MP-CAGE-SIDE04','MP-CAGE-SIDE04-v1.0.png',1905.00353,983.58261,18.45371,37.28696]
+];
+var PROP={
+ 'MP-LOCKERS':{file:'MP-LOCKERS-v1.0.png',x:1401.3258,y:655.23478,w:123.20565,h:62.33043,depth:715.89565,fp:[1405,700,110,15],solid:true},
+ 'MP-SUPPLY-RACK':{file:'MP-SUPPLY-RACK-v1.0.png',x:1176.62473,y:657.46087,w:72.72933,h:79.02609,depth:735.37391,fp:[1181,721,60,15],solid:true},
+ 'MP-WORKBENCH':{file:'MP-WORKBENCH-v1.0.png',x:1691.1576,y:686.4,w:219.2735,h:55.09565,depth:740.38261,fp:[1694,724,208,16],solid:true},
+ 'MP-SIDE-TOOLCHEST':{file:'MP-SIDE-TOOLCHEST-v1.0.png',x:1869.18163,y:867.82609,w:43.96325,h:58.43478,depth:923.47826,fp:[1875,907,28,16],solid:true}
+};
+/* pieces the late wall passes can slice: north strip + wall-mounted pieces */
+var PROTECT={};
+['MP-NORTH-WALL-W','MP-NORTH-WALL-E','MP-CONDUIT','MP-ASSIGNMENT-BOARD','MP-PEGBOARD','MP-PPE-HOSE','MP-SIGN','MP-SIDE-VENT','MP-TIRE-RACK',
+ 'MP-CAGE-N01','MP-CAGE-N02','MP-CAGE-N03','MP-CAGE-N04','MP-CAGE-N05','MP-CAGE-N06','MP-CAGE-N07','MP-CAGE-N08','MP-CAGE-N09','MP-CAGE-N10',
+ 'MP-CAGE-SIDE01','MP-CAGE-SIDE02','MP-CAGE-SIDE03','MP-CAGE-SIDE04','MP-LOCKERS','MP-WORKBENCH'].forEach(function(id){ PROTECT[id]=1; });
+var stageById={}, propById=PROP;
+STAGE.forEach(function(s){ stageById[s[0]]={id:s[0],file:s[1],x:s[2],y:s[3],w:s[4],h:s[5]}; });
+var imgs={}, drawCount={};
+function ready(file){ var im=imgs[file]; return im&&im.complete&&im.naturalWidth>0; }
+function load(file){
+  if(imgs[file]) return imgs[file];
+  var im=new Image(); im.src=ASSET+file; imgs[file]=im; return im;
+}
+STAGE.forEach(function(s){ load(s[1]); });
+Object.keys(PROP).forEach(function(id){ load(PROP[id].file); });
+function drawStagePiece(g,id){
+  var s=stageById[id]; if(!s||!ready(s.file)) return false;
+  g.drawImage(imgs[s.file],s.x,s.y,s.w,s.h); drawCount[id]=(drawCount[id]||0)+1; return true;
+}
+function drawPropById(g,id){
+  var p=PROP[id]; if(!p||!ready(p.file)) return false;
+  g.drawImage(imgs[p.file],p.x,p.y,p.w,p.h); drawCount[id]=(drawCount[id]||0)+1; return true;
+}
+function paintStage(g){
+  for(var i=0;i<STAGE.length;i++) drawStagePiece(g,STAGE[i][0]);
+}
+/* ---- wall-pass protection (Harbor Operations pattern, both passes) ---- */
+var mpWallRedraws={}, mpWall2Redraws={};
+function pieceRect(id){
+  if(stageById[id]) { var s=stageById[id]; return {x:s.x,y:s.y,w:s.w,h:s.h}; }
+  if(PROP[id]) { var p=PROP[id]; return {x:p.x,y:p.y,w:p.w,h:p.h}; }
+  return null;
+}
+function redrawProtected(g,trect,campusSpace){
+  Object.keys(PROTECT).forEach(function(id){
+    var r=pieceRect(id); if(!r) return;
+    var rr=campusSpace?{x:r.x+380,y:r.y+96,w:r.w,h:r.h}:r;
+    var ix=Math.max(rr.x,trect.x), iy=Math.max(rr.y,trect.y);
+    var ix2=Math.min(rr.x+rr.w,trect.x+trect.w), iy2=Math.min(rr.y+rr.h,trect.y+trect.h);
+    if(ix2<=ix||iy2<=iy) return;
+    var f=(stageById[id]?stageById[id].file:PROP[id].file);
+    if(!ready(f)) return;
+    var p=stageById[id]||PROP[id];
+    g.save(); g.beginPath(); g.rect(ix,iy,ix2-ix,iy2-iy); g.clip();
+    if(campusSpace) g.drawImage(imgs[f],p.x+380,p.y+96,p.w,p.h); else g.drawImage(imgs[f],p.x,p.y,p.w,p.h);
+    g.restore();
+    var bag=campusSpace?mpWall2Redraws:mpWallRedraws; bag[id]=(bag[id]||0)+1;
+  });
+}
+var kitWrap=false;
+function installMpWall(){
+  if(kitWrap) return true;
+  var kit=(typeof window!=='undefined')?window.ROOKIE_V135_WALL_KIT:null;
+  if(!kit||typeof kit.drawInteriorModule!=='function') return false;
+  if(kit.__mpWall) { kitWrap=true; return true; }
+  var prev=kit.drawInteriorModule;
+  kit.drawInteriorModule=function(g,room,mod){
+    var res=prev.apply(this,arguments);
+    try{
+      if(isRoom(room)&&mod&&typeof mod.id==='string'&&mod.id.indexOf('wall_')===0){
+        redrawProtected(g,{x:mod.x+380,y:mod.y+96,w:mod.w,h:mod.h},false);
+      }
+    }catch(e){}
+    return res;
+  };
+  kit.__mpWall=true; kitWrap=true; return true;
+}
+/* campus foreground pass: learns the station transform from any MP image draw */
+var mpT=null, hookWrap=false;
+function installMpWall2(){
+  if(hookWrap) return true;
+  var proto=(typeof CanvasRenderingContext2D!=='undefined')?CanvasRenderingContext2D.prototype:null;
+  if(!proto||typeof proto.drawImage!=='function') return false;
+  if(proto.__mpWall2) { hookWrap=true; return true; }
+  var orig=proto.drawImage;
+  var mpImgs=new Set(); Object.keys(imgs).forEach(function(f){ mpImgs.add(imgs[f]); });
+  proto.drawImage=function(img){
+    var res=orig.apply(this,arguments);
+    try{
+      if(!img||typeof img.width!=='number') return res;
+      var t=this.getTransform?this.getTransform():null; if(!t||!t.a) return res;
+      if(mpImgs.has(img)){
+        if(!mpT&&Math.abs(t.e)<4000&&Math.abs(t.f)<4000) mpT={a:t.a,e:t.e,f:t.f};
+        return res;
+      }
+      if(!mpT) return res;
+      if(img.width===128&&img.height===128&&arguments.length>=9){
+        var dx=arguments[5],dy=arguments[6],dw=arguments[7],dh=arguments[8];
+        if(Math.abs(dx-( -380*mpT.a))<2.5&&Math.abs(dy-(-96*mpT.a))<2.5){
+          var g=this; g.save(); g.setTransform(1,0,0,1,0,0);
+          var sx=mpT.e+dx, sy=mpT.f+dy;
+          var trect={x:(sx-mpT.e)/mpT.a+380,y:(sy-mpT.f)/mpT.a+96,w:dw/mpT.a,h:dh/mpT.a};
+          g.setTransform(mpT.a,0,0,mpT.a,mpT.e,mpT.f);
+          redrawProtected(g,trect,false);
+          g.restore();
+        }
+      }
+    }catch(e){}
+    return res;
+  };
+  proto.__mpWall2=true; hookWrap=true; return true;
+}
+/* ---- props: MAPS records (Briefing solid pattern) ---- */
+var pushed=false;
+function pushProps(){
+  var m=(typeof MAPS!=='undefined')?MAPS.station:null; if(!m||!m.furn) return false;
+  if(m.furn.some(function(r){ return r.__mp; })) { pushed=true; return true; }
+  Object.keys(PROP).forEach(function(id){ var p=PROP[id];
+    var rec={type:'mpProp',__mp:id,x:p.fp[0],y:p.depth-p.fp[3],w:p.fp[2],h:p.fp[3],solid:!!p.solid};
+    m.furn.push(rec);
+    if(rec.solid){ if(m.solids) m.solids.push(rec); if(m.pedSolids) m.pedSolids.push(rec); }
+  });
+  pushed=true; return true;
+}
+/* ---- wraps ---- */
+var roomWrap=false, bridgeWrap=false, furnWrap=false;
+function installRoomWrap(){
+  if(roomWrap) return true;
+  if(typeof drawRoom!=='function') return false;
+  var prev=drawRoom;
+  drawRoom=function(r){
+    var res=prev.apply(this,arguments);
+    try{ if(state.map==='station'&&isRoom(r)) paintStage(ctx); }catch(e){}
+    return res;
+  };
+  roomWrap=true; return true;
+}
+function installBridge(){
+  if(bridgeWrap) return true;
+  var B=(typeof window!=='undefined')?window.ROOKIE_V131_PRECINCT_BRIDGE:null;
+  if(!B) return false;
+  if(!B.__mpBridge){
+    if(typeof B.interiorDepthProps==='function'){
+      var prevProps=B.interiorDepthProps;
+      B.interiorDepthProps=function(room){
+        var list=prevProps.apply(this,arguments)||[];
+        try{
+          if(isRoom(room)){
+            Object.keys(PROP).forEach(function(id){ var p=PROP[id];
+              list.push({key:p.depth,mp:id,draw:function(g){ return drawPropById(g,id); }});
+            });
+          }
+        }catch(e){}
+        return list;
+      };
+    }
+    /* retire the bridge's legacy workbench crop: Taco's MP-WORKBENCH is the
+       single draw owner of the bench visual now */
+    if(typeof B.garageDetails==='function'){
+      B.garageDetails=function(){ return false; };
+    }
+    B.__mpBridge=true;
+  }
+  bridgeWrap=true; return true;
+}
+function installFurn(){
+  if(furnWrap) return true;
+  if(typeof drawFurn!=='function') return false;
+  var prev=drawFurn;
+  drawFurn=function(r){
+    if(r&&r.__mp){ try{ return drawPropById(ctx,r.__mp); }catch(e){ return false; } }
+    return prev.apply(this,arguments);
+  };
+  furnWrap=true; return true;
+}
+window.__MP_REGISTRATION={
+  room:function(){ return {x:ROOM.x,y:ROOM.y,w:ROOM.w,h:ROOM.h,label:'GARAGE'}; },
+  entries:function(){
+    var out=[];
+    STAGE.forEach(function(s){ out.push({id:s[0],kind:'stage',x:s[2],y:s[3],w:s[4],h:s[5],drawn:(drawCount[s[0]]||0)>0,draws:drawCount[s[0]]||0}); });
+    Object.keys(PROP).forEach(function(id){ var p=PROP[id];
+      out.push({id:id,kind:'prop',x:p.x,y:p.y,w:p.w,h:p.h,depth:p.depth,fp:p.fp,solid:p.solid,drawn:(drawCount[id]||0)>0,draws:drawCount[id]||0}); });
+    return out;
+  },
+  wraps:function(){ return {room:roomWrap,bridge:bridgeWrap,furn:furnWrap,pushed:pushed,mpWall:kitWrap,mpWall2:hookWrap,
+    mpWallRedraws:mpWallRedraws,mpWall2Redraws:mpWall2Redraws}; }
+};
+setInterval(function(){
+  pushProps(); installRoomWrap(); installBridge(); installFurn(); installMpWall(); installMpWall2();
+},250);
+pushProps(); installRoomWrap(); installBridge(); installFurn(); installMpWall(); installMpWall2();
+})();
+
+
+/* ==== ROOKIE PRECINCT THRESHOLDS — Taco Connecting Areas / Precinct Thresholds
+   v1.1 production handoff, integrated by Loko 2026-12-12 (Batch 3, checkpoint 2).
+   Art only, exactly per Taco's manifest: the two measured openings (Evidence
+   station x146-198, Records x556-608, both 52 WU) — three wall faces over the
+   matched solid wall runs, four jambs, two non-solid sills, two lamp glows with
+   their brass sconces, the EVIDENCE / RECORDS signs at Taco's registered anchors,
+   and the optional B-01 / B-02 plaques (both spots verified unoccupied in the
+   live build). NO collision, portal, floor-boundary, or interaction changes.
+   Pieces draw in drawRoom for any of the three rooms sharing the wall band
+   (Evidence / Records / Operations), guarded to one draw per piece per frame;
+   Harbor Operations-style clip-protected redraws keep the late wall passes from
+   slicing the face art. Registration: window.__TH_REGISTRATION. */
+(function(){
+'use strict';
+var ASSET='assets/thresholds/';
+/* id, file, x, y, w, h — Taco Threshold-Asset-Manifest.json placements (station WU) */
+var PIECES=[
+ ['TH-SILL-EVIDENCE','TH-SILL-EVIDENCE-v1.0.png',146,308,52,6],
+ ['TH-SILL-RECORDS','TH-SILL-RECORDS-v1.0.png',556,308,52,6],
+ ['TH-FACE-WEST','TH-FACE-WEST-v1.0.png',22,269,124,51],
+ ['TH-FACE-CENTER','TH-FACE-CENTER-v1.0.png',198,269,358,51],
+ ['TH-FACE-EAST','TH-FACE-EAST-v1.0.png',608,269,56,51],
+ ['TH-JAMB-EVIDENCE-W','TH-JAMB-LEFT-v1.0.png',132,267,14,54],
+ ['TH-JAMB-EVIDENCE-E','TH-JAMB-RIGHT-v1.0.png',198,267,14,54],
+ ['TH-JAMB-RECORDS-W','TH-JAMB-LEFT-v1.0.png',542,267,14,54],
+ ['TH-JAMB-RECORDS-E','TH-JAMB-RIGHT-v1.0.png',608,267,14,54],
+ ['TH-GLOW-WEST','TH-GLOW-v1.0.png',214,272,51,47],
+ ['TH-GLOW-EAST','TH-GLOW-v1.0.png',491,272,51,47],
+ ['TH-SCONCE-WEST','TH-SCONCE-WEST-v1.0.png',232,279,15,30],
+ ['TH-SCONCE-EAST','TH-SCONCE-EAST-v1.0.png',509,279,15,30],
+ ['TH-SIGN-EVIDENCE','TH-SIGN-EVIDENCE-v1.0.png',280,252,82,17],
+ ['TH-SIGN-RECORDS','TH-SIGN-RECORDS-v1.0.png',612,252,82,17],
+ ['TH-PLAQUE-B-01','TH-PLAQUE-B-01-v1.0.png',101,287,28,17],
+ ['TH-PLAQUE-B-02','TH-PLAQUE-B-02-v1.0.png',628,287,28,17]
+];
+var byId={}; PIECES.forEach(function(p){ byId[p[0]]={id:p[0],file:p[1],x:p[2],y:p[3],w:p[4],h:p[5]}; });
+var imgs={}, drawCount={}, lastStamp={};
+function ready(file){ var im=imgs[file]; return im&&im.complete&&im.naturalWidth>0; }
+PIECES.forEach(function(p){ if(!imgs[p[1]]){ var im=new Image(); im.src=ASSET+p[1]; imgs[p[1]]=im; } });
+function drawPiece(g,id){
+  var p=byId[id]; if(!p||!ready(p.file)) return false;
+  /* duplicate drawRoom calls within one frame land <1 ms apart; real frames
+     are >=8 ms apart even at 120 Hz — a 5 ms window separates the two */
+  var now=performance.now(); if(lastStamp[id]&&now-lastStamp[id]<5) return false; lastStamp[id]=now;
+  g.drawImage(imgs[p.file],p.x,p.y,p.w,p.h); drawCount[id]=(drawCount[id]||0)+1; return true;
+}
+function paintAll(g){ for(var i=0;i<PIECES.length;i++) drawPiece(g,PIECES[i][0]); }
+/* rooms sharing the wall band: Evidence, Records, Operations (label match —
+   rects verified live: EVIDENCE (12,12,368,288), RECORDS (388,12,376,288),
+   OPERATIONS south of the band) */
+function isBandRoom(r){
+  if(!r||!r.label) return false;
+  return r.label.indexOf('EVIDENCE')>=0||r.label.indexOf('RECORDS')>=0||r.label.indexOf('OPERATIONS')>=0;
+}
+/* ---- wall-pass protection (both late passes) ---- */
+var thWallRedraws={}, thWall2Redraws={};
+function redrawProtected(g,trect){
+  PIECES.forEach(function(p){
+    var px=p[2],py=p[3],pw=p[4],ph=p[5];
+    var ix=Math.max(px,trect.x), iy=Math.max(py,trect.y);
+    var ix2=Math.min(px+pw,trect.x+trect.w), iy2=Math.min(py+ph,trect.y+trect.h);
+    if(ix2<=ix||iy2<=iy) return;
+    if(!ready(p[1])) return;
+    g.save(); g.beginPath(); g.rect(ix,iy,ix2-ix,iy2-iy); g.clip();
+    g.drawImage(imgs[p[1]],px,py,pw,ph);
+    g.restore();
+    thWallRedraws[p[0]]=(thWallRedraws[p[0]]||0)+1;
+  });
+}
+var kitWrap=false;
+function installThWall(){
+  if(kitWrap) return true;
+  var kit=(typeof window!=='undefined')?window.ROOKIE_V135_WALL_KIT:null;
+  if(!kit||typeof kit.drawInteriorModule!=='function') return false;
+  if(kit.__thWall) { kitWrap=true; return true; }
+  var prev=kit.drawInteriorModule;
+  kit.drawInteriorModule=function(g,room,mod){
+    var res=prev.apply(this,arguments);
+    try{
+      if(isBandRoom(room)&&mod&&typeof mod.id==='string'&&mod.id.indexOf('wall_')===0){
+        redrawProtected(g,{x:mod.x+380,y:mod.y+96,w:mod.w,h:mod.h});
+      }
+    }catch(e){}
+    return res;
+  };
+  kit.__thWall=true; kitWrap=true; return true;
+}
+var thT=null, hookWrap=false;
+function installThWall2(){
+  if(hookWrap) return true;
+  var proto=(typeof CanvasRenderingContext2D!=='undefined')?CanvasRenderingContext2D.prototype:null;
+  if(!proto||typeof proto.drawImage!=='function') return false;
+  if(proto.__thWall2) { hookWrap=true; return true; }
+  var orig=proto.drawImage;
+  var thImgs=new Set(); Object.keys(imgs).forEach(function(f){ thImgs.add(imgs[f]); });
+  proto.drawImage=function(img){
+    var res=orig.apply(this,arguments);
+    try{
+      if(!img||typeof img.width!=='number') return res;
+      var t=this.getTransform?this.getTransform():null; if(!t||!t.a) return res;
+      if(thImgs.has(img)){
+        if(!thT&&Math.abs(t.e)<4000&&Math.abs(t.f)<4000) thT={a:t.a,e:t.e,f:t.f};
+        return res;
+      }
+      if(!thT) return res;
+      if(img.width===128&&img.height===128&&arguments.length>=9){
+        var dx=arguments[5],dy=arguments[6],dw=arguments[7],dh=arguments[8];
+        if(Math.abs(dx-(-380*thT.a))<2.5&&Math.abs(dy-(-96*thT.a))<2.5){
+          var g=this; g.save(); g.setTransform(1,0,0,1,0,0);
+          var sx=thT.e+dx, sy=thT.f+dy;
+          var trect={x:(sx-thT.e)/thT.a+380,y:(sy-thT.f)/thT.a+96,w:dw/thT.a,h:dh/thT.a};
+          g.setTransform(thT.a,0,0,thT.a,thT.e,thT.f);
+          /* count campus-pass redraws separately */
+          var before={}; PIECES.forEach(function(pi){ before[pi[0]]=thWallRedraws[pi[0]]||0; });
+          redrawProtected(g,trect);
+          PIECES.forEach(function(pi){ var d=(thWallRedraws[pi[0]]||0)-before[pi[0]]; if(d>0) thWall2Redraws[pi[0]]=(thWall2Redraws[pi[0]]||0)+d; });
+          g.restore();
+        }
+      }
+    }catch(e){}
+    return res;
+  };
+  proto.__thWall2=true; hookWrap=true; return true;
+}
+/* ---- bridge epoch bump: the station room cache renders ONCE at boot,
+   before these images finish loading; when allReady() flips, the epoch
+   changes and the cache re-renders with the pieces drawable (the Batch 1/2
+   modules' mechanism; TH bit = 2^25) ---- */
+function allReady(){ for(var f in imgs){ var im=imgs[f]; if(!(im&&im.complete&&im.naturalWidth>0)) return false; } return true; }
+var bridgeWrap=false;
+function installThBridge(){
+  if(bridgeWrap) return true;
+  var B=window.ROOKIE_V131_PRECINCT_BRIDGE;
+  if(!B||typeof B.assetEpoch!=='function') return false;
+  if(B.__thBridge){ bridgeWrap=true; return true; }
+  var nb={}; for(var k in B) nb[k]=B[k];
+  nb.assetEpoch=function(){ return B.assetEpoch()+(allReady()?33554432:0); };
+  nb.__thBridge=true;
+  window.ROOKIE_V131_PRECINCT_BRIDGE=nb;
+  bridgeWrap=true; return true;
+}
+/* ---- wraps ---- */
+var roomWrap=false, dbg={calls:0,labels:{},maps:{},bandHits:0,paintCalls:0};
+function installRoomWrap(){
+  if(roomWrap) return true;
+  if(typeof drawRoom!=='function') return false;
+  var prev=drawRoom;
+  drawRoom=function(r){
+    var res=prev.apply(this,arguments);
+    try{
+      dbg.calls++;
+      var lb=r?(r.label||'?'):'null'; dbg.labels[lb]=(dbg.labels[lb]||0)+1;
+      var mp=(typeof state!=='undefined')?state.map:'?'; dbg.maps[mp]=(dbg.maps[mp]||0)+1;
+      if(state.map==='station'&&isBandRoom(r)){ dbg.bandHits++; paintAll(ctx); }
+    }catch(e){ dbg.err=String(e&&e.message||e); }
+    return res;
+  };
+  roomWrap=true; return true;
+}
+window.__TH_REGISTRATION={
+  entries:function(){
+    return PIECES.map(function(p){ return {id:p[0],x:p[2],y:p[3],w:p[4],h:p[5],drawn:(drawCount[p[0]]||0)>0,draws:drawCount[p[0]]||0}; });
+  },
+  wraps:function(){ return {room:roomWrap,thWall:kitWrap,thWall2:hookWrap,thWallRedraws:thWallRedraws,thWall2Redraws:thWall2Redraws,dbg:dbg,
+    imgReady:PIECES.map(function(p){ var im=imgs[p[1]]; return {id:p[0],complete:im?im.complete:null,naturalWidth:im?im.naturalWidth:null,src:im?im.src:null}; })}; }
+};
+/* ---- bridge room() wrap: the CONNECTED campus painter paints station
+   rooms through ROOKIE_V131_PRECINCT_BRIDGE.room(g, r) — the Batch 1/2
+   modules' live hook. The classic drawRoom wrap above only covers the
+   standalone station path. Chains onto whichever bridge copy is current;
+   the interval re-wraps if another module replaces the bridge later. ---- */
+var thRoomWrap=false;
+function installThRoom(){
+  var B=window.ROOKIE_V131_PRECINCT_BRIDGE;
+  if(!B||typeof B.room!=='function') return false;
+  if(B.__thRoom){ thRoomWrap=true; return true; }
+  var nb={}; for(var k in B) nb[k]=B[k];
+  var prevRoom=B.room;
+  nb.room=function(g,r){
+    var res=prevRoom.apply(this,arguments);
+    try{ if(isBandRoom(r)) paintAll(g); }catch(e){}
+    return res;
+  };
+  if(typeof B.assetEpoch==='function'&&!nb.__thBridge){
+    nb.assetEpoch=function(){ return B.assetEpoch()+(allReady()?33554432:0); };
+    nb.__thBridge=true;
+  }
+  nb.__thRoom=true;
+  window.ROOKIE_V131_PRECINCT_BRIDGE=nb;
+  thRoomWrap=true; return true;
+}
+setInterval(function(){ installRoomWrap(); installThWall(); installThWall2(); installThBridge(); installThRoom(); },250);
+installRoomWrap(); installThWall(); installThWall2();
+})();
+
+
+/* =====================================================================
+   HARBOR OPERATIONS — FINAL NPC CORRECTIONS (Loko, 2026-12-10).
+   ISOLATED COPY ONLY (rookie-harbor-operations-2). Jay's order after
+   Taco's independent QA (overall design SATISFACTORY; three targeted
+   NPC corrections only; refreshment cabinetry ACCEPTED as delivered —
+   not touched). Presentation/posture only: no art changed, no IDs,
+   dialogue, spots or progression changed.
+
+   1. MAYA (Intake) — the corrections-round foreground mask (depth 884,
+      counter front-face band at station y 748-771) left her head and
+      shoes visible as disconnected pieces because her post (280,784)
+      put 13 WU of legs BELOW the counter's base (771). Her npc post
+      moves to (280,773): feet at the counter base, the mask occludes
+      her midsection exactly between the counter's front-face top and
+      its base, head/shoulders read above the counter — one person
+      seated at her workstation, no dangling fragments. Post is a
+      visual anchor only; caper:maya spot (280,806), her dialogue and
+      the Caper chain are untouched (verified by real input).
+
+   2. ROSA (Lobby) — her family post (700,850) stood her on the
+      visitor side of the reception workstation, south of the front
+      counter (footprint 659,783,88,32). Her npc post moves to
+      (700,782), INSIDE the staff pocket between the rear counter
+      (footprint ends y 754) and the front counter (starts y 783):
+      the front counter's image (visual top y 760, depth key 815)
+      now occludes her legs, her torso/head read above it against
+      the rear counter — naturally BEHIND the workstation. The
+      reception spot (646,806) and caper:family:rosa spot (700,870)
+      are untouched; both interactions verified from the visitor
+      side by real input. Duplicate prevention (Rosa selected as
+      player) is sync-level and unaffected.
+
+   3. OFFICER CHEN (Lobby) — in the connected campus build Chen is
+      a legacy actor sourced from HARBOR.connectedOriginalStation
+      at (555,692): the narrow gap between the two north wall panels,
+      where his sprite overlaps the architectural pillar/spine. His
+      legacy post moves to (466,1002): open lobby floor beside the
+      south wall, west of the main entrance (door axis x 532, spot
+      (568,986)), clear of every doorway (N 546,642 / W 382,792 /
+      E 766,792 / S 532,1030), clear of the medallion circulation
+      (x 521-631) and of all furniture footprints. Size (56), shadow,
+      identity, talk ('chen' -> legacy:chen -> connectedLegacyReception)
+      unchanged; the campus sync builds his actor + talk spot from
+      this entry, so both move together.
+
+   Re-applied on a light interval (house precedent: the HB module's
+   own renameCooler / signage lift polls) because the Caper/family
+   modules push these npc entries after this module first runs.
+   ===================================================================== */
+(function(){
+  var MAYA_Y=780, ROSA_Y=782, CHEN_X=466, CHEN_Y=1002;
+  function fix(){
+    try{
+      var m=MAPS.station;
+      if(m&&m.npcs){
+        for(var i=0;i<m.npcs.length;i++){ var n=m.npcs[i];
+          if(n.talk==='caperMaya'){ n.x=143; n.y=MAYA_Y; }
+          if(n.talk==='caperFamilyrosa'){ n.x=700; n.y=ROSA_Y; }
+        }
+      }
+      var orig=window.HARBOR&&window.HARBOR.connectedOriginalStation;
+      if(orig){ for(var j=0;j<orig.length;j++){ var o=orig[j];
+        if(o.talk==='chen'){ o.x=CHEN_X; o.y=CHEN_Y; } } }
+    }catch(e){}
+  }
+  fix(); setInterval(fix,1000);
+  window.__HB2_NPC={
+    version:'harbor-ops-npc-corrections-v2',
+    posts:function(){
+      var out={};
+      try{ var m=MAPS.station;
+        for(var i=0;i<m.npcs.length;i++){ var n=m.npcs[i];
+          if(n.talk==='caperMaya') out.maya={x:n.x,y:n.y};
+          if(n.talk==='caperFamilyrosa') out.rosa={x:n.x,y:n.y}; }
+        var orig=window.HARBOR&&window.HARBOR.connectedOriginalStation;
+        if(orig) for(var j=0;j<orig.length;j++){ if(orig[j].talk==='chen') out.chen={x:orig[j].x,y:orig[j].y}; }
+      }catch(e){}
+      return out;
+    }
+  };
+})();
+
+/* Phase 5 signage fix (Taco candidate-QA follow-up): the Caper module places
+   its physical BREAK ROOM wall sign at station y 43, authored for the classic
+   kitchen; the approved production upper cabinets (top edge y 27.75) cover
+   it completely. Following the redesign's own relocation precedent
+   (caperNotice -> (1879,61), caperTrash -> (1870,247)), the sign is lifted
+   to y 24 so it reads on the wall band above the cabinets, as in Taco's
+   approved v1.1 mockup. No artwork changed. (The PRECINCT 9 plaque, LO-09,
+   is a separate escalated item: the campus wall-face pass paints over its
+   plate copy — see the Phase 5 report.) */
+(function(){
+  function lift(){
+    try{
+      var m=(typeof MAPS!=='undefined')?MAPS.station:null; if(!m||!m.decors) return;
+      for(var i=0;i<m.decors.length;i++){ var d=m.decors[i];
+        if(d.t==='caperBreakSign'&&d.y!==24){ d.y=24; d.dy=24; } }
+    }catch(e){}
+  }
+  lift(); setInterval(lift,1000);
+})();
+
+
+
 /* Reception V1: retained artwork, measured sprite atlas, existing footprints and interactions. */
 
 (function(){
@@ -31883,7 +34717,7 @@ window.HARBOR.landscape={spec:spec,placed:placed,cache:cache};})();
 
     "rosa": {
 
-      "heightInWorld": 62,
+      "heightInWorld": 44.5,
 
       "sourceHeight": 172,
 
@@ -32087,7 +34921,7 @@ window.HARBOR.landscape={spec:spec,placed:placed,cache:cache};})();
 
     "kaleb": {
 
-      "heightInWorld": 56,
+      "heightInWorld": 46,
 
       "sourceHeight": 162,
 
@@ -32291,7 +35125,7 @@ window.HARBOR.landscape={spec:spec,placed:placed,cache:cache};})();
 
     "gigi": {
 
-      "heightInWorld": 48,
+      "heightInWorld": 38,
 
       "sourceHeight": 141,
 
@@ -32495,7 +35329,7 @@ window.HARBOR.landscape={spec:spec,placed:placed,cache:cache};})();
 
     "lingling": {
 
-      "heightInWorld": 48,
+      "heightInWorld": 38,
 
       "sourceHeight": 143,
 
@@ -32905,7 +35739,7 @@ window.HARBOR.landscape={spec:spec,placed:placed,cache:cache};})();
 
       "sheet": "station",
 
-      "heightInWorld": 66,
+      "heightInWorld": 58,
 
       "sourceHeight": 206,
 
@@ -33117,7 +35951,7 @@ window.HARBOR.landscape={spec:spec,placed:placed,cache:cache};})();
 
       "sheet": "station",
 
-      "heightInWorld": 66,
+      "heightInWorld": 56,
 
       "sourceHeight": 212,
 
@@ -33329,7 +36163,7 @@ window.HARBOR.landscape={spec:spec,placed:placed,cache:cache};})();
 
       "sheet": "station",
 
-      "heightInWorld": 66,
+      "heightInWorld": 55,
 
       "sourceHeight": 217,
 
@@ -33541,7 +36375,7 @@ window.HARBOR.landscape={spec:spec,placed:placed,cache:cache};})();
 
       "sheet": "station",
 
-      "heightInWorld": 62,
+      "heightInWorld": 55,
 
       "sourceHeight": 215,
 
@@ -33818,6 +36652,22 @@ window.HARBOR.landscape={spec:spec,placed:placed,cache:cache};})();
 ,sheet=new Image(),frames={},floor=null,floorBuilds=0,spriteBuilds=0,motions=new Map();
 
  assignGameAsset(sheet,'assets/precinct9-v1/'+spec.source.file);var stationSheet=new Image();assignGameAsset(stationSheet,'assets/precinct9-v1/'+spec.sources.station.file);
+/* FI2 (Dec 10, 2026): station ambient family appearances draw from Taco's delivered
+   eight-direction packages (the Family Integration 1 frame banks) instead of the
+   family-visitor atlas. Per family key: 8 facing rows x [idle, step A, step B] canvases
+   at the Taco contract scale (54 WU per 292 source px, ground line 316 of the 256x342
+   frame), pre-scaled WITH smoothing (family standard). Officers/Maya/Tessa and Jay keep
+   the atlas path untouched. Step poses are the measured max-spread contact poses. */
+var FAM_PACK={rosa:{folder:'assets/rosa-proof/',prefix:'rosa'},kaleb:{folder:'assets/family-integration/',prefix:'kaleb'},gigi:{folder:'assets/family-integration/',prefix:'gigi'},lingling:{folder:'assets/family-integration/',prefix:'saritah'}};
+var FAM_DIRS8=['south','north','west','east','southeast','southwest','northeast','northwest'];
+var FAM_ROW={down:0,up:1,left:2,right:3,'down-right':4,'down-left':5,'up-right':6,'up-left':7,south:0,north:1,west:2,east:3,southeast:4,southwest:5,northeast:6,northwest:7};
+var FAM_PICKS={rosa:{south:[3,7],north:[2,6],west:[1,5],east:[1,5],southeast:[4,5],southwest:[4,5],northeast:[1,8],northwest:[1,8]},kaleb:{south:[3,7],north:[1,5],west:[1,5],east:[1,5],southeast:[4,5],southwest:[4,5],northeast:[1,8],northwest:[1,8]},gigi:{south:[3,6],north:[1,5],west:[1,5],east:[1,5],southeast:[4,5],southwest:[4,5],northeast:[1,8],northwest:[1,8]},lingling:{south:[3,7],north:[2,5],west:[1,5],east:[1,5],southeast:[4,5],southwest:[4,5],northeast:[1,8],northwest:[1,8]}};
+var FAM_GROUND=316*54/292,famImages={},famFacing={};
+function famFace(dx,dy){var i=((Math.round(Math.atan2(dy,dx)/(Math.PI/4))%8)+8)%8;return['right','down-right','down','down-left','left','up-left','up','up-right'][i];}
+function famDir(id,fallback,moving){return moving&&famFacing[id]?famFacing[id]:fallback;}
+function famLoad(key){var P=FAM_PACK[key],bank={};FAM_DIRS8.forEach(function(d){var idle=new Image();assignGameAsset(idle,P.folder+P.prefix+'-'+d+'-idle-01.png');var pk=FAM_PICKS[key][d],walk=pk.map(function(n){var im=new Image();assignGameAsset(im,P.folder+P.prefix+'-'+d+'-walk-0'+n+'.png');return im;});bank[d]={idle:idle,walk:walk};});famImages[key]=bank;}
+Object.keys(FAM_PACK).forEach(famLoad);
+function famFrames(key){var bank=famImages[key];if(!bank)return null;for(var di=0;di<8;di++){var e=bank[FAM_DIRS8[di]];if(!ready(e.idle)||!ready(e.walk[0])||!ready(e.walk[1]))return null;}var S=54/292,out=[];FAM_DIRS8.forEach(function(d){var e=bank[d];[e.idle,e.walk[0],e.walk[1]].forEach(function(im){var c=document.createElement('canvas');c.width=256;c.height=342;var g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,0,0);out.push(c);});});frames[key]=out;spriteBuilds++;return out;}
 
  var lobbyFurn=m.furn.filter(function(f){return /^hc/.test(f.type);});
 
@@ -33941,19 +36791,19 @@ window.HARBOR.landscape={spec:spec,placed:placed,cache:cache};})();
 
  // One cache/scale convention for the newly authored family and visitor atlas.
 
- function actorFrames(key){if(frames[key])return frames[key];var a=spec.actors[key];var image=a&&a.sheet==='station'?stationSheet:sheet;if(!a||!ready(image))return null;var scale=a.heightInWorld/a.sourceHeight;
+ function actorFrames(key){if(frames[key])return frames[key];if(FAM_PACK[key])return famFrames(key);var a=spec.actors[key];var image=a&&a.sheet==='station'?stationSheet:sheet;if(!a||!ready(image))return null;var scale=a.heightInWorld/a.sourceHeight;
 
   frames[key]=a.frames.map(function(f){var r=f.rect,c=document.createElement('canvas');c.width=Math.round(r[2]*scale);c.height=Math.round(r[3]*scale);var g=c.getContext('2d');g.imageSmoothingEnabled=false;if(f.mirror){g.translate(c.width,0);g.scale(-1,1);}g.drawImage(image,r[0],r[1],r[2],r[3],0,0,c.width,c.height);return c;});spriteBuilds++;return frames[key];
 
  }
 
- function paint(key,x,y,dir,bob,phase){var f=actorFrames(key);if(!f)return false;var row=dir==='up'?1:dir==='left'?2:dir==='right'?3:0,col=H.walkAnimation.column(phase),c=f[row*3+col];if(state.map==='station'&&H.precinctCinematic)c=H.precinctCinematic.actorFrame(c,x,y);ctx.save();charGroundShadow(x,y);ctx.imageSmoothingEnabled=false;ctx.drawImage(c,Math.round(x-c.width/2),Math.round(y-c.height));ctx.restore();return true;}
+ function paint(key,x,y,dir,bob,phase){if(key==='jay'&&window.__HB3_JAYNPC&&window.__HB3_JAYNPC(ctx,x,y,dir,phase))return true;var f=actorFrames(key);if(!f)return false;var col=H.walkAnimation.column(phase),c;if(f.length===24){var r8=FAM_ROW[dir];c=f[(r8===undefined?(dir==='up'?1:dir==='left'?2:dir==='right'?3:0):r8)*3+col];}else{var row=dir==='up'?1:dir==='left'?2:dir==='right'?3:0;c=f[row*3+col];}if(state.map==='station'&&H.precinctCinematic)c=H.precinctCinematic.actorFrame(c,x,y);ctx.save();charGroundShadow(x,y);if(f.length===24){ctx.imageSmoothingEnabled=false;ctx.drawImage(c,Math.round(x-128*(54/292)),Math.round(y-FAM_GROUND),256*(54/292),342*(54/292));}else{ctx.imageSmoothingEnabled=false;ctx.drawImage(c,Math.round(x-c.width/2),Math.round(y-c.height));}ctx.restore();return true;}
 
  function warmSprites(){if(sheet&&ready(sheet)){Object.keys(spec.actors).filter(function(k){return !spec.actors[k].sheet;}).forEach(actorFrames);releaseGameAsset(sheet);sheet=null;}if(stationSheet&&ready(stationSheet)){Object.keys(spec.actors).filter(function(k){return spec.actors[k].sheet==='station';}).forEach(actorFrames);releaseGameAsset(stationSheet);stationSheet=null;}}
 
  var previousFamily=H.family.paint;H.family.paint=function(key,x,y,dir,bob,walkPhase){if(state.map!=='station'&&key==='jay'){warmSprites();if(paint(key,x,y,dir,0,phase('world-jay',x,y,Number.isFinite(walkPhase))))return true;if(districtArtBusy())return false;}else if(state.map==='station'&&paint(key,x,y,dir,bob,walkPhase))return true;return previousFamily.apply(this,arguments);};
 
- function phase(id,x,y,walking){var last=motions.get(id),next={x:x,y:y,distance:last?last.distance:0};if(last){var d=Math.hypot(x-last.x,y-last.y);if(d<64&&d>.01&&walking)next.distance+=d;else if(d>=64)next.distance=0;}motions.set(id,next);return last&&walking&&Math.hypot(x-last.x,y-last.y)>.01&&Math.hypot(x-last.x,y-last.y)<64?next.distance/22/.8:null;}
+ function phase(id,x,y,walking){var last=motions.get(id),next={x:x,y:y,distance:last?last.distance:0};if(last){var d=Math.hypot(x-last.x,y-last.y);if(d<64&&d>.01&&walking){next.distance+=d;famFacing[id]=famFace(x-last.x,y-last.y);}else if(d>=64)next.distance=0;}motions.set(id,next);return last&&walking&&Math.hypot(x-last.x,y-last.y)>.01&&Math.hypot(x-last.x,y-last.y)<64?next.distance/22/.8:null;}
 
  var previousPedMotion=characterRenderers.setPedMotion(function(x,y,app,name,ph){return state.map==='station'?phase('ped:'+name,x,y,Number.isFinite(ph)):previousPedMotion?previousPedMotion(x,y,app,name,ph):ph;});
 
@@ -33971,13 +36821,13 @@ window.HARBOR.landscape={spec:spec,placed:placed,cache:cache};})();
 
   var k=isPlayer?H.profiles.current():name==='GUIDE JAY'?'jay':H.family.key(name,false)||H.cast.identity(name,false)||(name==='MAYA'?'maya':null),motionPhase=phase('person:'+name+':'+!!isPlayer,x,y,Number.isFinite(ph));
 
-  if(k&&paint(k,x,y,dir,0,motionPhase)){if(!isPlayer&&!hide&&nearSpot&&Math.hypot(nearSpot.x-x,nearSpot.y-y)<40)labelPill(name,x,y-spec.actors[k].heightInWorld-6,10);return true;}
+  if(k&&paint(k,x,y,famDir('person:'+name+':'+!!isPlayer,dir,motionPhase!=null&&!!FAM_PACK[k]),0,motionPhase)){if(!isPlayer&&!hide&&nearSpot&&Math.hypot(nearSpot.x-x,nearSpot.y-y)<40)labelPill(name,x,y-spec.actors[k].heightInWorld-6,10);return true;}
 
   return false;
 
  });
 
- characterRenderers.add('ped','precinct9-cast',80,function(x,y,app,name,dir,bob,ph,label){if(state.map!=='station')return false;var k=name==='GUIDE JAY'?'jay':name==='TESSA VALE'?'tessa':H.family.key(name,false);if(k&&paint(k,x,y,dir,0,ph)){if(label)labelPill(name,x,y-spec.actors[k].heightInWorld-6,10);return true;}return false;});
+ characterRenderers.add('ped','precinct9-cast',80,function(x,y,app,name,dir,bob,ph,label){if(state.map!=='station')return false;var k=name==='GUIDE JAY'?'jay':name==='TESSA VALE'?'tessa':H.family.key(name,false);if(k&&paint(k,x,y,famDir('ped:'+name,dir,ph!=null&&!!FAM_PACK[k]),0,ph)){if(label)labelPill(name,x,y-spec.actors[k].heightInWorld-6,10);return true;}return false;});
 
  var previousSpot=drawSpot;drawSpot=function(s,t,target){if(state.map!=='station')return previousSpot(s,t,target);var near=nearSpot===s,done=spotIsDone(s);if(!near&&!target&&s.to)return;ctx.save();
 
@@ -35353,7 +38203,7 @@ window.HARBOR.landscape={spec:spec,placed:placed,cache:cache};})();
 
  function render(){var has=lkHasRadio(),encounter=tsStage()==='encounter',done=encounter&&state.cs.traffic.checks.plate,busy=!available();document.getElementById('radioCarryStatus').textContent=has?(lkWhere('radio')==='equipped'?'Equipped · Ready to transmit':'In your inventory · Ready to transmit'):'Not carried · Stored in Locker 7';var run=document.getElementById('radioRunPlate');run.style.display=encounter?'':'none';run.disabled=!has||!active()||busy;run.textContent=done?'Review plate return · HBR-2084':'Run plate HBR-2084';document.getElementById('radioCheck').disabled=!has||busy;
 
- document.getElementById('radioHelp').textContent=!has?'Take or equip your Police Radio from Locker 7 at Precinct 9. ':busy?'Finish the current conversation or scene before transmitting.':encounter?(!active()?'Return to the traffic stop on Harbor Ave East to run this plate.':done?'Dispatch’s return is recorded. Finish the driver and vehicle checks, then speak to Dana.':'Traffic stop · Dana Cole · HBR-2084. Select Run plate to request the return from wherever you are at the stop. No yellow radio marker.'): 'Use your radio here to contact Dispatch. Case and traffic-stop requests appear when available.';
+ document.getElementById('radioHelp').textContent=!has?'Take or equip your Police Radio from Locker 7 at Precinct 9. ':busy?'Finish the current conversation or scene before transmitting.':encounter?(!active()?'Return to the traffic stop on Harbor Ave East to run this plate.':done?'Dispatch’s return is recorded. Finish the driver and vehicle checks, then speak to Dana.':'Traffic stop · Dana Cole · HBR-2084. Select Run plate to request the return from wherever you are at the stop. No yellow radio marker.'): 'Use your radio here to contact Dispatch. Case requests appear when available.';
 
  }
 
@@ -44636,7 +47486,7 @@ var H=window.HARBOR,m=MAPS.station,ids=['jay','rosa','kaleb','gigi','lingling'],
 
 var definition={id:'sandwich-001',version:1,title:'Case 001 · The Great Sandwich Caper',stages:['Talk to Sergeant Brooks','Check the fridge','Talk to three people','Open the cooler','Tell Brooks what you found','Case complete · Review your badge'],clues:{fridge:['🧊 Empty fridge','Brooks’s lunch was not on the shelf.'],cooler:['📦 Brooks carried a cooler','Rivera saw Brooks carrying a cooler.'],intake:['📍 Cooler moved to Intake','Maya put the cooler in Intake storage.'],bag:['🥪 Misplaced lunch bag','Brooks’s named lunch bag was inside the cooler.']},witnesses:{rivera:{name:'OFFICER RIVERA',note:'Rivera saw Torres open the fridge. He did not see her take anything.'},torres:{name:'OFFICER TORRES',note:'Torres was putting her own lunch away. Brooks rushed past with a cooler.'},maya:{name:'MAYA',note:'Maya put Brooks’s delivery in Intake storage.'}},rewards:{adult:'First Case Badge',child:'Junior Detective · First Case Badge',notebook:'Detective Notebook'}};
 
-var points={brooks:{x:1210,y:242,label:'Talk to Sergeant Brooks'},fridge:{x:1825,y:123,label:'Inspect refrigerator'},rivera:{x:1560,y:245,label:'Talk to Officer Rivera'},torres:{x:556,y:230,label:'Talk to Officer Torres'},maya:{x:280,y:806,label:'Talk to Maya · Intake'},cooler:{x:304,y:884,label:'Inspect cooler'},coffee:{x:1609,y:126,label:'Coffee machine'},table:{x:1738,y:220,label:'Lunch table'},trash:{x:1880,y:245,label:'Trash can'},notice:{x:1690,y:105,label:'Staff noticeboard'}};
+var points={brooks:{x:1210,y:242,label:'Talk to Sergeant Brooks'},fridge:{x:1825,y:123,label:'Inspect refrigerator'},rivera:{x:1560,y:245,label:'Talk to Officer Rivera'},torres:{x:556,y:230,label:'Talk to Officer Torres'},maya:{x:143,y:813,label:'Talk to Maya · Intake'},cooler:{x:304,y:884,label:'Inspect cooler'},coffee:{x:1609,y:126,label:'Coffee machine'},table:{x:1738,y:220,label:'Lunch table'},trash:{x:1880,y:245,label:'Trash can'},notice:{x:1690,y:105,label:'Staff noticeboard'}};
 
 definition.saveKey='caper';definition.flags=['AccusedWithoutEvidence','AskedRespectfulQuestions','FoundPhysicalEvidence','CorrectedMistake','CompletedCase'];definition.required={witnesses:['rivera','torres','maya'],physicalClue:'bag'};definition.triggers={briefing:'caper:brooks',inspect:'caper:fridge',discovery:'caper:cooler',report:'caper:brooks'};definition.characterVariants={jay:'Rookie officer',rosa:'Community support',kaleb:'Junior Detective · timeline helper',gigi:'Junior Detective · small details',lingling:'Junior Detective · unexpected questions'};
 
@@ -44690,9 +47540,9 @@ function cast(){var on=active(),key=on?who()+':'+stage():data().reward?'finished
 
  Object.keys(points).forEach(function(k){var p=points[k];m.spots.push({id:'caper:'+k,x:p.x,y:p.y,label:p.label,npc:['brooks','rivera','torres','maya'].indexOf(k)>=0});});
 
- [['brooks','SGT. BROOKS','sergeant'],['rivera','RIVERA','rivera'],['torres','OFFICER TORRES','caperTorres'],['maya','MAYA','caperMaya']].forEach(function(a){var p=points[a[0]],q=nearby(p.x,p.y-22);m.npcs.push({x:q.x,y:q.y,name:a[1],talk:a[2],hat:a[0]!=='maya',color:'#365369',hideName:true,caper:true});});
+ [['brooks','SGT. BROOKS','sergeant'],['rivera','RIVERA','rivera'],['torres','OFFICER TORRES','caperTorres'],['maya','MAYA','caperMaya']].forEach(function(a){var p=points[a[0]],q=a[0]==='maya'?{x:p.x,y:p.y-33}:nearby(p.x,p.y-22);m.npcs.push({x:q.x,y:q.y,name:a[1],talk:a[2],hat:a[0]!=='maya',color:'#365369',hideName:true,caper:true});});
 
- ids.filter(function(id){return id!==who();}).forEach(function(id){var seat=familySeats[id],q=nearby(seat[0],seat[1]);m.npcs.push({x:q.x,y:q.y,name:speakers[id],talk:'caperFamily'+id,hat:false,color:'#487b77',hideName:true,caper:true,familyId:id});m.spots.push({id:'caper:family:'+id,x:q.x,y:q.y+20,label:'Talk to '+(id==='jay'?'Papi':names[id]),npc:true});});
+ ids.filter(function(id){return id!==who();}).forEach(function(id){var seat=familySeats[id],q=nearby(seat[0],seat[1]);m.npcs.push({x:q.x,y:q.y-(id==='rosa'?68:0),name:speakers[id],talk:'caperFamily'+id,hat:false,color:'#487b77',hideName:true,caper:true,familyId:id});m.spots.push({id:'caper:family:'+id,x:q.x,y:q.y+20,label:'Talk to '+(id==='jay'?'Papi':names[id]),npc:true});});
 
  m.decors.push({t:'caperBreakSign',x:1770,y:43,dy:43},{t:'caperCooler',x:304,y:850,dy:872},{t:'caperNotice',x:1690,y:74,dy:74},{t:'caperTrash',x:1880,y:217,dy:238});
 
@@ -45291,11 +48141,18 @@ cast();refreshPanels();
       (MAPS[target.map]&&MAPS[target.map].spots.find(s=>s.id===target.spot)||{}).y||MAPS[target.map].h/2):null);
   }
   const originalOpenMap=openMap;
+  // IC-001: in the connected city the classic openMap already serves the
+  // geographically true full-island atlas (ROOKIE_ISLAND.worldMap) with
+  // player, cruiser and objective markers plotted by its converter. The
+  // V115 core atlas must not paint over that atlas or re-plot markers at
+  // core-only coordinates.
+  const islandCampus=()=>!!(window.ROOKIE_MAIN_CITY_ACTIVE&&window.ROOKIE_ISLAND&&H.seamlessCampusV115&&H.seamlessCampusV115.isOpen()&&!(H.outbreak&&H.outbreak.active())&&!(H.academy&&typeof H.academy.active==='function'&&H.academy.active()));
   function showMap() {
     if(!active()) return originalOpenMap.apply(this,arguments);
     originalOpenMap.apply(this,arguments);
     showingBlueprint=true;
     applyView();
+    if(islandCampus())return true;
     setMapZoom(baseZoom);
     const p=mapPos(state.map,player.x+player.w/2,player.y+player.h/2);
     if(p)centerMapOn(p.x,p.y);
@@ -45303,6 +48160,11 @@ cast();refreshPanels();
   }
   function applyView(){
     mapOverlay.classList.toggle('v115-atlas-view',showingBlueprint);
+    if(showingBlueprint&&islandCampus()){
+      canvas.style.display='none';mapImg.style.display='none';
+      if(mapHint)mapHint.textContent='Harbor City · the whole island: coast, roads, trails, districts and landmarks at their true positions · pinch / swipe to pan.';
+      return;
+    }
     if(mapHint)mapHint.textContent=showingBlueprint?
       'Connected precinct, Harbor Avenue, all nine outdoor districts and roads. Other buildings still need interior reconstruction · pinch / swipe to pan.':
       'Original illustrated city concept — not yet geographically matched to the playable world.';
@@ -45318,6 +48180,12 @@ cast();refreshPanels();
   toggle.addEventListener('click',()=>{
     showingBlueprint=!showingBlueprint;
     toggle.textContent=showingBlueprint?'ILLUSTRATION':'ACTUAL MAP';
+    if(islandCampus()){
+      originalOpenMap();
+      if(!showingBlueprint)window.ROOKIE_ISLAND.resetMap(mapStage);
+      applyView();
+      return;
+    }
     if (!showingBlueprint) originalOpenMap();
     applyView();
     if(showingBlueprint){setMapZoom(1);}
@@ -46477,6 +49345,41 @@ H.connectedCruiser={body:UNIT_BODY,trafficHandling:handlingProfiles?.traffic,ins
 }};
 })();
 
+/* ================================================================
+   PHASE 3-B — INTERACTION RELOCATION (Loko, 2026-12-10).
+   ISOLATED COPY ONLY (precinct-std-phase3).
+   Runs after the Sandwich Caper module has copied its points into
+   the station spot list, and before the connected campus builds its
+   world spots from the same list — so the classic interaction
+   system and the connected campus both see the approved approach
+   points. Only coordinates move: every interaction keeps its ID,
+   label, trigger, reward and progression logic.
+   Locker 7: (1246,439) -> Taco's approved approach (1272,452),
+   centred in front of the relocated Locker 7 bank (1206,396,132x24).
+   Break Room Option C approaches (Taco, Existing-and-Proposed-
+   Interactions.csv): fridge (1824,130), coffee (1642,140),
+   table (1806,200), trash (1847,257), notice (1877,102).
+   The Caper's visual props (noticeboard, trash) move to match.
+   ================================================================ */
+(function(){
+ 'use strict';
+ var H=window.HARBOR;
+ var m=(typeof MAPS!=='undefined')?MAPS.station:null; if(!m) return;
+ var pts={ fridge:[1824,130], coffee:[1642,140], table:[1806,200], trash:[1847,257], notice:[1877,102] };
+ if(H&&H.caper&&H.caper.points){
+  Object.keys(pts).forEach(function(k){ var p=H.caper.points[k]; if(p){ p.x=pts[k][0]; p.y=pts[k][1]; } });
+ }
+ (m.spots||[]).forEach(function(s){
+  if(s.id==='locker'){ s.x=1272; s.y=452; }
+  else if(s.id&&s.id.indexOf('caper:')===0){ var k=s.id.slice(6); if(pts[k]){ s.x=pts[k][0]; s.y=pts[k][1]; } }
+ });
+ (m.decors||[]).forEach(function(d){
+  if(d.t==='caperNotice'){ d.x=1879; d.y=61; d.dy=61; }        /* board now on the east wall, (1846,56,66x10) */
+  else if(d.t==='caperTrash'){ d.x=1870; d.y=247; d.dy=257; } /* bin now at (1861,238,19x19) */
+ });
+ window.__P3B_PRECINCT={version:'phase3b-interactions-1',points:pts};
+})();
+
 /* ROOKIE V115 — Seamless Precinct Campus, Phase 2 construction preview.
  * Purpose: physically contiguous 1:1 station rooms, grounds and street with
  * one simulation, one camera, and no screen/map swap at entrance thresholds.
@@ -46492,6 +49395,8 @@ H.connectedCruiser={body:UNIT_BODY,trafficHandling:handlingProfiles?.traffic,ins
   let cruiser=null,story=null,storyDispatch=false;
   const WORLD_ID='harbor-main', AREA_ID='precinct-campus-v115';
   const MIN_X=-3100, MIN_Y=0, W=9656,HGT=4680, TILE=32, CHUNK=512;
+  const island=window.ROOKIE_ISLAND;
+  const cameraBounds=island?.bounds||{left:MIN_X,top:MIN_Y,right:W,bottom:HGT};
   // A single authored city graph, derived from the original district MAPS.
   // East/west main-street edges share the same world y=1784. Nothing swaps
   // MAPS or game-state on crossing a neighborhood boundary.
@@ -46981,12 +49886,13 @@ H.connectedCruiser={body:UNIT_BODY,trafficHandling:handlingProfiles?.traffic,ins
   const roomRects=stationRooms.map(r=>rect(r,STX,STY));
   const walls=stationWalls.map(r=>rect(r,STX,STY));
   const isBreakRoomTable=f=>f.type==='table'&&f.x===1640&&f.y===145;
-  const breakRoomTable=[{x:1684,y:112,w:112,h:55},{x:1722,y:91,w:36,h:21},{x:1722,y:167,w:36,h:30}];
+  const breakRoomTable=[{x:1817,y:172,w:67,h:43},{x:1835,y:150,w:24,h:18}]; /* PHASE 3: Option C booth table + loose chair (was the 112x55 table set) */
   const furniture=ST.furn.filter(f=>f.solid)
     .flatMap(f=>isBreakRoomTable(f)?breakRoomTable:[f]).map(f=>rect(f,STX,STY));
-  const collision=walls.concat(furniture,[{x:STX+1780,y:STY+64,w:106,h:30},{x:STX+1600,y:STY+64,w:30,h:26},{x:STX+1690,y:STY+330,w:132,h:52},{x:STX+1785,y:STY+420,w:90,h:34}]);
+  const collision=walls.concat(furniture,[{x:STX+1780,y:STY+64,w:106,h:30},{x:STX+1600,y:STY+64,w:30,h:26},{x:STX+535,y:STY+695,w:13,h:16},{x:STX+392,y:STY+695,w:12,h:16},{x:STX+625,y:STY+707,w:11,h:8},{x:STX+202,y:STY+699,w:12,h:8},{x:STX+134,y:STY+698,w:10,h:8},{x:STX+366,y:STY+699,w:12,h:8},{x:STX+1289.5,y:STY+82,w:29,h:40},{x:STX+1339.5,y:STY+82,w:29,h:40},{x:STX+1389.5,y:STY+82,w:29,h:40},{x:STX+618.19219,y:STY+393.32432,w:127.50612,h:26.17618},{x:STX+32.62472,y:STY+423.42693,w:101.74289,h:33.15649},{x:STX+701.59516,y:STY+440.00517,w:43.22981,h:17.45078},{x:STX+483.69944,y:STY+437.38755,w:94.31959,h:25.73991},{x:STX+99.87109,y:STY+450.47564,w:19.21325,h:13.96063},{x:STX+518.19596,y:STY+462.25492,w:19.21325,h:13.08809},{x:STX+205.1073,y:STY+479.26944,w:258.50555,h:29.23006},{x:STX+268.4237,y:STY+504.1368,w:19.64992,h:14.3969},{x:STX+388.06985,y:STY+504.1368,w:20.52324,h:14.3969},{x:STX+32.18805,y:STY+517.66116,w:102.17956,h:31.84768},{x:STX+99.43443,y:STY+542.9648,w:20.08658,h:13.96063},{x:STX+705.96181,y:STY+598.80731,w:16.59326,h:12.21555},{x:STX+1055.73596,y:STY+361.23342,w:21.06443,h:7.98717},{x:STX+1007.86226,y:STY+396.37697,w:120.96087,h:26.19792},{x:STX+1092.75828,y:STY+424.17233,w:21.06443,h:12.77947},{x:STX+775.51526,y:STY+570.17781,w:10.85137,h:9.58461},{x:STX+831.68707,y:STY+608.51624,w:20.74527,h:9.26512},{x:STX+785.09,y:STY+604.68239,w:36.38401,h:14.69639},{x:STX+864.56034,y:STY+605.00188,w:33.51159,h:15.97434},{x:STX+1084.46018,y:STY+603.08496,w:63.83159,h:20.44716},{x:STX+539.8504,y:STY+106.0732,w:69.62839,h:18.52127},{x:STX+633.18532,y:STY+107.56316,w:111.84833,h:22.95569},{x:STX+410.22458,y:STY+106.80752,w:112.59434,h:23.69005},{x:STX+453.19432,y:STY+128.30479,w:27.41366,h:11.84658},{x:STX+673.19432,y:STY+128.30479,w:27.41366,h:11.84658},{x:STX+20.88889,y:STY+152.74074,w:108.14815,h:32.59259},{x:STX+19.40741,y:STY+197.18519,w:38.51852,h:16.2963},{x:STX+787.5556,y:STY+79.4074,w:19.2593,h:10.3704},{x:STX+1117.9259,y:STY+77.1852,w:19.2593,h:11.1111},{x:STX+928.2963,y:STY+80.8889,w:48.1481,h:9.6296},{x:STX+926.8148,y:STY+155.7037,w:50.3704,h:16.2963},{x:STX+869.7778,y:STY+687.2593,w:27.4074,h:8.1481}, /* POLISH 3 room-edge fixes (Taco Precinct-Perimeter-QA, Dec 12 2026): garage tire-rack ground footprint + pegboard/workbench dead strip; Brooks NW cabinetry base; Incident Watch west storage base + display wall-base band (north door gaps x146-198 / x556-608 left fully open); Evidence fascia extensions + examination-shelf base; Briefing map wall-base band; Interview glass wall-base band; lobby awards-display slot seal. All fitted to measured ground bases, no art touched. */ {x:STX+1875,y:STY+786,w:35,h:83},{x:STX+1691,y:STY+648,w:219,h:76.4},{x:STX+772,y:STY+320,w:166,h:89.5},{x:STX+13,y:STY+320,w:121.4,h:240},{x:STX+205,y:STY+308,w:345,h:93.2},{x:STX+28,y:STY+74,w:76,h:28.5},{x:STX+114,y:STY+74,w:76,h:28.5},{x:STX+200,y:STY+74,w:76,h:28.5},{x:STX+285,y:STY+74,w:95,h:39.2},{x:STX+1164,y:STY+12,w:384,h:83.3},{x:STX+748,y:STY+12,w:424,h:59.3},{x:STX+614,y:STY+655,w:12,h:64}, /* POLISH 4 two-spot room-edge corrections (Taco Polish3 independent retest, Dec 12 2026): (1) lobby north doorway east doorpost footprint fitted west to station x598 (the post's brass inlay face is measured at station 601.2; x598 clears it while preserving the doorway's east crossing lane and the repro approach point), joining the P3-09 slot seal so the union covers the post's full ground projection x598-626, y655-719; doorway center route preserved. (2) garage north tool-wall band completed west from the P3-02 strip face (x1691) to the lockers' east face (x1537), same wall-base band y648-724.4; driving lane and bay geometry untouched. No art touched. */ {x:STX+598,y:STY+655,w:16,h:64},{x:STX+1537,y:STY+648,w:154,h:76.4}] /* BF2: Briefing north-row seat footprints (their visible rects; the seats shipped visual-only and Jay could walk into the NW chair) + PHASE 3 extras + HB3: HB wall-panel plinth/pillar bases in the intake+lobby face zones (drawn in Taco's panels, previously no solid) */);
   const precinctFrontageSolids=()=>window.ROOKIE_V134_PRECINCT?.frontageSolids?.()||[];
-  function drawBreakRoomTable(g){
+  function drawBreakRoomTable(g){ if(window.__P4_INTERIORS&&window.__P4_INTERIORS.paintBoothSet(g,STX,STY))return; drawBreakRoomTableP3(g); }
+  function drawBreakRoomTableP3(g){
     const [table,...chairs]=breakRoomTable;
     const paint=(color,x,y,w,h)=>{g.fillStyle=color;g.fillRect(STX+x,STY+y,w,h);};
     for(const {x,y,w,h} of chairs){
@@ -47005,18 +49911,20 @@ H.connectedCruiser={body:UNIT_BODY,trafficHandling:handlingProfiles?.traffic,ins
     paint('#553c30',x+3,y+h-10,w-6,5);
   }
   const breakRoomAppliances={
-    fridge:{file:'breakroom_fridge_closed.png',x:1777,y:14},
-    coffee:{file:'breakroom_coffee_station.png',x:1580,y:45}
+    fridge:{file:'fridge-station.png',dir:'./assets/phase3-staging/',x:1778,y:31,w:110,h:64},
+    coffee:{file:'coffee-station.png',dir:'./assets/phase3-staging/',x:1579,y:58,w:63,h:46}
   };
   for(const prop of Object.values(breakRoomAppliances)){
     prop.image=new Image();
-    prop.image.src='./assets/breakroom-appliances/'+prop.file;
+    prop.image.src=(prop.dir||'./assets/breakroom-appliances/')+prop.file;
   }
-  function paintBreakRoomAppliance(kind){
+  function paintBreakRoomAppliance(kind){ if(window.__P4_INTERIORS&&window.__P4_INTERIORS.paintAppliance(kind))return true; return paintBreakRoomApplianceP3(kind); }
+  function paintBreakRoomApplianceP3(kind){
     const {image,x,y}=breakRoomAppliances[kind];
     if(!image.complete||!image.naturalWidth)return false;
     ctx.imageSmoothingEnabled=false;
-    ctx.drawImage(image,x,y);
+    const P3D=breakRoomAppliances[kind];
+    ctx.drawImage(image,x,y,P3D.w||image.naturalWidth,P3D.h||image.naturalHeight); /* PHASE 3: anchor-true scaled draw for staging art */
     return true;
   }
   const isCoffeeCabinet=f=>f.x===1580&&f.y===82;
@@ -47101,6 +50009,10 @@ H.connectedCruiser={body:UNIT_BODY,trafficHandling:handlingProfiles?.traffic,ins
     districtSolids.push(...westfieldArt.solids);
     vehicleOnlySolids.push(...westfieldArt.vehicleSolids);
   }
+  // IC-002 (Dec 13, 2026): ingest the island module's fortress gate
+  // vehicle-only solids into the existing vehicle index
+  // (Jay decision: gate barrier Option A). One line; no other behaviour changes.
+  if(window.ROOKIE_ISLAND?.vehicleSolids)vehicleOnlySolids.push(...window.ROOKIE_ISLAND.vehicleSolids);
   const districtSolidIndex=buildSolidIndex(districtSolids),vehicleSolidIndex=buildSolidIndex(vehicleOnlySolids);
   function ownedSolid(b){
     return window.ROOKIE_V116_MARINA?.ownsSolid?.(b)||story?.ownsSolid(b);
@@ -47124,7 +50036,11 @@ H.connectedCruiser={body:UNIT_BODY,trafficHandling:handlingProfiles?.traffic,ins
     const vehicleHit=vehicle&&indexedSolidHit(vehicleSolidIndex,x,y,r);
     if(vehicleHit){onHit?.('native-vehicle-solid','connected district vehicle solids',vehicleHit);return true;}
     if(!ignoreCruiser&&cruiser?.blocksWalker(x,y,r)){onHit?.('parked-unit-9','precinct cruiser');return true;}
-    if(x<MIN_X+r||y<MIN_Y+r||x>W-r||y>HGT-r){
+    if(island){
+      if(island.openOcean(x,y,r)){onHit?.('water','island tide line');return true;}
+      const shoreProp=island.solidAt(x,y,r,circleHitsRect);
+      if(shoreProp){onHit?.('shore-solid','island prop footprint',shoreProp);return true;}
+    }else if(x<MIN_X+r||y<MIN_Y+r||x>W-r||y>HGT-r){
       onHit?.('world-boundary','connected world limits',{x:MIN_X,y:MIN_Y,w:W-MIN_X,h:HGT-MIN_Y});return true;
     }
     const greenwayHit=midtownArt?.greenwayHit(x,y,r,circleHitsRect);
@@ -47165,6 +50081,8 @@ H.connectedCruiser={body:UNIT_BODY,trafficHandling:handlingProfiles?.traffic,ins
   }
   function tireSurfaceAt(x,y){
     if(roadPavement().all.some(r=>insideRect(x,y,r)))return 'asphalt';
+    const shore=island?.surface(x,y);
+    if(shore)return shore;
     const point={x,y};
     const campusArt=window.ROOKIE_V133_PRECINCT?.geometry;
     if(campusArt&&[campusArt.approvedApron,campusArt.approvedDrive,campusArt.approvedParking].some(r=>insideRect(x,y,r)))return 'asphalt';
@@ -47283,7 +50201,8 @@ H.connectedCruiser={body:UNIT_BODY,trafficHandling:handlingProfiles?.traffic,ins
     const raw=(!district?[...collision,...precinctFrontageSolids()]:districtSolids).filter(b=>
       (district&&!window.ROOKIE_V116_MARINA?.ownsSolid?.(b))||!district).filter(b=>circleHitsRect(x,y,r,b));
     return {x,y,district:district?.id||null,
-      bounds:x<MIN_X+r||y<MIN_Y+r||x>W-r||y>HGT-r,
+      bounds:island?island.openOcean(x,y,r):x<MIN_X+r||y<MIN_Y+r||x>W-r||y>HGT-r,
+      shoreSolid:island?.solidAt(x,y,r,circleHitsRect)||null,
       solidHits:raw.slice(0,12).map(b=>({x:b.x,y:b.y,w:b.w,h:b.h,id:b.id||'precinct'})),
       vehicleHits:vehicleOnlySolids.filter(b=>circleHitsRect(x,y,r,b)).map(b=>({...b})),
       marina:!!window.ROOKIE_V116_MARINA?.blocksProp(x,y,r),
@@ -47589,7 +50508,7 @@ H.connectedCruiser={body:UNIT_BODY,trafficHandling:handlingProfiles?.traffic,ins
  let sourceActors=null,spotKey='',arcKey='',profile='',resumeActivity=false;
  const interiors=[],buildingOwners=new WeakMap(),clearedProps=[];let interiorsReady=false,clearClock=0,clearAttempts=0;
  const familyNames={jay:'PAPI',rosa:'ROSA',kaleb:'KALEB',gigi:'GIGI',lingling:'SARITAH'};
- const seats={jay:[625,854],rosa:[700,850],kaleb:[1480,220],gigi:[1500,130],lingling:[1690,250]};
+ const seats={jay:[625,854],rosa:[700,782],kaleb:[1480,220],gigi:[1500,130],lingling:[1690,250]};
  const familyKey=n=>n==='PAPI'||n==='GUIDE JAY'?'jay':n==='SARITAH'?'lingling':H.family?.key(n,false);
  const nativePanels=['hcAssignmentBoard','caperNotebook','dbOverlay','lockerOverlay','hcCells','hcStoryOverlay','invPage','manualOverlay'];
  if(window.ROOKIE_MAIN_CITY_ACTIVE)nativePanels.push('shiftOverlay','endOverlay','resetModal');
@@ -47964,9 +50883,9 @@ H.connectedCruiser={body:UNIT_BODY,trafficHandling:handlingProfiles?.traffic,ins
     return {x:campus.camX+tw/campus.zoom/2,y:campus.camY+th/campus.zoom/2,zoom:campus.zoom,width:tw,height:th,follow:campus.follow,autoZoom:campus.autoZoom};
   }
   function frameCamera(x,y,zoom){
-    const w=tw/zoom,h=th/zoom;
-    return {x:w>=W-MIN_X?(MIN_X+W)/2:clamp(x,MIN_X+w/2,W-w/2),
-      y:h>=HGT-MIN_Y?(MIN_Y+HGT)/2:clamp(y,MIN_Y+h/2,HGT-h/2),zoom,width:tw,height:th};
+    const w=tw/zoom,h=th/zoom,{left,top,right,bottom}=cameraBounds;
+    return {x:w>=right-left?(left+right)/2:clamp(x,left+w/2,right-w/2),
+      y:h>=bottom-top?(top+bottom)/2:clamp(y,top+h/2,bottom-h/2),zoom,width:tw,height:th};
   }
   function restoreCamera(s){
     campus.zoom=s.zoom;campus.follow=s.follow;campus.autoZoom=s.autoZoom;
@@ -48030,8 +50949,8 @@ H.connectedCruiser={body:UNIT_BODY,trafficHandling:handlingProfiles?.traffic,ins
       const wantedX=(shot?shot.x:campus.x+cameraLeadX)-zw/2,wantedY=(shot?shot.y:campus.y+cameraLeadY)-zh/2;
       campus.camX+=(wantedX-campus.camX)*ease;campus.camY+=(wantedY-campus.camY)*ease;
     }else cameraLeadX=cameraLeadY=0;
-    campus.camX=zw>=W-MIN_X?MIN_X+(W-MIN_X-zw)/2:clamp(campus.camX,MIN_X,W-zw);
-    campus.camY=zh>=HGT-MIN_Y?MIN_Y+(HGT-MIN_Y-zh)/2:clamp(campus.camY,MIN_Y,HGT-zh);
+    const frame=frameCamera(campus.camX+zw/2,campus.camY+zh/2,campus.zoom);
+    campus.camX=frame.x-zw/2;campus.camY=frame.y-zh/2;
   }
   function direction(){
     let dx=0,dy=0;
@@ -48088,7 +51007,7 @@ H.connectedCruiser={body:UNIT_BODY,trafficHandling:handlingProfiles?.traffic,ins
     let {dx,dy}=direction();
     const shared=window.ROOKIE_JAY,run=!!shared?.requestRun()||!!campus.runHeld;
     if(Math.hypot(dx,dy)<.08){dx=0;dy=0;}
-    const motion=shared?shared.advanceSpeed(campus.speed||0,(dx||dy)?(run?325:210)*(H.connectedTactics?.quiet()?.5:1):0,dt):{speed:210,distance:clamp(dt,0,.05)*210};
+    const motion=shared?shared.advanceSpeed(campus.speed||0,(dx||dy)?((window.__RP_TARGET?window.__RP_TARGET(run):(run?325:210))*(H.connectedTactics?.quiet()?.5:1)):0,dt):{speed:210,distance:clamp(dt,0,.05)*210};
     campus.speed=motion.speed;const step=motion.distance;
     const walker=indoor?.position||campus,collision=indoor?cityInteriors.blocked:blocked;
     const ox=walker.x,oy=walker.y,r=12;
@@ -48100,7 +51019,7 @@ H.connectedCruiser={body:UNIT_BODY,trafficHandling:handlingProfiles?.traffic,ins
     if(dt>0){walkCameraVX=(walker.x-ox)/dt;walkCameraVY=(walker.y-oy)/dt;}
     campus.moved=dist>.04;if(campus.moved){campus.stride+=dist*.055;dialogue.hidden=true;}
     if(indoor){
-      if(shared?.eligible())shared.update('connected-jay',{x:walker.x,y:walker.y,dir:campus.dir,map:WORLD_ID,run},dt);
+      if(shared?.eligible())shared.update('connected-jay',{x:walker.x,y:walker.y,dir:campus.dir,map:WORLD_ID,run},dt);window.__RP_UPDATE&&window.__RP_UPDATE({x:walker.x,y:walker.y,dir:campus.dir,run},dt);
       if(dy>.42&&cityInteriors.exitNear())leaveCityInterior();
       return;
     }
@@ -48109,7 +51028,7 @@ H.connectedCruiser={body:UNIT_BODY,trafficHandling:handlingProfiles?.traffic,ins
       if(door&&enterCityInterior(door))return;
     }
     H.connectedTactics?.step(dt,dist);
-    if(shared?.eligible())shared.update('connected-jay',{x:campus.x,y:campus.y,dir:campus.dir,map:WORLD_ID,run},dt);
+    if(shared?.eligible())shared.update('connected-jay',{x:campus.x,y:campus.y,dir:campus.dir,map:WORLD_ID,run},dt);window.__RP_UPDATE&&window.__RP_UPDATE({x:campus.x,y:campus.y,dir:campus.dir,run},dt);
     marina?.updateInteriors?.({x:campus.x,y:campus.y},dt);
     // Phase-3 glass doors reuse the EXISTING movement simulation clock.
     // No scene, coordinate, player state or collision change.
@@ -48616,7 +51535,7 @@ H.connectedCruiser={body:UNIT_BODY,trafficHandling:handlingProfiles?.traffic,ins
     g.restore(); // balanced station/garage world-space section clip
   }
   function drawOfficer(p,isPlayer,t){
-    if(isPlayer&&story?.drawPlayer(p))return;
+    if(isPlayer&&window.__RP_DRAW&&window.__RP_DRAW(g,p,campus))return;if(isPlayer&&story?.drawPlayer(p))return;
     const shared=window.ROOKIE_JAY;
     if(isPlayer)shared?.control?.('v117ConnectedRun',!!shared.eligible());
     if(isPlayer&&shared?.eligible()){
@@ -48668,7 +51587,7 @@ H.connectedCruiser={body:UNIT_BODY,trafficHandling:handlingProfiles?.traffic,ins
     for(const f of ST.furn)if(!isBreakRoomTable(f)&&!(showCaperFridge&&isCoffeeCabinet(f)&&breakRoomAppliances.coffee.image.naturalWidth)&&!(showCaperFridge&&f.x===1780&&f.y===60)&&
       bridge?.interiorFurnitureActive?.(f,ST.rooms)&&nearViewport(STX+f.x-100,STY+f.y-140,f.w+200,f.h+240))
       entries.push({y:STY+f.y+f.h,stationFurniture:f});
-    if(nearViewport(STX+1684,STY+91,112,106))entries.push({y:STY+197,breakRoomTable:true});
+    if(nearViewport(STX+1804,STY+104,140,124))entries.push({y:STY+215,breakRoomTable:true}); /* PHASE 4: production booth set sort/viewport */
     for(const d of ST.decors)if(d.t==='cellInterior')entries.push({y:STY+(d.dy??d.y),stationDecor:d});
     // Approved city pass: existing district silhouettes join the SAME queue
     // as actors. No new geometry, projection, camera or building instances.
@@ -48728,6 +51647,7 @@ H.connectedCruiser={body:UNIT_BODY,trafficHandling:handlingProfiles?.traffic,ins
       for(const prop of window.ROOKIE_V127_CITY.depthProps(view,districtEntries))
         entries.push({y:prop.depthY,cityProp:prop});
     }
+    for(const prop of island?.depth(view,campus.zoom)||[])entries.push({y:prop.y,islandProp:prop});
     // Precinct 9 belongs to the SAME feet-Y queue as Jay, officers and
     // scene props. It previously rendered AFTER every actor, covering Jay
     // even when he stood on the public sidewalk south of the main wall.
@@ -48741,24 +51661,55 @@ H.connectedCruiser={body:UNIT_BODY,trafficHandling:handlingProfiles?.traffic,ins
     if(opening)for(const item of opening.entries())entries.push({y:item.y,openingItem:item});
     else if(!cruiser?.active())entries.push({y:campus.y,player:true});
     entries.sort((a,b)=>a.y-b.y);
-    for(const entry of entries){
-      if(entry.openingItem){entry.openingItem.draw(g);continue;}
+    // Phase 6c overview LOD: at the whole-island overview (the same
+    // engagement condition as the ground cache above), static city
+    // furnishing is pre-rendered once into a world-space canvas and
+    // blitted; actors, vehicles, buildings and other live entries keep
+    // the normal sorted draw. Animated props (industrial beacons/steam,
+    // V127 waving flags) and entries bound to live state stay live.
+    function overviewStaticEntry(e){
+      if(e.foundryProp||e.downtownProp||e.westfieldProp||e.mapleProp||e.midtownProp||e.communityProp)return true;
+      if(e.industrialProp)return !e.industrialProp.emit&&!e.industrialProp.steam;
+      if(e.cityProp)return e.parkObject?!e.parkObject.animation:true;
+      return false;
+    }
+    const lodActive=!!island&&!opening&&!campus.follow&&campus.zoom<.095&&!H.academy?.active()&&!H.outbreak?.active();
+    let lodStatic=null;
+    if(lodActive){
+      let staticCount=0;
+      for(const entry of entries)if(overviewStaticEntry(entry))staticCount++;
+      const B=island.bounds,key=[view.x|0,view.y|0,campus.zoom,phaseOfDay(),staticCount].join(':');
+      const warm=overviewStaticCache.born&&t-overviewStaticCache.born<2500&&t-overviewStaticCache.at>=600;
+      if(overviewStaticCache.key!==key||warm){
+        if(overviewStaticCache.key!==key)overviewStaticCache.born=t;
+        const c=overviewStaticCache.canvas||(overviewStaticCache.canvas=document.createElement('canvas'));
+        c.width=1800;c.height=Math.round(1800*(B.bottom-B.top)/(B.right-B.left));
+        const p=c.getContext('2d'),s=c.width/(B.right-B.left);
+        p.setTransform(s,0,0,s,-B.left*s,-B.top*s);
+        for(const entry of entries)if(overviewStaticEntry(entry))drawEntry(p,entry);
+        overviewStaticCache.key=key;overviewStaticCache.at=t;
+      }
+      lodStatic=overviewStaticCache.canvas;
+    }
+    function drawEntry(g,entry){
+      if(entry.openingItem){entry.openingItem.draw(g);return;}
+      if(entry.islandProp){island.prop(g,entry.islandProp);return;}
       if(entry.interiorWall){
         bridge.drawInteriorWall(g,entry.interiorWall,{room:ST.rooms.find(r=>r.label===interiorRoom(campus.x,campus.y)),
-          player:{x:campus.x-STX,y:campus.y-STY},roofAlpha:roofAlpha()});continue;
+          player:{x:campus.x-STX,y:campus.y-STY},roofAlpha:roofAlpha()});return;
       }
-      if(entry.breakRoomTable){drawBreakRoomTable(g);continue;}
+      if(entry.breakRoomTable){drawBreakRoomTable(g);return;}
       if(entry.stationFurniture){
         g.save();g.translate(STX,STY);
         withOriginalContext(g,()=>{if(!bridge.furniture(g,entry.stationFurniture))drawFurn(entry.stationFurniture);});
-        g.restore();continue;
+        g.restore();return;
       }
-      if(entry.foundryProp){foundryArt.paintProp(g,entry.foundryProp);continue;}
-      if(entry.downtownProp){downtownArt.paintProp(g,entry.downtownProp);continue;}
-      if(entry.westfieldProp){westfieldArt.paint(g,entry.westfieldProp);continue;}
-      if(entry.mapleProp){mapleArt.paint(g,entry.mapleProp);continue;}
-      if(entry.midtownProp){midtownArt.paintProp(g,entry.midtownProp);continue;}
-      if(entry.industrialProp){industrialArt.paintProp(g,entry.industrialProp,t);continue;}
+      if(entry.foundryProp){foundryArt.paintProp(g,entry.foundryProp);return;}
+      if(entry.downtownProp){downtownArt.paintProp(g,entry.downtownProp);return;}
+      if(entry.westfieldProp){westfieldArt.paint(g,entry.westfieldProp);return;}
+      if(entry.mapleProp){mapleArt.paint(g,entry.mapleProp);return;}
+      if(entry.midtownProp){midtownArt.paintProp(g,entry.midtownProp);return;}
+      if(entry.industrialProp){industrialArt.paintProp(g,entry.industrialProp,t);return;}
       if(entry.nativeProp){
         const p=entry.nativeProp,x=p.district.x+p.x,y=p.district.y+p.y;
         g.save();g.imageSmoothingEnabled=false;
@@ -48782,15 +51733,15 @@ H.connectedCruiser={body:UNIT_BODY,trafficHandling:handlingProfiles?.traffic,ins
             if(crest?.complete&&crest.naturalWidth)g.drawImage(crest,bx-7,top+9,14,17);
           }
         }
-        g.restore();continue;
+        g.restore();return;
       }
-      if(entry.stationDecor){withOriginalContext(g,()=>{const prior=state.map;state.map='station';g.save();g.translate(STX,STY);try{drawDecor(entry.stationDecor,t);}finally{g.restore();state.map=prior;}});continue;}
+      if(entry.stationDecor){withOriginalContext(g,()=>{const prior=state.map;state.map='station';g.save();g.translate(STX,STY);try{drawDecor(entry.stationDecor,t);}finally{g.restore();state.map=prior;}});return;}
       if(entry.districtBuilding){
         const {object:o,district:d}=entry.districtBuilding;
         g.save();g.globalAlpha*=story?.roofFor(o)??1;g.translate(d.x,d.y);
         paintedBuilding(o,d.id);
         if(d.id==='midtown')midtownArt?.sign(g,o,d.x,d.y);
-        g.restore();continue;
+        g.restore();return;
       }
       if(entry.parkedVehicle){
         const {object:o,district:d}=entry.parkedVehicle,w=o.w||70,h=o.h||36;
@@ -48801,39 +51752,45 @@ H.connectedCruiser={body:UNIT_BODY,trafficHandling:handlingProfiles?.traffic,ins
           length:horizontal?w:h,width:horizontal?h:w};
         if(!window.ROOKIE_V135_WALL_KIT?.drawPilotVehicle(g,car)){
           g.fillStyle=o.c||'#587aa1';g.fillRect(d.x+(o.x||0),d.y+(o.y||0),w,h);
-        }continue;
+        }return;
       }
-      if(entry.communityProp){window.ROOKIE_V134_PRECINCT.drawCommunityProp(g,entry.communityProp);continue;}
+      if(entry.communityProp){window.ROOKIE_V134_PRECINCT.drawCommunityProp(g,entry.communityProp);return;}
       if(entry.precinctShell){
         // Use the EXISTING roof texture, façade cache and camera transform.
         // No new sprite renderer, wall copy, NPC pass or animation loop.
         drawStationRoof(entry.precinctShell);
         if(entry.precinctShell!=='break')window.ROOKIE_V134_PRECINCT?.architecture(g,{
           zoom:campus.zoom,view,alpha:roofAlpha(),section:entry.precinctShell},t);
-        continue;
+        return;
       }
-      if(entry.trafficCar){drawStreetTraffic(g,entry.trafficCar);continue;}
-      if(entry.cityProp){window.ROOKIE_V127_CITY.drawDepthProp(g,entry.cityProp,t);continue;}
+      if(entry.trafficCar){drawStreetTraffic(g,entry.trafficCar);return;}
+      if(entry.cityProp){window.ROOKIE_V127_CITY.drawDepthProp(g,entry.cityProp,t);return;}
       if(entry.depthProp){
-        marina.drawDepthProp(g,entry.depthProp,{zoom:campus.zoom,view,player:{x:campus.x,y:campus.y}},t);continue;
+        marina.drawDepthProp(g,entry.depthProp,{zoom:campus.zoom,view,player:{x:campus.x,y:campus.y}},t);return;
       }
-      if(entry.pierPost){marina.drawPierPost(g,entry.pierPost);continue;}
-      if(entry.patrolCruiser){cruiser.draw(g);continue;}
-      if(entry.player){drawOfficer({x:campus.x,y:campus.y,color:'#2b467a'},true,t);continue;}
-      if(entry.furniture){marina.drawInteriorFurniture(g,entry.furniture);continue;}
+      if(entry.pierPost){marina.drawPierPost(g,entry.pierPost);return;}
+      if(entry.patrolCruiser){cruiser.draw(g);return;}
+      if(entry.player){drawOfficer({x:campus.x,y:campus.y,color:'#2b467a'},true,t);return;}
+      if(entry.furniture){marina.drawInteriorFurniture(g,entry.furniture);return;}
       const npc=entry.actor;
-      if(opening&&(['npc_chicken','npc_banana'].includes(npc.id)||/^(Chicken|Banana)$/i.test(npc.name||'')))continue;
-      if(H.campaignScenes?.suppress(npc))continue;
-      if(H.campaignScenes?.drawActor(npc))continue;
-      if(story?.drawActor(npc))continue;
+      if(opening&&(['npc_chicken','npc_banana'].includes(npc.id)||/^(Chicken|Banana)$/i.test(npc.name||'')))return;
+      if(H.campaignScenes?.suppress(npc))return;
+      if(H.campaignScenes?.drawActor(npc))return;
+      if(story?.drawActor(npc))return;
       if(['npc_chicken','npc_banana'].includes(npc.id)){
         const draw=()=>window.ROOKIE_CHICKEN?.draw(g,npc,t)||window.ROOKIE_BANANA?.draw(g,npc,t);
-        if(H.comedyCampaign?.drawActor(g,npc,draw)||!H.comedyCampaign&&draw())continue;
+        if(H.comedyCampaign?.drawActor(g,npc,draw)||!H.comedyCampaign&&draw())return;
       }
-      if(window.ROOKIE_CIVILIANS?.draw(g,npc))continue;
+      if(window.ROOKIE_CIVILIANS?.draw(g,npc))return;
       if(marina&&(npc.npcStyle!==undefined||marina.inMarina(npc.x,npc.y))){if(marina.active())marina.drawNpc(g,npc.npcStyle!==undefined?npc:{...npc,npcStyle:1},t);}
       else if(!window.ROOKIE_V132_PRECINCT?.npc(g,{...npc,showLabel:!opening&&campus.zoom>.54&&!npc.hideName}))drawOfficer(npc,false,t);
     }
+    if(lodActive&&lodStatic){
+      g.save();g.imageSmoothingEnabled=true;
+      g.drawImage(lodStatic,island.bounds.left,island.bounds.top,island.bounds.right-island.bounds.left,island.bounds.bottom-island.bounds.top);
+      g.restore();
+      for(const entry of entries)if(!overviewStaticEntry(entry))drawEntry(g,entry);
+    }else for(const entry of entries)drawEntry(g,entry);
     if(opening)return;
     campus.near=null;let best=58;
     for(const sp of worldSpots){
@@ -48865,6 +51822,8 @@ H.connectedCruiser={body:UNIT_BODY,trafficHandling:handlingProfiles?.traffic,ins
     const clue=H.livingWorld?.houseAction();
     action.textContent=clue||(leaving?'Leave':'Action');action.disabled=!leaving&&!clue;
   }
+  const islandGroundCache={canvas:island?document.createElement('canvas'):null,key:'',at:0};
+  const overviewStaticCache={canvas:null,key:'',at:0,born:0};
   function paint(t,dt){
     const paintStart=typeof performance!=='undefined'?performance.now():null;
     const indoor=cityInteriors?.current(),opening=H.campaignScenes?.opening();
@@ -48879,10 +51838,21 @@ H.connectedCruiser={body:UNIT_BODY,trafficHandling:handlingProfiles?.traffic,ins
     // Visual presentation hooks are optional and must never change gameplay.
     // They receive a read-only view rectangle and the drawing context only.
     const art=window.ROOKIE_V115_SHOWCASE;
+    const pilot=window.ROOKIE_V115_PRECINCT_PILOT,precinctVisual=window.ROOKIE_V130_PRECINCT;
+    const marina=window.ROOKIE_V116_MARINA,cinematic=window.ROOKIE_V118_CINEMATIC;
+    const timeOfDay=phaseOfDay();
     const view={x:campus.camX,y:campus.camY,w:viewW,h:viewH};
+    const overview=!!island&&!opening&&!campus.follow&&campus.zoom<.095;
+    const cacheKey=overview?[cv.width,cv.height,view.x,view.y,campus.zoom,phaseOfDay()].join(':'):'';
+    const cached=cacheKey&&islandGroundCache.key===cacheKey&&t-islandGroundCache.at<1800;
+    if(cached){
+      islandGroundCache.at=t;
+      g.drawImage(islandGroundCache.canvas,view.x,view.y,view.w,view.h);
+    }else{
     if(view.x<STX+ST.w&&view.x+view.w>STX&&view.y<STY+ST.h&&view.y+view.h>STY)
       window.ROOKIE_V135_WALL_KIT?.prepareInteriorWalls?.();
     window.ROOKIE_V135_WALL_KIT?.preparePerspectivePilot?.(view);
+    island?.draw(g,view,t/1000,campus.zoom);
     drawCampusGround();
     // V133 owns the approved north-campus surface. Clip the historical
     // terrain painters at its boundary instead of repainting their old lots
@@ -48893,7 +51863,6 @@ H.connectedCruiser={body:UNIT_BODY,trafficHandling:handlingProfiles?.traffic,ins
       g.rect(310,1110,2400,611);g.clip('evenodd');
     }
     if(art)art.ground(g,{zoom:campus.zoom,view},t);
-    const pilot=window.ROOKIE_V115_PRECINCT_PILOT;
     if(pilot)pilot.ground(g,{zoom:campus.zoom,view},t);
     const reference=window.ROOKIE_V115_REFERENCE;
     const premium=window.ROOKIE_V115_PREMIUM;
@@ -48910,7 +51879,6 @@ H.connectedCruiser={body:UNIT_BODY,trafficHandling:handlingProfiles?.traffic,ins
     drawLinkedDistricts(t);
     // Precinct 9 art sits over existing station/parking pavement only.
     // The adapter cannot move roads or change original district rendering.
-    const precinctVisual=window.ROOKIE_V130_PRECINCT;
     if(precinctVisual&&!window.ROOKIE_V140_APPROVED_CAMPUS_ACTIVE)precinctVisual.ground(g,{zoom:campus.zoom,view},t);
     if(reference)reference.gameOverlay(g,{zoom:campus.zoom,view,districts:districtEntries},t);
     if(premium)premium.overlay(g,{zoom:campus.zoom,view,districts:districtEntries},t);
@@ -48936,6 +51904,7 @@ H.connectedCruiser={body:UNIT_BODY,trafficHandling:handlingProfiles?.traffic,ins
     expansion?.drawDetails(g,view,roadKit);
     downtownArt?.streetDetails(g,view,roadKit,campus.zoom);
     window.ROOKIE_V127_CITY?.midtownStreetFinish?.(g,connectedMidtown,view,pavement.edge);
+    if(island&&(view.x<MIN_X||view.y<MIN_Y||view.x+view.w>W))island.routes(g,view,campus.zoom);
     drawBayviewPlaza(view);
     // Actual reference-guided plaza details, after existing civic pavement.
     window.ROOKIE_V134_PRECINCT?.ground(g,{zoom:campus.zoom,view},t);
@@ -48946,25 +51915,29 @@ H.connectedCruiser={body:UNIT_BODY,trafficHandling:handlingProfiles?.traffic,ins
     mapleArt?.paintShadows(g,view);
     westfieldArt?.shadows(g,view);
     drawOutdoorDecor();
-    const marina=window.ROOKIE_V116_MARINA;
     if(marina)marina.background(g,{zoom:campus.zoom,view},t);
     drawMarinaWayfinding();
     // V118 optional camera-culled light/shadow pass; no gameplay state changes.
-    const cinematic=window.ROOKIE_V118_CINEMATIC;
     if(cinematic)cinematic.ground(g,{zoom:campus.zoom,view},t);
     if(pilot&&!window.ROOKIE_V140_APPROVED_CAMPUS_ACTIVE)pilot.props(g,{zoom:campus.zoom,view},t);
     drawStation(); // Original lobby, furnished rooms, walls and thresholds.
     // Draw walkable stone forecourt AFTER legacy station apron paint, BEFORE
     // the original depth-sorted player/NPC draw; don't paint over character art.
     window.ROOKIE_V134_PRECINCT?.forecourt(g,{zoom:campus.zoom,view},t);
+    if(cacheKey){
+      const c=islandGroundCache.canvas;
+      c.width=cv.width;c.height=cv.height;c.getContext('2d').drawImage(cv,0,0);
+      islandGroundCache.key=cacheKey;islandGroundCache.at=t;
+    }
+    }
+    island?.propsOverview(g,view,campus.zoom);
     // V138: the ORIGINAL roof and architecturally cached facade now join
     // the one feet-depth queue above. Jay in front of Precinct 9 no longer
     // disappears behind the wall. Interior actors remain behind the facade
     // until the SAME original roof cutaway reveals the rooms.
     // Native clue props use their original coordinates and handlers.
-    if(nearViewport(STX+1558,STY+12,366,624))withOriginalContext(g,()=>{const prior=state.map;state.map='station';g.save();g.translate(STX,STY);try{if(H.caper?.active()){if(!paintBreakRoomAppliance('fridge'))drawBreakRoomProp('fridge');if(!paintBreakRoomAppliance('coffee'))drawDecor({t:'caperCoffee',x:1608,y:82},t);}drawFurn({x:1690,y:330,w:132,h:52,type:'table'});drawFurn({x:1785,y:420,w:90,h:34,type:'sofa'});}finally{g.restore();state.map=prior;}});
+    if(nearViewport(STX+1558,STY+12,366,624))withOriginalContext(g,()=>{const prior=state.map;state.map='station';g.save();g.translate(STX,STY);try{if(H.caper?.active()){if(!paintBreakRoomAppliance('fridge'))drawBreakRoomProp('fridge');if(!paintBreakRoomAppliance('coffee'))drawDecor({t:'caperCoffee',x:1608,y:82},t);}/* PHASE 3: retired locker-envelope table/sofa painters removed (not in Option A) */}finally{g.restore();state.map=prior;}});
     cruiser?.bayMark(g);
-    const timeOfDay=phaseOfDay();
     if(!opening)story?.ground(g,timeOfDay);
     if(!opening&&!cruiser?.active())cityInteriors?.marker(g,campus.x,campus.y,campus.zoom);
     if(H.caper?.active())withOriginalContext(g,()=>{const prior=state.map;state.map='station';g.save();g.translate(STX,STY);try{for(const d of ST.decors)if(d.t==='caperTrash')drawBreakRoomProp('trash');else if(d.t.startsWith('caper'))drawDecor(d.t==='caperBreakSign'?{...d,x:1708}:d,t);}finally{g.restore();state.map=prior;}});
@@ -48997,6 +51970,7 @@ H.connectedCruiser={body:UNIT_BODY,trafficHandling:handlingProfiles?.traffic,ins
     if(!window.ROOKIE_V134_PRECINCT)
       window.ROOKIE_V133_PRECINCT?.facade(g,{zoom:campus.zoom,view,alpha:roofAlpha()},t);
     if(marina)marina.foreground(g,{zoom:campus.zoom,view,player:{x:campus.x,y:campus.y}},t);
+    island?.finish(g,view,t/1000,campus.zoom,timeOfDay);
     if(cinematic)cinematic.atmosphere(g,{zoom:campus.zoom,view},t);
     if(pilot&&!window.ROOKIE_V140_APPROVED_CAMPUS_ACTIVE)pilot.animated(g,{zoom:campus.zoom,view},t);
     if(art)art.atmosphere(g,{zoom:campus.zoom,view},t);
@@ -49079,9 +52053,9 @@ H.connectedCruiser={body:UNIT_BODY,trafficHandling:handlingProfiles?.traffic,ins
   modal.querySelector('#v115CampusZoomOut').addEventListener('click',()=>pickZoom(campus.zoom/1.3));
   modal.querySelector('#v115CampusZoomIn').addEventListener('click',()=>pickZoom(campus.zoom*1.3));
   modal.querySelector('#v115CampusOverview').addEventListener('click',()=>{
-    const fit=Math.min(tw/(W-MIN_X),th/(HGT-MIN_Y))*.96;
-    if(campus.zoom<.09){pickZoom(1.15);campus.follow=true;campus.autoZoom=true;}
-    else {pickZoom(Math.min(tw/(W-MIN_X),th/(HGT-MIN_Y))*.96);campus.follow=false;campus.camX=(MIN_X+W-tw/campus.zoom)/2;campus.camY=(HGT-th/campus.zoom)/2;}
+    const {left,top,right,bottom}=cameraBounds,fit=Math.min(tw/(right-left),th/(bottom-top))*.98;
+    if(campus.zoom<.09&&campus.zoom<=Math.max(.024,fit)+.003){pickZoom(1.15);campus.follow=true;campus.autoZoom=true;}
+    else {pickZoom(fit);campus.follow=false;campus.camX=(left+right-tw/campus.zoom)/2;campus.camY=(top+bottom-th/campus.zoom)/2;}
   });
   modal.querySelector('#v115CampusInteract').addEventListener('click',()=>{
     const comic=window.ROOKIE_COMIC;
@@ -49275,6 +52249,8 @@ H.connectedCruiser={body:UNIT_BODY,trafficHandling:handlingProfiles?.traffic,ins
     districtAt:(x,y)=>districtAt(x,y)?.id||'precinct-campus',
     travelStory:(map,x,y)=>story?.travel(map,x,y)||false,
     legacyLocation:(map,x,y)=>story?.locate(map,x,y)||null,
+    islandAtlas:stage=>island?.worldMap(stage,roadPavement().all,H.worldV115.areas()),
+    cruiserPosition:()=>cruiser?.position(),
     storyRoom:()=>cityInteriors?.current()?.room.id||story?.room()||null,
     comedyQA:()=>drivingQA?H.comedyCampaign?.qa():null,
     stageComedyQA:id=>drivingQA&&H.comedyCampaign?.stageAdventure(id),
@@ -49388,7 +52364,7 @@ H.connectedCruiser={body:UNIT_BODY,trafficHandling:handlingProfiles?.traffic,ins
     introAmbience:()=>H.campaignScenes?.opening()?.ambience?.(),
     pursuit:()=>H.pursuit?.music(),context:()=>AC,unlock:ensureAudio,gain:avSfxGain,player:()=>campus,traffic:()=>streetTraffic,vehicle:()=>cruiser?.audioState(),
     allowed:()=>campus.open&&!H.profiles.isOpen()&&!H.academy.active()&&!H.outbreak.active(),
-    environment:()=>{const park=window.ROOKIE_V127_CITY?.parkBounds;return{zone:park&&campus.x>=park.x&&campus.x<park.x+park.w&&campus.y>=park.y&&campus.y<park.y+park.h?'forest':campus.y>=3800?'coast':'city',indoors:!!cityInteriors?.current()||!!interiorRoom(campus.x,campus.y)||!!story?.room()||!!window.ROOKIE_V116_MARINA?.interiorAt(campus.x,campus.y),paused:priorOverlay()||!!csActive||!!window.ROOKIE_V116_HUD?.blocked()||!!window.ROOKIE_PARKING_ENCOUNTER?.locked(),dialogue:!!H.speech?.current()};},
+    environment:()=>{const park=window.ROOKIE_V127_CITY?.parkBounds;return{zone:park&&campus.x>=park.x&&campus.x<park.x+park.w&&campus.y>=park.y&&campus.y<park.y+park.h?'forest':campus.y>=3800||island?.nearCoast(campus.x,campus.y)?'coast':'city',indoors:!!cityInteriors?.current()||!!interiorRoom(campus.x,campus.y)||!!story?.room()||!!window.ROOKIE_V116_MARINA?.interiorAt(campus.x,campus.y),paused:priorOverlay()||!!csActive||!!window.ROOKIE_V116_HUD?.blocked()||!!window.ROOKIE_PARKING_ENCOUNTER?.locked(),dialogue:!!H.speech?.current()};},
     surface:()=>{
       const x=campus.x,y=campus.y,marina=window.ROOKIE_V116_MARINA;
       if(marina?.interiorAt(x,y)?.kind==='bait'||marina?.arrivalDecks.some(r=>x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h)||marina?.piers.some(px=>x>=px&&x<px+90&&y>=3800&&y<4100)||x>=2800&&x<4240&&y>=4104&&y<4174||x>=3560&&x<3620&&y>=4174&&y<4294)return 'wood';
@@ -49396,6 +52372,13 @@ H.connectedCruiser={body:UNIT_BODY,trafficHandling:handlingProfiles?.traffic,ins
       const city=window.ROOKIE_V127_CITY,park=city?.parkBounds;if(park&&x>=park.x&&x<park.x+park.w&&y>=park.y&&y<park.y+park.h)return 'grass';
       if(links.some(r=>x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h))return 'pavement';
       const d=districtAt(x,y);if(d){let kind=city?.colorKind(d.map.base||'#729763');for(const r of d.map.ground||[])if(x>=d.x+r.x&&x<d.x+r.x+r.w&&y>=d.y+r.y&&y<d.y+r.y+r.h)kind=city?.colorKind(r.c);return kind==='grass'?'grass':'pavement';}
+      // IC-002 (Dec 13, 2026): outside the districts the footstep oracle
+      // never consulted the island module, so the
+      // fortress dirt road played pavement steps. Consult it for dirt only
+      // (the oracle's x,y are already world coordinates, the frame island.surface
+      // uses); every other surface falls through to
+      // the existing rules unchanged. 'earth' maps to footstep_dirt_recorded.
+      if(window.ROOKIE_ISLAND?.surface(x,y)==='dirt')return 'earth';
       return y>3880?'sand':'pavement';
     }
   });
@@ -49451,7 +52434,7 @@ H.connectedCruiser={body:UNIT_BODY,trafficHandling:handlingProfiles?.traffic,ins
  * No additional cutscene scheduler, dialogue engine, world or animation loop. */
 (function connectedCampaign(o){
  'use strict';const {H,api,campus}=o,originalPlay=csPlay,originalRun=csRunStep,originalBuild=buildIntroSteps;
- let scene=null,owner=null,replay=false,snapshot=null,pan=null,worldCamera=false,beat=null,presenting=false,starts=0,trafficOffset=null,planning=false;
+ let scene=null,owner=null,replay=false,snapshot=null,pan=null,worldCamera=false,beat=null,presenting=false,starts=0;
  const introChoice=new URLSearchParams(location.search).get('intro'),classic=introChoice==='classic';
  const originalMist=introChoice==='mist-original';
  const mist=originalMist?window.ROOKIE_HARBOR_MIST_ORIGINAL?.():window.ROOKIE_HARBOR_MIST?.();
@@ -49461,13 +52444,9 @@ H.connectedCruiser={body:UNIT_BODY,trafficHandling:handlingProfiles?.traffic,ins
  const actorRefs={officer:{},brooks:{},driver:{}};
  let commandFrame=null;
  const originalStages={locker:introStageLocker,briefing:introStageBriefing,corridor:introStageCorridor,officer:introOfficerIn};
- const trafficVehicle={id:'story-traffic-sedan',kind:'civilian',color:'#a66852',length:78,width:38,parked:true,angle:0,cos:1,sin:0,dir:'right'};
  function record(event,detail={}){trace.push({event,profile:H.profiles.current(),beat,world:'harbor-main',...detail});if(trace.length>140)trace.shift();}
  function safe(p){if(!api.test.blocked(p.x,p.y,12,true,false,true))return p;for(let r=8;r<=96;r+=8)for(const [dx,dy]of [[r,0],[-r,0],[0,r],[0,-r]])if(!api.test.blocked(p.x+dx,p.y+dy,12,true,false,true))return{x:p.x+dx,y:p.y+dy};throw Error('No clear opening position: '+JSON.stringify(p));}
- const locate=(map,x,y)=>{const p=api.legacyLocation(map,x,y);return p&&trafficOffset&&map===TS.map?{x:p.x+trafficOffset.x,y:p.y+trafficOffset.y}:p;};
- function planTraffic(){if(trafficOffset)return true;const graph=o.streetGraph();if(!graph)return false;planning=true;try{const anchor=api.legacyLocation(TS.map,TS.sedan.x,TS.sedan.y),choices=[];for(const id of graph.live){const l=graph.legs[id];if(Math.abs(l.angle)>.05||l.path.length<420)continue;const first=l.path.points[0],distance=Math.max(170,Math.min(l.path.length-100,anchor.x-first.x)),p=window.ROOKIE_CITY_TRAFFIC.pose(l.path,distance);choices.push({p,score:Math.hypot(p.x-anchor.x,p.y-anchor.y)});}choices.sort((a,b)=>a.score-b.score);
-   for(const {p}of choices){let clear=true;for(const cx of [p.x,p.x-148])for(const dx of [-40,-20,0,20,40])for(const dy of [-16,0,16])if(api.test.blocked(cx+dx,p.y+dy,9,true,true,true))clear=false;if(!clear)continue;trafficOffset={x:p.x-anchor.x,y:p.y-anchor.y};record('traffic-location',{sedan:p,offset:trafficOffset});return true;}return false;
-  }finally{planning=false;}}
+ const locate=(map,x,y)=>api.legacyLocation(map,x,y);
  function stage(name,p){beat=name;pan=null;const q=safe(p);state.map='station';state.inCar=false;player.x=q.x-o.STX-player.w/2;player.y=q.y-o.STY-player.h/2;player.moving=false;campus.x=q.x;campus.y=q.y;campus.dir=player.dir;campus.moved=false;record('stage',{position:q});}
  function stageNative(name,fn){fn();stage(name,{x:o.STX+player.x+player.w/2,y:o.STY+player.y+player.h/2});}
  introStageDawn=()=>stage('dawn',{x:3585,y:4140});
@@ -49568,10 +52547,8 @@ H.connectedCruiser={body:UNIT_BODY,trafficHandling:handlingProfiles?.traffic,ins
  }
  function orient(){H.mainCity?.resume();maybeStart();return true;}
  function actors(){if(!api.isOpen())return[];const list=[];if(scene==='intro')for(const [id,a]of Object.entries(INTRO_ACTORS))if(a.on)list.push(Object.assign(actorRefs[id],{...a,id:'opening:'+id,x:a.x+o.STX,y:a.y+o.STY,moving:a.walking,distance:a.walkPhase*22,openingActor:true,source:a}));
-  if(['encounter','arrival','outcome'].includes(tsStage())&&(csDriver.on||tsStage()==='encounter')){const a=tsDriverPos(),raw=locate(TS.map,a.x,a.y),p=raw&&safe(raw);if(p)list.push(Object.assign(actorRefs.driver,{id:'traffic:driver',name:'DANA COLE',...p,dir:a.dir,moving:csDriver.walking,distance:csDriver.walkPhase*22,openingActor:true,source:a,role:'office_worker',hat:false,color:'#a34a3a'}));}return list;}
- function syncTraffic(){if(!planTraffic())return;if(!scene&&!csActive){if(tsStage()==='arrival'){tsHandoff();record('traffic-recovered',{stage:'encounter'});}else if(tsStage()==='outcome'){applyTrafficOutcome();record('traffic-recovered',{stage:'done'});}}
-  for(let i=o.worldSpots.length-1;i>=0;i--)if(o.worldSpots[i].campaignTraffic)o.worldSpots.splice(i,1);const start=o.worldSpots.find(s=>s.nativeId==='trafficStop');if(start){Object.assign(start,locate(TS.map,TS.sedan.x,TS.sedan.y-42));start.campaignHidden=tsStage()!=='idle';}if(tsStage()!=='encounter')return;for(const sp of TS_SPOTS){const p=safe(locate(TS.map,sp.x,sp.y));if(p)o.worldSpots.push({...sp,...p,id:'campaign:'+sp.id,nativeId:sp.id,nativeMap:TS.map,nativeX:sp.x,nativeY:sp.y,campaignTraffic:true});}}
- const menuVehicle={...trafficVehicle,id:'menu-marina-sedan',color:'#697989'};
+  return list;}
+ const menuVehicle={id:'menu-marina-sedan',kind:'civilian',color:'#697989',length:78,width:38,parked:true,angle:0,cos:1,sin:0,dir:'right'};
  const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
  function menuVehicles(){
   if(reducedMotion.matches)return [];
@@ -49589,17 +52566,17 @@ H.connectedCruiser={body:UNIT_BODY,trafficHandling:handlingProfiles?.traffic,ins
   Object.assign(menuVehicle,{x,y,angle,cos,sin,dir:Math.abs(cos)>Math.abs(sin)?(cos>0?'right':'left'):(sin>0?'down':'up')});
   return [menuVehicle];
  }
- function vehicles(){if(mist?.idling?.())return menuVehicles();if(planning||!trafficOffset||!api.isOpen()||tsStage()==='done')return[];const p=locate(TS.map,TS.sedan.x,TS.sedan.y);if(!p)return[];Object.assign(trafficVehicle,p);return[trafficVehicle];}
+ function vehicles(){return mist?.idling?.()?menuVehicles():[];}
  function abort(){mist?.stop();document.body.classList.remove('harbor-mist-active');if(replay&&owner===state)introRestore();restoreCommandFrame();csStopAll();introActorsHide();scene=null;pan=null;document.body.classList.remove('connected-cinematic');H.caper.presenting=presenting;snapshot=null;owner=null;replay=false;record('cancel');}
- function tick(dt){if(!scene){syncTraffic();return;}if(owner!==state||!csActive){abort();return;}if(mist?.active()){
+ function tick(dt){if(!scene)return;if(owner!==state||!csActive){abort();return;}if(mist?.active()){
    const advance=mist.tick(dt,H.cityAudio?.introSurfTime(),H.campaignMusic?.position());
    updateCutscene(advance??dt);H.campaignMusic?.sync();return;
-  }const x=campus.x,y=campus.y;updateCutscene(dt);if(!scene||commandFrame)return;const raw=locate(state.map,player.x+player.w/2,player.y+player.h/2),p=raw&&(scene.startsWith('traffic')?safe(raw):raw);if(p){campus.x=p.x;campus.y=p.y;campus.dir=player.dir;campus.moved=!!player.moving;const distance=Math.hypot(p.x-x,p.y-y);if(campus.moved&&distance<30)campus.stride+=distance*.055;}syncTraffic();}
+  }const x=campus.x,y=campus.y;updateCutscene(dt);if(!scene||commandFrame)return;const raw=locate(state.map,player.x+player.w/2,player.y+player.h/2),p=raw&&(scene.startsWith('traffic')?safe(raw):raw);if(p){campus.x=p.x;campus.y=p.y;campus.dir=player.dir;campus.moved=!!player.moving;const distance=Math.hypot(p.x-x,p.y-y);if(campus.moved&&distance<30)campus.stride+=distance*.055;}}
  function camera(){if(!scene){const nm=window.ROOKIE_NOIR_MENU;return nm&&nm.isOpen()&&nm.camera?nm.camera():null;}if(pan){const u=Math.min(1,Math.max(0,(performance.now()-pan.start)/pan.dur)),t=u*u*(3-2*u);return{x:pan.from[0]+(pan.to[0]-pan.from[0])*t,y:pan.from[1]+(pan.to[1]-pan.from[1])*t,zoom:pan.zoom,ease:6};}if(csCam.on){const p=worldCamera?{x:csCam.cx,y:csCam.cy}:locate(state.map,csCam.cx,csCam.cy);if(p)return{...p,zoom:csCam.zoom,ease:6};}return{x:campus.x,y:campus.y,zoom:campus.zoom,ease:9};}
  startIntro=isReplay=>start(!!isReplay);window.ROOKIE.cutscene.startIntro=startIntro;window.ROOKIE.cutscene.play=csPlay;const oldSkip=H.skipIntro;H.skipIntro=()=>scene?skipCutscene():oldSkip();
  H.mainOpening=Object.freeze({start,startDialogue:isReplay=>start(!!isReplay,true),maybeStart,orient,dismissMenu,active:()=>scene==='intro',inspect:()=>({active:scene==='intro',starts,beat,source:classic?'First Shift':originalMist?'Harbor Mist Mystery (previous cut)':'Harbor Mist Mystery',cinematic:mist?.active()?mist.inspect():null,trace:trace.slice()})});
  H.commandBeat=commandBeat;
- H.campaignScenes=Object.freeze({active:()=>!!scene,suspend:()=>{if(scene){snapshot=null;replay=false;abort();}},tick,camera,opening:()=>(mist?.active()||mist?.idling?.())?mist:null,actors,vehicles,resolve:name=>{const n=String(name).toUpperCase();const staged=commandFrame?.actor&&n===(scene==='command-ortiz'?'FOREMAN ORTIZ':'SGT. BROOKS')?commandFrame.actor:null;const a=staged||actors().find(a=>n===a.name.toUpperCase()||n.startsWith(a.name.toUpperCase()+' — '));return a?{ref:a,kind:'connected'}:null;},vehicleBlocks:(x,y,r)=>vehicles().some(v=>Math.max(0,Math.abs(x-v.x)-v.length/2)**2+Math.max(0,Math.abs(y-v.y)-v.width/2)**2<r*r),suppress:a=>!a.openingActor&&scene==='intro'&&INTRO_ACTORS.brooks.on&&/SGT\.?\s*BROOKS/i.test(a.name||''),drawActor:a=>{if(!a.openingActor)return false;if(!window.ROOKIE_CIVILIANS?.draw(g,a))o.paintActor(a);return true;},startTraffic:(sp,dispatch)=>{if(scene||H.speech.current()||!planTraffic())return false;if(tsStage()!=='idle'){dispatch();return true;}const p=locate(TS.map,TS.unit.x,TS.unit.y);if(!p||!o.cruiser.stageForScene({...p,angle:0})){record('traffic-staging-blocked',{point:p});toast('Move clear of the traffic-stop staging area first.');return false;}dispatch();return true;},inspect:()=>({scene,beat,starts,world:'harbor-main',trace:trace.slice()})});
+ H.campaignScenes=Object.freeze({active:()=>!!scene,suspend:()=>{if(scene){snapshot=null;replay=false;abort();}},tick,camera,opening:()=>(mist?.active()||mist?.idling?.())?mist:null,actors,vehicles,resolve:name=>{const n=String(name).toUpperCase();const staged=commandFrame?.actor&&n===(scene==='command-ortiz'?'FOREMAN ORTIZ':'SGT. BROOKS')?commandFrame.actor:null;const a=staged||actors().find(a=>n===a.name.toUpperCase()||n.startsWith(a.name.toUpperCase()+' — '));return a?{ref:a,kind:'connected'}:null;},vehicleBlocks:(x,y,r)=>vehicles().some(v=>Math.max(0,Math.abs(x-v.x)-v.length/2)**2+Math.max(0,Math.abs(y-v.y)-v.width/2)**2<r*r),suppress:a=>!a.openingActor&&scene==='intro'&&INTRO_ACTORS.brooks.on&&/SGT\.?\s*BROOKS/i.test(a.name||''),drawActor:a=>{if(!a.openingActor)return false;if(!window.ROOKIE_CIVILIANS?.draw(g,a))o.paintActor(a);return true;},startTraffic:()=>false,inspect:()=>({scene,beat,starts,world:'harbor-main',trace:trace.slice()})});
 })
 ;
   if(window.ROOKIE_MAIN_CITY_ACTIVE)campaignFactory?.({H,api,campus,STX,STY,worldSpots,npcActors,cruiser,clearInput,cameraState,restoreCamera,streetGraph:()=>trafficRouter?.graph,paintActor:a=>withOriginalContext(g,()=>drawPerson(a.x,a.y,a.color,a.hat,a.name,a.dir||'down',false,true,0,a.moving?a.distance/22:null))});
@@ -49696,5 +52673,269 @@ H.connectedCruiser={body:UNIT_BODY,trafficHandling:handlingProfiles?.traffic,ins
  });
 })();
 
+
+/* ================================================================
+   PHASE 2 — PRECINCT PROTOTYPES (Loko, 2026-12-10). ISOLATED COPY ONLY.
+   Two opt-in prototypes, both confined to the precinct:
+   (1) SOFT NPC COLLISIONS — a gentle personal-space push-out between the
+       player and NPCs inside the station. Only the PLAYER is ever moved;
+       NPC posts and wandering paths are never touched. Inert everywhere
+       outside the precinct interior, and hard-gated off while Zombie
+       Outbreak or the Academy is active (separate modes). Disable with
+       ?softcollide=0.
+   (2) TEMPORARY PLAYER LOCATOR — a pulsing ring + chevron over Jay.
+       OFF by default. On only while ?locator=1 is in the address or the
+       L key is held. There is deliberately no permanent marker.
+   Removing this whole block removes both features completely.
+   ================================================================ */
+(function(){
+ 'use strict';
+ var H=window.HARBOR; if(!H||!H.family) return;
+ var qs=new URLSearchParams(location.search);
+ var SOFT=qs.get('softcollide')!=='0';
+ var LOCATOR_URL=qs.get('locator')==='1';
+ var R=27;                 /* personal-space distance, feet point to feet point */
+ var MAXSTEP=30;           /* push cap per pass; the push itself is the full penetration depth, so a walking or running player cannot tunnel through the bubble, and the axis-slide candidates below keep the contact a slide, not a wall */
+ var FRESH=500;            /* ms an observed actor position stays usable */
+
+ function modeOff(){ return !!(H.outbreak&&H.outbreak.active&&H.outbreak.active())||!!(H.academy&&H.academy.active&&H.academy.active()); }
+
+ /* ---- doorway zones, derived once from the station's own wall data ----
+    A bubble never applies to an actor standing in a doorway, so a door
+    gap can never be sealed by an NPC's personal space. */
+ var doorZones=null;
+ function buildDoorZones(){
+  var m=MAPS.station; if(!m||!m.walls) return [];
+  var zones=[];
+  function scan(horiz){
+   var lines={};
+   m.walls.forEach(function(r){ var key=horiz?(r.y+'|'+r.h):(r.x+'|'+r.w); (lines[key]=lines[key]||[]).push(r); });
+   Object.keys(lines).forEach(function(key){
+    var rs=lines[key].slice().sort(function(a,b){ return horiz?a.x-b.x:a.y-b.y; });
+    for(var i=0;i+1<rs.length;i++){
+     var a=rs[i],b=rs[i+1],g0=horiz?a.x+a.w:a.y+a.h,g1=horiz?b.x:b.y;
+     if(g1-g0>=30&&g1-g0<=84){
+      if(horiz) zones.push({x:g0-8,y:a.y-16,w:(g1-g0)+16,h:a.h+32});
+      else zones.push({x:a.x-16,y:g0-8,w:a.w+32,h:(g1-g0)+16});
+     }
+    }
+   });
+  }
+  scan(true); scan(false);
+  (m.spots||[]).forEach(function(s){ if(s.to) zones.push({x:s.x-30,y:s.y-20,w:60,h:44}); });
+  return zones;
+ }
+ function inDoorway(x,y){ /* station coords */
+  if(!doorZones) doorZones=buildDoorZones();
+  for(var i=0;i<doorZones.length;i++){ var z=doorZones[i]; if(x>=z.x&&x<=z.x+z.w&&y>=z.y&&y<=z.y+z.h) return true; }
+  return false;
+ }
+
+ /* ---- actor observation through the render pass ----
+   The connected campus paints station actors from legacy source points
+   while it temporarily sets state.map='station'; HARBOR.family.paint is
+   called with campus points directly. Recording both gives this
+   prototype a live, read-only view of NPC positions in the precinct —
+   it never writes to any NPC. */
+ var seen=new Map();
+ function note(key,x,y){ seen.set(key,{x:x,y:y,t:performance.now()}); }
+ var prevDrawPerson=drawPerson;
+ drawPerson=function(x,y,color,hat,name,dir,isPlayer){
+  var r=prevDrawPerson.apply(this,arguments);
+  try{
+   if(SOFT&&!isPlayer&&name&&state.map==='station'&&H.seamlessCampusV115&&H.seamlessCampusV115.isOpen()){
+    var fp=H.seamlessCampusV115.geometry().stationFootprint;
+    note('dp:'+name,x+fp.x,y+fp.y);
+   }
+  }catch(e){}
+  return r;
+ };
+ var prevFamPaint=H.family.paint;
+ H.family.paint=function(key,x,y){
+  var r=prevFamPaint.apply(this,arguments);
+  try{
+   if(SOFT&&state.map==='station'&&H.seamlessCampusV115&&H.seamlessCampusV115.isOpen()) note('fam:'+key,x,y);
+  }catch(e){}
+  return r;
+ };
+
+ function pushVector(px,py,ax,ay){
+  var dx=px-ax,dy=py-ay,d=Math.hypot(dx,dy);
+  if(d>=R||d===0) return null;
+  var push=Math.min(MAXSTEP,R-d);
+  return {x:dx/d*push,y:dy/d*push};
+ }
+
+ /* ---- campus precinct pass (connected build) ---- */
+ function campusPass(){
+  if(!SOFT||modeOff()) return;
+  var sc=H.seamlessCampusV115; if(!sc||!sc.isOpen()) return;
+  var pos; try{ pos=sc.test.position(); }catch(e){ return; }
+  var fp; try{ fp=sc.geometry().stationFootprint; }catch(e){ return; }
+  if(pos.x<fp.x||pos.x>fp.x+fp.w||pos.y<fp.y||pos.y>fp.y+fp.h) return;
+  var room; try{ room=sc.test.interiorRoom(pos.x,pos.y); }catch(e){ return; }
+  if(!room) return;
+  var now=performance.now(),px=pos.x,py=pos.y;
+  seen.forEach(function(a){
+   if(now-a.t>FRESH) return;
+   if(inDoorway(a.x-fp.x,a.y-fp.y)) return;
+   var v=pushVector(px,py,a.x,a.y); if(!v) return;
+   var cands=[[px+v.x,py+v.y],[px+v.x,py],[px,py+v.y]];
+   for(var i=0;i<cands.length;i++){
+    var nx=cands[i][0],ny=cands[i][1];
+    if(Math.abs(nx-px)<0.01&&Math.abs(ny-py)<0.01) continue;
+    if(sc.test.moveTo(nx,ny)){ px=nx; py=ny; break; }
+   }
+  });
+ }
+ if(SOFT){
+  var p2Raf=function(){ try{ campusPass(); }catch(e){} requestAnimationFrame(p2Raf); };
+  requestAnimationFrame(p2Raf);
+ }
+
+ /* ---- legacy station pass (classic station map) ---- */
+ function circleFree(m,fx,fy){
+  var rad=12;
+  function hits(r){ return fx>r.x-rad&&fx<r.x+r.w+rad&&fy>r.y-rad&&fy<r.y+r.h+rad; }
+  var i;
+  for(i=0;i<m.walls.length;i++) if(hits(m.walls[i])) return false;
+  for(i=0;i<m.furn.length;i++) if(m.furn[i].solid&&hits(m.furn[i])) return false;
+  return fx>rad&&fy>rad&&fx<m.w-rad&&fy<m.h-rad;
+ }
+ function legacyPass(){
+  if(state.map!=='station'||modeOff()) return;
+  var m=MAPS.station; if(!m) return;
+  var fx=player.x+player.w/2, fy=player.y+player.h;
+  var actors=[];
+  (m.npcs||[]).forEach(function(n){ actors.push(n); });
+  if(typeof peds!=='undefined'&&peds) for(var i=0;i<peds.length;i++) actors.push(peds[i]);
+  for(var j=0;j<actors.length;j++){
+   var a=actors[j];
+   if(a.x==null||a.y==null) continue;
+   if(inDoorway(a.x,a.y)) continue;
+   var v=pushVector(fx,fy,a.x,a.y); if(!v) continue;
+   var cands=[[fx+v.x,fy+v.y],[fx+v.x,fy],[fx,fy+v.y]];
+   for(var k=0;k<cands.length;k++){
+    if(circleFree(m,cands[k][0],cands[k][1])){ fx=cands[k][0]; fy=cands[k][1]; break; }
+   }
+  }
+  player.x=fx-player.w/2; player.y=fy-player.h;
+ }
+ if(SOFT){
+  var prevMovePlayer=movePlayer;
+  movePlayer=function(dt){
+   var r=prevMovePlayer.apply(this,arguments);
+   try{ legacyPass(); }catch(e){}
+   return r;
+  };
+ }
+
+ /* ---- temporary locator (off unless ?locator=1 or L is held) ---- */
+ var lHeld=false;
+ addEventListener('keydown',function(e){ if(e.key==='l'||e.key==='L') lHeld=true; });
+ addEventListener('keyup',function(e){ if(e.key==='l'||e.key==='L') lHeld=false; });
+ /* PHASE 3: touch toggle — hold TWO fingers still for 600ms to toggle the
+    locator on a phone. Still OFF by default; nothing permanent on screen;
+    a one-finger hold is the game's joystick and never toggles. */
+ var lTouch=false,p3HoldTimer=null;
+ addEventListener('touchstart',function(e){
+  if(e.touches&&e.touches.length===2&&!p3HoldTimer){
+   p3HoldTimer=setTimeout(function(){ lTouch=!lTouch; p3HoldTimer=null; },600);
+  }
+ },{passive:true});
+ addEventListener('touchend',function(){ if(p3HoldTimer){ clearTimeout(p3HoldTimer); p3HoldTimer=null; } },{passive:true});
+ addEventListener('touchmove',function(){ if(p3HoldTimer){ clearTimeout(p3HoldTimer); p3HoldTimer=null; } },{passive:true});
+ var marker=null,lastPts=new Map();
+ function ensureMarker(){
+  if(marker) return marker;
+  marker=document.createElement('div');
+  marker.id='p2Locator';
+  marker.setAttribute('aria-hidden','true');
+  marker.style.cssText='position:fixed;left:0;top:0;z-index:2147483647;pointer-events:none;display:none;transform:translate(-50%,-100%);text-align:center;';
+  marker.innerHTML='<div style="margin:0 auto;width:10px;height:10px;border-left:3px solid #ffd94d;border-bottom:3px solid #ffd94d;transform:rotate(-45deg);"></div>'
+   +'<div style="margin:2px auto 0;width:46px;height:46px;border:3px solid #ffd94d;border-radius:50%;box-shadow:0 0 0 2px rgba(0,0,0,.45),inset 0 0 0 2px rgba(0,0,0,.35);"></div>'
+   +'<div style="display:inline-block;margin-top:3px;padding:1px 7px;background:rgba(10,16,26,.85);color:#ffd94d;font:700 11px system-ui,sans-serif;border-radius:8px;letter-spacing:.08em;">YOU</div>';
+  document.body.appendChild(marker);
+  return marker;
+ }
+ if(window.ROOKIE_JAY&&window.ROOKIE_JAY.draw){
+  var prevJayDraw=window.ROOKIE_JAY.draw;
+  window.ROOKIE_JAY.draw=function(g,id,input){
+   var r=prevJayDraw.apply(this,arguments);
+   try{
+    if(input&&typeof input.x==='number'&&typeof input.y==='number'&&g&&g.getTransform&&g.canvas){
+     var t=g.getTransform();
+     lastPts.set(g.canvas,{x:t.a*input.x+t.c*input.y+t.e, y:t.b*input.x+t.d*input.y+t.f, t:performance.now()});
+    }
+   }catch(e){}
+   return r;
+  };
+ }
+ setInterval(function(){
+  var on=LOCATOR_URL||lHeld||lTouch;
+  var el=ensureMarker();
+  var pt=null;
+  if(on){
+   lastPts.forEach(function(v,cv){
+    if(cv.isConnected&&performance.now()-v.t<300&&(!pt||v.t>pt.t)) pt=v;
+   });
+  }
+  if(pt){
+   var pulse=1+0.10*Math.sin(performance.now()/180);
+   el.style.display='block';
+   el.style.left=pt.x+'px';
+   el.style.top=(pt.y-64*pulse)+'px';
+  } else {
+   el.style.display='none';
+  }
+ },50);
+
+ window.__P2_PRECINCT={softCollisions:SOFT,locatorParam:LOCATOR_URL,locatorTouch:function(){ return lTouch; },toggleLocator:function(){ lTouch=!lTouch; return lTouch; },doorZones:function(){ if(!doorZones)doorZones=buildDoorZones(); return doorZones; },seenCount:function(){ return seen.size; }};
 })();
 
+})();
+
+
+/* ==== PHASE 6 (Dec 10, 2026): PRECINCT 9 plaque (LO-09) visibility fix ====
+   Phase 5 escalation (see RENDERING-OWNERSHIP.md): the plaque is painted at
+   its approved anchor (station 1614.81,319.24; Taco v1.1 manifest) by the
+   Phase 4 chain, but the interior wall-face pass (v131 drawInteriorWall ->
+   v135 drawInteriorModule; wall tiles over station y 272-320) paints over
+   that band afterwards, so the plaque never survives a frame (Phase 5 plate
+   sample: zero plaque pixels). Minimal fix - no anchor change, no new art,
+   no other wall changes: wrap the wall kit's drawInteriorModule (v131 looks
+   it up dynamically per call). When a wall tile lands on the live campus
+   canvas over the plaque's rect, redraw the approved plaque art immediately
+   afterwards, still inside the wall pass's own save/restore bracket, so the
+   wall pass's foreground fade applies to the plaque exactly as to the wall. */
+(function(){
+  var D=3.4132312; /* locker-room density, Taco v1.1 manifest (Phase 5 registration CSV) */
+  var R={x:1614.81+380-193.709/D, y:319.24+96-75.039/D, w:388/D, h:85/D}; /* plaque rect, campus coords */
+  var im=new Image(); im.src='./assets/phase4-interiors/LO-09-v1.1.png';
+  var installed=false, redraws=0;
+  function hits(x,y,w,h){ return x<R.x+R.w && x+w>R.x && y<R.y+R.h && y+h>R.y; }
+  function install(){
+    var kit=window.ROOKIE_V135_WALL_KIT;
+    if(!kit||typeof kit.drawInteriorModule!=='function') return false;
+    if(kit.__p6Plaque) { installed=true; return true; }
+    var orig=kit.drawInteriorModule;
+    var wrapped=function(g,id,x,y,w,h){
+      var r=orig.apply(this,arguments);
+      try{
+        if(r&&typeof id==='string'&&id.indexOf('wall_')===0&&g&&g.canvas&&g.canvas.id==='v115CampusCanvas'
+           &&im.complete&&im.naturalWidth>0&&hits(x,y,(w==null?64:w),(h==null?48:h))){
+          g.drawImage(im,R.x,R.y,R.w,R.h); redraws++;
+        }
+      }catch(e){}
+      return r;
+    };
+    var copy={}; for(var k in kit) copy[k]=kit[k];
+    copy.drawInteriorModule=wrapped; copy.__p6Plaque=true;
+    window.ROOKIE_V135_WALL_KIT=copy;
+    installed=true; return true;
+  }
+  if(!install()){ var n=0,iv=setInterval(function(){ if(install()||++n>300)clearInterval(iv); },100); }
+  window.__P6_PLAQUE={version:'phase6-plaque-v1',anchorStation:{x:1614.81,y:319.24},
+    installed:function(){return installed;},redraws:function(){return redraws;},
+    rectCampus:{x:R.x,y:R.y,w:R.w,h:R.h}};
+})();

@@ -63,3 +63,6 @@
   .harbor-city-calls { top: 188px; }
   #v115Campus:has(#connectedDriveControls:not([hidden])) .harbor-city-calls { left: auto; right: 12px; top: calc(164px + env(safe-area-inset-top, 0px)); }
 }
+@media (max-width: 365px) and (orientation: portrait) {
+  #v115Campus:has(#connectedDriveControls:not([hidden])) .harbor-city-calls { top: calc(202px + env(safe-area-inset-top, 0px)); }
+}

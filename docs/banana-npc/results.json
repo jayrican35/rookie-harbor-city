@@ -1,0 +1,232 @@
+{
+  "errors": [],
+  "directions": {
+    "right": {
+      "kind": "walk",
+      "dir": "right",
+      "row": 2,
+      "frame": 3,
+      "scale": 0.75,
+      "x": 638.5,
+      "y": 1376,
+      "foot": [
+        638.5,
+        1376
+      ],
+      "worldFrame": [
+        84,
+        90
+      ]
+    },
+    "up": {
+      "kind": "walk",
+      "dir": "up",
+      "row": 3,
+      "frame": 0,
+      "scale": 0.75,
+      "x": 669.7636517034174,
+      "y": 1361.0014780045306,
+      "foot": [
+        669.7636517034174,
+        1361.0014780045306
+      ],
+      "worldFrame": [
+        84,
+        90
+      ]
+    },
+    "left": {
+      "kind": "walk",
+      "dir": "left",
+      "row": 1,
+      "frame": 1,
+      "scale": 0.75,
+      "x": 657.4954175872189,
+      "y": 1348.380680388191,
+      "foot": [
+        657.4954175872189,
+        1348.380680388191
+      ],
+      "worldFrame": [
+        84,
+        90
+      ]
+    },
+    "down": {
+      "kind": "walk",
+      "dir": "down",
+      "row": 0,
+      "frame": 2,
+      "scale": 0.75,
+      "x": 620.731738410316,
+      "y": 1355.5043708787673,
+      "foot": [
+        620.731738410316,
+        1355.5043708787673
+      ],
+      "worldFrame": [
+        84,
+        90
+      ]
+    }
+  },
+  "protected": {
+    "published-game-capture/game.js": true,
+    "published-game-capture/outbreak.css": true,
+    "published-game-capture/chicken-npc.js": true,
+    "published-game-capture/civilian-connected.js": true,
+    "published-game-capture/precinct-cruiser.js": true,
+    "published-game-capture/connected-traffic.js": true
+  },
+  "talkFrameSnapshots": {
+    "0": {
+      "kind": "talk",
+      "dir": "right",
+      "row": 0,
+      "frame": 0,
+      "scale": 0.5882352941176471,
+      "x": 659.0397896813197,
+      "y": 1375.7779559161695,
+      "foot": [
+        659.0397896813197,
+        1375.7779559161695
+      ],
+      "worldFrame": [
+        65.88235294117648,
+        70.58823529411765
+      ]
+    },
+    "1": {
+      "kind": "talk",
+      "dir": "right",
+      "row": 0,
+      "frame": 1,
+      "scale": 0.5882352941176471,
+      "x": 659.0397896813197,
+      "y": 1375.7779559161695,
+      "foot": [
+        659.0397896813197,
+        1375.7779559161695
+      ],
+      "worldFrame": [
+        65.88235294117648,
+        70.58823529411765
+      ]
+    },
+    "2": {
+      "kind": "talk",
+      "dir": "right",
+      "row": 0,
+      "frame": 2,
+      "scale": 0.5882352941176471,
+      "x": 659.0397896813197,
+      "y": 1375.7779559161695,
+      "foot": [
+        659.0397896813197,
+        1375.7779559161695
+      ],
+      "worldFrame": [
+        65.88235294117648,
+        70.58823529411765
+      ]
+    },
+    "3": {
+      "kind": "talk",
+      "dir": "right",
+      "row": 0,
+      "frame": 3,
+      "scale": 0.5882352941176471,
+      "x": 659.0397896813197,
+      "y": 1375.7779559161695,
+      "foot": [
+        659.0397896813197,
+        1375.7779559161695
+      ],
+      "worldFrame": [
+        65.88235294117648,
+        70.58823529411765
+      ]
+    }
+  },
+  "approvedTalkFrames": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "desktop": {
+    "id": "npc_banana",
+    "draws": 470,
+    "errors": 0,
+    "lastPose": {
+      "kind": "walk",
+      "dir": "up",
+      "row": 3,
+      "frame": 0,
+      "scale": 0.75,
+      "x": 669.8683253725494,
+      "y": 1350.5102784794678,
+      "foot": [
+        669.8683253725494,
+        1350.5102784794678
+      ],
+      "worldFrame": [
+        84,
+        90
+      ]
+    },
+    "seenDirections": [
+      "right",
+      "up",
+      "left",
+      "down"
+    ],
+    "withheldTalkFrames": [],
+    "talkFrames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "requested": 4,
+    "actor": {
+      "id": "npc_banana",
+      "x": 669.8683253725494,
+      "y": 1350.5102784794678,
+      "dir": "up",
+      "moving": true,
+      "distance": 530.4429999999995,
+      "route": [
+        [
+          620,
+          1376
+        ],
+        [
+          670,
+          1376
+        ],
+        [
+          670,
+          1348
+        ],
+        [
+          620,
+          1348
+        ]
+      ]
+    }
+  },
+  "mobile": {
+    "bounds": {
+      "x": 8,
+      "y": 198,
+      "width": 354,
+      "height": 166.1875
+    },
+    "tapAdvance": true
+  },
+  "zombie": {
+    "assetRequests": 0,
+    "mapSHA256": "d7d3b856703f52913d323c3ee5217c108303480883155939f212b3240278156f"
+  }
+}

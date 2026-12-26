@@ -1,0 +1,316 @@
+[
+  {
+    "variant": "after",
+    "width": 390,
+    "height": 844,
+    "inside": {
+      "cameraX": 753,
+      "cameraY": 719.325118860083,
+      "zoom": 1,
+      "follows": true,
+      "roofAlpha": 0.04,
+      "playerX": 948,
+      "playerY": 1121.3082440279532,
+      "dir": "up",
+      "room": "LOBBY",
+      "crossings": 2
+    },
+    "outside": {
+      "cameraX": 753,
+      "cameraY": 714.9619993203894,
+      "zoom": 1,
+      "follows": true,
+      "roofAlpha": 0.12,
+      "playerX": 948,
+      "playerY": 1150.311342053782,
+      "dir": "down",
+      "room": null,
+      "crossings": 3
+    },
+    "touch": null,
+    "errors": [],
+    "failed": [
+      {
+        "status": 404,
+        "url": "http://127.0.0.1:8766/preview/precinct9-v140-approved-layout/assets/exterior/parking_bay.webp"
+      },
+      {
+        "status": 404,
+        "url": "http://127.0.0.1:8766/preview/precinct9-v140-approved-layout/assets/exterior/wheel_stop.webp"
+      },
+      {
+        "status": 404,
+        "url": "http://127.0.0.1:8766/preview/precinct9-v140-approved-layout/assets/civilians/civilian_man_blue.webp"
+      },
+      {
+        "status": 404,
+        "url": "http://127.0.0.1:8766/preview/precinct9-v140-approved-layout/assets/civilians/civilian_man_tan.webp"
+      },
+      {
+        "status": 404,
+        "url": "http://127.0.0.1:8766/preview/precinct9-v140-approved-layout/assets/civilians/civilian_woman_red.webp"
+      }
+    ],
+    "runtime": {
+      "snapshot": {
+        "schema": 1,
+        "worldId": "harbor-main",
+        "areaId": "precinct-campus-v115",
+        "playerId": "local-preview",
+        "x": 1980,
+        "y": 1550,
+        "instanceId": "harbor-main:campus",
+        "transport": "none",
+        "authoritativeServer": false,
+        "committedToSave": false
+      },
+      "geometry": {
+        "walls": 34,
+        "furniture": 41,
+        "rooms": 11,
+        "spots": 106,
+        "stationFootprint": {
+          "x": 380,
+          "y": 96,
+          "w": 1936,
+          "h": 1172
+        },
+        "plazaPlacement": {
+          "x": 148,
+          "y": 600
+        },
+        "separateSceneLoads": 0,
+        "doorTransitions": "world-space-continuous"
+      },
+      "metrics": {
+        "ground": 260,
+        "facade": 0,
+        "actors": 780,
+        "groundBuilds": 1,
+        "styleVersion": "v133-precinct-campus-art-1",
+        "stoneReady": true,
+        "groundAtlas": true,
+        "approvedCampus": true
+      },
+      "atlas": {
+        "loaded": true,
+        "error": null,
+        "frameDraws": 179,
+        "testPaints": 0,
+        "windowDraws": 18,
+        "entranceFrames": 1,
+        "entranceDoorDraws": 139,
+        "moduleCount": 49,
+        "atlasSize": [
+          1024,
+          1024
+        ],
+        "windowAtlas": true,
+        "entranceAtlas": true,
+        "groundAtlas": true,
+        "groundError": null,
+        "groundDraws": 1762,
+        "groundModuleCount": 34
+      },
+      "passability": [
+        {
+          "x": 1675,
+          "y": 1560,
+          "blocked": false
+        },
+        {
+          "x": 1750,
+          "y": 1560,
+          "blocked": false
+        },
+        {
+          "x": 1825,
+          "y": 1560,
+          "blocked": false
+        },
+        {
+          "x": 1900,
+          "y": 1560,
+          "blocked": false
+        },
+        {
+          "x": 1975,
+          "y": 1560,
+          "blocked": false
+        },
+        {
+          "x": 2050,
+          "y": 1560,
+          "blocked": false
+        },
+        {
+          "x": 2125,
+          "y": 1560,
+          "blocked": false
+        },
+        {
+          "x": 2200,
+          "y": 1560,
+          "blocked": false
+        }
+      ]
+    }
+  },
+  {
+    "variant": "after",
+    "width": 1280,
+    "height": 720,
+    "inside": {
+      "cameraX": 308,
+      "cameraY": 781.3259577843737,
+      "zoom": 1,
+      "follows": true,
+      "roofAlpha": 0.04,
+      "playerX": 948,
+      "playerY": 1121.308244027953,
+      "dir": "up",
+      "room": "LOBBY",
+      "crossings": 2
+    },
+    "outside": {
+      "cameraX": 308,
+      "cameraY": 777.3901737780703,
+      "zoom": 1,
+      "follows": true,
+      "roofAlpha": 0.12,
+      "playerX": 948,
+      "playerY": 1151.3909561264093,
+      "dir": "down",
+      "room": null,
+      "crossings": 3
+    },
+    "touch": null,
+    "errors": [],
+    "failed": [
+      {
+        "status": 404,
+        "url": "http://127.0.0.1:8766/preview/precinct9-v140-approved-layout/assets/exterior/parking_bay.webp"
+      },
+      {
+        "status": 404,
+        "url": "http://127.0.0.1:8766/preview/precinct9-v140-approved-layout/assets/exterior/wheel_stop.webp"
+      },
+      {
+        "status": 404,
+        "url": "http://127.0.0.1:8766/preview/precinct9-v140-approved-layout/assets/civilians/civilian_man_blue.webp"
+      },
+      {
+        "status": 404,
+        "url": "http://127.0.0.1:8766/preview/precinct9-v140-approved-layout/assets/civilians/civilian_man_tan.webp"
+      },
+      {
+        "status": 404,
+        "url": "http://127.0.0.1:8766/preview/precinct9-v140-approved-layout/assets/civilians/civilian_woman_red.webp"
+      }
+    ],
+    "runtime": {
+      "snapshot": {
+        "schema": 1,
+        "worldId": "harbor-main",
+        "areaId": "precinct-campus-v115",
+        "playerId": "local-preview",
+        "x": 1980,
+        "y": 1550,
+        "instanceId": "harbor-main:campus",
+        "transport": "none",
+        "authoritativeServer": false,
+        "committedToSave": false
+      },
+      "geometry": {
+        "walls": 34,
+        "furniture": 41,
+        "rooms": 11,
+        "spots": 106,
+        "stationFootprint": {
+          "x": 380,
+          "y": 96,
+          "w": 1936,
+          "h": 1172
+        },
+        "plazaPlacement": {
+          "x": 148,
+          "y": 600
+        },
+        "separateSceneLoads": 0,
+        "doorTransitions": "world-space-continuous"
+      },
+      "metrics": {
+        "ground": 273,
+        "facade": 0,
+        "actors": 819,
+        "groundBuilds": 1,
+        "styleVersion": "v133-precinct-campus-art-1",
+        "stoneReady": true,
+        "groundAtlas": true,
+        "approvedCampus": true
+      },
+      "atlas": {
+        "loaded": true,
+        "error": null,
+        "frameDraws": 327,
+        "testPaints": 0,
+        "windowDraws": 18,
+        "entranceFrames": 1,
+        "entranceDoorDraws": 273,
+        "moduleCount": 49,
+        "atlasSize": [
+          1024,
+          1024
+        ],
+        "windowAtlas": true,
+        "entranceAtlas": true,
+        "groundAtlas": true,
+        "groundError": null,
+        "groundDraws": 1762,
+        "groundModuleCount": 34
+      },
+      "passability": [
+        {
+          "x": 1675,
+          "y": 1560,
+          "blocked": false
+        },
+        {
+          "x": 1750,
+          "y": 1560,
+          "blocked": false
+        },
+        {
+          "x": 1825,
+          "y": 1560,
+          "blocked": false
+        },
+        {
+          "x": 1900,
+          "y": 1560,
+          "blocked": false
+        },
+        {
+          "x": 1975,
+          "y": 1560,
+          "blocked": false
+        },
+        {
+          "x": 2050,
+          "y": 1560,
+          "blocked": false
+        },
+        {
+          "x": 2125,
+          "y": 1560,
+          "blocked": false
+        },
+        {
+          "x": 2200,
+          "y": 1560,
+          "blocked": false
+        }
+      ]
+    }
+  }
+]

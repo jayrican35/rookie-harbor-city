@@ -6,19 +6,19 @@
  // Camera centers and maximum frame spans are in existing world coordinates.
  const shots=[
   ['shore',0,5,[2180,4240,580,420],[2320,4200,790,560]],
-  ['reveal',5,12.1,[5090,4030,920,650],[5160,3730,1460,970]],
-  ['marina',12.1,20.44,[4950,3863,850,730],[5335,3785,960,760]],
-  ['patrol',20.44,30.25,[3415,3744,1140,720],[4140,3744,1240,800]],
-  ['falls',30.25,33.34,[-2660,600,1170,790],[-2450,745,1250,850]],
-  ['park',33.34,35.49,[1190,3195,1100,750],[1290,3250,1130,740]],
-  ['market',35.49,37.51,[3140,1630,1100,760],[3450,1710,1250,880]],
-  ['alley',37.51,39.37,[5900,3670,620,520],[5855,3660,705,560]],
+  ['reveal',5,12.1,[-4090,3970,1160,820],[-1650,2510,7900,5100]],
+  ['marina',12.1,19.4,[4950,3863,850,730],[5335,3785,960,760]],
+  ['patrol',19.4,26.4,[3415,3744,1140,720],[4140,3744,1240,800]],
+  ['north',26.4,31.4,[1900,-1250,2400,1400],[2560,-855,1500,950]],
+  ['falls',31.4,34,[-2660,600,1170,790],[-2450,745,1250,850]],
+  ['fort',34,37.5,[10150,2350,2100,1250],[10730,2350,1250,800]],
+  ['alley',37.5,39.37,[5900,3670,620,520],[5855,3660,705,560]],
   ['arrival',39.37,42.55,[1770,1695,980,680],[1810,1500,1400,960]],
-  ['title',42.55,total,[5050,3940,1290,900],[5100,3740,1570,1090]]
+  ['title',42.55,total,[4780,2810,9300,5550],[3050,1790,16080,7900]]
  ];
  const paths={gulls:'v116-marina/marina-gulls.png',crates:'world-furniture-v1/crate90.png'};
  const surfCues=[[0,.24],[1.7,.28],[3.5,.21],[5,.15],[8,.068],[12,.058],[19,.045],
-  [25,.030],[31,.019],[39,.015],[43,.048],[47,.044],[50,.010]];
+  [26.4,.030],[34,.019],[39,.015],[43,.048],[47,.044],[50,.010]];
  const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(x,b)),lerp=(a,b,p)=>a+(b-a)*p;
  const ease=t=>{const p=clamp(t);return p*p*(3-2*p);};
  const tau=Math.PI*2;
@@ -33,6 +33,7 @@
    return artwork.get(path);
   }
   function preload(){
+   window.ROOKIE_ISLAND?.prewarm();
    for(const file of Object.values(paths))load(file);
    for(const [name,pack] of [['chicken',window.ROOKIE_CHICKEN_PACK],['banana',window.ROOKIE_BANANA_PACK]]){
     if(pack)for(const key of ['walk','argue','idle'])if(pack[key])load(name+'-npc/'+pack[key].file);
@@ -75,9 +76,9 @@
    const t=cueTime();
    if(noir?.enabled&&t>=42.55)return {id:'ambience_city_traffic',level:.038};
    if(t<12.1||t>=49)return null;
-   if(t>=30.25&&t<35.49)return {id:'ambience_forest_birds',level:.048*ease((t-30.25)/.65)};
-   const fadeIn=t<30.25?12.1:35.49;
-   return {id:'ambience_city_traffic',level:(t<20.44?.023:.038)*ease((t-fadeIn)/.7)*(1-ease((t-47)/2))};
+   if(t>=26.4&&t<34)return {id:'ambience_forest_birds',level:.048*ease((t-26.4)/.65)};
+   const fadeIn=t<26.4?12.1:34;
+   return {id:'ambience_city_traffic',level:(t<19.4?.023:.038)*ease((t-fadeIn)/.7)*(1-ease((t-47)/2))};
   }
   function surfLevel(){
    if(noir?.enabled&&elapsed>=47)return .044;
@@ -93,7 +94,10 @@
    // directly for the long road shot while preserving the authored lens.
    const track=id==='patrol'&&!motion.matches?car(data()).x+62:x;
    const drift=idleTime();
-   return {x:track+32*(1-Math.cos(drift*.11)),y:y+16*(1-Math.cos(drift*.079)),zoom:Math.max(width/spanX,height/spanY)};
+   const panorama=id==='title';
+   const zoom=panorama?Math.min(width/spanX,height/spanY):Math.max(width/spanX,height/spanY);
+   const menuDrift=panorama?130:32;
+   return {x:track+menuDrift*(1-Math.cos(drift*.11)),y:y+menuDrift/2*(1-Math.cos(drift*.079)),zoom};
   }
   function preparing(canvas){
    const id=find()[0];
@@ -171,6 +175,9 @@
    if(s.id==='patrol'||s.id==='arrival'){
     const state=car(s);add(state.y,g=>cruiser(g,state));
    }
+   if(s.id==='fort')add(2150,g=>{
+    for(let i=0;i<3;i++)bird(g,10380+s.u*340+i*52,2110-i*28+Math.sin(s.age*2+i)*16,i,s.age);
+   });
    if(s.id==='alley')add(3683,g=>{
     const peek=ease((s.age-.22)/.55)*(1-ease((s.age-1.18)/.51));
     actor(g,'chicken',5875-33*peek,3672,{tilt:-.14*peek,scale:.73,dir:'left'});

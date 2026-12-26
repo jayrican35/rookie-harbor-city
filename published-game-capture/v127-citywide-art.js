@@ -523,6 +523,16 @@ function ensurePark(){
    add('community-walk/bench.png',x+110,3910,86,58,76,14,null,.5,null,'beach:bench:'+x);
    add('midtown/cafe_patio_set.webp',x+300,4070,100,95,68,30,null,.5,null,'beach:shade:'+x);
  }
+ // IC-004 coastline minimum dressing (Taco South-Coast preflight, Dec 13):
+ // four small irregular groups on the bare strands flanking the marina,
+ // registered exactly like the beach queue above. No benches (the queue's
+ // benches are already frequent); no water, shoreline or route changes.
+ add('ic-art-002/IC-ART-002-Las-Palmas-Dry-Rocks.png',2200,4085,120,57,52,18,[96,160,1400,664],.5,null,'coast:rock:2200');
+ add('exterior/palm.webp',2560,4105,100,140,22,16,null,.5,null,'coast:palm:2560');
+ add('community-walk/shrub_flowering.png',2618,4114,48,37,22,10,null,.5,null,'coast:shrub:2618');
+ add('exterior/palm.webp',6480,3960,100,140,22,16,null,.5,null,'coast:palm:6480');
+ add('exterior/palm.webp',6552,3990,100,140,22,16,null,.5,null,'coast:palm:6552');
+ add('ic-art-002/IC-ART-002-Las-Palmas-Dry-Rocks.png',6700,4025,110,52,52,18,[96,160,1400,664],.5,null,'coast:rock:6700');
  parkImage('v121-marina/water-body.png');
  // Collision footprints may span cells (the monument is wider than a tree).
  // Keep this index separate from centre-indexed visibility to avoid duplicate draws.
@@ -774,11 +784,11 @@ function building(g,b,zoom){
  const palettes={
    residential:['#945748','#7d685a','#647b78','#9b6d56'],
    industrial:['#62737a','#677b75','#717780','#715e57'],
-   downtown:['#9c5545','#426780','#9b734c','#527b78'],
+   downtown:['#c96f4a','#426780','#9b734c','#527b78'],
    northgate:['#786c69','#54747a','#a17150','#6b7777']
  };
- const roofs=palettes[district]||['#a45743','#326982','#b57449','#6c727c','#528177','#995d52'];
- const roof=roofs[seed%roofs.length],face=['#d5b998','#dac8aa','#b6c3bf'][seed%3];
+ const roofs=palettes[district]||['#a45743','#326982','#b57449','#6c727c','#7fb3b0','#995d52'];
+ const roof=roofs[seed%roofs.length],face=['#d5b998','#dac8aa','#b6c3bf','#f2c4ce','#a8d8d0','#f7e3a1'][seed%6];
  const roofH=Math.max(26,Math.min(h*.67,h-31));
  g.save();g.imageSmoothingEnabled=false;
  g.fillStyle='rgba(12,26,43,.29)';g.fillRect(x+9,y+10,w,h);
@@ -1068,6 +1078,7 @@ function map(g,x,y,drivingRoads){
    g.strokeRect(bx,by,a.w,a.h);
   }
  }
+ window.ROOKIE_ISLAND?.map(g,x,y);
  // The already-authored marina water is represented with the same geographic
  // footprint, without trying to render a second full game scene in the minimap.
  g.fillStyle='#12688b';g.fillRect(4400,3800,1500,420);

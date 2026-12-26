@@ -2,7 +2,7 @@
  * No additional cutscene scheduler, dialogue engine, world or animation loop. */
 (function connectedCampaign(o){
  'use strict';const {H,api,campus}=o,originalPlay=csPlay,originalRun=csRunStep,originalBuild=buildIntroSteps;
- let scene=null,owner=null,replay=false,snapshot=null,pan=null,worldCamera=false,beat=null,presenting=false,starts=0,trafficOffset=null,planning=false;
+ let scene=null,owner=null,replay=false,snapshot=null,pan=null,worldCamera=false,beat=null,presenting=false,starts=0;
  const introChoice=new URLSearchParams(location.search).get('intro'),classic=introChoice==='classic';
  const originalMist=introChoice==='mist-original';
  const mist=originalMist?window.ROOKIE_HARBOR_MIST_ORIGINAL?.():window.ROOKIE_HARBOR_MIST?.();
@@ -12,13 +12,9 @@
  const actorRefs={officer:{},brooks:{},driver:{}};
  let commandFrame=null;
  const originalStages={locker:introStageLocker,briefing:introStageBriefing,corridor:introStageCorridor,officer:introOfficerIn};
- const trafficVehicle={id:'story-traffic-sedan',kind:'civilian',color:'#a66852',length:78,width:38,parked:true,angle:0,cos:1,sin:0,dir:'right'};
  function record(event,detail={}){trace.push({event,profile:H.profiles.current(),beat,world:'harbor-main',...detail});if(trace.length>140)trace.shift();}
  function safe(p){if(!api.test.blocked(p.x,p.y,12,true,false,true))return p;for(let r=8;r<=96;r+=8)for(const [dx,dy]of [[r,0],[-r,0],[0,r],[0,-r]])if(!api.test.blocked(p.x+dx,p.y+dy,12,true,false,true))return{x:p.x+dx,y:p.y+dy};throw Error('No clear opening position: '+JSON.stringify(p));}
- const locate=(map,x,y)=>{const p=api.legacyLocation(map,x,y);return p&&trafficOffset&&map===TS.map?{x:p.x+trafficOffset.x,y:p.y+trafficOffset.y}:p;};
- function planTraffic(){if(trafficOffset)return true;const graph=o.streetGraph();if(!graph)return false;planning=true;try{const anchor=api.legacyLocation(TS.map,TS.sedan.x,TS.sedan.y),choices=[];for(const id of graph.live){const l=graph.legs[id];if(Math.abs(l.angle)>.05||l.path.length<420)continue;const first=l.path.points[0],distance=Math.max(170,Math.min(l.path.length-100,anchor.x-first.x)),p=window.ROOKIE_CITY_TRAFFIC.pose(l.path,distance);choices.push({p,score:Math.hypot(p.x-anchor.x,p.y-anchor.y)});}choices.sort((a,b)=>a.score-b.score);
-   for(const {p}of choices){let clear=true;for(const cx of [p.x,p.x-148])for(const dx of [-40,-20,0,20,40])for(const dy of [-16,0,16])if(api.test.blocked(cx+dx,p.y+dy,9,true,true,true))clear=false;if(!clear)continue;trafficOffset={x:p.x-anchor.x,y:p.y-anchor.y};record('traffic-location',{sedan:p,offset:trafficOffset});return true;}return false;
-  }finally{planning=false;}}
+ const locate=(map,x,y)=>api.legacyLocation(map,x,y);
  function stage(name,p){beat=name;pan=null;const q=safe(p);state.map='station';state.inCar=false;player.x=q.x-o.STX-player.w/2;player.y=q.y-o.STY-player.h/2;player.moving=false;campus.x=q.x;campus.y=q.y;campus.dir=player.dir;campus.moved=false;record('stage',{position:q});}
  function stageNative(name,fn){fn();stage(name,{x:o.STX+player.x+player.w/2,y:o.STY+player.y+player.h/2});}
  introStageDawn=()=>stage('dawn',{x:3585,y:4140});
@@ -119,10 +115,8 @@
  }
  function orient(){H.mainCity?.resume();maybeStart();return true;}
  function actors(){if(!api.isOpen())return[];const list=[];if(scene==='intro')for(const [id,a]of Object.entries(INTRO_ACTORS))if(a.on)list.push(Object.assign(actorRefs[id],{...a,id:'opening:'+id,x:a.x+o.STX,y:a.y+o.STY,moving:a.walking,distance:a.walkPhase*22,openingActor:true,source:a}));
-  if(['encounter','arrival','outcome'].includes(tsStage())&&(csDriver.on||tsStage()==='encounter')){const a=tsDriverPos(),raw=locate(TS.map,a.x,a.y),p=raw&&safe(raw);if(p)list.push(Object.assign(actorRefs.driver,{id:'traffic:driver',name:'DANA COLE',...p,dir:a.dir,moving:csDriver.walking,distance:csDriver.walkPhase*22,openingActor:true,source:a,role:'office_worker',hat:false,color:'#a34a3a'}));}return list;}
- function syncTraffic(){if(!planTraffic())return;if(!scene&&!csActive){if(tsStage()==='arrival'){tsHandoff();record('traffic-recovered',{stage:'encounter'});}else if(tsStage()==='outcome'){applyTrafficOutcome();record('traffic-recovered',{stage:'done'});}}
-  for(let i=o.worldSpots.length-1;i>=0;i--)if(o.worldSpots[i].campaignTraffic)o.worldSpots.splice(i,1);const start=o.worldSpots.find(s=>s.nativeId==='trafficStop');if(start){Object.assign(start,locate(TS.map,TS.sedan.x,TS.sedan.y-42));start.campaignHidden=tsStage()!=='idle';}if(tsStage()!=='encounter')return;for(const sp of TS_SPOTS){const p=safe(locate(TS.map,sp.x,sp.y));if(p)o.worldSpots.push({...sp,...p,id:'campaign:'+sp.id,nativeId:sp.id,nativeMap:TS.map,nativeX:sp.x,nativeY:sp.y,campaignTraffic:true});}}
- const menuVehicle={...trafficVehicle,id:'menu-marina-sedan',color:'#697989'};
+  return list;}
+ const menuVehicle={id:'menu-marina-sedan',kind:'civilian',color:'#697989',length:78,width:38,parked:true,angle:0,cos:1,sin:0,dir:'right'};
  const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
  function menuVehicles(){
   if(reducedMotion.matches)return [];
@@ -140,15 +134,15 @@
   Object.assign(menuVehicle,{x,y,angle,cos,sin,dir:Math.abs(cos)>Math.abs(sin)?(cos>0?'right':'left'):(sin>0?'down':'up')});
   return [menuVehicle];
  }
- function vehicles(){if(mist?.idling?.())return menuVehicles();if(planning||!trafficOffset||!api.isOpen()||tsStage()==='done')return[];const p=locate(TS.map,TS.sedan.x,TS.sedan.y);if(!p)return[];Object.assign(trafficVehicle,p);return[trafficVehicle];}
+ function vehicles(){return mist?.idling?.()?menuVehicles():[];}
  function abort(){mist?.stop();document.body.classList.remove('harbor-mist-active');if(replay&&owner===state)introRestore();restoreCommandFrame();csStopAll();introActorsHide();scene=null;pan=null;document.body.classList.remove('connected-cinematic');H.caper.presenting=presenting;snapshot=null;owner=null;replay=false;record('cancel');}
- function tick(dt){if(!scene){syncTraffic();return;}if(owner!==state||!csActive){abort();return;}if(mist?.active()){
+ function tick(dt){if(!scene)return;if(owner!==state||!csActive){abort();return;}if(mist?.active()){
    const advance=mist.tick(dt,H.cityAudio?.introSurfTime(),H.campaignMusic?.position());
    updateCutscene(advance??dt);H.campaignMusic?.sync();return;
-  }const x=campus.x,y=campus.y;updateCutscene(dt);if(!scene||commandFrame)return;const raw=locate(state.map,player.x+player.w/2,player.y+player.h/2),p=raw&&(scene.startsWith('traffic')?safe(raw):raw);if(p){campus.x=p.x;campus.y=p.y;campus.dir=player.dir;campus.moved=!!player.moving;const distance=Math.hypot(p.x-x,p.y-y);if(campus.moved&&distance<30)campus.stride+=distance*.055;}syncTraffic();}
+  }const x=campus.x,y=campus.y;updateCutscene(dt);if(!scene||commandFrame)return;const raw=locate(state.map,player.x+player.w/2,player.y+player.h/2),p=raw&&(scene.startsWith('traffic')?safe(raw):raw);if(p){campus.x=p.x;campus.y=p.y;campus.dir=player.dir;campus.moved=!!player.moving;const distance=Math.hypot(p.x-x,p.y-y);if(campus.moved&&distance<30)campus.stride+=distance*.055;}}
  function camera(){if(!scene){const nm=window.ROOKIE_NOIR_MENU;return nm&&nm.isOpen()&&nm.camera?nm.camera():null;}if(pan){const u=Math.min(1,Math.max(0,(performance.now()-pan.start)/pan.dur)),t=u*u*(3-2*u);return{x:pan.from[0]+(pan.to[0]-pan.from[0])*t,y:pan.from[1]+(pan.to[1]-pan.from[1])*t,zoom:pan.zoom,ease:6};}if(csCam.on){const p=worldCamera?{x:csCam.cx,y:csCam.cy}:locate(state.map,csCam.cx,csCam.cy);if(p)return{...p,zoom:csCam.zoom,ease:6};}return{x:campus.x,y:campus.y,zoom:campus.zoom,ease:9};}
  startIntro=isReplay=>start(!!isReplay);window.ROOKIE.cutscene.startIntro=startIntro;window.ROOKIE.cutscene.play=csPlay;const oldSkip=H.skipIntro;H.skipIntro=()=>scene?skipCutscene():oldSkip();
  H.mainOpening=Object.freeze({start,startDialogue:isReplay=>start(!!isReplay,true),maybeStart,orient,dismissMenu,active:()=>scene==='intro',inspect:()=>({active:scene==='intro',starts,beat,source:classic?'First Shift':originalMist?'Harbor Mist Mystery (previous cut)':'Harbor Mist Mystery',cinematic:mist?.active()?mist.inspect():null,trace:trace.slice()})});
  H.commandBeat=commandBeat;
- H.campaignScenes=Object.freeze({active:()=>!!scene,suspend:()=>{if(scene){snapshot=null;replay=false;abort();}},tick,camera,opening:()=>(mist?.active()||mist?.idling?.())?mist:null,actors,vehicles,resolve:name=>{const n=String(name).toUpperCase();const staged=commandFrame?.actor&&n===(scene==='command-ortiz'?'FOREMAN ORTIZ':'SGT. BROOKS')?commandFrame.actor:null;const a=staged||actors().find(a=>n===a.name.toUpperCase()||n.startsWith(a.name.toUpperCase()+' — '));return a?{ref:a,kind:'connected'}:null;},vehicleBlocks:(x,y,r)=>vehicles().some(v=>Math.max(0,Math.abs(x-v.x)-v.length/2)**2+Math.max(0,Math.abs(y-v.y)-v.width/2)**2<r*r),suppress:a=>!a.openingActor&&scene==='intro'&&INTRO_ACTORS.brooks.on&&/SGT\.?\s*BROOKS/i.test(a.name||''),drawActor:a=>{if(!a.openingActor)return false;if(!window.ROOKIE_CIVILIANS?.draw(g,a))o.paintActor(a);return true;},startTraffic:(sp,dispatch)=>{if(scene||H.speech.current()||!planTraffic())return false;if(tsStage()!=='idle'){dispatch();return true;}const p=locate(TS.map,TS.unit.x,TS.unit.y);if(!p||!o.cruiser.stageForScene({...p,angle:0})){record('traffic-staging-blocked',{point:p});toast('Move clear of the traffic-stop staging area first.');return false;}dispatch();return true;},inspect:()=>({scene,beat,starts,world:'harbor-main',trace:trace.slice()})});
+ H.campaignScenes=Object.freeze({active:()=>!!scene,suspend:()=>{if(scene){snapshot=null;replay=false;abort();}},tick,camera,opening:()=>(mist?.active()||mist?.idling?.())?mist:null,actors,vehicles,resolve:name=>{const n=String(name).toUpperCase();const staged=commandFrame?.actor&&n===(scene==='command-ortiz'?'FOREMAN ORTIZ':'SGT. BROOKS')?commandFrame.actor:null;const a=staged||actors().find(a=>n===a.name.toUpperCase()||n.startsWith(a.name.toUpperCase()+' — '));return a?{ref:a,kind:'connected'}:null;},vehicleBlocks:(x,y,r)=>vehicles().some(v=>Math.max(0,Math.abs(x-v.x)-v.length/2)**2+Math.max(0,Math.abs(y-v.y)-v.width/2)**2<r*r),suppress:a=>!a.openingActor&&scene==='intro'&&INTRO_ACTORS.brooks.on&&/SGT\.?\s*BROOKS/i.test(a.name||''),drawActor:a=>{if(!a.openingActor)return false;if(!window.ROOKIE_CIVILIANS?.draw(g,a))o.paintActor(a);return true;},startTraffic:()=>false,inspect:()=>({scene,beat,starts,world:'harbor-main',trace:trace.slice()})});
 })

@@ -159,6 +159,16 @@ function roof(g,opts){
  const x=opts.x,y=opts.y,alpha=Math.max(0,Math.min(.95,opts.alpha));
  if(alpha>.02){
    g.save();g.imageSmoothingEnabled=false;g.globalAlpha*=alpha;
+   if(alpha<.1){
+     /* POLISH2 (Taco Batch 3 QA): at the interior cutaway alpha the roof
+        canvas's garage-annex sign panel (GARAGE / FLEET - SERVICE - PATROL)
+        ghosted across the Motor Pool floor. Clip the annex footprint out
+        of the cutaway blend only; exterior and threshold alphas unchanged. */
+     g.beginPath();
+     g.rect(x,y,art.width,art.height);
+     g.rect(x+1158,y+652,754,504);
+     g.clip('evenodd');
+   }
    g.drawImage(art,x,y);g.restore();
  }
  stats.roofFrames++;

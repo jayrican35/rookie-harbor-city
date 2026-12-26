@@ -22,9 +22,8 @@ function protectedActor(a){
  if(!a)return true;
  const id=String(a.id||''),name=String(a.name||'');
  if(a.storyStation&&/^(ELIAS REED|FERRIS)$/.test(name)&&!a.isPlayer&&!a.police)return false;
- // Maya is civilian intake staff. Her station ID must not force the old
- // block-person fallback used before the connected citizen pack was added.
- if(a.storyStation&&name.toUpperCase()==='MAYA'&&!a.isPlayer&&!a.police)return false;
+ // HB3: Maya is protected station staff (see protectedNames) — the civilian
+ // adapter must not swap her for a generic citizen role.
  return !!(a.isPlayer||a.police||a.npcStyle===0||id==='connected-jay'||
   /^(?:station-npc:|v133-precinct:)/.test(id)||id==='campus-npc:diaz'||
   protectedNames.test(name)||/\b(?:OFCR|OFFICER|POLICE|SGT|SERGEANT|DETECTIVE|CAPTAIN)\b/i.test(name)||

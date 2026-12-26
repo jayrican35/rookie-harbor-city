@@ -1,4 +1,4 @@
-/* ROOKIE V115 — Seamless Precinct Campus, Phase 2 construction preview.
+/* ROOKIE V115 â€” Seamless Precinct Campus, Phase 2 construction preview.
  * Purpose: physically contiguous 1:1 station rooms, grounds and street with
  * one simulation, one camera, and no screen/map swap at entrance thresholds.
  * This is a connected preview; the optional cruiser reuses the original controller.
@@ -13,6 +13,8 @@
   let cruiser=null,story=null,storyDispatch=false;
   const WORLD_ID='harbor-main', AREA_ID='precinct-campus-v115';
   const MIN_X=-3100, MIN_Y=0, W=9656,HGT=4680, TILE=32, CHUNK=512;
+  const island=window.ROOKIE_ISLAND;
+  const cameraBounds=island?.bounds||{left:MIN_X,top:MIN_Y,right:W,bottom:HGT};
   // A single authored city graph, derived from the original district MAPS.
   // East/west main-street edges share the same world y=1784. Nothing swaps
   // MAPS or game-state on crossing a neighborhood boundary.
@@ -348,7 +350,7 @@
       removed.push(old);solids.push({...old,x:old.x+dx});
     };
     moveShop('CORNER MARKET',375);
-    moveShop('GARDEN CAFÉ',930);
+    moveShop('GARDEN CAFÃ‰',930);
     for(const [path,x,w,h,label] of [
       ['southbay-addon/seafood_shop.webp',102,151,153,'BAYVIEW SEAFOOD'],
       ['southbay-addon/marina_office.webp',1050,112,99,'HARBOR SUPPLY']
@@ -394,7 +396,7 @@
       prop('planter',x,y,70,25,60,18);
     for(const [x,y] of [[239,1656],[485,1597],[810,1599],[1110,1668],[570,1939],[830,1939]])
       prop('lamp',x,y,22,84,10,8,{banner:x===570||x===830});
-    // Café tables and shop displays use separate ground-level footprints.
+    // CafÃ© tables and shop displays use separate ground-level footprints.
     prop('midtown/cafe_patio_set.webp',988,1736,85,78,67,27);
     prop('southbay-addon/cafe_patio_two_chairs.webp',1061,1833,83,77,62,23);
     prop('marina-integration/chalkboard.png',1143,1602,19,28,15,10);
@@ -505,7 +507,7 @@
   const breakRoomTable=[{x:1684,y:112,w:112,h:55},{x:1722,y:91,w:36,h:21},{x:1722,y:167,w:36,h:30}];
   const furniture=ST.furn.filter(f=>f.solid)
     .flatMap(f=>isBreakRoomTable(f)?breakRoomTable:[f]).map(f=>rect(f,STX,STY));
-  const collision=walls.concat(furniture,[{x:STX+1780,y:STY+64,w:106,h:30},{x:STX+1600,y:STY+64,w:30,h:26},{x:STX+1690,y:STY+330,w:132,h:52},{x:STX+1785,y:STY+420,w:90,h:34}]);
+  const collision=walls.concat(furniture,[{x:STX+1780,y:STY+64,w:106,h:30},{x:STX+1600,y:STY+64,w:30,h:26},{x:STX+1690,y:STY+330,w:132,h:52},{x:STX+1785,y:STY+420,w:90,h:34}, /* POLISH 3 room-edge fixes: same 12 rects as the bundle extras (see bundle comment) */ {x:STX+1875,y:STY+786,w:35,h:83},{x:STX+1691,y:STY+648,w:219,h:76.4},{x:STX+772,y:STY+320,w:166,h:89.5},{x:STX+13,y:STY+320,w:121.4,h:240},{x:STX+205,y:STY+308,w:345,h:93.2},{x:STX+28,y:STY+74,w:76,h:28.5},{x:STX+114,y:STY+74,w:76,h:28.5},{x:STX+200,y:STY+74,w:76,h:28.5},{x:STX+285,y:STY+74,w:95,h:39.2},{x:STX+1164,y:STY+12,w:384,h:83.3},{x:STX+748,y:STY+12,w:424,h:59.3},{x:STX+614,y:STY+655,w:12,h:64}, /* POLISH 4 two-spot room-edge corrections: same 2 rects as the bundle extras (see bundle comment) */ {x:STX+598,y:STY+655,w:16,h:64},{x:STX+1537,y:STY+648,w:154,h:76.4}]);
   const precinctFrontageSolids=()=>window.ROOKIE_V134_PRECINCT?.frontageSolids?.()||[];
   function drawBreakRoomTable(g){
     const [table,...chairs]=breakRoomTable;
@@ -573,7 +575,7 @@
     .map(s=>({id:'station:'+s.id,areaId:'station',x:STX+s.x,y:STY+s.y,label:s.label}));
   worldSpots.push({id:'campus:front',areaId:'precinct-campus',x:FRONT.x,y:FRONT.y+54,label:'Precinct 9 front entrance'},
     {id:'campus:garage',areaId:'precinct-campus',x:GARAGE.x,y:GARAGE.y+60,label:'Precinct garage door'},
-    {id:'campus:road',areaId:'precinct-campus',x:948,y:1738,label:'Harbor Avenue — connects through city districts'});
+    {id:'campus:road',areaId:'precinct-campus',x:948,y:1738,label:'Harbor Avenue â€” connects through city districts'});
   const npcActors=ST.npcs.map((n,i)=>({...n,id:'station-npc:'+i,source:n,storyStation:true,x:n.x+STX,y:n.y+STY}));
   npcActors.push({id:'campus-npc:diaz',name:'OFCR. DIAZ',color:'#44557a',hat:true,x:PLX+960,y:PLY+640});
   for(const d of districtEntries){
@@ -645,7 +647,11 @@
     const vehicleHit=vehicle&&indexedSolidHit(vehicleSolidIndex,x,y,r);
     if(vehicleHit){onHit?.('native-vehicle-solid','connected district vehicle solids',vehicleHit);return true;}
     if(!ignoreCruiser&&cruiser?.blocksWalker(x,y,r)){onHit?.('parked-unit-9','precinct cruiser');return true;}
-    if(x<MIN_X+r||y<MIN_Y+r||x>W-r||y>HGT-r){
+    if(island){
+      if(island.openOcean(x,y,r)){onHit?.('water','island tide line');return true;}
+      const shoreProp=island.solidAt(x,y,r,circleHitsRect);
+      if(shoreProp){onHit?.('shore-solid','island prop footprint',shoreProp);return true;}
+    }else if(x<MIN_X+r||y<MIN_Y+r||x>W-r||y>HGT-r){
       onHit?.('world-boundary','connected world limits',{x:MIN_X,y:MIN_Y,w:W-MIN_X,h:HGT-MIN_Y});return true;
     }
     const greenwayHit=midtownArt?.greenwayHit(x,y,r,circleHitsRect);
@@ -686,6 +692,8 @@
   }
   function tireSurfaceAt(x,y){
     if(roadPavement().all.some(r=>insideRect(x,y,r)))return 'asphalt';
+    const shore=island?.surface(x,y);
+    if(shore)return shore;
     const point={x,y};
     const campusArt=window.ROOKIE_V133_PRECINCT?.geometry;
     if(campusArt&&[campusArt.approvedApron,campusArt.approvedDrive,campusArt.approvedParking].some(r=>insideRect(x,y,r)))return 'asphalt';
@@ -766,16 +774,16 @@
     g.font='600 '+12/campus.zoom+'px monospace';g.textAlign='left';g.textBaseline='top';
     const x=view.x+12/campus.zoom,y=view.y+view.h*(car?.driving ? .27 : .41);
     const lines=['F8  Collision debug','Green pavement | Red solids | Yellow vehicles','Blue OBB | Violet sprite bounds',
-      'Response: '+(car?.impactState||'controller')+' · '+(collider?.id||((pulse&&pulse.a+' / '+pulse.b)||'no contact'))];
+      'Response: '+(car?.impactState||'controller')+' Â· '+(collider?.id||((pulse&&pulse.a+' / '+pulse.b)||'no contact'))];
     if(car?.driving){
       const number=(n,places=0)=>(Number.isFinite(n)?n:0).toFixed(places);
       const deg=n=>number(n*180/Math.PI,1);
       const speed=Math.hypot(car.driveVelocityX||0,car.driveVelocityY||0);
       lines.push('Gold heading | Mint movement',
         'V '+number(speed)+' px/s  Long '+number(car.longitudinalSpeed)+'  Lat '+number(car.lateralSpeed),
-        'Heading '+deg(car.angle)+'°  Slip '+deg(car.slipAngle)+'°',
-        'Steer '+deg(car.steeringAngle)+'°  Yaw '+deg(car.yawRate)+'°/s  Grip '+number(car.lateralGrip,1),
-        'Surface '+tireSurfaceAt(car.x,car.y)+'  Tire ×'+number(car.tireGrip,2));
+        'Heading '+deg(car.angle)+'Â°  Slip '+deg(car.slipAngle)+'Â°',
+        'Steer '+deg(car.steeringAngle)+'Â°  Yaw '+deg(car.yawRate)+'Â°/s  Grip '+number(car.lateralGrip,1),
+        'Surface '+tireSurfaceAt(car.x,car.y)+'  Tire Ã—'+number(car.tireGrip,2));
       const powertrain=car.powertrain;
       if(powertrain)lines.push('RPM '+number(powertrain.rpm)+'  Gear '+powertrain.gear+'  Load '+number(powertrain.load,2));
       const d=car.condition;
@@ -783,7 +791,7 @@
         const h=d.components;
         lines.push('Condition '+d.overall+'%  Engine '+h.engine+'  Gearbox '+h.transmission+'  Brakes '+h.brakes,
           'Steer '+h.steering+'  Susp '+h.suspension+'  Tires '+h.leftTire+'/'+h.rightTire,
-          'Lights '+h.headlights+'/'+h.tailLights+'  Torque ×'+number(d.torque,2)+'  Grip ×'+number(d.grip,2));
+          'Lights '+h.headlights+'/'+h.tailLights+'  Torque Ã—'+number(d.torque,2)+'  Grip Ã—'+number(d.grip,2));
       }
       if(impact)lines.push('Impact '+number(impact.closing)+'  Impulse '+number(impact.impulse)+'  '+(impact.damage?.zone||'no damage'),
         'Contact '+number(impact.x)+','+number(impact.y)+'  Relative '+number(impact.relative?.x)+','+number(impact.relative?.y));
@@ -804,7 +812,8 @@
     const raw=(!district?[...collision,...precinctFrontageSolids()]:districtSolids).filter(b=>
       (district&&!window.ROOKIE_V116_MARINA?.ownsSolid?.(b))||!district).filter(b=>circleHitsRect(x,y,r,b));
     return {x,y,district:district?.id||null,
-      bounds:x<MIN_X+r||y<MIN_Y+r||x>W-r||y>HGT-r,
+      bounds:island?island.openOcean(x,y,r):x<MIN_X+r||y<MIN_Y+r||x>W-r||y>HGT-r,
+      shoreSolid:island?.solidAt(x,y,r,circleHitsRect)||null,
       solidHits:raw.slice(0,12).map(b=>({x:b.x,y:b.y,w:b.w,h:b.h,id:b.id||'precinct'})),
       vehicleHits:vehicleOnlySolids.filter(b=>circleHitsRect(x,y,r,b)).map(b=>({...b})),
       marina:!!window.ROOKIE_V116_MARINA?.blocksProp(x,y,r),
@@ -819,11 +828,11 @@
   const ambientRoutes=[],ambientSpeech={
     westfield:'Lovely morning in Westfield. Even the sprinklers are minding their business.',
     residential:'Heading home. My couch asked for me personally.',
-    midtown:'I came to Midtown for milk. Somehow I’m taking sides in a café feud.',
-    downtown:'Crosswalk’s clear. For once the traffic behaved like it read the instructions.',
-    eastside:'Eastside’s lovely today. Even that noisy forklift is using its inside voice.',
-    industrial:'The delivery is just around the corner. It’s been around that corner since Tuesday.',
-    northgate:'It’s peaceful up here. The trees are doing a lot of work for the people.',
+    midtown:'I came to Midtown for milk. Somehow Iâ€™m taking sides in a cafÃ© feud.',
+    downtown:'Crosswalkâ€™s clear. For once the traffic behaved like it read the instructions.',
+    eastside:'Eastsideâ€™s lovely today. Even that noisy forklift is using its inside voice.',
+    industrial:'The delivery is just around the corner. Itâ€™s been around that corner since Tuesday.',
+    northgate:'Itâ€™s peaceful up here. The trees are doing a lot of work for the people.',
     southbay:'The waterfront looks great. The gulls are accepting compliments and unattended fries.'
   };
   // First comic presentation pilot: one civilian, existing art/routine and remark.
@@ -848,7 +857,7 @@
     if(!bayviewPlaza)return;
     for(const [index,start,end,style,text] of [
       [0,270,415,2,'I always stop at the market on my way home.'],
-      [1,868,1005,3,'The café has a good spot in the shade.']
+      [1,868,1005,3,'The cafÃ© has a good spot in the shade.']
     ]){
       const x=bayviewPlaza.x+start,x2=bayviewPlaza.x+end,y=bayviewPlaza.y+1620;
       if(!safeStreetSegment(x,y,x2,y))continue;
@@ -1080,11 +1089,11 @@
   const modal=document.createElement('section');modal.id='v115Campus';modal.hidden=true;
   modal.setAttribute('aria-label','V115 seamless precinct and grounds development preview');
   modal.innerHTML=`<canvas id="v115CampusCanvas" aria-label="Continuous 1:1 Precinct 9 interior, grounds and streets"></canvas>
-    <header class="v115-campus-header"><div class="v115-campus-brand">HARBOR CITY <span>CONNECTED STREETS · V115 ROAD PASS</span></div>
+    <header class="v115-campus-header"><div class="v115-campus-brand">HARBOR CITY <span>CONNECTED STREETS Â· V115 ROAD PASS</span></div>
     <button type="button" id="v115CampusExit">Return to game</button></header>
     <div class="v115-campus-hud"><strong id="v115CampusRegion">Precinct Grounds</strong>
-    <small id="v115CampusCoords">Single continuous world · no loading screens</small></div>
-    <div class="v115-campus-tools"><button id="v115CampusZoomOut" aria-label="Zoom out">−</button>
+    <small id="v115CampusCoords">Single continuous world Â· no loading screens</small></div>
+    <div class="v115-campus-tools"><button id="v115CampusZoomOut" aria-label="Zoom out">âˆ’</button>
       <button id="v115CampusOverview" aria-label="Toggle full campus overview">ALL</button>
       <button id="v115CampusZoomIn" aria-label="Zoom in">+</button></div>
     <div class="v115-campus-note" id="v115CampusNote">Continuous roads now share one topology with the city map. Unit 9 is parked at Precinct 9. Approach it and choose Drive.</div>
@@ -1092,7 +1101,7 @@
       <div id="v125CampusBase" aria-hidden="true"><div id="v115CampusKnob"></div></div></div>
     <button id="v125CampusSprint" type="button" aria-label="Hold to run">RUN</button>
     <button id="v115CampusInteract" class="v115-campus-interact" type="button">Action</button>
-    <footer class="v115-campus-footer">Continuous city streets · joystick / WASD · all districts one canvas · Unit 9 parking saved per player</footer>`;
+    <footer class="v115-campus-footer">Continuous city streets Â· joystick / WASD Â· all districts one canvas Â· Unit 9 parking saved per player</footer>`;
   document.body.appendChild(modal);
   cruiser=H.connectedCruiser?.install({campus,modal,blocked,trackCollision:()=>drivingQA||drivingOverlay,recordDriveContact,surfaceAt,tireSurfaceAt,districtName:(x,y)=>districtAt(x,y)?.id||AREA_ID,actors:()=>npcActors.concat(window.ROOKIE_V133_PRECINCT?.actors?.(performance.now()).filter(a=>!story?.duplicate(a))||[]),clearInput,
     roadContact:(x,y)=>{const surface=tireSurfaceAt(x,y);return surface==='asphalt'||surface==='concrete';}});
@@ -1214,9 +1223,9 @@
     return {x:campus.camX+tw/campus.zoom/2,y:campus.camY+th/campus.zoom/2,zoom:campus.zoom,width:tw,height:th,follow:campus.follow,autoZoom:campus.autoZoom};
   }
   function frameCamera(x,y,zoom){
-    const w=tw/zoom,h=th/zoom;
-    return {x:w>=W-MIN_X?(MIN_X+W)/2:clamp(x,MIN_X+w/2,W-w/2),
-      y:h>=HGT-MIN_Y?(MIN_Y+HGT)/2:clamp(y,MIN_Y+h/2,HGT-h/2),zoom,width:tw,height:th};
+    const w=tw/zoom,h=th/zoom,{left,top,right,bottom}=cameraBounds;
+    return {x:w>=right-left?(left+right)/2:clamp(x,left+w/2,right-w/2),
+      y:h>=bottom-top?(top+bottom)/2:clamp(y,top+h/2,bottom-h/2),zoom,width:tw,height:th};
   }
   function restoreCamera(s){
     campus.zoom=s.zoom;campus.follow=s.follow;campus.autoZoom=s.autoZoom;
@@ -1280,8 +1289,8 @@
       const wantedX=(shot?shot.x:campus.x+cameraLeadX)-zw/2,wantedY=(shot?shot.y:campus.y+cameraLeadY)-zh/2;
       campus.camX+=(wantedX-campus.camX)*ease;campus.camY+=(wantedY-campus.camY)*ease;
     }else cameraLeadX=cameraLeadY=0;
-    campus.camX=zw>=W-MIN_X?MIN_X+(W-MIN_X-zw)/2:clamp(campus.camX,MIN_X,W-zw);
-    campus.camY=zh>=HGT-MIN_Y?MIN_Y+(HGT-MIN_Y-zh)/2:clamp(campus.camY,MIN_Y,HGT-zh);
+    const frame=frameCamera(campus.camX+zw/2,campus.camY+zh/2,campus.zoom);
+    campus.camX=frame.x-zw/2;campus.camY=frame.y-zh/2;
   }
   function direction(){
     let dx=0,dy=0;
@@ -1526,7 +1535,7 @@
     g.fillStyle='#233e50';g.fillRect(4421,3711,133,43);
     g.fillStyle='#f7edc7';g.textAlign='center';
     g.font='800 21px Barlow Condensed, sans-serif';g.fillText('MARINA',4487,3730);
-    g.font='800 15px Barlow Condensed, sans-serif';g.fillText('ON FOOT  →',4487,3747);
+    g.font='800 15px Barlow Condensed, sans-serif';g.fillText('ON FOOT  â†’',4487,3747);
     g.restore();
   }
   function drawCrossing(c){
@@ -1801,7 +1810,7 @@
     }
     if(!window.ROOKIE_V140_APPROVED_CAMPUS_ACTIVE){
       g.fillStyle='rgba(21,36,55,.58)';g.fillRect(580,1448,345,32);
-      g.fillStyle='#fff4c2';g.font='bold 21px Barlow Condensed,sans-serif';g.fillText('PRECINCT 9 · COMMUNITY WALK',591,1470);
+      g.fillStyle='#fff4c2';g.font='bold 21px Barlow Condensed,sans-serif';g.fillText('PRECINCT 9 Â· COMMUNITY WALK',591,1470);
     }
   }
   function roofAlpha(){
@@ -1978,6 +1987,7 @@
       for(const prop of window.ROOKIE_V127_CITY.depthProps(view,districtEntries))
         entries.push({y:prop.depthY,cityProp:prop});
     }
+    for(const prop of island?.depth(view,campus.zoom)||[])entries.push({y:prop.y,islandProp:prop});
     // Precinct 9 belongs to the SAME feet-Y queue as Jay, officers and
     // scene props. It previously rendered AFTER every actor, covering Jay
     // even when he stood on the public sidewalk south of the main wall.
@@ -1991,24 +2001,55 @@
     if(opening)for(const item of opening.entries())entries.push({y:item.y,openingItem:item});
     else if(!cruiser?.active())entries.push({y:campus.y,player:true});
     entries.sort((a,b)=>a.y-b.y);
-    for(const entry of entries){
-      if(entry.openingItem){entry.openingItem.draw(g);continue;}
+    // Phase 6c overview LOD: at the whole-island overview (the same
+    // engagement condition as the ground cache above), static city
+    // furnishing is pre-rendered once into a world-space canvas and
+    // blitted; actors, vehicles, buildings and other live entries keep
+    // the normal sorted draw. Animated props (industrial beacons/steam,
+    // V127 waving flags) and entries bound to live state stay live.
+    function overviewStaticEntry(e){
+      if(e.foundryProp||e.downtownProp||e.westfieldProp||e.mapleProp||e.midtownProp||e.communityProp)return true;
+      if(e.industrialProp)return !e.industrialProp.emit&&!e.industrialProp.steam;
+      if(e.cityProp)return e.parkObject?!e.parkObject.animation:true;
+      return false;
+    }
+    const lodActive=!!island&&!opening&&!campus.follow&&campus.zoom<.095&&!H.academy?.active()&&!H.outbreak?.active();
+    let lodStatic=null;
+    if(lodActive){
+      let staticCount=0;
+      for(const entry of entries)if(overviewStaticEntry(entry))staticCount++;
+      const B=island.bounds,key=[view.x|0,view.y|0,campus.zoom,phaseOfDay(),staticCount].join(':');
+      const warm=overviewStaticCache.born&&t-overviewStaticCache.born<2500&&t-overviewStaticCache.at>=600;
+      if(overviewStaticCache.key!==key||warm){
+        if(overviewStaticCache.key!==key)overviewStaticCache.born=t;
+        const c=overviewStaticCache.canvas||(overviewStaticCache.canvas=document.createElement('canvas'));
+        c.width=1800;c.height=Math.round(1800*(B.bottom-B.top)/(B.right-B.left));
+        const p=c.getContext('2d'),s=c.width/(B.right-B.left);
+        p.setTransform(s,0,0,s,-B.left*s,-B.top*s);
+        for(const entry of entries)if(overviewStaticEntry(entry))drawEntry(p,entry);
+        overviewStaticCache.key=key;overviewStaticCache.at=t;
+      }
+      lodStatic=overviewStaticCache.canvas;
+    }
+    function drawEntry(g,entry){
+      if(entry.openingItem){entry.openingItem.draw(g);return;}
+      if(entry.islandProp){island.prop(g,entry.islandProp);return;}
       if(entry.interiorWall){
         bridge.drawInteriorWall(g,entry.interiorWall,{room:ST.rooms.find(r=>r.label===interiorRoom(campus.x,campus.y)),
-          player:{x:campus.x-STX,y:campus.y-STY},roofAlpha:roofAlpha()});continue;
+          player:{x:campus.x-STX,y:campus.y-STY},roofAlpha:roofAlpha()});return;
       }
-      if(entry.breakRoomTable){drawBreakRoomTable(g);continue;}
+      if(entry.breakRoomTable){drawBreakRoomTable(g);return;}
       if(entry.stationFurniture){
         g.save();g.translate(STX,STY);
         withOriginalContext(g,()=>{if(!bridge.furniture(g,entry.stationFurniture))drawFurn(entry.stationFurniture);});
-        g.restore();continue;
+        g.restore();return;
       }
-      if(entry.foundryProp){foundryArt.paintProp(g,entry.foundryProp);continue;}
-      if(entry.downtownProp){downtownArt.paintProp(g,entry.downtownProp);continue;}
-      if(entry.westfieldProp){westfieldArt.paint(g,entry.westfieldProp);continue;}
-      if(entry.mapleProp){mapleArt.paint(g,entry.mapleProp);continue;}
-      if(entry.midtownProp){midtownArt.paintProp(g,entry.midtownProp);continue;}
-      if(entry.industrialProp){industrialArt.paintProp(g,entry.industrialProp,t);continue;}
+      if(entry.foundryProp){foundryArt.paintProp(g,entry.foundryProp);return;}
+      if(entry.downtownProp){downtownArt.paintProp(g,entry.downtownProp);return;}
+      if(entry.westfieldProp){westfieldArt.paint(g,entry.westfieldProp);return;}
+      if(entry.mapleProp){mapleArt.paint(g,entry.mapleProp);return;}
+      if(entry.midtownProp){midtownArt.paintProp(g,entry.midtownProp);return;}
+      if(entry.industrialProp){industrialArt.paintProp(g,entry.industrialProp,t);return;}
       if(entry.nativeProp){
         const p=entry.nativeProp,x=p.district.x+p.x,y=p.district.y+p.y;
         g.save();g.imageSmoothingEnabled=false;
@@ -2032,15 +2073,15 @@
             if(crest?.complete&&crest.naturalWidth)g.drawImage(crest,bx-7,top+9,14,17);
           }
         }
-        g.restore();continue;
+        g.restore();return;
       }
-      if(entry.stationDecor){withOriginalContext(g,()=>{const prior=state.map;state.map='station';g.save();g.translate(STX,STY);try{drawDecor(entry.stationDecor,t);}finally{g.restore();state.map=prior;}});continue;}
+      if(entry.stationDecor){withOriginalContext(g,()=>{const prior=state.map;state.map='station';g.save();g.translate(STX,STY);try{drawDecor(entry.stationDecor,t);}finally{g.restore();state.map=prior;}});return;}
       if(entry.districtBuilding){
         const {object:o,district:d}=entry.districtBuilding;
         g.save();g.globalAlpha*=story?.roofFor(o)??1;g.translate(d.x,d.y);
         paintedBuilding(o,d.id);
         if(d.id==='midtown')midtownArt?.sign(g,o,d.x,d.y);
-        g.restore();continue;
+        g.restore();return;
       }
       if(entry.parkedVehicle){
         const {object:o,district:d}=entry.parkedVehicle,w=o.w||70,h=o.h||36;
@@ -2051,39 +2092,45 @@
           length:horizontal?w:h,width:horizontal?h:w};
         if(!window.ROOKIE_V135_WALL_KIT?.drawPilotVehicle(g,car)){
           g.fillStyle=o.c||'#587aa1';g.fillRect(d.x+(o.x||0),d.y+(o.y||0),w,h);
-        }continue;
+        }return;
       }
-      if(entry.communityProp){window.ROOKIE_V134_PRECINCT.drawCommunityProp(g,entry.communityProp);continue;}
+      if(entry.communityProp){window.ROOKIE_V134_PRECINCT.drawCommunityProp(g,entry.communityProp);return;}
       if(entry.precinctShell){
-        // Use the EXISTING roof texture, façade cache and camera transform.
+        // Use the EXISTING roof texture, faÃ§ade cache and camera transform.
         // No new sprite renderer, wall copy, NPC pass or animation loop.
         drawStationRoof(entry.precinctShell);
         if(entry.precinctShell!=='break')window.ROOKIE_V134_PRECINCT?.architecture(g,{
           zoom:campus.zoom,view,alpha:roofAlpha(),section:entry.precinctShell},t);
-        continue;
+        return;
       }
-      if(entry.trafficCar){drawStreetTraffic(g,entry.trafficCar);continue;}
-      if(entry.cityProp){window.ROOKIE_V127_CITY.drawDepthProp(g,entry.cityProp,t);continue;}
+      if(entry.trafficCar){drawStreetTraffic(g,entry.trafficCar);return;}
+      if(entry.cityProp){window.ROOKIE_V127_CITY.drawDepthProp(g,entry.cityProp,t);return;}
       if(entry.depthProp){
-        marina.drawDepthProp(g,entry.depthProp,{zoom:campus.zoom,view,player:{x:campus.x,y:campus.y}},t);continue;
+        marina.drawDepthProp(g,entry.depthProp,{zoom:campus.zoom,view,player:{x:campus.x,y:campus.y}},t);return;
       }
-      if(entry.pierPost){marina.drawPierPost(g,entry.pierPost);continue;}
-      if(entry.patrolCruiser){cruiser.draw(g);continue;}
-      if(entry.player){drawOfficer({x:campus.x,y:campus.y,color:'#2b467a'},true,t);continue;}
-      if(entry.furniture){marina.drawInteriorFurniture(g,entry.furniture);continue;}
+      if(entry.pierPost){marina.drawPierPost(g,entry.pierPost);return;}
+      if(entry.patrolCruiser){cruiser.draw(g);return;}
+      if(entry.player){drawOfficer({x:campus.x,y:campus.y,color:'#2b467a'},true,t);return;}
+      if(entry.furniture){marina.drawInteriorFurniture(g,entry.furniture);return;}
       const npc=entry.actor;
-      if(opening&&(['npc_chicken','npc_banana'].includes(npc.id)||/^(Chicken|Banana)$/i.test(npc.name||'')))continue;
-      if(H.campaignScenes?.suppress(npc))continue;
-      if(H.campaignScenes?.drawActor(npc))continue;
-      if(story?.drawActor(npc))continue;
+      if(opening&&(['npc_chicken','npc_banana'].includes(npc.id)||/^(Chicken|Banana)$/i.test(npc.name||'')))return;
+      if(H.campaignScenes?.suppress(npc))return;
+      if(H.campaignScenes?.drawActor(npc))return;
+      if(story?.drawActor(npc))return;
       if(['npc_chicken','npc_banana'].includes(npc.id)){
         const draw=()=>window.ROOKIE_CHICKEN?.draw(g,npc,t)||window.ROOKIE_BANANA?.draw(g,npc,t);
-        if(H.comedyCampaign?.drawActor(g,npc,draw)||!H.comedyCampaign&&draw())continue;
+        if(H.comedyCampaign?.drawActor(g,npc,draw)||!H.comedyCampaign&&draw())return;
       }
-      if(window.ROOKIE_CIVILIANS?.draw(g,npc))continue;
+      if(window.ROOKIE_CIVILIANS?.draw(g,npc))return;
       if(marina&&(npc.npcStyle!==undefined||marina.inMarina(npc.x,npc.y))){if(marina.active())marina.drawNpc(g,npc.npcStyle!==undefined?npc:{...npc,npcStyle:1},t);}
       else if(!window.ROOKIE_V132_PRECINCT?.npc(g,{...npc,showLabel:!opening&&campus.zoom>.54&&!npc.hideName}))drawOfficer(npc,false,t);
     }
+    if(lodActive&&lodStatic){
+      g.save();g.imageSmoothingEnabled=true;
+      g.drawImage(lodStatic,island.bounds.left,island.bounds.top,island.bounds.right-island.bounds.left,island.bounds.bottom-island.bounds.top);
+      g.restore();
+      for(const entry of entries)if(!overviewStaticEntry(entry))drawEntry(g,entry);
+    }else for(const entry of entries)drawEntry(g,entry);
     if(opening)return;
     campus.near=null;let best=58;
     for(const sp of worldSpots){
@@ -2115,6 +2162,8 @@
     const clue=H.livingWorld?.houseAction();
     action.textContent=clue||(leaving?'Leave':'Action');action.disabled=!leaving&&!clue;
   }
+  const islandGroundCache={canvas:island?document.createElement('canvas'):null,key:'',at:0};
+  const overviewStaticCache={canvas:null,key:'',at:0,born:0};
   function paint(t,dt){
     const paintStart=typeof performance!=='undefined'?performance.now():null;
     const indoor=cityInteriors?.current(),opening=H.campaignScenes?.opening();
@@ -2129,10 +2178,21 @@
     // Visual presentation hooks are optional and must never change gameplay.
     // They receive a read-only view rectangle and the drawing context only.
     const art=window.ROOKIE_V115_SHOWCASE;
+    const pilot=window.ROOKIE_V115_PRECINCT_PILOT,precinctVisual=window.ROOKIE_V130_PRECINCT;
+    const marina=window.ROOKIE_V116_MARINA,cinematic=window.ROOKIE_V118_CINEMATIC;
+    const timeOfDay=phaseOfDay();
     const view={x:campus.camX,y:campus.camY,w:viewW,h:viewH};
+    const overview=!!island&&!opening&&!campus.follow&&campus.zoom<.095;
+    const cacheKey=overview?[cv.width,cv.height,view.x,view.y,campus.zoom,phaseOfDay()].join(':'):'';
+    const cached=cacheKey&&islandGroundCache.key===cacheKey&&t-islandGroundCache.at<1800;
+    if(cached){
+      islandGroundCache.at=t;
+      g.drawImage(islandGroundCache.canvas,view.x,view.y,view.w,view.h);
+    }else{
     if(view.x<STX+ST.w&&view.x+view.w>STX&&view.y<STY+ST.h&&view.y+view.h>STY)
       window.ROOKIE_V135_WALL_KIT?.prepareInteriorWalls?.();
     window.ROOKIE_V135_WALL_KIT?.preparePerspectivePilot?.(view);
+    island?.draw(g,view,t/1000,campus.zoom);
     drawCampusGround();
     // V133 owns the approved north-campus surface. Clip the historical
     // terrain painters at its boundary instead of repainting their old lots
@@ -2143,7 +2203,6 @@
       g.rect(310,1110,2400,611);g.clip('evenodd');
     }
     if(art)art.ground(g,{zoom:campus.zoom,view},t);
-    const pilot=window.ROOKIE_V115_PRECINCT_PILOT;
     if(pilot)pilot.ground(g,{zoom:campus.zoom,view},t);
     const reference=window.ROOKIE_V115_REFERENCE;
     const premium=window.ROOKIE_V115_PREMIUM;
@@ -2160,7 +2219,6 @@
     drawLinkedDistricts(t);
     // Precinct 9 art sits over existing station/parking pavement only.
     // The adapter cannot move roads or change original district rendering.
-    const precinctVisual=window.ROOKIE_V130_PRECINCT;
     if(precinctVisual&&!window.ROOKIE_V140_APPROVED_CAMPUS_ACTIVE)precinctVisual.ground(g,{zoom:campus.zoom,view},t);
     if(reference)reference.gameOverlay(g,{zoom:campus.zoom,view,districts:districtEntries},t);
     if(premium)premium.overlay(g,{zoom:campus.zoom,view,districts:districtEntries},t);
@@ -2186,6 +2244,7 @@
     expansion?.drawDetails(g,view,roadKit);
     downtownArt?.streetDetails(g,view,roadKit,campus.zoom);
     window.ROOKIE_V127_CITY?.midtownStreetFinish?.(g,connectedMidtown,view,pavement.edge);
+    if(island&&(view.x<MIN_X||view.y<MIN_Y||view.x+view.w>W))island.routes(g,view,campus.zoom);
     drawBayviewPlaza(view);
     // Actual reference-guided plaza details, after existing civic pavement.
     window.ROOKIE_V134_PRECINCT?.ground(g,{zoom:campus.zoom,view},t);
@@ -2196,17 +2255,22 @@
     mapleArt?.paintShadows(g,view);
     westfieldArt?.shadows(g,view);
     drawOutdoorDecor();
-    const marina=window.ROOKIE_V116_MARINA;
     if(marina)marina.background(g,{zoom:campus.zoom,view},t);
     drawMarinaWayfinding();
     // V118 optional camera-culled light/shadow pass; no gameplay state changes.
-    const cinematic=window.ROOKIE_V118_CINEMATIC;
     if(cinematic)cinematic.ground(g,{zoom:campus.zoom,view},t);
     if(pilot&&!window.ROOKIE_V140_APPROVED_CAMPUS_ACTIVE)pilot.props(g,{zoom:campus.zoom,view},t);
     drawStation(); // Original lobby, furnished rooms, walls and thresholds.
     // Draw walkable stone forecourt AFTER legacy station apron paint, BEFORE
     // the original depth-sorted player/NPC draw; don't paint over character art.
     window.ROOKIE_V134_PRECINCT?.forecourt(g,{zoom:campus.zoom,view},t);
+    if(cacheKey){
+      const c=islandGroundCache.canvas;
+      c.width=cv.width;c.height=cv.height;c.getContext('2d').drawImage(cv,0,0);
+      islandGroundCache.key=cacheKey;islandGroundCache.at=t;
+    }
+    }
+    island?.propsOverview(g,view,campus.zoom);
     // V138: the ORIGINAL roof and architecturally cached facade now join
     // the one feet-depth queue above. Jay in front of Precinct 9 no longer
     // disappears behind the wall. Interior actors remain behind the facade
@@ -2214,7 +2278,6 @@
     // Native clue props use their original coordinates and handlers.
     if(nearViewport(STX+1558,STY+12,366,624))withOriginalContext(g,()=>{const prior=state.map;state.map='station';g.save();g.translate(STX,STY);try{if(H.caper?.active()){if(!paintBreakRoomAppliance('fridge'))drawBreakRoomProp('fridge');if(!paintBreakRoomAppliance('coffee'))drawDecor({t:'caperCoffee',x:1608,y:82},t);}drawFurn({x:1690,y:330,w:132,h:52,type:'table'});drawFurn({x:1785,y:420,w:90,h:34,type:'sofa'});}finally{g.restore();state.map=prior;}});
     cruiser?.bayMark(g);
-    const timeOfDay=phaseOfDay();
     if(!opening)story?.ground(g,timeOfDay);
     if(!opening&&!cruiser?.active())cityInteriors?.marker(g,campus.x,campus.y,campus.zoom);
     if(H.caper?.active())withOriginalContext(g,()=>{const prior=state.map;state.map='station';g.save();g.translate(STX,STY);try{for(const d of ST.decors)if(d.t==='caperTrash')drawBreakRoomProp('trash');else if(d.t.startsWith('caper'))drawDecor(d.t==='caperBreakSign'?{...d,x:1708}:d,t);}finally{g.restore();state.map=prior;}});
@@ -2247,6 +2310,7 @@
     if(!window.ROOKIE_V134_PRECINCT)
       window.ROOKIE_V133_PRECINCT?.facade(g,{zoom:campus.zoom,view,alpha:roofAlpha()},t);
     if(marina)marina.foreground(g,{zoom:campus.zoom,view,player:{x:campus.x,y:campus.y}},t);
+    island?.finish(g,view,t/1000,campus.zoom,timeOfDay);
     if(cinematic)cinematic.atmosphere(g,{zoom:campus.zoom,view},t);
     if(pilot&&!window.ROOKIE_V140_APPROVED_CAMPUS_ACTIVE)pilot.animated(g,{zoom:campus.zoom,view},t);
     if(art)art.atmosphere(g,{zoom:campus.zoom,view},t);
@@ -2261,9 +2325,9 @@
     const region=interiorRoom(campus.x,campus.y);
     const district=districtAt(campus.x,campus.y);
     const home=story?.roomData();
-    const desc=home?.home?'WESTFIELD · '+home.label:region ? 'PRECINCT 9 · '+region : district ? district.map.name : campus.y>1640?'HARBOR CITY · CONNECTED AVENUES':'PRECINCT 9 · GROUNDS';
+    const desc=home?.home?'WESTFIELD Â· '+home.label:region ? 'PRECINCT 9 Â· '+region : district ? district.map.name : campus.y>1640?'HARBOR CITY Â· CONNECTED AVENUES':'PRECINCT 9 Â· GROUNDS';
     modal.querySelector('#v115CampusRegion').textContent=desc;
-    modal.querySelector('#v115CampusCoords').textContent='World '+Math.round(campus.x)+', '+Math.round(campus.y)+'  · '+idOf(campus.x,campus.y)+'  · '+Math.round(campus.zoom*100)+'%';
+    modal.querySelector('#v115CampusCoords').textContent='World '+Math.round(campus.x)+', '+Math.round(campus.y)+'  Â· '+idOf(campus.x,campus.y)+'  Â· '+Math.round(campus.zoom*100)+'%';
     if(window.ROOKIE_V116_HUD)window.ROOKIE_V116_HUD.paint({x:campus.x,y:campus.y,heading:cruiser?.active()?cruiser.physicsBody().angle:null,roads:roadPavement().all,room:home?.home?home.label:null},t);
     const act=modal.querySelector('#v115CampusInteract');
     const near=campus.near,actor=near&&(near.ambientActor||marina?.actors?.some(a=>a.id===near.id));
@@ -2329,9 +2393,9 @@
   modal.querySelector('#v115CampusZoomOut').addEventListener('click',()=>pickZoom(campus.zoom/1.3));
   modal.querySelector('#v115CampusZoomIn').addEventListener('click',()=>pickZoom(campus.zoom*1.3));
   modal.querySelector('#v115CampusOverview').addEventListener('click',()=>{
-    const fit=Math.min(tw/(W-MIN_X),th/(HGT-MIN_Y))*.96;
-    if(campus.zoom<.09){pickZoom(1.15);campus.follow=true;campus.autoZoom=true;}
-    else {pickZoom(Math.min(tw/(W-MIN_X),th/(HGT-MIN_Y))*.96);campus.follow=false;campus.camX=(MIN_X+W-tw/campus.zoom)/2;campus.camY=(HGT-th/campus.zoom)/2;}
+    const {left,top,right,bottom}=cameraBounds,fit=Math.min(tw/(right-left),th/(bottom-top))*.98;
+    if(campus.zoom<.09&&campus.zoom<=Math.max(.024,fit)+.003){pickZoom(1.15);campus.follow=true;campus.autoZoom=true;}
+    else {pickZoom(fit);campus.follow=false;campus.camX=(left+right-tw/campus.zoom)/2;campus.camY=(top+bottom-th/campus.zoom)/2;}
   });
   modal.querySelector('#v115CampusInteract').addEventListener('click',()=>{
     const comic=window.ROOKIE_COMIC;
@@ -2525,6 +2589,9 @@
     districtAt:(x,y)=>districtAt(x,y)?.id||'precinct-campus',
     travelStory:(map,x,y)=>story?.travel(map,x,y)||false,
     legacyLocation:(map,x,y)=>story?.locate(map,x,y)||null,
+    islandAtlas:stage=>island?.worldMap(stage,roadPavement().all,H.worldV115.areas()),
+    cruiserPosition:()=>cruiser?.position(),
+    cruiserPosition:()=>cruiser?.position(),
     storyRoom:()=>cityInteriors?.current()?.room.id||story?.room()||null,
     comedyQA:()=>drivingQA?H.comedyCampaign?.qa():null,
     stageComedyQA:id=>drivingQA&&H.comedyCampaign?.stageAdventure(id),
@@ -2638,7 +2705,7 @@
     introAmbience:()=>H.campaignScenes?.opening()?.ambience?.(),
     pursuit:()=>H.pursuit?.music(),context:()=>AC,unlock:ensureAudio,gain:avSfxGain,player:()=>campus,traffic:()=>streetTraffic,vehicle:()=>cruiser?.audioState(),
     allowed:()=>campus.open&&!H.profiles.isOpen()&&!H.academy.active()&&!H.outbreak.active(),
-    environment:()=>{const park=window.ROOKIE_V127_CITY?.parkBounds;return{zone:park&&campus.x>=park.x&&campus.x<park.x+park.w&&campus.y>=park.y&&campus.y<park.y+park.h?'forest':campus.y>=3800?'coast':'city',indoors:!!cityInteriors?.current()||!!interiorRoom(campus.x,campus.y)||!!story?.room()||!!window.ROOKIE_V116_MARINA?.interiorAt(campus.x,campus.y),paused:priorOverlay()||!!csActive||!!window.ROOKIE_V116_HUD?.blocked()||!!window.ROOKIE_PARKING_ENCOUNTER?.locked(),dialogue:!!H.speech?.current()};},
+    environment:()=>{const park=window.ROOKIE_V127_CITY?.parkBounds;return{zone:park&&campus.x>=park.x&&campus.x<park.x+park.w&&campus.y>=park.y&&campus.y<park.y+park.h?'forest':campus.y>=3800||island?.nearCoast(campus.x,campus.y)?'coast':'city',indoors:!!cityInteriors?.current()||!!interiorRoom(campus.x,campus.y)||!!story?.room()||!!window.ROOKIE_V116_MARINA?.interiorAt(campus.x,campus.y),paused:priorOverlay()||!!csActive||!!window.ROOKIE_V116_HUD?.blocked()||!!window.ROOKIE_PARKING_ENCOUNTER?.locked(),dialogue:!!H.speech?.current()};},
     surface:()=>{
       const x=campus.x,y=campus.y,marina=window.ROOKIE_V116_MARINA;
       if(marina?.interiorAt(x,y)?.kind==='bait'||marina?.arrivalDecks.some(r=>x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h)||marina?.piers.some(px=>x>=px&&x<px+90&&y>=3800&&y<4100)||x>=2800&&x<4240&&y>=4104&&y<4174||x>=3560&&x<3620&&y>=4174&&y<4294)return 'wood';

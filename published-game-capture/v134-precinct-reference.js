@@ -49,15 +49,23 @@ function bricks(g,x,y,w,h,dim=false){
  px(g,x,y,w,h,main);
  const material=frontageActive()?frontageImage('precinct-navy-brick'):null;
  if(material){
+  /* createPattern returns null while the texture is still decoding —
+     naturalWidth is already non-zero by then, so frontageImage lets it
+     through. Fall through to the vector bricks below instead of
+     crashing the facade build on pattern.setTransform (Phase 3 fix,
+     2026-12-10: intermittent preview boot failure, reload cleared it
+     because the texture was cached by then). */
   const pattern=g.createPattern(material,'repeat');
-  pattern.setTransform(new DOMMatrix().translate(x,y).scale(144/material.width,96/material.height));
-  g.fillStyle=pattern;g.fillRect(x,y,w,h);
-  const shade=g.createLinearGradient(x,y,x,y+h);
-  shade.addColorStop(0,dim?'rgba(8,17,31,.30)':'rgba(8,17,31,.13)');
-  shade.addColorStop(.22,'rgba(10,16,30,0)');
-  shade.addColorStop(1,'rgba(7,15,26,.34)');
-  g.fillStyle=shade;g.fillRect(x,y,w,h);
-  return;
+  if(pattern){
+   pattern.setTransform(new DOMMatrix().translate(x,y).scale(144/material.width,96/material.height));
+   g.fillStyle=pattern;g.fillRect(x,y,w,h);
+   const shade=g.createLinearGradient(x,y,x,y+h);
+   shade.addColorStop(0,dim?'rgba(8,17,31,.30)':'rgba(8,17,31,.13)');
+   shade.addColorStop(.22,'rgba(10,16,30,0)');
+   shade.addColorStop(1,'rgba(7,15,26,.34)');
+   g.fillStyle=shade;g.fillRect(x,y,w,h);
+   return;
+  }
  }
  for(let j=0,yy=y+3;yy<y+h-3;j++,yy+=12){
    px(g,x+2,yy,w-4,2,'rgba(4,17,40,.40)');
@@ -476,7 +484,12 @@ function architecture(g,o){
  }
  if(garageVisible){
    if(!garageFace)garageFace=renderGarage();
-   if(garageFace){g.drawImage(garageFace,GX,GY);M.facadeFrames++;}
+   /* POLISH2 (Taco Batch 3 QA): at the interior cutaway alpha (.04) the legacy
+      garage facade ghosted its oversized PRECINCT GARAGE title and shadow
+      linework across the Motor Pool floor. Taco: stop blending the Garage
+      exterior across the playable floor while inside. The exterior view
+      (alpha .95) and the threshold fade (alpha >= .12) are unchanged. */
+   if(garageFace&&alpha>=.1){g.drawImage(garageFace,GX,GY);M.facadeFrames++;}
  }
  g.restore();
 }

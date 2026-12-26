@@ -729,6 +729,10 @@ button:focus-visible{outline:3px solid var(--gold2);outline-offset:2px;}
 .mapview.dragging{cursor:grabbing;}
 .mapstage{position:relative;width:100%;aspect-ratio:3/2;container-type:inline-size;flex:none;}
 .mapimg{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none;}
+.island-map-active{aspect-ratio:16380/7380;}
+.island-map-active #mapImg,.island-map-active #mapZones{display:none;}
+.island-map-active{aspect-ratio:16380/7380;}
+.island-map-active #mapImg,.island-map-active #mapZones{display:none;}
 .zlabel{
     position:absolute;transform:translate(-50%,-50%);pointer-events:none;white-space:nowrap;
     font-family:"Barlow Condensed",sans-serif;font-weight:700;letter-spacing:.8px;
@@ -884,12 +888,12 @@ footer{margin-top:16px;text-align:center;color:var(--ink2);font-size:12.5px;}
       <div class="who">ON DUTY<b>Jay</b></div>
       <div id="rankLabel">CADET</div>
     </div>
-    <button class="perfbtn" id="btnPerf" type="button" title="Performance score — tap to open the score history" aria-label="Performance score. Activate to open the score history.">
+    <button class="perfbtn" id="btnPerf" type="button" title="Performance score Ã¢â‚¬â€ tap to open the score history" aria-label="Performance score. Activate to open the score history.">
       <span class="perf-label">PERFORMANCE<small id="perfShift">SHIFT +0</small></span>
       <span id="perfScore">0</span>
     </button>
-    <button class="menubtn" id="btnMenu" type="button" aria-haspopup="dialog" aria-label="Open menu — Tutorial, Replay Intro, Reset, options and Field Guide"><span class="burger" aria-hidden="true">&#9776;</span> MENU</button>
-    <button class="menubtn invbtn" id="btnInv" type="button" aria-haspopup="dialog" aria-label="Open inventory — Objectives, Notebook, Campaign board and Evidence Inventory"><span class="inv-ico" aria-hidden="true">&#9649;</span> INVENTORY</button>
+    <button class="menubtn" id="btnMenu" type="button" aria-haspopup="dialog" aria-label="Open menu Ã¢â‚¬â€ Tutorial, Replay Intro, Reset, options and Field Guide"><span class="burger" aria-hidden="true">&#9776;</span> MENU</button>
+    <button class="menubtn invbtn" id="btnInv" type="button" aria-haspopup="dialog" aria-label="Open inventory Ã¢â‚¬â€ Objectives, Notebook, Campaign board and Evidence Inventory"><span class="inv-ico" aria-hidden="true">&#9649;</span> INVENTORY</button>
     <div class="hbtns">
       <button class="hbtn goldbtn" id="btnMap" type="button">City Map (M)</button>
       <button class="hbtn" id="btnReturnCar" type="button">Return Patrol Car</button>
@@ -1048,9 +1052,9 @@ footer{margin-top:16px;text-align:center;color:var(--ink2);font-size:12.5px;}
           <p><b>Your next task:</b> open Assignments from Menu or Inventory, or visit the precinct assignment board. Track a task to guide the gold marker. The objective banner shows your current lead.</p>
           <p><b>Story:</b> read chapter briefings, review past decisions and choose an outcome when the evidence is complete. The campaign has thirteen chapters. Later encounters include interviews, document review, safe dispatch handoffs and community planning.</p>
           <p><b>Inventory:</b> use equipment and review collected evidence and statements. Take your issued gear from Locker 7. Equip the uniform and badge; carry your car keys and police radio.</p>
-          <p><b>Police Radio:</b> open Inventory → Police Radio. The dashboard’s Police Radio button opens this same screen. At Dana’s traffic stop, choose Run plate HBR-2084 after carrying your radio; no ground marker is needed.</p>
+          <p><b>Police Radio:</b> open Inventory Ã¢â€ â€™ Police Radio. The dashboardÃ¢â‚¬â„¢s Police Radio button opens this same screen.</p>
           <p><b>Driving:</b> unlock Unit 9 with your keys, open the door, enter and start the engine. Phone controls change to LEFT/RIGHT steering, GAS and BRAKE; hold BRAKE to reverse. Stop before EXIT. Keyboard: W/S accelerate and brake, A/D steer, G engine, L lights, K siren, M map.</p>
-          <p><b>Conversations:</b> tap Next, Done or Continue to return to play. The × closes an ordinary conversation without granting unfinished evidence. Movement controls pause while you use a screen or conversation.</p>
+          <p><b>Conversations:</b> tap Next, Done or Continue to return to play. The Ãƒâ€” closes an ordinary conversation without granting unfinished evidence. Movement controls pause while you use a screen or conversation.</p>
           <p><b>Investigate fairly:</b> hear witnesses out and separate verified facts from guesses. Reopening completed tasks does not award extra points. Later choices affect public trust and the ending.</p>
           <p><b>Keep your progress:</b> the game autosaves on this browser. Export a backup from Menu before changing devices. Use Change player to switch family members.</p>
         </div>
@@ -1065,7 +1069,7 @@ footer{margin-top:16px;text-align:center;color:var(--ink2);font-size:12.5px;}
      here, off the game screen. The existing controls (Tutorial, Replay
      Intro, Reset, Sound, Traffic, How to Play, City Map, Return Patrol
      Car) and panels (Audio & Captions, Field Guide) are MOVED into these
-     slots by the menu wiring in the script — same elements, same ids,
+     slots by the menu wiring in the script Ã¢â‚¬â€ same elements, same ids,
      same handlers; only their home changes. -->
 <div class="menu-page" id="menuPage" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
   <div class="menu-inner">
@@ -1094,9 +1098,9 @@ footer{margin-top:16px;text-align:center;color:var(--ink2);font-size:12.5px;}
 </div>
 
 <!-- Full-screen inventory page: the Notebook (findings + witness
-     statements), the Campaign — Cases 002–005 board and the Evidence
+     statements), the Campaign Ã¢â‚¬â€ Cases 002Ã¢â‚¬â€œ005 board and the Evidence
      Inventory live here, off the game screen. The three panels are
-     MOVED into these slots by the inventory wiring in the script —
+     MOVED into these slots by the inventory wiring in the script Ã¢â‚¬â€
      same elements, same ids, same live rendering; only their home
      changes. While the page is open the game is paused via
      overlayOpen(), exactly like the menu page. -->
@@ -1147,25 +1151,25 @@ footer{margin-top:16px;text-align:center;color:var(--ink2);font-size:12.5px;}
 
 <div class="overlay-back" id="tutorialOverlay">
   <div class="overlay-card" role="dialog" aria-modal="true" aria-labelledby="tutTitle">
-    <div class="overlay-head"><h2 id="tutTitle">TUTORIAL — 60-SECOND START</h2><button class="close-x" id="btnTutClose" type="button" aria-label="Close tutorial">&times;</button></div>
-    <p class="overlay-sub">Everything you need. Tap <b>Next</b> in dialogue or press <b>Enter</b> — tap text to reveal it instantly.</p>
+    <div class="overlay-head"><h2 id="tutTitle">TUTORIAL Ã¢â‚¬â€ 60-SECOND START</h2><button class="close-x" id="btnTutClose" type="button" aria-label="Close tutorial">&times;</button></div>
+    <p class="overlay-sub">Everything you need. Tap <b>Next</b> in dialogue or press <b>Enter</b> Ã¢â‚¬â€ tap text to reveal it instantly.</p>
     <div class="tut-step"><div class="tut-num">1</div><div><b>Walk</b><p>WASD / arrow keys on desktop, D-pad on phone. Follow the gold beacon to your objective.</p></div></div>
     <div class="tut-step"><div class="tut-num">2</div><div><b>Interact</b><p>Walk to a gold-ringed label and press <b>E</b> or tap <b>INTERACT</b>. People = talk, objects = search, doors = enter, computers = database, car door = drive. The prompt bar always names what you are near.</p></div></div>
     <div class="tut-step"><div class="tut-num">3</div><div><b>Notebook &amp; Evidence</b><p>Findings, witness statements and collected evidence live on the <b>INVENTORY</b> page &mdash; tap the INVENTORY button in the top bar (the game pauses while it's open). Check them before concluding a case.</p></div></div>
     <div class="tut-step"><div class="tut-num">4</div><div><b>Map</b><p>Press <b>M</b> or tap <b>MAP</b>. Gold dot = Jay, blue = Unit 9, green star = current objective.</p></div></div>
-    <div class="tut-step"><div class="tut-num">5</div><div><b>Drive</b><p>Take the Patrol-Car Keys from your locker, then walk to Unit 9's driver's door (precinct lot) and press E: the vehicle panel opens — unlock, open the door, get in, start the engine. W = gas, S = brake/reverse, A/D = steer, L = lights, K = siren, G = engine, E when stopped = vehicle panel (switch off and step out there). Phone gets its own driving panel. Harbor City now stretches eleven districts — Midtown, Eastside, Northgate, Westfield and Southbay included — so enjoy the longer drives.</p></div></div>
-    <div class="tut-step"><div class="tut-num">6</div><div><b>Traffic</b><p>Civilian traffic drives the town's roads in the correct lanes, turns at junctions, and stops at the working traffic lights (Harbor &amp; Main, Southbay, Westfield, Northgate). Watch for brake lights and indicators, and keep your distance — they will. Traffic is solid: a bump only nudges Jay aside or stops Unit 9 with a toast, never damage. With Unit 9's siren on, nearby cars slow and pull over. Stuck cars back up and steer around on their own. Set the amount with the <b>Traffic</b> control in the menu (<b>MENU</b> button &rarr; Options; Low / Medium / High).</p></div></div>
-    <div class="tut-step"><div class="tut-num">7</div><div><b>Investigate</b><p>Talk (choose questions) → inspect scenes → collect evidence → search the Records database → return evidence to the Evidence Room → interview again with evidence → conclude. A wrong conclusion is explained, never a dead end.</p></div></div>
-    <div class="tut-step"><div class="tut-num">8</div><div><b>People</b><p>Harbor City is lived in: civilians stroll the sidewalks, wait at crossings for a safe gap (and for the green at signalised junctions), pause at benches, shopfronts and the bus stop, and stop to watch when Unit 9's siren sounds nearby. Officers walk rounds in the station, workers tend the loading bays, residents potter in their yards. Walk up and press <b>E</b> to chat with some of them — it's optional and never blocks a case. People with a part in a case keep their names over their heads and never wander; townsfolk can't block doors or evidence. And when you drive into a new district, traffic near your arrival point is moved along first — you will never materialise inside another car.</p></div></div>
-    <div class="tut-step"><div class="tut-num">9</div><div><b>Cutscenes</b><p>Some story moments play as cutscenes: the camera moves, characters walk to their marks, and dialogue runs in the dialogue panel. Advance with <b>Next</b> / <b>Enter</b> / tapping the text. The <b>Skip Scene</b> button (top-right) jumps ahead without losing any required outcome. When a cutscene ends, control returns to you — try the <b>traffic stop</b> on Harbor Ave East in Midtown: arrival scene, then your investigation, then an outcome scene for the decision you make.</p></div></div>
-    <button class="dbtn gold" id="btnTutDone" type="button" style="width:100%;">Got it — start investigating</button>
+    <div class="tut-step"><div class="tut-num">5</div><div><b>Drive</b><p>Take the Patrol-Car Keys from your locker, then walk to Unit 9's driver's door (precinct lot) and press E: the vehicle panel opens Ã¢â‚¬â€ unlock, open the door, get in, start the engine. W = gas, S = brake/reverse, A/D = steer, L = lights, K = siren, G = engine, E when stopped = vehicle panel (switch off and step out there). Phone gets its own driving panel. Harbor City now stretches eleven districts Ã¢â‚¬â€ Midtown, Eastside, Northgate, Westfield and Southbay included Ã¢â‚¬â€ so enjoy the longer drives.</p></div></div>
+    <div class="tut-step"><div class="tut-num">6</div><div><b>Traffic</b><p>Civilian traffic drives the town's roads in the correct lanes, turns at junctions, and stops at the working traffic lights (Harbor &amp; Main, Southbay, Westfield, Northgate). Watch for brake lights and indicators, and keep your distance Ã¢â‚¬â€ they will. Traffic is solid: a bump only nudges Jay aside or stops Unit 9 with a toast, never damage. With Unit 9's siren on, nearby cars slow and pull over. Stuck cars back up and steer around on their own. Set the amount with the <b>Traffic</b> control in the menu (<b>MENU</b> button &rarr; Options; Low / Medium / High).</p></div></div>
+    <div class="tut-step"><div class="tut-num">7</div><div><b>Investigate</b><p>Talk (choose questions) Ã¢â€ â€™ inspect scenes Ã¢â€ â€™ collect evidence Ã¢â€ â€™ search the Records database Ã¢â€ â€™ return evidence to the Evidence Room Ã¢â€ â€™ interview again with evidence Ã¢â€ â€™ conclude. A wrong conclusion is explained, never a dead end.</p></div></div>
+    <div class="tut-step"><div class="tut-num">8</div><div><b>People</b><p>Harbor City is lived in: civilians stroll the sidewalks, wait at crossings for a safe gap (and for the green at signalised junctions), pause at benches, shopfronts and the bus stop, and stop to watch when Unit 9's siren sounds nearby. Officers walk rounds in the station, workers tend the loading bays, residents potter in their yards. Walk up and press <b>E</b> to chat with some of them Ã¢â‚¬â€ it's optional and never blocks a case. People with a part in a case keep their names over their heads and never wander; townsfolk can't block doors or evidence. And when you drive into a new district, traffic near your arrival point is moved along first Ã¢â‚¬â€ you will never materialise inside another car.</p></div></div>
+    <div class="tut-step"><div class="tut-num">9</div><div><b>Cutscenes</b><p>Some story moments play as cutscenes: the camera moves, characters walk to their marks, and dialogue runs in the dialogue panel. Advance with <b>Next</b> / <b>Enter</b> / tapping the text. The <b>Skip Scene</b> button (top-right) jumps ahead without losing any required outcome. When a cutscene ends, control returns to you.</p></div></div>
+    <button class="dbtn gold" id="btnTutDone" type="button" style="width:100%;">Got it Ã¢â‚¬â€ start investigating</button>
   </div>
 </div>
 
 <div class="overlay-back" id="dbOverlay">
   <div class="overlay-card" role="dialog" aria-modal="true" aria-labelledby="dbTitle">
     <div class="overlay-head">
-      <h2 id="dbTitle">PRECINCT 9 — PEOPLE · VEHICLES · CASES DATABASE</h2>
+      <h2 id="dbTitle">PRECINCT 9 Ã¢â‚¬â€ PEOPLE Ã‚Â· VEHICLES Ã‚Â· CASES DATABASE</h2>
       <button class="close-x" id="btnDbClose" type="button" aria-label="Close database">&times;</button>
     </div>
     <p class="overlay-sub">Search <b>people</b> (name / badge), <b>vehicles</b> (plate e.g. <b>HBR-4417</b>) and <b>cases</b> (e.g. <b>warehouse</b>, <b>Voss</b>, <b>Hale</b>). All records are fictional Harbor City records.</p>
@@ -1400,7 +1404,7 @@ footer{margin-top:16px;text-align:center;color:var(--ink2);font-size:12.5px;}
 <div class="overlay-back" id="endOverlay">
   <div class="overlay-card" role="dialog" aria-modal="true" aria-labelledby="endTitle" style="border-top-color:var(--gold);">
     <div class="overlay-head">
-      <h2 id="endTitle">CAMPAIGN COMPLETE — HARBOR RECKONING</h2>
+      <h2 id="endTitle">CAMPAIGN COMPLETE Ã¢â‚¬â€ HARBOR RECKONING</h2>
     </div>
     <p class="overlay-sub" id="endSub"></p>
     <div id="endSummary"></div>
@@ -1414,7 +1418,7 @@ footer{margin-top:16px;text-align:center;color:var(--ink2);font-size:12.5px;}
 <div class="modal-back" id="resetModal">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="resetTitle">
     <h2 id="resetTitle">Reset Harbor City?</h2>
-    <p>This clears the whole five-case campaign — every finding, evidence item and promotion, and your Performance score and history — returns Jay to Cadet, and restarts in the Precinct 9 lobby. Your saved progress will be erased.</p>
+    <p>This clears the whole five-case campaign Ã¢â‚¬â€ every finding, evidence item and promotion, and your Performance score and history Ã¢â‚¬â€ returns Jay to Cadet, and restarts in the Precinct 9 lobby. Your saved progress will be erased.</p>
     <div class="row">
       <button class="mbtn" id="btnResetCancel" type="button">Keep Investigating</button>
       <button class="mbtn danger" id="btnResetConfirm" type="button">Yes, Reset</button>
@@ -1431,8 +1435,8 @@ footer{margin-top:16px;text-align:center;color:var(--ink2);font-size:12.5px;}
 <script src="./westfield-interiors.js?v=d517264a9e20"></script>
 <script src="./westfield-art.js?v=1017ccdda8f5"></script>
 <script src="./city-interiors.js?v=cede8a762e38"></script>
-<link rel="stylesheet" href="./harbor-mist.css?v=f5912d62c9d0"><script src="./harbor-mist-original.js?v=651d9f0061dd"></script><script src="./harbor-mist.js?v=59bf3ddfe388"></script><link rel="stylesheet" href="./noir-menu.css?v=1d1557a9044f"><script src="./noir-menu.js?v=ab02b5d6bb00"></script>
-<script src="./game-v115.bundle.js?v=c341651d5f5d"></script>
+<script src="./island-world.js"></script><link rel="stylesheet" href="./harbor-mist.css?v=f5912d62c9d0"><script src="./harbor-mist-original.js?v=651d9f0061dd"></script><script src="./harbor-mist.js?v=59bf3ddfe388"></script><link rel="stylesheet" href="./noir-menu.css?v=1d1557a9044f"><script src="./noir-menu.js?v=ab02b5d6bb00"></script>
+<script src="./game-v115.bundle.js?v=fad2caebec3e"></script>
 <script src="./v115-showcase.js?v=28d1be15a300"></script>
 <script src="./v115-reference-art.js?v=124e38668cf6"></script>
 <script src="./v115-premium-art.js?v=dd82ccf74c8a"></script>
@@ -1454,7 +1458,7 @@ footer{margin-top:16px;text-align:center;color:var(--ink2);font-size:12.5px;}
 <meta name="rookie-depth-fix" content="v124-object-foot-sort-and-doorway" />
 <meta name="rookie-hud" content="v125-native-campaign-ui" />
 <meta name="rookie-visual-quality" content="v126-no-selection-halo-distinct-wood-run-gait" />
-<script src="./v127-citywide-art.js?v=429a455fa233"></script>
+<script src="./v127-citywide-art.js?v=d1a380d7640b"></script>
 <meta name="rookie-citywide" content="v127-continuous-art-and-hud" />
 <script src="./v130-precinct-art.js?v=92b8a5089ea7"></script>
 <meta name="rookie-precinct9-lab" content="isolated-visual-review-not-approved" />
@@ -1470,5 +1474,6 @@ footer{margin-top:16px;text-align:center;color:var(--ink2);font-size:12.5px;}
 <script>window.ROOKIE_V139_GROUND_ACTIVE=true;</script>
 <script>window.ROOKIE_V140_APPROVED_CAMPUS_ACTIVE=true;</script>
 <script>window.ROOKIE_CITY_PERSPECTIVE_ACTIVE=true;window.ROOKIE_PERSPECTIVE_PILOT_ACTIVE=true;window.ROOKIE_INTERIOR_WALLS_ACTIVE=true;window.ROOKIE_LOCKER_FURNITURE_ACTIVE=true;</script><script src="./v135-precinct-wallkit-test.js?v=6008c587fc99"></script>
-<meta name="rookie-v138-precinct" content="feet-based-shell-occlusion-no-gameplay-changes" /><meta name="rookie-v139" content="existing-world-precinct-ground-tiles-no-zombie-changes"><meta name="rookie-v140-layout" content="approved-campus-vehicle-lane-clear-plaza-native-world" /><script data-civilian-preview>window.ROOKIE_CIVILIAN_PACK={"frame_size":[128,160],"anchor":[64,150],"directions":["down","left","right","up"],"source_frame_size":[192,240],"source_anchor":[96,225],"characters":{"resident":{"label":"Resident","walk_atlas":"atlases/resident_walk.png","playback_allowed":true,"hold_reason":null},"student":{"label":"Student","walk_atlas":"atlases/student_walk.png","playback_allowed":true,"hold_reason":null},"shopper":{"label":"Shopper","walk_atlas":"atlases/shopper_walk.png","playback_allowed":true,"hold_reason":null},"vendor":{"label":"Food Vendor","walk_atlas":"atlases/vendor_walk.png","playback_allowed":true,"hold_reason":null},"chef":{"label":"Chef","walk_atlas":"atlases/chef_walk.png","playback_allowed":false,"hold_reason":"Front headwear is clipped at the supplied source image top edge."},"construction":{"label":"Construction Worker","walk_atlas":"atlases/construction_walk.png","playback_allowed":false,"hold_reason":"Front headwear is clipped at the supplied source image top edge."},"medic_civilian":{"label":"Clinic Worker","walk_atlas":"atlases/medic_civilian_walk.png","playback_allowed":true,"hold_reason":null},"fisher":{"label":"Fisher","walk_atlas":"atlases/fisher_walk.png","playback_allowed":true,"hold_reason":null},"tourist":{"label":"Tourist","walk_atlas":"atlases/tourist_walk.png","playback_allowed":true,"hold_reason":null},"jogger":{"label":"Jogger","walk_atlas":"atlases/jogger_walk.png","playback_allowed":true,"hold_reason":null},"office_worker":{"label":"Office Worker","walk_atlas":"atlases/office_worker_walk.png","playback_allowed":true,"hold_reason":null},"delivery":{"label":"Delivery Worker","walk_atlas":"atlases/delivery_walk.png","playback_allowed":true,"hold_reason":null},"janitor":{"label":"Janitor","walk_atlas":"atlases/janitor_walk.png","playback_allowed":true,"hold_reason":null},"mail_clerk":{"label":"Mail Clerk","walk_atlas":"atlases/mail_clerk_walk.png","playback_allowed":true,"hold_reason":null},"gardener":{"label":"Gardener","walk_atlas":"atlases/gardener_walk.png","playback_allowed":true,"hold_reason":null},"musician":{"label":"Musician","walk_atlas":"atlases/musician_walk.png","playback_allowed":true,"hold_reason":null},"artist":{"label":"Artist","walk_atlas":"atlases/artist_walk.png","playback_allowed":false,"hold_reason":"Front headwear is clipped at the supplied source image top edge."},"barista":{"label":"Barista","walk_atlas":"atlases/barista_walk.png","playback_allowed":true,"hold_reason":null},"store_clerk":{"label":"Store Clerk","walk_atlas":"atlases/store_clerk_walk.png","playback_allowed":true,"hold_reason":null},"waiter":{"label":"Waiter","walk_atlas":"atlases/waiter_walk.png","playback_allowed":true,"hold_reason":null},"coach":{"label":"Coach","walk_atlas":"atlases/coach_walk.png","playback_allowed":true,"hold_reason":null},"hiker":{"label":"Hiker","walk_atlas":"atlases/hiker_walk.png","playback_allowed":true,"hold_reason":null},"elder":{"label":"Elder","walk_atlas":"atlases/elder_walk.png","playback_allowed":true,"hold_reason":null},"kid":{"label":"Kid","walk_atlas":"atlases/kid_walk.png","playback_allowed":false,"hold_reason":"Front headwear is clipped at the supplied source image top edge."},"beachgoer":{"label":"Beachgoer","walk_atlas":"atlases/beachgoer_walk.png","playback_allowed":true,"hold_reason":null},"dock_worker":{"label":"Dock Worker","walk_atlas":"atlases/dock_worker_walk.png","playback_allowed":true,"hold_reason":null},"mechanic":{"label":"Mechanic","walk_atlas":"atlases/mechanic_walk.png","playback_allowed":true,"hold_reason":null},"business":{"label":"Business Citizen","walk_atlas":"atlases/business_walk.png","playback_allowed":true,"hold_reason":null},"librarian":{"label":"Librarian","walk_atlas":"atlases/librarian_walk.png","playback_allowed":true,"hold_reason":null},"lifeguard":{"label":"Lifeguard","walk_atlas":"atlases/lifeguard_walk.png","playback_allowed":true,"hold_reason":null}}};window.ROOKIE_CONNECTED_CIVILIANS_ACTIVE=true;</script><script src="./civilian-connected.js?v=ae8f1c169d65"></script></body>
+<meta name="rookie-v138-precinct" content="feet-based-shell-occlusion-no-gameplay-changes" /><meta name="rookie-v139" content="existing-world-precinct-ground-tiles-no-zombie-changes"><meta name="rookie-v140-layout" content="approved-campus-vehicle-lane-clear-plaza-native-world" /><script data-civilian-preview>window.ROOKIE_CIVILIAN_PACK={"frame_size":[128,160],"anchor":[64,150],"directions":["down","left","right","up"],"source_frame_size":[192,240],"source_anchor":[96,225],"characters":{"resident":{"label":"Resident","walk_atlas":"atlases/resident_walk.png","playback_allowed":true,"hold_reason":null},"student":{"label":"Student","walk_atlas":"atlases/student_walk.png","playback_allowed":true,"hold_reason":null},"shopper":{"label":"Shopper","walk_atlas":"atlases/shopper_walk.png","playback_allowed":true,"hold_reason":null},"vendor":{"label":"Food Vendor","walk_atlas":"atlases/vendor_walk.png","playback_allowed":true,"hold_reason":null},"chef":{"label":"Chef","walk_atlas":"atlases/chef_walk.png","playback_allowed":false,"hold_reason":"Front headwear is clipped at the supplied source image top edge."},"construction":{"label":"Construction Worker","walk_atlas":"atlases/construction_walk.png","playback_allowed":false,"hold_reason":"Front headwear is clipped at the supplied source image top edge."},"medic_civilian":{"label":"Clinic Worker","walk_atlas":"atlases/medic_civilian_walk.png","playback_allowed":true,"hold_reason":null},"fisher":{"label":"Fisher","walk_atlas":"atlases/fisher_walk.png","playback_allowed":true,"hold_reason":null},"tourist":{"label":"Tourist","walk_atlas":"atlases/tourist_walk.png","playback_allowed":true,"hold_reason":null},"jogger":{"label":"Jogger","walk_atlas":"atlases/jogger_walk.png","playback_allowed":true,"hold_reason":null},"office_worker":{"label":"Office Worker","walk_atlas":"atlases/office_worker_walk.png","playback_allowed":true,"hold_reason":null},"delivery":{"label":"Delivery Worker","walk_atlas":"atlases/delivery_walk.png","playback_allowed":true,"hold_reason":null},"janitor":{"label":"Janitor","walk_atlas":"atlases/janitor_walk.png","playback_allowed":true,"hold_reason":null},"mail_clerk":{"label":"Mail Clerk","walk_atlas":"atlases/mail_clerk_walk.png","playback_allowed":true,"hold_reason":null},"gardener":{"label":"Gardener","walk_atlas":"atlases/gardener_walk.png","playback_allowed":true,"hold_reason":null},"musician":{"label":"Musician","walk_atlas":"atlases/musician_walk.png","playback_allowed":true,"hold_reason":null},"artist":{"label":"Artist","walk_atlas":"atlases/artist_walk.png","playback_allowed":false,"hold_reason":"Front headwear is clipped at the supplied source image top edge."},"barista":{"label":"Barista","walk_atlas":"atlases/barista_walk.png","playback_allowed":true,"hold_reason":null},"store_clerk":{"label":"Store Clerk","walk_atlas":"atlases/store_clerk_walk.png","playback_allowed":true,"hold_reason":null},"waiter":{"label":"Waiter","walk_atlas":"atlases/waiter_walk.png","playback_allowed":true,"hold_reason":null},"coach":{"label":"Coach","walk_atlas":"atlases/coach_walk.png","playback_allowed":true,"hold_reason":null},"hiker":{"label":"Hiker","walk_atlas":"atlases/hiker_walk.png","playback_allowed":true,"hold_reason":null},"elder":{"label":"Elder","walk_atlas":"atlases/elder_walk.png","playback_allowed":true,"hold_reason":null},"kid":{"label":"Kid","walk_atlas":"atlases/kid_walk.png","playback_allowed":false,"hold_reason":"Front headwear is clipped at the supplied source image top edge."},"beachgoer":{"label":"Beachgoer","walk_atlas":"atlases/beachgoer_walk.png","playback_allowed":true,"hold_reason":null},"dock_worker":{"label":"Dock Worker","walk_atlas":"atlases/dock_worker_walk.png","playback_allowed":true,"hold_reason":null},"mechanic":{"label":"Mechanic","walk_atlas":"atlases/mechanic_walk.png","playback_allowed":true,"hold_reason":null},"business":{"label":"Business Citizen","walk_atlas":"atlases/business_walk.png","playback_allowed":true,"hold_reason":null},"librarian":{"label":"Librarian","walk_atlas":"atlases/librarian_walk.png","playback_allowed":true,"hold_reason":null},"lifeguard":{"label":"Lifeguard","walk_atlas":"atlases/lifeguard_walk.png","playback_allowed":true,"hold_reason":null}}};window.ROOKIE_CONNECTED_CIVILIANS_ACTIVE=true;</script><script src="./civilian-connected.js?v=ae8f1c169d65"></script>
+<script src="./rosa-proof.js"></script><script src="./hb3-jay-npc.js"></script></body>
 </html>

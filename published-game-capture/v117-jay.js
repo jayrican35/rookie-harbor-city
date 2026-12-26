@@ -78,7 +78,7 @@
    }else{
     const step=Math.floor((a.phase||0)*(run?2.325:1.12))%(run?12:8);
     const frame=run?9+step:a.mode==='walk'?1+step:0;
-    g.drawImage(starter,frame*96,facing*96,96,96,Math.round(a.x)-48,Math.round(a.y)-75,96,96);
+    g.drawImage(starter,frame*96,facing*96,96,96,Math.round(a.x)-48,Math.round(a.y)-76,96,96);
    }
    g.restore();
    return true;

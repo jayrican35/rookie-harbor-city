@@ -303,11 +303,18 @@
       (MAPS[target.map]&&MAPS[target.map].spots.find(s=>s.id===target.spot)||{}).y||MAPS[target.map].h/2):null);
   }
   const originalOpenMap=openMap;
+  // IC-001: in the connected city the classic openMap already serves the
+  // geographically true full-island atlas (ROOKIE_ISLAND.worldMap) with
+  // player, cruiser and objective markers plotted by its converter. The
+  // V115 core atlas must not paint over that atlas or re-plot markers at
+  // core-only coordinates.
+  const islandCampus=()=>!!(window.ROOKIE_MAIN_CITY_ACTIVE&&window.ROOKIE_ISLAND&&H.seamlessCampusV115&&H.seamlessCampusV115.isOpen()&&!(H.outbreak&&H.outbreak.active())&&!(H.academy&&typeof H.academy.active==='function'&&H.academy.active()));
   function showMap() {
     if(!active()) return originalOpenMap.apply(this,arguments);
     originalOpenMap.apply(this,arguments);
     showingBlueprint=true;
     applyView();
+    if(islandCampus())return true;
     setMapZoom(baseZoom);
     const p=window.ROOKIE_MAIN_CITY_ACTIVE&&H.seamlessCampusV115?.isOpen()?connectedMapPos(H.seamlessCampusV115.snapshot()):mapPos(state.map,player.x+player.w/2,player.y+player.h/2);
     if(p)centerMapOn(p.x,p.y);
@@ -315,6 +322,11 @@
   }
   function applyView(){
     mapOverlay.classList.toggle('v115-atlas-view',showingBlueprint);
+    if(showingBlueprint&&islandCampus()){
+      canvas.style.display='none';mapImg.style.display='none';
+      if(mapHint)mapHint.textContent='Harbor City · the whole island: coast, roads, trails, districts and landmarks at their true positions · pinch / swipe to pan.';
+      return;
+    }
     if(mapHint)mapHint.textContent=showingBlueprint?
       (window.ROOKIE_MAIN_CITY_ACTIVE?'Harbor City · continuous streets and interiors · pinch / swipe to pan.':'Connected precinct, Harbor Avenue, all nine outdoor districts and roads · pinch / swipe to pan.'):
       'Original illustrated city concept — not yet geographically matched to the playable world.';
@@ -330,6 +342,12 @@
   toggle.addEventListener('click',()=>{
     showingBlueprint=!showingBlueprint;
     toggle.textContent=showingBlueprint?'ILLUSTRATION':'ACTUAL MAP';
+    if(islandCampus()){
+      originalOpenMap();
+      if(!showingBlueprint)window.ROOKIE_ISLAND.resetMap(mapStage);
+      applyView();
+      return;
+    }
     if (!showingBlueprint) originalOpenMap();
     applyView();
     if(showingBlueprint){setMapZoom(1);}

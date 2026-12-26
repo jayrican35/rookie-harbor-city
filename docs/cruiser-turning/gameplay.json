@@ -1,0 +1,691 @@
+{
+  "viewer": {
+    "allDirections": true,
+    "cw": true,
+    "ccw": true,
+    "pause": true,
+    "lights": true
+  },
+  "clockwise": {
+    "label": "clockwise",
+    "reverse": false,
+    "seen": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "before": {
+      "x": 1920,
+      "y": 1380,
+      "angle": 0,
+      "id": "precinct-unit-9",
+      "map": "harbor-main",
+      "speed": 0,
+      "engine": true,
+      "lightMode": "off",
+      "driving": true,
+      "collisions": 0,
+      "saveError": false,
+      "assetReady": true,
+      "count": 1,
+      "visual": {
+        "index": 0,
+        "draws": 1,
+        "frameChanges": 0,
+        "effectCount": 0,
+        "lastDraw": {
+          "index": 0,
+          "angle": 0,
+          "visualAngle": 0,
+          "residual": 0,
+          "anchor": [
+            1920,
+            1380
+          ],
+          "imageOrigin": [
+            1920,
+            1380
+          ],
+          "bodySway": 0,
+          "lightMode": "off",
+          "activeLight": "off",
+          "shadow": {
+            "center": [
+              1922,
+              1384
+            ],
+            "radii": [
+              49,
+              25
+            ],
+            "angle": 0
+          }
+        }
+      },
+      "art": {
+        "status": "ready",
+        "error": null,
+        "reviewed": true,
+        "directionCount": 16
+      }
+    },
+    "after": {
+      "x": 1875.9489557313493,
+      "y": 1415.0412069933022,
+      "angle": 17.269556711891465,
+      "id": "precinct-unit-9",
+      "map": "harbor-main",
+      "speed": 0,
+      "engine": true,
+      "lightMode": "off",
+      "wheelPhase": 56.18121123028782,
+      "driving": true,
+      "collisions": 0,
+      "saveError": false,
+      "assetReady": true,
+      "count": 1,
+      "visual": {
+        "index": 12,
+        "draws": 504,
+        "frameChanges": 44,
+        "effectCount": 0,
+        "lastDraw": {
+          "index": 12,
+          "angle": 17.269556711891465,
+          "visualAngle": 17.26807851973483,
+          "residual": -0.0019225935016261345,
+          "anchor": [
+            1875.9489557313493,
+            1415.0412069933022
+          ],
+          "imageOrigin": [
+            1876,
+            1415
+          ],
+          "bodySway": 0.12595990037092467,
+          "lightMode": "off",
+          "activeLight": "off",
+          "shadow": {
+            "center": [
+              1877.9489557313493,
+              1419.0412069933022
+            ],
+            "radii": [
+              49,
+              25
+            ],
+            "angle": 17.269556711891465
+          }
+        }
+      },
+      "art": {
+        "status": "ready",
+        "error": null,
+        "reviewed": true,
+        "directionCount": 16
+      }
+    }
+  },
+  "counterclockwise": {
+    "label": "counterclockwise",
+    "reverse": false,
+    "seen": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "before": {
+      "x": 1920,
+      "y": 1445,
+      "angle": 0,
+      "id": "precinct-unit-9",
+      "map": "harbor-main",
+      "speed": 0,
+      "engine": true,
+      "lightMode": "off",
+      "wheelPhase": 0,
+      "driving": true,
+      "collisions": 0,
+      "saveError": false,
+      "assetReady": true,
+      "count": 1,
+      "visual": {
+        "index": 0,
+        "draws": 9,
+        "frameChanges": 0,
+        "effectCount": 0,
+        "lastDraw": {
+          "index": 0,
+          "angle": 0,
+          "visualAngle": 0,
+          "residual": 0,
+          "anchor": [
+            1920,
+            1445
+          ],
+          "imageOrigin": [
+            1920,
+            1445
+          ],
+          "bodySway": 0,
+          "lightMode": "off",
+          "activeLight": "off",
+          "shadow": {
+            "center": [
+              1922,
+              1449
+            ],
+            "radii": [
+              49,
+              25
+            ],
+            "angle": 0
+          }
+        }
+      },
+      "art": {
+        "status": "ready",
+        "error": null,
+        "reviewed": true,
+        "directionCount": 16
+      }
+    },
+    "after": {
+      "x": 1872.9084781747747,
+      "y": 1416.040654613465,
+      "angle": -17.33235083973782,
+      "id": "precinct-unit-9",
+      "map": "harbor-main",
+      "speed": 0,
+      "engine": true,
+      "lightMode": "off",
+      "wheelPhase": 57.185542958011325,
+      "driving": true,
+      "collisions": 0,
+      "saveError": false,
+      "assetReady": true,
+      "count": 1,
+      "visual": {
+        "index": 4,
+        "draws": 523,
+        "frameChanges": 44,
+        "effectCount": 0,
+        "lastDraw": {
+          "index": 4,
+          "angle": -17.33235083973782,
+          "visualAngle": -17.331495866805227,
+          "residual": -0.009492528971045867,
+          "anchor": [
+            1872.9084781747747,
+            1416.040654613465
+          ],
+          "imageOrigin": [
+            1873,
+            1416
+          ],
+          "bodySway": 0.019885798053501998,
+          "lightMode": "off",
+          "activeLight": "off",
+          "shadow": {
+            "center": [
+              1874.9084781747747,
+              1420.040654613465
+            ],
+            "radii": [
+              49,
+              25
+            ],
+            "angle": -17.33235083973782
+          }
+        }
+      },
+      "art": {
+        "status": "ready",
+        "error": null,
+        "reviewed": true,
+        "directionCount": 16
+      }
+    }
+  },
+  "reverse": {
+    "label": "reverse",
+    "reverse": true,
+    "seen": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "before": {
+      "x": 1920,
+      "y": 1380,
+      "angle": 0,
+      "id": "precinct-unit-9",
+      "map": "harbor-main",
+      "speed": 0,
+      "engine": true,
+      "lightMode": "off",
+      "wheelPhase": 0,
+      "driving": true,
+      "collisions": 0,
+      "saveError": false,
+      "assetReady": true,
+      "count": 1,
+      "visual": {
+        "index": 0,
+        "draws": 9,
+        "frameChanges": 0,
+        "effectCount": 0,
+        "lastDraw": {
+          "index": 0,
+          "angle": 0,
+          "visualAngle": 0,
+          "residual": 0,
+          "anchor": [
+            1920,
+            1380
+          ],
+          "imageOrigin": [
+            1920,
+            1380
+          ],
+          "bodySway": 0,
+          "lightMode": "off",
+          "activeLight": "off",
+          "shadow": {
+            "center": [
+              1922,
+              1384
+            ],
+            "radii": [
+              49,
+              25
+            ],
+            "angle": 0
+          }
+        }
+      },
+      "art": {
+        "status": "ready",
+        "error": null,
+        "reviewed": true,
+        "directionCount": 16
+      }
+    },
+    "after": {
+      "x": 1967.3474446016226,
+      "y": 1406.7139944022103,
+      "angle": -17.25937904463141,
+      "id": "precinct-unit-9",
+      "map": "harbor-main",
+      "speed": 0,
+      "engine": true,
+      "lightMode": "off",
+      "wheelPhase": -55.829205557267535,
+      "driving": true,
+      "collisions": 0,
+      "saveError": false,
+      "assetReady": true,
+      "count": 1,
+      "visual": {
+        "index": 4,
+        "draws": 534,
+        "frameChanges": 44,
+        "effectCount": 0,
+        "lastDraw": {
+          "index": 4,
+          "angle": -17.25937904463141,
+          "visualAngle": -17.25937337610332,
+          "residual": 0.0034895193552975357,
+          "anchor": [
+            1967.3474446016226,
+            1406.7139944022103
+          ],
+          "imageOrigin": [
+            1967.5,
+            1407
+          ],
+          "bodySway": 0.0708933219762441,
+          "lightMode": "off",
+          "activeLight": "off",
+          "shadow": {
+            "center": [
+              1969.3474446016226,
+              1410.7139944022103
+            ],
+            "radii": [
+              49,
+              25
+            ],
+            "angle": -17.25937904463141
+          }
+        }
+      },
+      "art": {
+        "status": "ready",
+        "error": null,
+        "reviewed": true,
+        "directionCount": 16
+      }
+    }
+  },
+  "reverseParking": {
+    "x": 1760,
+    "y": 1570.8276051777793,
+    "angle": 1.5707963267948966,
+    "id": "precinct-unit-9",
+    "map": "harbor-main",
+    "speed": 0,
+    "engine": true,
+    "lightMode": "off",
+    "wheelPhase": -6.729653559888915,
+    "driving": true,
+    "collisions": 0,
+    "saveError": false,
+    "assetReady": true,
+    "count": 1,
+    "visual": {
+      "index": 4,
+      "draws": 93,
+      "frameChanges": 0,
+      "effectCount": 6,
+      "lastDraw": {
+        "index": 4,
+        "angle": 1.5707963267948966,
+        "visualAngle": 1.5707963267948966,
+        "residual": 0,
+        "anchor": [
+          1760,
+          1570.8276051777793
+        ],
+        "imageOrigin": [
+          1760,
+          1571
+        ],
+        "bodySway": 0.08431958904368632,
+        "lightMode": "off",
+        "activeLight": "off",
+        "shadow": {
+          "center": [
+            1762,
+            1574.8276051777793
+          ],
+          "radii": [
+            49,
+            25
+          ],
+          "angle": 1.5707963267948966
+        }
+      }
+    },
+    "art": {
+      "status": "ready",
+      "error": null,
+      "reviewed": true,
+      "directionCount": 16
+    }
+  },
+  "handbrake": {
+    "x": 1019.24572734545,
+    "y": 2906.6184292524613,
+    "angle": 2.3124167053442672,
+    "id": "precinct-unit-9",
+    "map": "harbor-main",
+    "speed": 65.17019304010809,
+    "engine": true,
+    "lightMode": "off",
+    "wheelPhase": 10.90951145900656,
+    "driving": true,
+    "collisions": 0,
+    "saveError": false,
+    "assetReady": true,
+    "count": 1,
+    "visual": {
+      "index": 6,
+      "draws": 83,
+      "frameChanges": 6,
+      "effectCount": 16,
+      "lastDraw": {
+        "index": 6,
+        "angle": 2.3124167053442672,
+        "visualAngle": 2.260186882821768,
+        "residual": -0.0172813693267038,
+        "anchor": [
+          1019.24572734545,
+          2906.6184292524613
+        ],
+        "imageOrigin": [
+          1019,
+          2907
+        ],
+        "bodySway": 0.4488716348835452,
+        "lightMode": "off",
+        "activeLight": "off",
+        "shadow": {
+          "center": [
+            1021.24572734545,
+            2910.6184292524613
+          ],
+          "radii": [
+            49,
+            25
+          ],
+          "angle": 2.3124167053442672
+        }
+      }
+    },
+    "art": {
+      "status": "ready",
+      "error": null,
+      "reviewed": true,
+      "directionCount": 16
+    }
+  },
+  "downtown-corner": {
+    "x": 5873.973232654954,
+    "y": 1553.3726842705046,
+    "angle": -0.6400613267948899,
+    "id": "precinct-unit-9",
+    "map": "harbor-main",
+    "speed": 0,
+    "engine": true,
+    "lightMode": "off",
+    "wheelPhase": 8.875716490644711,
+    "driving": true,
+    "collisions": 0,
+    "saveError": false,
+    "assetReady": true,
+    "count": 1,
+    "visual": {
+      "index": 14,
+      "draws": 80,
+      "frameChanges": 2,
+      "effectCount": 8,
+      "lastDraw": {
+        "index": 14,
+        "angle": -0.6400613267948899,
+        "visualAngle": -0.640087539275286,
+        "residual": 0.026155912341989246,
+        "anchor": [
+          5873.973232654954,
+          1553.3726842705046
+        ],
+        "imageOrigin": [
+          5874,
+          1553.5
+        ],
+        "bodySway": 0.15590187748794837,
+        "lightMode": "off",
+        "activeLight": "off",
+        "shadow": {
+          "center": [
+            5875.973232654954,
+            1557.3726842705046
+          ],
+          "radii": [
+            49,
+            25
+          ],
+          "angle": -0.6400613267948899
+        }
+      }
+    },
+    "art": {
+      "status": "ready",
+      "error": null,
+      "reviewed": true,
+      "directionCount": 16
+    }
+  },
+  "marina-road": {
+    "x": 3793.1824894726433,
+    "y": 3785.5947721425578,
+    "angle": 0.85995,
+    "id": "precinct-unit-9",
+    "map": "harbor-main",
+    "speed": 0,
+    "engine": true,
+    "lightMode": "off",
+    "wheelPhase": 9.211174296395306,
+    "driving": true,
+    "collisions": 0,
+    "saveError": false,
+    "assetReady": true,
+    "count": 1,
+    "visual": {
+      "index": 2,
+      "draws": 80,
+      "frameChanges": 2,
+      "effectCount": 8,
+      "lastDraw": {
+        "index": 2,
+        "angle": 0.85995,
+        "visualAngle": 0.8599368828039284,
+        "residual": 0.013416969493166429,
+        "anchor": [
+          3793.1824894726433,
+          3785.5947721425578
+        ],
+        "imageOrigin": [
+          3793,
+          3785.5
+        ],
+        "bodySway": 0.12765498019282207,
+        "lightMode": "off",
+        "activeLight": "off",
+        "shadow": {
+          "center": [
+            3795.1824894726433,
+            3789.5947721425578
+          ],
+          "radii": [
+            49,
+            25
+          ],
+          "angle": 0.85995
+        }
+      }
+    },
+    "art": {
+      "status": "ready",
+      "error": null,
+      "reviewed": true,
+      "directionCount": 16
+    }
+  },
+  "errors": [],
+  "mobile": {
+    "x": 1920,
+    "y": 1380,
+    "angle": 0,
+    "id": "precinct-unit-9",
+    "map": "harbor-main",
+    "speed": 0,
+    "engine": true,
+    "lightMode": "alternating",
+    "wheelPhase": 0,
+    "driving": true,
+    "collisions": 0,
+    "saveError": false,
+    "assetReady": true,
+    "count": 1,
+    "visual": {
+      "index": 0,
+      "draws": 28,
+      "frameChanges": 0,
+      "effectCount": 0,
+      "lastDraw": {
+        "index": 0,
+        "angle": 0,
+        "visualAngle": 0,
+        "residual": 0,
+        "anchor": [
+          1920,
+          1380
+        ],
+        "imageOrigin": [
+          1920,
+          1380
+        ],
+        "bodySway": 0,
+        "lightMode": "alternating",
+        "activeLight": "red",
+        "shadow": {
+          "center": [
+            1922,
+            1384
+          ],
+          "radii": [
+            49,
+            25
+          ],
+          "angle": 0
+        }
+      }
+    },
+    "art": {
+      "status": "ready",
+      "error": null,
+      "reviewed": true,
+      "directionCount": 16
+    }
+  }
+}

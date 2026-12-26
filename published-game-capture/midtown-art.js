@@ -53,9 +53,9 @@
     {x:2402,y:1383,w:99,h:64},{x:2580,y:1383,w:100,h:64},{x:2748,y:1438,w:135,h:202}
   ];
   const greenwayLayout=[
-    ['canopy',2344,1263],['bloom',2412,1235],['bed',2409,1252],['bed',2652,1245],
+    ['canopy',2344,1263],['flamboyan',2412,1235],['bed',2409,1252],['bed',2652,1245],
     ['roundTree',2730,1259],['flowers',2590,1244],['flowers',2491,1260],
-    ['lantern',2313,1586],['bloom',2307,1510],['bed',2325,1543],['flowers',2317,1563],
+    ['lantern',2313,1586],['flamboyan',2307,1510],['bed',2325,1543],['flowers',2317,1563],
     ['bench',2452,1420],['bench',2630,1420],['pot',2404,1434],['pot',2679,1431],
     ['lantern',2412,1381],['lantern',2601,1447],['flowers',2466,1455],['flowers',2602,1455],
     ['bed',2500,1501],['bed',2576,1501],['shrub',2513,1531],['shrub',2564,1531],
@@ -63,7 +63,7 @@
     ['rail',2391,1679],['bed',2389,1696],['lantern',2473,1686],['lantern',2642,1645],
     ['coffee',2841,1489],['menu',2856,1515],['pot',2757,1556],['umbrella',2831,1550],
     ['umbrella',2793,1605],['bench',2843,1622],['lantern',2865,1580],['bike',2814,1651],
-    ['bed',2828,1449],['flowers',2776,1444],['bloom',2870,1395],
+    ['bed',2828,1449],['flowers',2776,1444],['flamboyan',2870,1395],
     ['canopy',2804,1248],['roundTree',2909,1217],['bed',2836,1267],
     ['shrub',2809,1360],['bed',2898,1340],['roundTree',2940,1219],
     ['bed',2994,1341],['flowers',3023,1158],['roundTree',3072,1150],
@@ -91,6 +91,7 @@
     wall:['downtown/civic-garden-wall.png',136,42,[[0,120,11]]],
     rail:['downtown/flower-rail.png',119,22,[[0,111,10]]],
     bloom:['foundry-row/street_reference_bloomtree.png',88,105,[[0,15,12]]],
+    flamboyan:['foundry-row/street_reference_flamboyantree.png',110,99,[[0,18,14]]],
     bed:['foundry-row/street_reference_bed.png',75,33,[[0,62,11]]],
     planter:['foundry-row/street_finish_planter.png',75,22,[[0,65,10]]],
     bench:['foundry-row/street_reference_bench.png',73,35,[[0,57,11]]],
